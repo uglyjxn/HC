@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vier UI-Stile</title>
+<meta name="claude:search" content="Vorschau von vier UI-Stilen für ein Roguelike in einer Domstadt um 1880: Messing und Gaslicht, Flugblatt und Holzschnitt, Bleiglas, Geisterlicht und ein Stil nach den Prinzipien der Hades-UI. Jeder Stil zeigt HUD, Segenswahl, Inventar, Hub-Menü, Einstellungen und Hauptmenü als Spielbildschirm-Mockups. Man schaltet oben zwischen den Stilen um.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Cormorant+SC:wght@500;700&family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cinzel:wght@500;700;900&family=Alegreya:ital,wght@0,400;0,700;1,400&family=Josefin+Sans:wght@300;400;600&family=Spectral:ital,wght@0,300;1,300&family=Spectral+SC:wght@600;800&family=Alegreya+Sans:wght@500;800&family=Alegreya+Sans+SC:wght@800&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0b10;--ink:#ece3cf;--mute:#a39a88;--acc:#d9a441}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Alegreya",Georgia,serif;overflow-x:clip}
+header{padding:28px 20px 8px;max-width:1240px;margin:auto}
+h1{font:700 40px/1.05 "Cormorant Garamond",serif;margin:0 0 6px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+nav{position:sticky;top:0;z-index:5;background:#0c0b10ee;backdrop-filter:blur(6px);border-bottom:1px solid #2a2630}
+nav div{max-width:1240px;margin:auto;display:flex;gap:8px;padding:10px 20px;overflow-x:auto}
+nav button{flex:none;min-height:44px;padding:6px 16px;border-radius:6px;border:1px solid #3a3440;background:#17151c;color:var(--ink);font:600 16px "Alegreya",serif;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--acc);color:#150f05;border-color:var(--acc)}
+nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:12px 20px 60px}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:18px 0 26px;align-items:start}
+.intro h2{font:700 34px/1.05 "Cormorant Garamond",serif;margin:0 0 8px}
+.intro p{margin:0 0 8px}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sw i{width:34px;height:34px;border-radius:4px;border:1px solid #fff2}
+.facts{list-style:none;margin:0;padding:0;color:var(--mute)}.facts li{padding:5px 0;border-bottom:1px solid #2a2630}.facts b{color:var(--ink)}
+@media(max-width:760px){.intro{grid-template-columns:1fr}}
+figure{margin:0 0 34px}
+figcaption{font:600 18px "Alegreya",serif;margin:0 0 8px;color:var(--ink)}figcaption span{color:var(--mute);font-weight:400}
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;box-shadow:0 10px 40px #0008;background:#000}
+.stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transform:scale(var(--s,1));overflow:hidden}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.kampf{background-image:url(kampf.jpg)}.hof{background-image:url(hof.jpg)}
+.dim::after{content:"";position:absolute;inset:0;background:var(--veil,#000a)}
+.ab{position:absolute}
+.note{color:var(--mute);font-size:14px;margin-top:-20px}
+svg.ic{width:1em;height:1em;fill:currentColor;vertical-align:-.12em}
+@media(prefers-reduced-motion:no-preference){.flick{animation:fl 3s infinite}@keyframes fl{0%,100%{opacity:1}50%{opacity:.82}}}
+
+/* ============ A  MESSING & GASLICHT ============ */
+.A{--br:#c9a24a;--br2:#f3d58a;--br3:#6e5321;--lac:#1b1310;--red:#a52a22;--ar:#c7ced6;font-family:"Cormorant Garamond",serif;color:#f4e6c6}
+.A .plate{background:linear-gradient(#2a1d16,#140d0a);border:2px solid var(--br);box-shadow:0 0 0 4px #140d0a,0 0 0 5px var(--br3),inset 0 0 18px #000a,0 8px 24px #000c;border-radius:6px}
+.A .sc{font-family:"Cormorant SC",serif;letter-spacing:.06em}
+.A .medal{left:34px;bottom:30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a2a1e,#0f0a07 70%);border:3px solid var(--br);box-shadow:0 0 0 6px #140d0a,0 0 0 8px var(--br3),0 0 40px #ffb84a44,0 10px 30px #000}
+.A .medal img{position:absolute;left:14px;top:10px;width:122px;border-radius:50%}
+.A .gauge{left:20px;bottom:16px;width:178px;height:178px}
+.A .bars{left:200px;bottom:58px;width:330px}
+.A .tube{height:20px;border-radius:10px;background:#0b0705;border:2px solid var(--br);box-shadow:inset 0 2px 6px #000,0 0 0 3px #140d0a;position:relative;overflow:hidden}
+.A .tube i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
+.A .hp i{background:linear-gradient(#e2574a,#8e1d16 70%,#5a0f0b);width:74%}
+.A .hp i::after{content:"";position:absolute;inset:2px 6px auto;height:4px;border-radius:3px;background:#fff5}
+.A .armor{height:12px;margin-bottom:6px;width:72%}.A .armor i{background:linear-gradient(#f2f5f8,#8a96a3);width:100%}
+.A .lbl{font:700 22px "Cormorant Garamond";display:flex;justify-content:space-between;margin-top:4px;text-shadow:0 2px 4px #000}
+.A .pips{display:flex;gap:10px;margin-top:10px;align-items:center;font:600 19px "Cormorant SC"}
+.A .pip{width:22px;height:22px;border-radius:50%;border:2px solid var(--br);background:radial-gradient(circle at 35% 35%,#fff7c4,#f2b840 50%,#8a5a10);box-shadow:0 0 10px #ffc95a99}
+.A .pip.off{background:#120c08;box-shadow:none}
+.A .wedge{width:14px;height:26px;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(#fff,#9aa6b4)}
+.A .wedge.off{background:#3a3028}
+.A .cart{left:50%;top:22px;transform:translateX(-50%);padding:8px 40px;text-align:center}
+.A .cart b{display:block;font:700 26px "Cormorant SC";letter-spacing:.08em;color:var(--br2)}
+.A .cart span{font-size:17px;font-style:italic;color:#d9c79f}
+.A .clock{right:30px;top:20px;width:210px;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.A .clock .dial{width:54px;height:54px;border-radius:50%;border:2px solid var(--br);background:radial-gradient(#f6ecd0,#cdb98a);position:relative;flex:none}
+.A .dial::before,.A .dial::after{content:"";position:absolute;left:50%;top:50%;width:2px;background:#1b1310;transform-origin:50% 100%}
+.A .dial::before{height:16px;transform:translate(-50%,-100%) rotate(60deg)}.A .dial::after{height:22px;transform:translate(-50%,-100%) rotate(84deg)}
+.A .clock b{font:700 28px "Cormorant Garamond";display:block;line-height:1}.A .clock span{font-size:17px;color:#d9c79f}
+.A .boons{right:30px;bottom:28px;display:flex;gap:10px}
+.A .bn{width:50px;height:50px;border-radius:50%;border:2px solid var(--br);display:grid;place-items:center;font-size:26px;background:radial-gradient(#3a271b,#120b08);box-shadow:0 0 0 3px #140d0a}
+.A .call{left:200px;bottom:26px;width:200px;height:10px}.A .call i{background:linear-gradient(90deg,#c8902b,#ffe08a);width:62%}
+.A .callt{left:410px;bottom:20px;font:600 18px "Cormorant SC";color:var(--br2)}
+.A .title{font:700 46px/1 "Cormorant SC";color:var(--br2);text-align:center;text-shadow:0 0 24px #ffb84a55,0 3px 0 #000}
+.A .orn{display:flex;align-items:center;gap:14px;justify-content:center;color:var(--br)}.A .orn::before,.A .orn::after{content:"";height:2px;width:140px;background:linear-gradient(90deg,transparent,var(--br),transparent)}
+.A .offer{left:150px;width:980px;height:132px;display:flex;align-items:center;gap:24px;padding:0 28px}
+.A .offer.sel{box-shadow:0 0 0 4px #140d0a,0 0 0 5px var(--br2),0 0 30px #ffcf6a66,inset 0 0 18px #000a}
+.A .seal{width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:48px;border:3px solid var(--br);background:radial-gradient(circle at 40% 35%,var(--g),#120b08 75%);color:#fff6d8;box-shadow:0 0 18px var(--g)}
+.A .offer h3{margin:0;font:700 32px/1 "Cormorant Garamond";color:#fff1cf}
+.A .offer p{margin:6px 0 0;font-size:21px;line-height:1.2;color:#dccbaa}
+.A .offer em{font-style:normal;color:var(--br2);font-weight:700}
+.A .rar{margin-left:auto;flex:none;text-align:right;font:700 18px "Cormorant SC";letter-spacing:.08em}
+.A .rar small{display:block;font:500 17px "Cormorant Garamond";letter-spacing:0;color:#bba984;font-style:italic}
+.A .key{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border:2px solid var(--br);border-radius:5px;font:700 17px "Cormorant SC";color:var(--br2);background:#140d0a;margin-right:6px}
+.A .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #5a4422;font-size:22px}
+.A .slider{width:300px;height:8px;border-radius:4px;background:#0b0705;border:1px solid var(--br3);position:relative}
+.A .slider i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8a6520,var(--br2));border-radius:4px}
+.A .slider b{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 35%,#fff3c0,#c9a24a 55%,#6e5321);border:2px solid #140d0a}
+.A .tog{width:58px;height:28px;border-radius:14px;border:2px solid var(--br);background:#0b0705;position:relative}.A .tog::after{content:"";position:absolute;top:2px;left:3px;width:20px;height:20px;border-radius:50%;background:#5a4a30}
+.A .tog.on{background:#3a2a10}.A .tog.on::after{left:31px;background:radial-gradient(circle at 35% 35%,#fff3c0,#e2b54c)}
+.A .tabs{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+.A .tabs span{padding:8px 26px;border:2px solid var(--br3);border-bottom:0;border-radius:8px 8px 0 0;font:700 22px "Cormorant SC";color:#b49a66;background:#140d0a}
+.A .tabs span.on{border-color:var(--br);color:var(--br2);background:#2a1d16}
+.A .menu a{display:block;font:600 34px/1.15 "Cormorant Garamond";color:#e4d3ad;padding:6px 0 6px 34px;text-decoration:none;position:relative}
+.A .menu a.on{color:#fff3cf;text-shadow:0 0 16px #ffc44c}
+.A .menu a.on::before{content:"";position:absolute;left:0;top:50%;width:18px;height:18px;transform:translateY(-50%) rotate(45deg);background:var(--br2);box-shadow:0 0 12px #ffc44c}
+.A .slot{padding:12px 16px;display:flex;gap:14px;align-items:center}
+.A .slot .seal{width:58px;height:58px;font-size:30px}
+.A .slot h4{margin:0;font:700 23px/1.05 "Cormorant Garamond";color:#fff1cf}.A .slot p{margin:2px 0 0;font-size:18px;line-height:1.15;color:#cdbb95}
+.A .slot small{font:700 15px "Cormorant SC";color:var(--br);letter-spacing:.08em}
+
+/* ============ B  FLUGBLATT & HOLZSCHNITT ============ */
+.B{--pa:#ebdfc4;--pa2:#d9c8a2;--ink:#1a1511;--red:#b4231b;font-family:"IM Fell English",serif;color:var(--ink)}
+.B .paper{background:radial-gradient(ellipse at 30% 20%,#f4ead3,transparent 60%),radial-gradient(ellipse at 80% 90%,#cdb98f,transparent 55%),var(--pa);box-shadow:0 6px 0 #0006,0 14px 30px #000a}
+.B .torn{clip-path:polygon(0 4%,6% 0,14% 3%,22% 0,31% 2%,40% 0,52% 3%,61% 0,72% 2%,83% 0,92% 3%,100% 1%,99% 22%,100% 48%,98% 75%,100% 97%,90% 100%,79% 97%,66% 100%,55% 97%,43% 100%,30% 97%,19% 100%,8% 97%,0 100%,1% 70%,0 40%,2% 18%)}
+.B .frak{font-family:"UnifrakturMaguntia",serif}
+.B .fsc{font-family:"IM Fell English SC",serif}
+.B .hatch{background:repeating-linear-gradient(-45deg,var(--ink) 0 2px,transparent 2px 6px)}
+.B .hpbar{height:26px;border:3px solid var(--ink);background:var(--pa);position:relative}
+.B .hpbar i{position:absolute;left:0;top:0;bottom:0;width:74%;background:var(--red)}
+.B .hpbar i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,#0003 0 2px,transparent 2px 7px)}
+.B .arbar{height:12px;border:3px solid var(--ink);border-bottom:0;width:72%;background:repeating-linear-gradient(45deg,var(--ink) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,var(--ink) 0 2px,var(--pa) 2px 5px)}
+.B .stamp{display:inline-block;border:3px solid var(--red);color:var(--red);padding:2px 10px;font:22px "IM Fell English SC";transform:rotate(-6deg);letter-spacing:.06em;mix-blend-mode:multiply;opacity:.9}
+.B .bill{width:330px;padding:18px 24px 18px;text-align:center}
+.B .bill h3{font:400 40px/1.05 "UnifrakturMaguntia";margin:8px 0 6px}
+.B .bill .god{font:22px "IM Fell English SC";letter-spacing:.1em;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:4px 0}
+.B .bill p{font-size:21px;line-height:1.25;margin:12px 0}
+.B .bill em{font-style:normal;color:var(--red);font-weight:bold}
+.B .cut{width:100px;height:100px;margin:8px auto 4px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:58px;background:repeating-radial-gradient(circle,transparent 0 5px,#1a151122 5px 6px),var(--pa2)}
+.B .rule{border:0;border-top:3px double var(--ink);margin:8px 0}
+.B .lead{display:flex;align-items:baseline;gap:8px;font-size:22px;padding:5px 0}
+.B .lead::after{content:"";order:2;flex:1;border-bottom:2px dotted var(--ink)}.B .lead b{order:3;font-weight:400}
+.B .box{width:22px;height:22px;border:2px solid var(--ink);display:inline-grid;place-items:center;font:700 20px/1 serif;margin-right:8px;vertical-align:-3px}
+.B .menu a{display:block;font:44px/1.2 "IM Fell English";color:var(--ink);text-decoration:none}
+.B .menu a.on{color:var(--red)}.B .menu a.on::before{content:"☛ ";font-size:36px}
+.B .col{column-count:3;column-gap:26px;column-rule:1px solid var(--ink)}
+
+/* ============ C  BLEIGLAS ============ */
+.C{--lead:#0a090c;--ruby:#c0152f;--sap:#1d4fb0;--eme:#178a57;--amb:#e6a419;--vio:#6b2fa0;font-family:"Alegreya",serif;color:#f6eee0}
+.C .glass{border:6px solid var(--lead);box-shadow:0 0 0 2px #5a5560,0 10px 30px #000c;background:var(--lead)}
+.C .arch{clip-path:polygon(0 100%,0 30%,4% 19%,12% 9%,25% 2.5%,50% 0,75% 2.5%,88% 9%,96% 19%,100% 30%,100% 100%)}
+.C .cin{font-family:"Cinzel",serif}
+.C .seg{display:flex;gap:4px;padding:4px;background:var(--lead);border-radius:3px}
+.C .seg i{flex:1;height:26px;background:linear-gradient(160deg,#ff6a7c,#c0152f 45%,#6a0816);box-shadow:inset 0 0 6px #0008,inset 3px 3px 0 #ffffff30}
+.C .seg i.off{background:#2a1418;box-shadow:inset 0 0 6px #000}
+.C .seg.ar i{height:14px;background:linear-gradient(160deg,#a9c8ff,#1d4fb0 50%,#0b2560)}
+.C .gem{width:28px;height:28px;transform:rotate(45deg);border:4px solid var(--lead);background:linear-gradient(135deg,#eef3ff,#8fa0b8 60%,#56627a)}
+.C .gem.off{background:#22232a}
+.C .lan{width:30px;height:46px;border:4px solid var(--lead);border-radius:15px 15px 2px 2px;background:linear-gradient(170deg,#9ff1e2,#178a6a 60%,#0a3c30)}
+.C .lan.off{background:#1a2422}
+.C .win{width:300px;height:470px;padding:120px 24px 20px;text-align:center}
+.C .win .pane{position:absolute;inset:0;background:conic-gradient(from 200deg at 50% 22%,var(--g1),var(--g2),var(--g1),var(--g3),var(--g1));opacity:.95}
+.C .win .pane::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49%,var(--lead) 49% 51%,transparent 51%),linear-gradient(transparent 52%,var(--lead) 52% 53.3%,transparent 53.3%),radial-gradient(circle at 50% 22%,transparent 62px,var(--lead) 62px 68px,transparent 68px)}
+.C .win .ico{position:absolute;left:50%;top:13%;transform:translateX(-50%);width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:62px;color:#fff;text-shadow:0 0 18px #fff;z-index:1}
+.C .win .txt{position:absolute;left:18px;right:18px;bottom:18px;background:#f3ead6;color:#1a1414;padding:16px 14px;border:4px solid var(--lead);z-index:1}
+.C .win h3{font:700 26px/1.05 "Cinzel";margin:0 0 6px}
+.C .win p{font-size:19px;line-height:1.2;margin:0}
+.C .win em{font-style:normal;font-weight:700;color:var(--ruby)}
+.C .win small{display:block;font:700 15px "Cinzel";letter-spacing:.08em;margin-bottom:6px;color:#5a4a3a}
+.C .sel{box-shadow:0 0 0 2px #fff,0 0 40px var(--g2),0 10px 30px #000c}
+.C .rose{filter:saturate(.8) brightness(.92);border-radius:50%;background:conic-gradient(var(--ruby) 0 30deg,var(--sap) 30deg 60deg,var(--amb) 60deg 90deg,var(--eme) 90deg 120deg,var(--ruby) 120deg 150deg,var(--sap) 150deg 180deg,var(--amb) 180deg 210deg,var(--vio) 210deg 240deg,var(--ruby) 240deg 270deg,var(--sap) 270deg 300deg,var(--amb) 300deg 330deg,var(--eme) 330deg 360deg);position:relative}
+.C .rose::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--lead) 0 2deg,transparent 2deg 30deg),radial-gradient(circle,transparent 28%,var(--lead) 28% 31%,transparent 31% 62%,var(--lead) 62% 65%,transparent 65% 97%,var(--lead) 97%)}
+.C .menu a{display:block;font:700 30px/1.2 "Cinzel";color:#efe4cc;text-decoration:none;padding:10px 22px;margin:8px 0;border:4px solid var(--lead);background:linear-gradient(90deg,#2a1d3a,#1a1426)}
+.C .menu a.on{background:linear-gradient(90deg,#8a1024,#c0152f 60%,#6a0816);color:#fff;box-shadow:0 0 24px #c0152f99}
+.C .row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:6px;font-size:22px;background:#f3ead6;color:#1a1414;border:4px solid var(--lead)}
+.C .slide{display:flex;gap:3px;background:var(--lead);padding:3px}.C .slide i{width:22px;height:18px;background:linear-gradient(160deg,#ffd77a,#e6a419 50%,#8a5a08)}.C .slide i.off{background:#c9bea8}
+.C .kbd{font:700 18px "Cinzel";padding:4px 12px;background:var(--sap);color:#fff;border:3px solid var(--lead)}
+
+/* ============ D  GEISTERLICHT ============ */
+.D{--gh:#8ff0df;--gh2:#3fb8a6;--sil:#d7dde2;--bl:#ff5f6b;font-family:"Josefin Sans",sans-serif;color:var(--sil);font-weight:300}
+.D .glow{text-shadow:0 0 12px #8ff0dfaa}
+.D .sp{font-family:"Spectral",serif;font-style:italic;font-weight:300}
+.D .cap{font-size:15px;letter-spacing:.24em;text-transform:uppercase;color:var(--gh);font-weight:400}
+.D .line{height:2px;background:#ffffff22;position:relative}
+.D .line i{position:absolute;left:0;top:-1px;height:4px;background:var(--gh);box-shadow:0 0 10px var(--gh)}
+.D .ring{border:1.5px solid #8ff0df88;border-radius:50%}
+.D .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gh)}
+.D .dot.on{background:var(--gh);box-shadow:0 0 12px var(--gh)}
+.D .node{position:absolute;width:300px;text-align:center}
+.D .node .orb{width:150px;height:150px;margin:0 auto 18px;border-radius:50%;border:1.5px solid var(--c);display:grid;place-items:center;font-size:60px;color:var(--c);box-shadow:0 0 40px -6px var(--c),inset 0 0 30px -10px var(--c);position:relative}
+.D .node .orb::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed #ffffff30}
+.D .node h3{margin:0 0 6px;font:300 italic 34px/1.05 "Spectral";color:#fff}
+.D .node p{margin:8px 0 0;font-size:19px;line-height:1.35;font-weight:300}
+.D .node em{font-style:normal;color:var(--gh);font-weight:600}
+.D .sel .orb{background:radial-gradient(circle,#ffffff14,transparent 70%);box-shadow:0 0 70px -2px var(--c),inset 0 0 40px -6px var(--c)}
+.D .menu a{display:block;font:300 30px/1.3 "Josefin Sans";letter-spacing:.14em;text-transform:uppercase;color:#d7dde2aa;text-decoration:none;padding:4px 0}
+.D .menu a.on{color:#fff;text-shadow:0 0 14px var(--gh)}.D .menu a.on::after{content:"";display:inline-block;width:60px;height:1px;background:var(--gh);margin-left:18px;vertical-align:middle;box-shadow:0 0 8px var(--gh)}
+.D .row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff18;font-size:20px}
+.D .tg{width:44px;height:2px;background:#ffffff33;position:relative}.D .tg::after{content:"";position:absolute;top:-6px;left:0;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--sil);background:#06090f}
+.D .tg.on{background:var(--gh)}.D .tg.on::after{left:30px;border-color:var(--gh);background:var(--gh);box-shadow:0 0 10px var(--gh)}
+.D .k{display:inline-block;min-width:34px;padding:3px 10px;border:1px solid #8ff0df77;border-radius:3px;text-align:center;font-weight:400;color:var(--gh)}
+
+/* ============ E  NACH HADES ============ */
+.E{font-family:"Alegreya Sans",sans-serif;font-weight:500;color:#f0ebe2}
+.E .num{font:800 21px "Alegreya Sans";color:#fff;text-shadow:0 1px 0 #000,0 0 6px #000;white-space:nowrap}
+.E .num small{font-weight:500;color:#ddd5c8;margin:0 4px;font-size:.9em}
+.E .hint{display:flex;align-items:center;gap:7px;font:700 15px "Alegreya Sans SC";color:#fff;text-shadow:0 1px 2px #000}
+.E .hint .dk{width:11px;height:11px;transform:rotate(45deg);border:1.5px solid #fff;margin-right:4px}
+.E .hint kbd{font:700 11px "Alegreya Sans";background:#5a5a5a;color:#ddd;padding:1px 6px;border-radius:2px;box-shadow:0 1px 0 #000}
+.E .strip{position:absolute;left:29px;width:8px;background:#0b0909;box-shadow:0 0 0 1px #3a301c}
+.E .sl{position:absolute;left:13px;width:40px;height:40px;transform:rotate(45deg);background:#141113;box-shadow:0 0 0 2px #000,0 0 0 4px #7d6a3c,0 0 0 6px #000;overflow:hidden}
+.E .sl .ln{position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-45deg);color:#6e6371}
+.E .sl.full{box-shadow:0 0 0 2px #000,0 0 0 4px #d9b55a,0 0 0 6px #000,0 0 14px #f1d48a66}
+.E .sl.sm{width:34px;height:34px}
+.E .sl .rar{position:absolute;right:-2px;top:0;width:8px;height:100%;background:var(--rc);box-shadow:0 0 6px var(--rc);border-left:2px solid #000}
+.E .pt{position:absolute;inset:-2px;display:grid;place-items:center;transform:rotate(-45deg);font-size:26px;color:#fff;
+ background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--g) 55%,#fff) 0,var(--g) 32%,color-mix(in srgb,var(--g) 45%,#120818) 70%,#0c0610)}
+.E .pt svg{filter:drop-shadow(1px 2px 0 #000) drop-shadow(0 0 6px color-mix(in srgb,var(--g) 60%,#fff))}
+.E .lv{position:absolute;left:11px;width:42px;text-align:center;font:800 11px "Alegreya Sans";color:#fff;background:#000c;border-radius:2px;padding:1px 0}
+.E .plus{position:absolute;left:66px;width:26px;height:26px;transform:rotate(45deg);border:1.5px solid #ffffff55;display:grid;place-items:center}
+.E .plus b{transform:rotate(-45deg);font:800 18px "Alegreya Sans";color:#fff;text-shadow:0 1px 2px #000}
+.E .keep{position:absolute;left:12px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#e8e2f2;background:radial-gradient(circle at 45% 35%,#6a5878,#1a1220);box-shadow:0 0 0 2px #000,0 0 0 4px #7d6a3c,0 0 0 6px #000}
+.E .keep em{position:absolute;bottom:-14px;font:normal 12px serif;color:#ffd36a;text-shadow:0 1px 1px #000}
+.E .hpb{position:absolute;left:31px;top:667px;width:214px;height:22px;background:#000;padding:4px 5px;box-shadow:0 0 0 1px #000,inset 0 0 0 2px #8a7f50,inset 0 0 0 3px #000;border:1px solid #b5a56a}
+.E .hpb i{display:block;height:100%;background:linear-gradient(#c5312e,#a52624);position:relative}
+.E .hpb i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:3px;background:#ff1e1e}
+.E .hpb .orn{position:absolute;left:-26px;top:-16px}
+.E .arb{position:absolute;left:36px;top:657px;height:6px;background:#000;box-shadow:0 0 0 1px #000,0 0 0 2px #7a8794}
+.E .arb i{display:block;height:100%;background:linear-gradient(#f2f6fa,#a3b2c2)}
+.E .gem{width:18px;height:26px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:radial-gradient(circle at 50% 55%,#ffb070,#e02a1a 35%,#6a0808 80%);filter:drop-shadow(0 0 0 #000)}
+.E .gem::after{content:"";position:absolute;inset:2px;clip-path:inherit;border:1px solid #d9b55a}
+.E .cur{position:absolute;right:14px;display:flex;align-items:center;gap:9px}
+.E .cur .num{font-size:20px}
+.E .cur i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-style:normal;background:radial-gradient(#3a3340,#121014);box-shadow:0 0 0 1.5px #000,0 0 0 3px #8a7440}
+.E .cur i.coin{background:radial-gradient(circle at 45% 40%,#ffe58a,#d69a1c 60%,#7a4c08)}
+.E .sub{position:absolute;left:50%;top:578px;transform:translateX(-50%);background:#000000b8;padding:6px 14px;font:800 19px "Alegreya Sans";color:#fff;white-space:nowrap}
+.E .boss{position:absolute;left:390px;top:12px;width:500px;text-align:center}
+.E .bn{font:700 18px "Alegreya Sans SC";letter-spacing:.06em;color:#eee;text-shadow:0 1px 2px #000}
+.E .bb{height:6px;margin-top:4px;background:#000;box-shadow:0 0 0 1px #000,0 0 0 2px #6b5a32}.E .bb i{display:block;height:100%;background:#c0302c}
+.E .pz{position:absolute;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cg stroke='%23ffffff' stroke-opacity='.05' fill='none' stroke-width='2'%3E%3Cpath d='M120 0C90 200 60 400 90 600M480 0c30 250 10 420-20 600M0 300c200-40 400 30 600-10'/%3E%3C/g%3E%3C/svg%3E"),#2b2a2c;box-shadow:inset 0 0 60px #0006}
+.E .pt1{font:500 34px "Cormorant Garamond";letter-spacing:.55em;text-align:center;color:#fff;text-transform:uppercase;text-indent:.55em;margin-top:44px}
+.E .pm{text-align:center;margin-top:24px}
+.E .pm a{display:block;font:500 25px/1.75 "Alegreya Sans SC";color:#f0ebe2;text-decoration:none}
+.E .pm a.on{color:#e0342c;text-shadow:0 0 1px #000}
+.E .pm a.off{color:#7a7676}
+.E .pf{position:absolute;left:18px;right:18px;bottom:26px;background:#1d1c1e;padding:9px;text-align:center;font:700 13px "Alegreya Sans";letter-spacing:.08em;text-transform:uppercase;color:#f0ebe2}
+.E .ban{position:absolute;left:150px;right:150px;top:28px;height:92px;background:linear-gradient(#141215f0,#0a090bf0);border-top:2px solid #b89a4a;border-bottom:2px solid #b89a4a;box-shadow:0 0 0 1px #000,0 6px 20px #000a;text-align:center}
+.E .bt{font:500 40px "Cormorant Garamond";letter-spacing:.6em;text-indent:.6em;text-transform:uppercase;color:#fff;margin-top:8px}
+.E .bs{font:700 25px "Alegreya Sans SC";color:#e6bf3c;margin-top:0}
+.E .medal{position:absolute;left:600px;top:118px;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;font-size:40px;color:#e8e2f2;background:radial-gradient(circle at 45% 35%,#7a6888,#1a1220);box-shadow:0 0 0 3px #000,0 0 0 6px #c9a54a,0 0 0 8px #000,0 0 20px #f1d48a66}
+.E .bq{text-align:center;font:italic 19px "Alegreya";color:#d9d2c2;margin:4px 0 14px}
+.E .bo{display:flex;align-items:center;gap:22px;padding:10px 16px;margin:6px 0;background:#00000040;border-left:3px solid var(--rc)}
+.E .bo.on{background:linear-gradient(90deg,#ffffff1c,#ffffff08);box-shadow:inset 0 0 0 1px #f1d48a66}
+.E .bt2{font:700 23px "Alegreya Sans SC";color:var(--rc);display:flex;gap:14px;align-items:baseline}
+.E .bt2 span{font:700 12px "Alegreya Sans";letter-spacing:.14em;text-transform:uppercase;color:#a49d92}
+.E .bd{font-size:18px;color:#e4ddd0;line-height:1.25}
+.E .bd em{font-style:normal;font-weight:800;color:#fff}
+.E .tl{width:38px;height:38px;flex:none;transform:rotate(45deg);display:grid;place-items:center;background:radial-gradient(#e4c26a,#8a6a28);box-shadow:0 0 0 2px #000,0 0 0 3px #d9b55a,0 0 0 5px #000;margin:0 8px;font:800 16px "Alegreya Sans";color:#1a1208}
+.E .tl.off{background:#1a1719;color:#8a8086;box-shadow:0 0 0 2px #000,0 0 0 3px #6d5d38,0 0 0 5px #000}
+.E .sr{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;font:500 20px "Alegreya Sans SC";color:#f0ebe2}
+.E .sr.on{color:#e0342c;background:#ffffff0c}
+.E .sr b{font:700 18px "Alegreya Sans"}
+.E .sb{width:200px;height:8px;background:#000;box-shadow:0 0 0 1px #000,0 0 0 2px #6b5a32}.E .sb i{display:block;height:100%;background:linear-gradient(#e8d08a,#b8933c)}
+
+.E .orb{position:absolute;width:var(--w,86px);height:calc(var(--w,86px)*1.45)}
+.E .orb .gl{position:absolute;left:8%;right:8%;top:22%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--w,86px)*.36);color:#fff;
+ background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--c) 70%,#fff) 0,var(--c) 28%,color-mix(in srgb,var(--c) 35%,#05030a) 62%,#05030a 78%);
+ box-shadow:0 0 0 3px #000,0 0 0 6px #b8923e,0 0 0 8px #000,0 0 30px color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 14px #000}
+.E .orb .gl::after{content:"";position:absolute;left:18%;top:12%;width:26%;height:16%;border-radius:50%;background:#ffffffb0;filter:blur(1px);transform:rotate(-30deg)}
+.E .orb .gl svg{filter:drop-shadow(0 0 6px #fff) drop-shadow(1px 2px 0 #000)}
+.E .orb svg.cage{position:absolute;inset:0;overflow:visible}
+.E .orb .lbl{position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);white-space:nowrap;font:700 14px "Alegreya Sans SC";color:#fff;text-shadow:0 1px 2px #000,0 0 6px #000}
+.E .prompt2{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;background:#0a0708d8;font:700 17px 'Alegreya Sans SC';color:#fff;box-shadow:0 0 0 1px #3d3020}.E .prompt2 kbd{font:800 12px 'Alegreya Sans';color:#111;background:linear-gradient(#e8e2d6,#a9a196);padding:2px 7px;border-radius:3px;box-shadow:0 2px 0 #4a443c}
+</style>
+</head>
+<body>
+<header>
+<h1>UI-Stile für Die dreizehnte Stunde</h1>
+<p>Jeder Stil zeigt sechs Bildschirme in Spielgröße (1280 × 720): HUD im Kampf, Segenswahl, Inventar, Talente im Glockenturm, Einstellungen und Hauptmenü. Hintergründe sind echte Renders aus dem Projekt. Zahlen und Talenttexte sind Beispiele.</p>
+</header>
+<nav><div id="tabs"></div></nav>
+<main id="out"></main>
+
+<script>
+{
+const S=(p,vb='0 0 24 24')=>`<svg class="ic" viewBox="${vb}"><path d="${p}"/></svg>`;
+const I={
+ bolt:S('M13 2 4 14h6l-1 8 9-12h-6z'),
+ flame:S('M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z'),
+ feather:S('M20 3C12 4 6 9 5 17l-2 4 2-1c8-1 13-7 15-17zM7 17l6-7'),
+ snow:S('M11 2h2v20h-2zM2 11h20v2H2zM4.2 5.6l1.4-1.4 14.2 14.2-1.4 1.4zM18.4 4.2l1.4 1.4L5.6 19.8l-1.4-1.4z'),
+ snake:S('M6 20c4 0 4-4 8-4s6-3 4-6-6-1-8-3 0-5 4-5v2c-2 0-3 1-2 2s7 0 9 4-1 8-6 8-4 4-9 4z'),
+ eye:S('M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z'),
+ sabre:S('M3 21l2-2 1 1 2-2-1-1L20 4l-1-1L6 16l-1-1-2 2 1 1-2 2z'),
+ watch:S('M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm1 8V7h-2v6h5v-2zM10 1h4v2h-4z'),
+ rosary:S('M12 2a4 4 0 0 0-4 4c0 3 4 6 4 6s4-3 4-6a4 4 0 0 0-4-4zM11 12h2v4h3v2h-3v4h-2v-4H8v-2h3z'),
+ bell:S('M12 2a2 2 0 0 0-2 2v1a6 6 0 0 0-4 6v5l-2 2v1h16v-1l-2-2v-5a6 6 0 0 0-4-6V4a2 2 0 0 0-2-2zm-2 19h4a2 2 0 0 1-4 0z'),
+};
+const G={Perun:{c:'#e8b93a',i:I.bolt},Brigid:{c:'#e2622a',i:I.flame},'Morrígan':{c:'#b0263e',i:I.feather},Perchta:{c:'#9fd8ee',i:I.snow},Veles:{c:'#4f9a52',i:I.snake},Wodan:{c:'#7d9cc4',i:I.eye}};
+const OFFER=[
+ {t:'Donnerstahl',g:'Perun',slot:'Angriff',r:'Gewöhnlich',d:'Blitze springen für <em>12 Schaden</em> auf bis zu drei weitere Ziele.'},
+ {t:'Himmelszorn',g:'Perun',slot:'Special',r:'Selten',d:'Getroffene Gegner erleiden zusätzlich <em>28 Blitzschaden</em>.'},
+ {t:'Ewige Fehde',g:'Perun',g2:'Veles',slot:'Duo',r:'Duo',d:'<em>+30 %</em> Blitzschaden gegen Vergiftete. Kettenblitze tragen Gift weiter.'},
+];
+const BUILD=[
+ {s:'Angriff',t:'Frostklinge',g:'Perchta',d:'Säbeltreffer frieren 2 s ein (40 %).',r:'Selten'},
+ {s:'Special',t:'Glutkreis',g:'Brigid',d:'Brennende Fläche für 3 s (45 %).',r:'Gewöhnlich'},
+ {s:'Silberkeil',t:'Rabenmal',g:'Morrígan',d:'Ziele 4 s verwundbar (30 %).',r:'Episch'},
+ {s:'Dash',t:'',g:'',d:'Noch kein Segen',r:''},
+ {s:'Passiv',t:'Herdfeuer',g:'Brigid',d:'Jeder dritte Kill heilt 4 LP.',r:'Gewöhnlich'},
+ {s:'Passiv',t:'Wilde Jagd',g:'Wodan',d:'Kills verlängern Raserei um 1 s.',r:'Selten'},
+];
+const RELICS=[{t:'Gesprungene Taschenuhr',d:'+1 Dash, −20 Max-LP',i:I.watch},{t:'Schwarzer Rosenkranz',d:'Unter 35 % Leben +40 % Schaden',i:I.rosary}];
+const TAL=[
+ {t:'Zähes Blut',c:10,l:3,m:5,d:'+5 Max-LP pro Stufe'},
+ {t:'Verborgene Taschen',c:15,l:1,m:3,d:'+20 Gold zu Beginn der Nacht'},
+ {t:'Silberner Fluch',c:20,l:2,m:3,d:'Silberkeile +10 % Schaden'},
+ {t:'Altes Wissen',c:25,l:0,m:3,d:'Seltene Segen etwas häufiger'},
+ {t:'Ruhige Hand',c:30,l:1,m:2,d:'Kritische Treffer +3 %'},
+ {t:'Letzter Atemzug',c:50,l:1,m:2,d:'Ein zusätzlicher Atemzug'},
+ {t:'Flinker Schatten',c:80,l:0,m:1,d:'Dash lädt 20 % schneller'},
+];
+const SET={gfx:[['Vollbild',true],['Bildschirmwackeln',70],['Trefferpause',true],['Schadenszahlen',false]],aud:[['Gesamt',80],['Musik',60],['Effekte',90],['Stimmen',75]],key:[['Angriff','LMT'],['Special','RMT'],['Silberkeil','Q'],['Dash','Leer'],['Anrufung','F'],['Benutzen','E'],['Karte','Tab']]};
+const MENU=['Nacht fortsetzen','Neue Nacht','Chronik','Einstellungen','Beenden'];
+const lv=(l,m,on,off)=>Array.from({length:m},(_,i)=>i<l?on:off).join('');
+
+/* ---------- A ---------- */
+const A={
+name:'Messing & Gaslicht',
+pitch:'Lackiertes Holz, Messingfassungen und warmes Laternenlicht, wie die Instrumente eines Jägers um 1880. Am nächsten am jetzigen gemalten Look, fühlt sich wertig und vertraut an.',
+facts:[['Schrift','Cormorant Garamond und Cormorant SC'],['Leben','Medaillon mit Bogen plus Messingröhre'],['Stärke','Passt sofort zu Laternen, Kutsche und Gargoyles'],['Risiko','Ornamente brauchen gemalte Rahmen-Assets']],
+sw:['#1b1310','#c9a24a','#f3d58a','#a52a22','#c7ced6'],
+hud:()=>`<div class="bg kampf"></div>
+<div class="ab plate cart"><b>Krämergasse</b><span>Altstadt · Kammer 3 von 13</span></div>
+<div class="ab plate clock"><div class="dial"></div><div><b>02:14</b><span>112 Gold</span></div></div>
+<svg class="ab gauge" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#140d0a" stroke-width="6"/><circle cx="50" cy="50" r="46" fill="none" stroke="#c7ced6" stroke-width="4" stroke-dasharray="57.8 289" transform="rotate(-90 50 50)"/></svg>
+<div class="ab medal"><img src="elias_kopf.png" alt=""></div>
+<div class="ab bars"><div class="tube armor"><i></i></div><div class="tube hp"><i></i></div><div class="lbl"><span class="sc">Elias Dorn</span><span>74 / 100 <small style="color:#c7ced6">+20</small></span></div>
+<div class="pips"><span class="pip"></span><span class="pip off"></span><span style="margin:0 12px 0 2px">Dash</span><span class="wedge"></span><span class="wedge"></span><span class="wedge off"></span><span>Silberkeile</span></div></div>
+<div class="ab tube call"><i></i></div><div class="ab callt">Anrufung 62 %</div>
+<div class="ab boons">${['Perchta','Brigid','Morrígan','Wodan'].map(g=>`<div class="bn" style="color:${G[g].c}">${G[g].i}</div>`).join('')}</div>`,
+boon:()=>`<div class="bg kampf dim" style="--veil:#0d0806d8"></div>
+<div class="ab" style="left:0;right:0;top:34px"><div class="orn">${I.bolt}</div><div class="title">Perun spricht</div><div style="text-align:center;font:italic 22px 'Cormorant Garamond';color:#d9c79f;margin-top:4px">„Donner für den, der in der Gasse nicht zurückweicht.“</div></div>
+${OFFER.map((o,i)=>`<div class="ab plate offer ${i==1?'sel':''}" style="top:${186+i*154}px"><div class="seal" style="--g:${G[o.g].c}">${G[o.g].i}</div><div><h3>${o.t}</h3><p>${o.d}</p></div><div class="rar" style="color:${o.r=='Duo'?'#9ad48a':o.r=='Selten'?'#7fb5ff':'#e8dcc0'}">${o.r}<small>${o.slot}${o.g2?' · '+o.g+' + '+o.g2:''}</small></div></div>`).join('')}
+<div class="ab" style="left:0;right:0;bottom:22px;text-align:center;font-size:20px;color:#d9c79f"><span class="key">E</span>Wählen &nbsp;&nbsp; <span class="key">R</span>Neu würfeln (1) &nbsp;&nbsp; <span class="key">Esc</span>Später</div>`,
+inv:()=>`<div class="bg kampf dim" style="--veil:#0d0806e6"></div>
+<div class="ab plate" style="left:40px;top:40px;width:300px;height:640px;padding:22px;text-align:center">
+<img src="elias.png" alt="" style="width:180px;margin:0 auto;display:block;filter:drop-shadow(0 0 20px #ffb84a55)">
+<div class="sc" style="font-size:28px;color:var(--br2);margin-top:4px">Elias Dorn</div><div style="font-style:italic;font-size:19px;color:#cdbb95">Jägersäbel · Nacht 7</div>
+<div style="text-align:left;margin-top:16px;font-size:21px">${[['Leben','74 / 100'],['Rüstung','20'],['Schaden','+15 %'],['Gold','112'],['Erinnerungen','+34']].map(r=>`<div class="row" style="font-size:21px;padding:6px 0"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div></div>
+<div class="ab" style="left:370px;top:40px;right:40px"><div class="orn" style="justify-content:flex-start"><span class="title" style="font-size:38px;text-align:left">Segen dieser Nacht</span></div></div>
+<div class="ab" style="left:370px;top:110px;right:40px;display:grid;grid-template-columns:1fr 1fr;gap:16px">${BUILD.map(b=>`<div class="plate slot" style="${b.t?'':'opacity:.55'}"><div class="seal" style="--g:${b.g?G[b.g].c:'#333'}">${b.g?G[b.g].i:'?'}</div><div><small>${b.s}${b.g?' · '+b.g:''}</small><h4>${b.t||'Frei'}</h4><p>${b.d}</p></div></div>`).join('')}</div>
+<div class="ab" style="left:370px;top:478px;right:40px"><div class="sc" style="font-size:24px;color:var(--br2);margin-bottom:10px">Relikte</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">${RELICS.map(r=>`<div class="plate slot"><div class="seal" style="--g:#8a7a5a">${r.i}</div><div><h4>${r.t}</h4><p>${r.d}</p></div></div>`).join('')}</div></div>
+<div class="ab" style="right:44px;bottom:30px;font-size:20px;color:#d9c79f"><span class="key">Esc</span>Zurück &nbsp; <span class="key">Tab</span>Karte</div>`,
+hub:()=>`<div class="bg hof dim" style="--veil:#0d0806c8"></div>
+<div class="ab plate" style="left:200px;top:60px;width:880px;padding:28px 40px">
+<div class="title" style="font-size:40px">Das Uhrwerk der Erinnerung</div><div class="orn" style="margin:6px 0 14px">${I.bell}</div>
+${TAL.map((t,i)=>`<div class="row" style="${i==2?'background:linear-gradient(90deg,#ffcf6a22,transparent);':''}padding:9px 10px"><span style="width:250px;color:${i==2?'#fff1cf':''}">${t.t}</span><span style="flex:1;font-size:18px;font-style:italic;color:#bba984">${t.d}</span><span class="pips" style="margin:0 20px;gap:6px">${lv(t.l,t.m,'<span class="pip" style="width:16px;height:16px"></span>','<span class="pip off" style="width:16px;height:16px"></span>')}</span><b style="width:70px;text-align:right;color:var(--br2)">${t.c}</b></div>`).join('')}
+<div style="display:flex;justify-content:space-between;margin-top:18px;font-size:22px"><span>Verfügbar: <b style="color:var(--br2)">142 Erinnerungen</b></span><span><span class="key">E</span>Aufziehen &nbsp; <span class="key">Esc</span>Zurück</span></div></div>`,
+set:()=>`<div class="bg hof dim" style="--veil:#0d0806d8"></div>
+<div class="ab plate" style="left:240px;top:40px;width:800px;height:640px;padding:26px 46px">
+<div class="title" style="font-size:38px;margin-bottom:12px">Einstellungen</div>
+<div class="tabs"><span class="on">Grafik</span><span>Audio</span><span>Steuerung</span></div>
+${SET.gfx.map(([n,v])=>`<div class="row"><span>${n}</span>${typeof v=='boolean'?`<span class="tog ${v?'on':''}"></span>`:`<span style="display:flex;gap:16px;align-items:center"><span class="slider"><i style="width:${v}%"></i><b style="left:${v}%"></b></span><b style="width:50px">${v} %</b></span>`}</div>`).join('')}
+<div class="sc" style="font-size:22px;color:var(--br2);margin:20px 0 4px">Audio</div>
+${SET.aud.slice(0,3).map(([n,v])=>`<div class="row"><span>${n}</span><span style="display:flex;gap:16px;align-items:center"><span class="slider"><i style="width:${v}%"></i><b style="left:${v}%"></b></span><b style="width:50px">${v} %</b></span></div>`).join('')}
+<div style="text-align:center;margin-top:20px;font-size:20px;color:#d9c79f"><span class="key">Q</span><span class="key">E</span>Reiter &nbsp; <span class="key">Esc</span>Zurück</div></div>`,
+main:()=>`<div class="bg hof dim" style="--veil:linear-gradient(90deg,#0d0806f2 30%,#0d080655)"></div>
+<div class="ab" style="left:90px;top:90px;width:520px">
+<div style="font:italic 24px 'Cormorant Garamond';color:#d9c79f">Eine Nacht in Falkenbrück</div>
+<div class="title flick" style="font-size:78px;text-align:left;line-height:.95;margin:8px 0 18px">Die dreizehnte<br>Stunde</div>
+<div class="orn" style="justify-content:flex-start;margin-bottom:26px">${I.bell}</div>
+<div class="menu">${MENU.map((m,i)=>`<a class="${i==0?'on':''}">${m}</a>`).join('')}</div></div>
+<div class="ab" style="left:90px;bottom:34px;font-size:19px;color:#a8977a;font-style:italic">Nacht 7 · 142 Erinnerungen · zuletzt gefallen in der Krämergasse</div>`
+};
+
+/* ---------- B ---------- */
+const B={
+name:'Flugblatt & Holzschnitt',
+pitch:'Die Stadt erzählt dich: Steckbriefe, Zeitungsspalten und Holzschnitte auf vergilbtem Papier, schwarze Tinte und ein einziges Rot. Hell, laut und sofort wiedererkennbar.',
+facts:[['Schrift','UnifrakturMaguntia und IM Fell English'],['Leben','Rot gedruckter Balken mit Kreuzschraffur für Rüstung'],['Stärke','Eigener Charakter, hebt sich von jedem Hades-Klon ab'],['Risiko','Helles Papier über dunklen Räumen kann im Kampf ablenken']],
+sw:['#ebdfc4','#1a1511','#b4231b','#d9c8a2','#7a6a50'],
+hud:()=>`<div class="bg kampf"></div>
+<div class="ab paper torn" style="left:26px;top:20px;width:400px;padding:16px 22px 18px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="frak" style="font-size:32px">Elias Dorn</span><span style="font-size:24px">74 <span style="opacity:.6">/ 100</span></span></div>
+<div class="arbar"></div><div class="hpbar"><i></i></div>
+<div style="display:flex;gap:20px;margin-top:8px;font-size:20px" class="fsc"><span>Dash <b style="font-size:24px">● ○</b></span><span>Silberkeile <b style="font-size:24px">▲▲<span style="opacity:.3">▲</span></b></span></div></div>
+<div class="ab paper" style="right:26px;top:20px;width:430px;padding:10px 18px;transform:rotate(1.2deg)">
+<div class="frak" style="font-size:26px;text-align:center;border-bottom:3px double var(--ink);line-height:1.1">Falkenbrücker Nachtblatt</div>
+<div style="display:flex;justify-content:space-between;font-size:19px;margin-top:4px" class="fsc"><span>Krämergasse · III</span><span>2 Uhr 14</span><span>112 Gulden</span></div></div>
+<div class="ab paper torn" style="left:26px;bottom:22px;width:330px;padding:12px 20px">
+<div class="fsc" style="font-size:19px;display:flex;justify-content:space-between"><span>Anrufung</span><span>62 vom Hundert</span></div>
+<div style="height:14px;border:2px solid var(--ink);margin-top:4px;position:relative"><i style="position:absolute;inset:0 38% 0 0" class="hatch"></i></div></div>
+<div class="ab" style="right:26px;bottom:22px;display:flex;gap:8px">${['Perchta','Brigid','Morrígan','Wodan'].map((g,i)=>`<div class="paper" style="width:58px;height:58px;display:grid;place-items:center;font-size:30px;transform:rotate(${[-4,3,-2,5][i]}deg);border:2px solid var(--ink)">${G[g].i}</div>`).join('')}</div>`,
+boon:()=>`<div class="bg kampf dim" style="--veil:#000c"></div>
+<div class="ab" style="left:0;right:0;top:22px;text-align:center;color:#ebdfc4"><div class="frak" style="font-size:50px;text-shadow:0 3px 0 #000">Perun hat dich gesehen</div><div style="font:italic 22px 'IM Fell English';opacity:.85">Wähle einen Anschlag. Die anderen verbrennen.</div></div>
+${OFFER.map((o,i)=>`<div class="ab paper bill" style="left:${82+i*384}px;top:${150+(i==1?-8:0)}px;transform:rotate(${[-2.5,0,2][i]}deg)${i==1?' scale(1.04)':''};${i==1?'outline:4px solid #b4231b;outline-offset:6px':''}">
+<div class="fsc" style="font-size:18px;letter-spacing:.2em">Gesucht wird</div>
+<div class="cut" style="color:${o.r=='Duo'?'#3a6a30':'#1a1511'}">${G[o.g].i}</div>
+<h3>${o.t}</h3><div class="god">${o.slot} · ${o.g}${o.g2?' & '+o.g2:''}</div><p>${o.d}</p><span class="stamp">${o.r}</span></div>`).join('')}
+<div class="ab fsc" style="left:0;right:0;bottom:22px;text-align:center;font-size:22px;color:#ebdfc4">[E] Anschlag nehmen &nbsp;·&nbsp; [R] Neu drucken (1) &nbsp;·&nbsp; [Esc] Später</div>`,
+inv:()=>`<div class="bg kampf dim" style="--veil:#000b"></div>
+<div class="ab paper" style="left:70px;top:60px;width:1140px;padding:20px 34px 28px">
+<div style="display:flex;justify-content:space-between;align-items:end;border-bottom:4px double var(--ink);padding-bottom:4px" class="fsc"><span style="font-size:18px">Ausgabe der 7. Nacht</span><span class="frak" style="font-size:52px;line-height:1">Der Jäger im Bilde</span><span style="font-size:18px">Preis: ein Atemzug</span></div>
+<div style="display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px;margin-top:14px">
+<div style="border-right:1px solid var(--ink);padding-right:22px"><img src="elias.png" alt="" style="width:200px;display:block;margin:auto;filter:grayscale(1) contrast(1.6) sepia(.4)"><div style="text-align:center;font:italic 18px 'IM Fell English'">Elias Dorn, Jägersäbel</div><hr class="rule">
+${[['Leben','74 / 100'],['Rüstung','20'],['Schaden','+15 %'],['Gulden','112'],['Erinnerungen','+34']].map(r=>`<div class="lead" style="font-size:20px;padding:2px 0">${r[0]}<b>${r[1]}</b></div>`).join('')}</div>
+<div><div class="col" style="font-size:19px;line-height:1.25">${BUILD.map(b=>`<div style="break-inside:avoid;margin-bottom:14px;${b.t?'':'opacity:.5'}"><div class="fsc" style="font-size:16px;letter-spacing:.14em;color:var(--red)">${b.s}</div><div style="font:30px/1.05 'UnifrakturMaguntia'">${b.t||'Leere Spalte'}</div><div style="font-style:italic">${b.g?'durch '+b.g+'. ':''}${b.d}</div></div>`).join('')}</div>
+<hr class="rule"><div class="fsc" style="font-size:20px;letter-spacing:.14em;margin-bottom:6px">Fundsachen</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${RELICS.map(r=>`<div style="display:flex;gap:12px;align-items:center"><span class="cut" style="width:64px;height:64px;font-size:34px;margin:0">${r.i}</span><div><b style="font-size:21px">${r.t}</b><div style="font-style:italic;font-size:18px">${r.d}</div></div></div>`).join('')}</div></div></div></div>`,
+hub:()=>`<div class="bg hof dim" style="--veil:#000a"></div>
+<div class="ab paper" style="left:210px;top:60px;width:860px;padding:26px 48px 30px;background-image:repeating-linear-gradient(transparent 0 37px,#7a6a5044 37px 38px),radial-gradient(ellipse at 30% 20%,#f4ead3,transparent 60%);">
+<div class="frak" style="font-size:48px;text-align:center;line-height:1">Kontobuch der Erinnerung</div>
+<div style="text-align:center;font:italic 20px 'IM Fell English';margin-bottom:10px">geführt im stillen Glockenturm</div><hr class="rule">
+${TAL.map((t,i)=>`<div class="lead" style="${i==2?'color:var(--red)':''}"><span>${i==2?'☛ ':''}${t.t} <span style="font-size:17px;font-style:italic;opacity:.75">— ${t.d}</span></span><b>${lv(t.l,t.m,'■','□')} &nbsp; ${t.c}</b></div>`).join('')}
+<hr class="rule"><div style="display:flex;justify-content:space-between;font-size:22px"><span>Guthaben: <b>142 Erinnerungen</b></span><span class="stamp" style="font-size:20px">Gebucht</span></div></div>`,
+set:()=>`<div class="bg hof dim" style="--veil:#000b"></div>
+<div class="ab paper" style="left:250px;top:30px;width:780px;height:660px;padding:24px 44px">
+<div class="frak" style="font-size:44px;text-align:center;line-height:1">Fragebogen</div><div style="text-align:center;font:italic 19px 'IM Fell English'">Bitte deutlich ankreuzen.</div><hr class="rule">
+<div class="fsc" style="font-size:20px;color:var(--red);letter-spacing:.14em">I. Bild</div>
+${SET.gfx.map(([n,v])=>`<div class="lead" style="font-size:21px">${n}<b>${typeof v=='boolean'?`<span class="box">${v?'✗':''}</span>${v?'ja':'nein'}`:`${'▮'.repeat(v/10)}<span style="opacity:.25">${'▮'.repeat(10-v/10)}</span> ${v}`}</b></div>`).join('')}
+<div class="fsc" style="font-size:20px;color:var(--red);letter-spacing:.14em;margin-top:8px">II. Ton</div>
+${SET.aud.map(([n,v])=>`<div class="lead" style="font-size:21px">${n}<b>${'▮'.repeat(v/10)}<span style="opacity:.25">${'▮'.repeat(10-v/10)}</span> ${v}</b></div>`).join('')}
+<div class="fsc" style="font-size:20px;color:var(--red);letter-spacing:.14em;margin-top:8px">III. Hände</div>
+<div style="font-size:19px;display:flex;flex-wrap:wrap;gap:4px 22px">${SET.key.map(([n,k])=>`<span>${n} <b style="border:2px solid var(--ink);padding:0 6px">${k}</b></span>`).join('')}</div></div>`,
+main:()=>`<div class="bg hof dim" style="--veil:#000c"></div>
+<div class="ab paper torn" style="left:330px;top:24px;width:620px;height:672px;padding:30px 50px;text-align:center;transform:rotate(-1deg)">
+<div class="fsc" style="font-size:20px;letter-spacing:.3em">Bekanntmachung</div><hr class="rule">
+<div style="font:italic 24px 'IM Fell English'">Die Stadt Falkenbrück warnt vor</div>
+<div class="frak" style="font-size:84px;line-height:.95;margin:6px 0">Der dreizehnten Stunde</div>
+<div style="font:italic 20px 'IM Fell English';margin-bottom:12px">Wer nachts die Glocke hört, bleibe im Haus.</div><hr class="rule">
+<div class="menu" style="margin-top:10px">${MENU.map((m,i)=>`<a class="${i==0?'on':''}" style="font-size:${i==0?40:32}px">${m}</a>`).join('')}</div>
+<span class="stamp" style="position:absolute;right:40px;bottom:36px;font-size:26px;transform:rotate(-12deg)">Nacht VII</span></div>`
+};
+
+/* ---------- C ---------- */
+const C={
+name:'Bleiglas',
+pitch:'Der Dom als Interface: Leben und Rüstung sind Glasscheiben in Bleiruten, Segen leuchten als Spitzbogenfenster in den Farben ihrer Götter. Kräftig, farbig, gut lesbar im Kampf.',
+facts:[['Schrift','Cinzel und Alegreya'],['Leben','Rubinscheiben, je Scheibe 10 LP, darüber Saphir für Rüstung'],['Stärke','Götterfarben werden zur Sprache der ganzen UI'],['Risiko','Viel Farbe, Rest der UI muss ruhig bleiben']],
+sw:['#0a090c','#c0152f','#1d4fb0','#e6a419','#178a57','#6b2fa0'],
+hud:()=>`<div class="bg kampf"></div>
+<div class="ab rose" style="left:26px;top:22px;width:120px;height:120px;box-shadow:0 0 0 6px #0a090c,0 0 30px #c0152f66"><img src="elias_kopf.png" alt="" style="position:absolute;inset:14px;width:92px;border-radius:50%;z-index:2;background:#0a090c"></div>
+<div class="ab" style="left:160px;top:30px;width:420px">
+<div class="cin" style="font-size:20px;font-weight:700;text-shadow:0 2px 0 #000;display:flex;justify-content:space-between"><span>Elias Dorn</span><span>74 / 100</span></div>
+<div class="seg ar" style="width:58%;margin-top:4px">${'<i></i>'.repeat(2)}</div>
+<div class="seg" style="margin-top:3px">${lv(7,10,'<i></i>','<i class="off"></i>')}</div>
+<div style="display:flex;gap:14px;margin-top:10px;align-items:center"><span class="lan"></span><span class="lan off"></span><span style="width:16px"></span><span class="gem"></span><span class="gem"></span><span class="gem off"></span></div></div>
+<div class="ab glass" style="right:26px;top:22px;padding:8px 18px;background:linear-gradient(135deg,#1d4fb0,#0b2560);text-align:right"><div class="cin" style="font-size:22px;font-weight:700">Krämergasse</div><div style="font-size:18px">III / XIII · 02:14 · <b style="color:#ffd77a">112 Gold</b></div></div>
+<div class="ab" style="left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:10px">${['Perchta','Brigid','Morrígan','Wodan'].map(g=>`<div class="glass arch" style="width:56px;height:76px;background:linear-gradient(160deg,#fff4,${G[g].c} 40%,#000a);display:grid;place-items:end center;padding-bottom:8px;font-size:28px">${G[g].i}</div>`).join('')}</div>
+<div class="ab" style="left:26px;bottom:24px;width:260px"><div class="cin" style="font-size:16px;font-weight:700;text-shadow:0 2px 0 #000">Anrufung · 62 %</div><div class="slide" style="margin-top:4px">${lv(6,10,'<i></i>','<i class="off" style="background:#2a2418"></i>')}</div></div>`,
+boon:()=>`<div class="bg kampf dim" style="--veil:#05040ae0"></div>
+<div class="ab cin" style="left:0;right:0;top:22px;text-align:center;font:900 44px 'Cinzel';color:#ffd77a;text-shadow:0 0 30px #e6a41988">Das Fenster des Perun</div>
+${OFFER.map((o,i)=>{const c=G[o.g].c,c2=o.g2?G[o.g2].c:'#1d4fb0';return `<div class="ab glass arch win ${i==1?'sel':''}" style="left:${120+i*360}px;top:${100+(i==1?-8:0)}px;--g1:${c};--g2:${o.r=='Duo'?c2:'#c0152f'};--g3:#1d4fb0"><div class="pane"></div><div class="ico">${G[o.g].i}</div><div class="txt"><small>${o.g2?o.g+' + '+o.g2:o.slot} · ${o.r}</small><h3>${o.t}</h3><p>${o.d}</p></div></div>`}).join('')}
+<div class="ab" style="left:0;right:0;bottom:24px;text-align:center;font-size:20px"><span class="kbd">E</span> Wählen &nbsp;&nbsp; <span class="kbd">R</span> Neu würfeln (1) &nbsp;&nbsp; <span class="kbd">Esc</span> Später</div>`,
+inv:()=>`<div class="bg kampf dim" style="--veil:#05040ae8"></div>
+<div class="ab rose" style="left:60px;top:90px;width:340px;height:340px;box-shadow:0 0 0 8px #0a090c,0 0 60px #c0152f55"></div>
+<img class="ab" src="elias.png" alt="" style="left:140px;top:110px;width:180px;z-index:2;filter:drop-shadow(0 0 10px #000)">
+<div class="ab" style="left:60px;top:460px;width:340px">${[['Leben','74 / 100'],['Rüstung','20'],['Schaden','+15 %'],['Gold','112']].map(r=>`<div class="row" style="font-size:20px;padding:6px 12px"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+<div class="ab cin" style="left:440px;top:30px;font:900 36px 'Cinzel';color:#ffd77a">Segen und Relikte</div>
+<div class="ab" style="left:440px;top:90px;right:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">${BUILD.map(b=>`<div class="glass arch" style="height:250px;background:${b.g?`linear-gradient(170deg,#fff3,${G[b.g].c} 35%,#0a090c)`:'#1a1820'};padding:62px 12px 12px;text-align:center;${b.t?'':'opacity:.6'}"><div style="font-size:36px">${b.g?G[b.g].i:'+'}</div><div style="background:#f3ead6;color:#1a1414;border:3px solid #0a090c;padding:8px;margin-top:10px"><div class="cin" style="font-size:13px;font-weight:700;letter-spacing:.1em">${b.s}</div><div class="cin" style="font-size:19px;font-weight:700;line-height:1.1">${b.t||'Frei'}</div><div style="font-size:16px;line-height:1.15">${b.d}</div></div></div>`).join('')}</div>
+<div class="ab" style="left:440px;top:630px;right:40px;display:flex;gap:14px">${RELICS.map(r=>`<div class="row" style="flex:1;font-size:18px;padding:6px 12px;gap:10px;justify-content:flex-start"><span style="font-size:24px;color:#6b2fa0">${r.i}</span><b>${r.t}</b><span style="opacity:.75">${r.d}</span></div>`).join('')}</div>`,
+hub:()=>`<div class="bg hof dim" style="--veil:#05040ad8"></div>
+<div class="ab rose" style="left:80px;top:110px;width:500px;height:500px;box-shadow:0 0 0 10px #0a090c,0 0 80px #e6a41955"></div>
+${TAL.map((t,i)=>{const a=i/TAL.length*2*Math.PI-Math.PI/2;return `<div class="ab" style="left:${330+Math.cos(a)*210-34}px;top:${360+Math.sin(a)*210-34}px;width:68px;height:68px;border-radius:50%;border:5px solid #0a090c;background:${t.l?'radial-gradient(circle at 35% 35%,#fff6c8,#e6a419 55%,#8a5a08)':'#2a2630'};z-index:2;display:grid;place-items:center;font:900 22px 'Cinzel';color:#1a1414;${i==2?'box-shadow:0 0 0 3px #fff,0 0 30px #ffd77a':''}">${t.l}/${t.m}</div>`}).join('')}
+<div class="ab" style="left:270px;top:300px;width:120px;height:120px;border-radius:50%;background:#0a090c;z-index:2;display:grid;place-items:center;text-align:center;font:900 30px/1 'Cinzel';color:#ffd77a">142<br><span style="font:12px 'Cinzel'">Erinnerung</span></div>
+<div class="ab" style="left:640px;top:110px;width:580px"><div class="cin" style="font:900 40px 'Cinzel';color:#ffd77a;line-height:1">Die Rosette</div><div style="font-size:20px;font-style:italic;margin:6px 0 18px;opacity:.85">Jede Scheibe ist eine Erinnerung, die bleibt.</div>
+<div class="glass" style="background:#f3ead6;color:#1a1414;padding:20px 24px"><div class="cin" style="font-size:14px;font-weight:700;letter-spacing:.1em;color:#6b2fa0">Ausgewählt · Stufe 2 von 3</div><div class="cin" style="font:900 32px 'Cinzel'">${TAL[2].t}</div><div style="font-size:21px;margin:6px 0 12px">${TAL[2].d}. Nächste Stufe: +20 %.</div><div style="display:flex;justify-content:space-between;align-items:center"><span class="kbd" style="background:#c0152f">E · Einsetzen</span><b style="font-size:24px">${TAL[2].c} Erinnerungen</b></div></div>
+${TAL.slice(0,4).filter((_,i)=>i!=2).map(t=>`<div class="row" style="background:#1a1426;color:#efe4cc;margin-top:8px;font-size:19px"><span class="cin">${t.t}</span><span>${t.c}</span></div>`).join('')}</div>`,
+set:()=>`<div class="bg hof dim" style="--veil:#05040ae0"></div>
+<div class="ab cin" style="left:0;right:0;top:26px;text-align:center;font:900 40px 'Cinzel';color:#ffd77a">Einstellungen</div>
+${['Grafik','Audio','Steuerung'].map((n,i)=>`<div class="ab glass arch" style="left:${80+i*380}px;top:100px;width:340px;height:580px;background:linear-gradient(170deg,${['#1d4fb0','#178a57','#6b2fa0'][i]},#0a090c 70%);padding:96px 18px 18px">
+<div class="cin" style="text-align:center;font:900 26px 'Cinzel';margin-bottom:14px">${n}</div>
+${i==0?SET.gfx.map(([k,v])=>`<div class="row" style="font-size:19px"><span>${k}</span>${typeof v=='boolean'?`<b style="color:${v?'#178a57':'#c0152f'}">${v?'An':'Aus'}</b>`:`<span class="slide">${lv(v/10,10,'<i style="width:6px;height:14px"></i>','<i class="off" style="width:6px;height:14px"></i>')}</span>`}</div>`).join(''):i==1?SET.aud.map(([k,v])=>`<div class="row" style="font-size:19px;flex-wrap:wrap"><span>${k}</span><b>${v}</b><span class="slide" style="width:100%;margin-top:4px">${lv(v/10,10,'<i style="flex:1"></i>','<i class="off" style="flex:1"></i>')}</span></div>`).join(''):SET.key.map(([k,v])=>`<div class="row" style="font-size:18px;padding:6px 12px"><span>${k}</span><span class="kbd" style="font-size:15px;padding:2px 8px">${v}</span></div>`).join('')}</div>`).join('')}`,
+main:()=>`<div class="bg hof dim" style="--veil:#05040ab0"></div>
+<div class="ab rose" style="left:740px;top:80px;width:560px;height:560px;box-shadow:0 0 0 12px #0a090c,0 0 120px #c0152f66;opacity:.95"></div>
+<div class="ab" style="left:80px;top:80px;width:600px">
+<div class="cin" style="font:900 74px/0.95 'Cinzel';color:#f6eee0;text-shadow:0 4px 0 #000,0 0 40px #c0152f88">Die<br>dreizehnte<br>Stunde</div>
+<div style="font:italic 22px 'Alegreya';margin:14px 0 26px;opacity:.85">Falkenbrück, in der Nacht, die nicht enden will</div>
+<div class="menu" style="width:420px">${MENU.map((m,i)=>`<a class="${i==0?'on':''}">${m}</a>`).join('')}</div></div>`
+};
+
+/* ---------- D ---------- */
+const D={
+name:'Geisterlicht',
+pitch:'Fast unsichtbar: dünne Linien, Sternkarten und kaltes Geisterlicht, das nur aufleuchtet, wenn es zählt. Lässt den gemalten Räumen den meisten Platz und wirkt modern-unheimlich.',
+facts:[['Schrift','Josefin Sans und Spectral kursiv'],['Leben','Haarlinie mit Leuchtspitze, Rüstung als zweite Linie'],['Stärke','Kaum Bildfläche verdeckt, ideal für 0,65-Projektion'],['Risiko','Weniger Prunk, braucht guten Glow im Godot-Shader']],
+sw:['#06090f','#8ff0df','#d7dde2','#ff5f6b','#3fb8a6'],
+hud:()=>`<div class="bg kampf"></div><div class="ab" style="inset:0;background:radial-gradient(ellipse at center,transparent 55%,#06090fcc)"></div>
+<div class="ab" style="left:40px;bottom:40px;width:380px">
+<div style="display:flex;align-items:baseline;gap:14px"><span class="sp glow" style="font-size:44px;color:#fff;line-height:1">74</span><span style="font-size:18px;opacity:.6">/ 100</span><span class="cap" style="margin-left:auto;color:#b8c4cf">Rüstung 20</span></div>
+<div class="line" style="margin-top:10px;width:72%;background:#ffffff14"><i style="width:100%;background:#d7dde2;box-shadow:0 0 8px #fff"></i></div>
+<div class="line" style="margin-top:8px"><i style="width:74%"></i></div>
+<div style="display:flex;gap:26px;margin-top:16px;align-items:center"><span style="display:flex;gap:8px;align-items:center"><span class="dot on"></span><span class="dot"></span><span class="cap" style="margin-left:6px">Dash</span></span><span style="display:flex;gap:8px;align-items:center"><span class="dot on" style="border-radius:2px;transform:rotate(45deg)"></span><span class="dot on" style="border-radius:2px;transform:rotate(45deg)"></span><span class="dot" style="border-radius:2px;transform:rotate(45deg)"></span><span class="cap" style="margin-left:6px">Silber</span></span></div></div>
+<div class="ab" style="right:40px;top:34px;text-align:right"><div class="sp" style="font-size:30px;color:#fff">Krämergasse</div><div class="cap" style="margin-top:4px">III — XIII &nbsp;·&nbsp; 02:14 &nbsp;·&nbsp; 112 Gold</div></div>
+<svg class="ab" style="right:40px;bottom:36px" width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="none" stroke="#ffffff22" stroke-width="2"/><circle cx="37" cy="37" r="32" fill="none" stroke="#8ff0df" stroke-width="3" stroke-dasharray="125 201" transform="rotate(-90 37 37)" style="filter:drop-shadow(0 0 4px #8ff0df)"/><text x="37" y="43" text-anchor="middle" fill="#fff" font-family="Josefin Sans" font-size="17">62</text></svg>
+<div class="ab cap" style="right:130px;bottom:62px">Anrufung</div>
+<div class="ab" style="left:40px;top:36px;display:flex;gap:14px">${['Perchta','Brigid','Morrígan','Wodan'].map(g=>`<span class="ring" style="width:40px;height:40px;display:grid;place-items:center;color:${G[g].c};font-size:20px;border-color:${G[g].c}88">${G[g].i}</span>`).join('')}</div>`,
+boon:()=>`<div class="bg kampf dim" style="--veil:#06090fe8"></div>
+<svg class="ab" style="inset:0" width="1280" height="720"><g stroke="#8ff0df44" stroke-width="1" fill="none"><path d="M245 260 L640 220 L1035 260"/><circle cx="640" cy="220" r="250" stroke-dasharray="2 8"/></g>${Array.from({length:60},(_,i)=>`<circle cx="${(i*197)%1280}" cy="${(i*113)%720}" r="${i%5?1:1.6}" fill="#fff" opacity="${.2+(i%4)/8}"/>`).join('')}</svg>
+<div class="ab cap" style="left:0;right:0;top:40px;text-align:center;font-size:16px">Ein Gott wendet sich dir zu</div>
+<div class="ab sp glow" style="left:0;right:0;top:66px;text-align:center;font-size:46px;color:#fff">Perun</div>
+${OFFER.map((o,i)=>`<div class="node ${i==1?'sel':''}" style="left:${95+i*395}px;top:${i==1?150:190}px;--c:${G[o.g2||o.g].c}"><div class="orb">${o.g2?`<span style="color:${G[o.g].c}">${G[o.g].i}</span>${G[o.g2].i}`:G[o.g].i}</div><div class="cap" style="color:var(--c)">${o.g2?o.g+' + '+o.g2:o.slot} · ${o.r}</div><h3>${o.t}</h3><p>${o.d}</p></div>`).join('')}
+<div class="ab" style="left:0;right:0;bottom:30px;text-align:center;font-size:17px;letter-spacing:.1em"><span class="k">E</span> wählen &nbsp;&nbsp;&nbsp; <span class="k">R</span> neu würfeln · 1 &nbsp;&nbsp;&nbsp; <span class="k">Esc</span> später</div>`,
+inv:()=>`<div class="bg kampf dim" style="--veil:#06090fee"></div>
+<svg class="ab" style="left:60px;top:60px" width="600" height="600" viewBox="0 0 600 600"><g fill="none" stroke="#8ff0df33"><circle cx="300" cy="300" r="250"/><circle cx="300" cy="300" r="170" stroke-dasharray="3 7"/></g>${BUILD.map((b,i)=>{const a=i/6*2*Math.PI-Math.PI/2;return `<line x1="300" y1="300" x2="${300+Math.cos(a)*250}" y2="${300+Math.sin(a)*250}" stroke="#8ff0df22"/>`}).join('')}</svg>
+<img class="ab" src="elias.png" alt="" style="left:285px;top:250px;width:150px;filter:grayscale(.6) brightness(1.1) drop-shadow(0 0 16px #8ff0df66)">
+${BUILD.map((b,i)=>{const a=i/6*2*Math.PI-Math.PI/2,x=360+Math.cos(a)*250,y=360+Math.sin(a)*250;const c=b.g?G[b.g].c:'#ffffff55';return `<div class="ab ring" style="left:${x-34}px;top:${y-34}px;width:68px;height:68px;display:grid;place-items:center;font-size:30px;color:${c};border-color:${c};background:#06090f;box-shadow:0 0 20px -4px ${c}">${b.g?G[b.g].i:'·'}</div>`}).join('')}
+<div class="ab" style="left:720px;top:34px;width:500px"><div class="cap">Segen</div>
+${BUILD.map(b=>`<div class="row" style="font-size:17px;padding:5px 0;${b.t?'':'opacity:.4'}"><span><span class="sp" style="font-size:24px;color:#fff">${b.t||'leer'}</span><br><span style="opacity:.7">${b.d}</span></span><span class="cap" style="font-size:13px;color:${b.g?G[b.g].c:'#888'}">${b.s}</span></div>`).join('')}
+<div class="cap" style="margin-top:14px">Relikte</div>${RELICS.map(r=>`<div class="row" style="font-size:17px;padding:5px 0"><span class="sp" style="font-size:21px;color:#fff">${r.t}</span><span style="opacity:.7">${r.d}</span></div>`).join('')}
+<div class="cap" style="margin-top:16px;color:#d7dde2;letter-spacing:.14em">74/100 LP · 20 Rüstung · +15 % Schaden · 112 Gold</div></div>`,
+hub:()=>{const P=[[640,600],[470,480],[810,480],[380,330],[640,330],[900,330],[640,170]];const E=[[0,1],[0,2],[1,3],[1,4],[2,4],[2,5],[4,6]];return `<div class="bg hof dim" style="--veil:#06090fe0"></div>
+<svg class="ab" style="inset:0" width="1280" height="720">${E.map(([a,b])=>`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${TAL[b].l?'#8ff0df':'#ffffff30'}" stroke-width="${TAL[b].l?1.5:1}" ${TAL[b].l?'':'stroke-dasharray="4 6"'}/>`).join('')}</svg>
+${TAL.map((t,i)=>`<div class="ab" style="left:${P[i][0]-90}px;top:${P[i][1]-26}px;width:180px;text-align:center"><div class="dot ${t.l?'on':''}" style="width:${i==2?26:18}px;height:${i==2?26:18}px;margin:0 auto 8px;${i==2?'box-shadow:0 0 0 8px #8ff0df22,0 0 24px #8ff0df':''}"></div><div class="sp" style="font-size:21px;color:#fff;line-height:1.05">${t.t}</div><div class="cap" style="font-size:12px;margin-top:3px">${lv(t.l,t.m,'●','○')} · ${t.c}</div></div>`).join('')}
+<div class="ab" style="left:40px;top:40px"><div class="cap">Glockenturm</div><div class="sp glow" style="font-size:40px;color:#fff">Sternbild der Erinnerung</div></div>
+<div class="ab" style="right:40px;top:40px;text-align:right"><div class="sp glow" style="font-size:40px;color:var(--gh)">142</div><div class="cap">Erinnerungen</div></div>
+<div class="ab" style="left:40px;bottom:40px;width:330px;border-left:1px solid var(--gh);padding-left:16px"><div class="sp" style="font-size:26px;color:#fff">${TAL[2].t}</div><div style="font-size:18px;margin:4px 0 8px">${TAL[2].d}. Stufe 2 von 3.</div><span class="k">E</span> &nbsp;aufleuchten lassen · ${TAL[2].c}</div>`},
+set:()=>`<div class="bg hof dim" style="--veil:#06090ff0"></div>
+<div class="ab" style="left:120px;top:60px;width:260px"><div class="cap">Optionen</div><div class="sp glow" style="font-size:44px;color:#fff;margin-bottom:30px">Einstellungen</div>
+<div class="menu">${['Grafik','Audio','Steuerung','Barrierefreiheit'].map((m,i)=>`<a class="${i==0?'on':''}" style="font-size:22px;padding:8px 0">${m}</a>`).join('')}</div></div>
+<div class="ab" style="left:480px;top:96px;width:680px">${SET.gfx.map(([n,v])=>`<div class="row"><span>${n}</span>${typeof v=='boolean'?`<span class="tg ${v?'on':''}"></span>`:`<span style="display:flex;gap:16px;align-items:center"><span class="line" style="width:260px"><i style="width:${v}%"></i></span><span style="width:40px;text-align:right">${v}</span></span>`}</div>`).join('')}
+<div class="cap" style="margin:34px 0 6px">Audio</div>${SET.aud.map(([n,v])=>`<div class="row"><span>${n}</span><span style="display:flex;gap:16px;align-items:center"><span class="line" style="width:260px"><i style="width:${v}%"></i></span><span style="width:40px;text-align:right">${v}</span></span></div>`).join('')}</div>
+<div class="ab" style="left:120px;bottom:50px;font-size:17px;letter-spacing:.1em"><span class="k">Q</span> <span class="k">E</span> &nbsp;Bereich &nbsp;&nbsp; <span class="k">Esc</span> &nbsp;zurück</div>`,
+main:()=>`<div class="bg hof dim" style="--veil:radial-gradient(ellipse at 70% 50%,#06090f66,#06090ff5 70%)"></div>
+<svg class="ab" style="left:740px;top:120px" width="480" height="480" viewBox="0 0 480 480"><g fill="none" stroke="#8ff0df" style="filter:drop-shadow(0 0 6px #8ff0df)"><circle cx="240" cy="240" r="220" stroke-opacity=".5"/><circle cx="240" cy="240" r="190" stroke-opacity=".25" stroke-dasharray="2 10"/>${Array.from({length:13},(_,i)=>{const a=i/13*2*Math.PI-Math.PI/2;return `<line x1="${240+Math.cos(a)*200}" y1="${240+Math.sin(a)*200}" x2="${240+Math.cos(a)*220}" y2="${240+Math.sin(a)*220}" stroke-width="${i==0?3:1.5}"/>`}).join('')}<line x1="240" y1="240" x2="240" y2="60" stroke-width="2"/><line x1="240" y1="240" x2="${240+Math.cos(-Math.PI/2-0.25)*130}" y2="${240+Math.sin(-Math.PI/2-0.25)*130}" stroke-width="3"/></g><circle cx="240" cy="240" r="5" fill="#8ff0df"/></svg>
+<div class="ab" style="left:110px;top:150px;width:600px">
+<div class="cap">Falkenbrück · Februar</div>
+<div class="sp glow" style="font-size:76px;line-height:1;color:#fff;margin:10px 0 50px">Die dreizehnte<br>Stunde</div>
+<div class="menu">${MENU.map((m,i)=>`<a class="${i==0?'on':''}">${m}</a>`).join('')}</div></div>
+<div class="ab cap" style="left:110px;bottom:40px;color:#d7dde288">Nacht 7 · 142 Erinnerungen</div>`
+};
+
+
+/* ---------- E ---------- */
+const RC={'Gewöhnlich':'#f2ede4','Selten':'#5fb0ff','Episch':'#c58bff','Duo':'#d4f27a'};
+const ico=(g,d,rc)=>`<div class="ico" style="--d:${d}px;--g:${g?G[g].c:'#3a3236'};${rc?'--rc:'+rc:''}"><span>${g?G[g].i:''}</span></div>`;
+const L={
+ sabre:'<path d="M5 19 19 5M15 5h4v4M7 14l3 3M4 20l2-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+ burst:'<path d="M12 3l2 6 6-2-4 5 4 5-6-2-2 6-2-6-6 2 4-5-4-5 6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ wedge:'<path d="M12 3l5 18H7z M12 9v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ dash:'<path d="M3 9h6M2 13h5M4 17h4M14 5a2 2 0 1 0 0 .1M11 9l4-1 3 3 3 1M13 10l-2 5 3 2v4M11 15l-3 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ bell:'<path d="M12 3v2M7 17V11a5 5 0 0 1 10 0v6l2 2H5zM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+};
+const li=k=>`<svg viewBox="0 0 24 24" width="22" height="22">${L[k]}</svg>`;
+/* gemalte Boon-Icons: Farbfläche, Lichtkante, Symbol */
+const paint=(g)=>`<span class="pt" style="--g:${G[g].c}">${G[g].i}</span>`;
+const slotE=(top,k,b)=>b?`<div class="sl full" style="top:${top}px;--g:${G[b.g].c};--rc:${RC[b.r]}">${paint(b.g)}<i class="rar"></i></div>`:`<div class="sl" style="top:${top}px"><span class="ln">${li(k)}</span></div>`;
+const hpE=(cur,max,arm=20,armMax=40)=>`
+<div class="arb" style="width:${Math.round(204*arm/armMax)}px"><i></i></div>
+<div class="hpb"><svg class="orn" viewBox="0 0 40 30" width="40" height="30"><path d="M8 26c-4-6 0-14 8-12M14 10c2-6 10-6 12-2" fill="none" stroke="#c9a25a" stroke-width="2"/><path d="M2 18c3-5 7-4 8 0-3 3-6 3-8 0zM4 24c3-3 6-2 6 1-2 2-5 2-6-1z" fill="#b3201c" stroke="#000" stroke-width="1"/></svg><i style="width:${cur/max*100}%"></i></div>
+<div class="ab num" style="left:258px;top:666px">${cur}<small>/</small>${max}</div>`;
+const hudBase=(o={})=>`
+${o.hint===false?'':`<div class="ab hint" style="left:78px;top:16px"><span class="dk"></span>Drücke <kbd>Tab</kbd> für Segen-Info</div>`}
+<div class="strip" style="top:180px;height:${(o.slots||[1,2,3,4,5]).length*66+30}px"></div>
+${(o.slots||[['sabre'],['burst'],['wedge'],['dash'],['bell']]).map((s,i)=>slotE(172+i*66,s[0],s[1])).join('')}
+${o.lv?`<div class="lv" style="top:${o.lv}px">Stufe 2</div>`:''}
+${o.extra?`<div class="sl full sm" style="left:62px;top:205px;--g:${G[o.extra].c};--rc:${RC.Episch}">${paint(o.extra)}<i class="rar"></i></div>`:''}
+${o.plus?`<div class="plus" style="top:${o.plusTop||276}px"><b>+${o.plus}</b></div>`:''}
+<div class="keep" style="top:${o.keepTop||496}px">${I.watch}<em>★</em></div>
+${hpE(o.hp||74,o.max||100)}
+<div class="ab gem" style="left:349px;top:666px"></div>
+<div class="ab num" style="left:378px;top:666px">${o.ammo||'2'}<small>/</small>3</div>
+${(o.cur||[['34','bell','#a9e4ff'],['112','coin']]).map((c,i,a)=>`<div class="cur" style="top:${680-(a.length-1-i)*33}px"><span class="num">${c[0]}</span>${c[1]=='coin'?'<i class="coin"></i>':`<i style="color:${c[2]}">${I[c[1]]}</i>`}</div>`).join('')}
+${o.sub?`<div class="sub">${o.sub}</div>`:''}`;
+const leaves=(x,y,rot,flip)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${flip?-1:1} 1)">${`<path d="M14 0C10 60 16 140 8 210" stroke="#3a0a0a" stroke-width="4" fill="none"/>`+Array.from({length:22},(_,i)=>{const y=(i>>1)*19,sd=i%2?1:-1,r=sd*(40+(i%3)*8);return `<g transform="translate(${12+sd*2} ${y}) rotate(${r})"><path d="M0 0c10-13 30-13 38 0-10 13-28 13-38 0z" fill="${i%4==0?'#8f1414':i%3?'#d42a24':'#b81e1e'}" stroke="#140505" stroke-width="2.6"/><path d="M4 0h28" stroke="#5c0a0a" stroke-width="1.6"/><path d="M8 -4c6-4 14-4 20-1" stroke="#ff8a7a" stroke-width="1.4" fill="none" opacity=".6"/></g>`}).join('')}</g>`;
+const frameE=(x,y,w,h)=>`<svg class="ab" style="left:${x-60}px;top:${y-40}px;overflow:visible" width="${w+120}" height="${h+80}" viewBox="0 0 ${w+120} ${h+80}">
+<rect x="64" y="58" width="${w-8}" height="${h-22}" fill="none" stroke="#000" stroke-width="10"/>
+<rect x="64" y="58" width="${w-8}" height="${h-22}" fill="none" stroke="#c9a54a" stroke-width="4"/>
+<rect x="70" y="64" width="${w-20}" height="${h-34}" fill="none" stroke="#6b5520" stroke-width="2"/>
+<path d="M60 ${h+36}l14-10h${w-28}l14 10z" fill="#d6cfbd" stroke="#000" stroke-width="3"/>
+<path d="M48 40c0-14 18-18 24-8 4 6-2 12-8 8M${w+72} 40c0-14-18-18-24-8-4 6 2 12 8 8" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/>
+<path d="M48 40c0-14 18-18 24-8 4 6-2 12-8 8M${w+72} 40c0-14-18-18-24-8-4 6 2 12 8 8" fill="none" stroke="#d8b445" stroke-width="4" stroke-linecap="round"/>
+<path d="M66 32h${w-12}l8 10-8 10H66l-8-10z" fill="#c9a54a" stroke="#000" stroke-width="4"/>
+<path d="M76 38h${w-32}" stroke="#f3dc7a" stroke-width="3"/>
+<rect x="70" y="52" width="${w-20}" height="16" fill="#d9d2bf" stroke="#000" stroke-width="3"/>
+${Array.from({length:Math.floor((w-60)/34)},(_,i)=>`<path d="M${92+i*34} 55v10M${97+i*34} 55v10" stroke="#111" stroke-width="2.4"/>`).join('')}
+${leaves(78,62,8,false)}${leaves(w+42,62,-8,true)}
+<g transform="translate(24 40)"><path d="M28 8c-12 0-18 10-18 22v14l-6 8h48l-6-8V30c0-12-6-22-18-22z" fill="#d9d0b8" stroke="#000" stroke-width="4"/><path d="M18 30c0-8 4-14 10-15" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><circle cx="28" cy="56" r="6" fill="#b8ad92" stroke="#000" stroke-width="3"/><path d="M8 52h40" stroke="#000" stroke-width="4"/></g>
+<g transform="translate(${w+60} 28) rotate(35)"><circle cx="14" cy="14" r="12" fill="none" stroke="#000" stroke-width="9"/><circle cx="14" cy="14" r="12" fill="none" stroke="#d8b445" stroke-width="4"/><path d="M14 26v40m0-8h10m-10-10h8" stroke="#000" stroke-width="9" stroke-linecap="round"/><path d="M14 26v40m0-8h10m-10-10h8" stroke="#d8b445" stroke-width="4" stroke-linecap="round"/></g>
+</svg>`;
+const panelE=(x,y,w,h,inner)=>`<div class="pz" style="left:${x+4}px;top:${y+18}px;width:${w-8}px;height:${h-22}px">${inner}</div>${frameE(x,y,w,h)}`;
+const bossE=`<div class="boss"><div class="bn">Graf Severin von Rabenau</div><div class="bb"><i style="width:34%"></i></div></div>`;
+const HB=[['sabre',{g:'Perchta',r:'Selten'}],['burst',{g:'Brigid',r:'Gewöhnlich'}],['wedge'],['dash'],['bell',{g:'Perun',r:'Episch'}]];
+const E={
+name:'Nach Hades',
+pitch:'Nach deinen Hades-Screenshots: links die Rautenleiste mit Slots für Angriff, Special, Silberkeil, Dash und Anrufung (leer als Strichsymbol, belegt als gemaltes Bild mit Seltenheitskante), unten links der schmale Lebensbalken im Metallrahmen, daneben die Zahlen in fetter Schrift, unten rechts die Währungen, Untertitel mittig. Menüs als anthrazitfarbene Tafel im gemalten Goldrahmen mit Zierwerk. Statt Schädel, Lorbeer und Granatapfel: Glocke, Schlüssel und Ranken.',
+facts:[['Schrift','Alegreya Sans fett für Zahlen und Untertitel, Alegreya SC für Menüs und Titel'],['Leben','Schmaler roter Balken mit hellem Ende, Rüstung als eigene Silberleiste darüber'],['Rahmen','Dicke schwarze Tuschekontur um Gold, wie gemalt'],['Hinweis','Aufbau und Wirkung wie Hades, Motive aus Falkenbrück']],
+sw:['#2b2a2b','#c9a54a','#b52a2a','#d9d2bf','#5fb0ff','#c58bff'],
+hud:()=>`<div class="bg kampf"></div>${hudBase({slots:HB,lv:216,extra:'Morrígan',plus:2,plusTop:274,keepTop:512,sub:'Das sollte eine Weile reichen.'})}
+<div class="ab" style="left:1196px;top:40px;width:46px;height:6px;background:#000;box-shadow:0 0 0 1px #000"><i style="display:block;width:70%;height:100%;background:#c0302c"></i></div>`,
+pause:()=>`<div class="bg kampf"></div>${hudBase({slots:HB,lv:216,extra:'Morrígan',plus:2,plusTop:274,keepTop:512,hint:false})}
+<div class="ab" style="inset:0;background:#120a18b8"></div>${bossE}
+${panelE(458,128,364,440,`<div class="pt1">Pause</div>
+<div class="pm"><a class="on">Fortsetzen</a><a>Einstellungen</a><a>Steuerung</a><a style="margin-top:22px">Aufgeben</a><a class="off">Beenden</a></div>
+<div class="pf">Schließt dieses Menü und kehrt zurück.</div>`)}`,
+banner:()=>`<div class="bg hof"></div>${hudBase({slots:[['sabre',{g:'Perchta',r:'Selten'}],['burst'],['wedge'],['dash']],lv:216,plus:1,plusTop:208,keepTop:446,hint:false,cur:[['51','coin']],hp:85,max:130,ammo:'1',sub:'Die geht nach. Wie alles in dieser Stadt.'})}
+<div class="ban"><div class="bt">Neues Relikt</div><div class="bs">Gesprungene Taschenuhr</div></div>
+<svg class="ab" style="left:20px;top:14px" width="190" height="130" viewBox="0 0 190 130">${leaves(150,6,60,false)}<g transform="translate(40 20)"><path d="M28 8c-12 0-18 10-18 22v14l-6 8h48l-6-8V30c0-12-6-22-18-22z" fill="#e2b93c" stroke="#000" stroke-width="4"/><circle cx="28" cy="56" r="6" fill="#b88a20" stroke="#000" stroke-width="3"/></g><g transform="translate(96 54) scale(.7)"><path d="M28 8c-12 0-18 10-18 22v14l-6 8h48l-6-8V30c0-12-6-22-18-22z" fill="#e2b93c" stroke="#000" stroke-width="5"/></g></svg>
+<svg class="ab" style="right:20px;top:14px;transform:scaleX(-1)" width="190" height="130" viewBox="0 0 190 130">${leaves(150,6,60,false)}<g transform="translate(40 20)"><path d="M28 8c-12 0-18 10-18 22v14l-6 8h48l-6-8V30c0-12-6-22-18-22z" fill="#e2b93c" stroke="#000" stroke-width="4"/><circle cx="28" cy="56" r="6" fill="#b88a20" stroke="#000" stroke-width="3"/></g><g transform="translate(96 54) scale(.7)"><path d="M28 8c-12 0-18 10-18 22v14l-6 8h48l-6-8V30c0-12-6-22-18-22z" fill="#e2b93c" stroke="#000" stroke-width="5"/></g></svg>
+<div class="medal">${I.watch}</div>`,
+boon:()=>`<div class="bg kampf"></div><div class="ab" style="inset:0;background:#0d0710c8"></div>
+<div class="ab" style="left:60px;top:150px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#e8b93a55,transparent 65%)"></div>
+<div class="ab" style="left:110px;top:200px;font-size:200px;color:#ffd769;filter:drop-shadow(0 0 24px #e8b93a) drop-shadow(0 0 0 #000)">${I.bolt}</div>
+${panelE(430,110,800,500,`<div class="pt1" style="margin-top:28px">Perun</div><div class="bq">„Ein Jäger, der im Gewitter steht? Gefällt mir.“</div><div style="padding:0 34px">
+${OFFER.map((o,i)=>`<div class="bo ${i==1?'on':''}" style="--rc:${RC[o.r]}"><div class="sl full" style="position:relative;left:0;top:0;flex:none;margin:0 10px;--g:${G[o.g].c};--rc:${RC[o.r]}">${paint(o.g)}<i class="rar"></i></div><div><div class="bt2">${o.t}<span>${o.r} · ${o.g2?o.g+' + '+o.g2:o.slot}</span></div><div class="bd">${o.d}</div></div></div>`).join('')}
+</div><div class="pf" style="bottom:22px">E wählen · R neu würfeln (1)</div>`)}`,
+inv:()=>`<div class="bg kampf"></div><div class="ab" style="inset:0;background:#0d0710c8"></div>
+${panelE(80,70,1120,590,`<div class="pt1" style="margin-top:24px">Segen</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 40px;padding:10px 70px">${BUILD.map(b=>`<div class="bo" style="--rc:${b.t?RC[b.r]:'#555'};${b.t?'':'opacity:.45'}">${b.t?`<div class="sl full" style="position:relative;left:0;top:0;flex:none;margin:0 10px;--g:${G[b.g].c};--rc:${RC[b.r]}">${paint(b.g)}<i class="rar"></i></div>`:`<div class="sl" style="position:relative;left:0;top:0;flex:none;margin:0 10px"><span class="ln">${li('dash')}</span></div>`}<div><div class="bt2">${b.t||'Frei'}<span>${b.s}${b.g?' · '+b.g:''}</span></div><div class="bd" style="font-size:16px">${b.d}</div></div></div>`).join('')}</div>
+<div style="display:flex;gap:40px;padding:6px 56px">${RELICS.map(r=>`<div style="display:flex;gap:14px;align-items:center"><div class="keep" style="position:relative;left:0;top:0">${r.i}</div><div><div class="bt2" style="font-size:19px">${r.t}</div><div class="bd" style="font-size:15px">${r.d}</div></div></div>`).join('')}</div>
+<div class="pf">74 / 100 Leben · 20 Rüstung · +15 % Schaden</div>`)}`,
+hub:()=>`<div class="bg hof"></div><div class="ab" style="inset:0;background:#0d0710b0"></div>
+${panelE(190,80,900,520,`<div class="pt1" style="margin-top:24px;font-size:26px;letter-spacing:.3em">Uhrwerk der Erinnerung</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 30px;padding:8px 66px">${TAL.map((t,i)=>`<div class="bo ${i==2?'on':''}" style="--rc:#d8b445;padding:6px 10px"><div class="tl ${t.l?'':'off'}">${t.l}</div><div style="flex:1"><div class="bt2" style="font-size:20px">${t.t}</div><div class="bd" style="font-size:15px">${t.d}</div></div><div style="text-align:right"><div style="font-size:11px;color:#d8b445;letter-spacing:3px">${lv(t.l,t.m,'◆','◇')}</div><b class="num" style="font-size:17px;color:#a9e4ff">${t.c}</b></div></div>`).join('')}</div>
+<div class="pf">142 Erinnerungen · E stärken</div>`)}`,
+set:()=>`<div class="bg hof"></div><div class="ab" style="inset:0;background:#0d0710c8"></div>
+${panelE(340,70,600,580,`<div class="pt1" style="margin-top:24px">Einstellungen</div>
+<div style="padding:6px 40px">${SET.gfx.map(([n,v],i)=>`<div class="sr ${i==1?'on':''}"><span>${n}</span>${typeof v=='boolean'?`<b>${v?'An':'Aus'}</b>`:`<span class="sb"><i style="width:${v}%"></i></span>`}</div>`).join('')}${SET.aud.map(([n,v])=>`<div class="sr"><span>${n}</span><span class="sb"><i style="width:${v}%"></i></span></div>`).join('')}</div>
+<div class="pf">Esc zurück · Entf Standard</div>`)}`,
+main:()=>`<div class="bg hof"></div><div class="ab" style="inset:0;background:linear-gradient(90deg,#0b0608f0 25%,#0b060860 60%,transparent)"></div>
+<div class="ab" style="left:110px;top:120px">
+<div class="pt1" style="font-size:54px;letter-spacing:.32em;text-align:left;color:#fff">Die dreizehnte</div>
+<div class="pt1" style="font-size:54px;letter-spacing:.32em;text-align:left;color:#d8b445;margin-top:-6px">Stunde</div>
+<div class="pm" style="text-align:left;margin-top:40px"><a class="on">Nacht fortsetzen</a><a>Neue Nacht</a><a>Chronik</a><a>Einstellungen</a><a class="off">Beenden</a></div></div>
+<div class="ab num" style="right:30px;bottom:24px;font-size:16px;color:#d9d0bf">Nacht 7</div>`
+};
+
+const CAGE=`<svg class="cage" viewBox="0 0 100 145" preserveAspectRatio="none"><g fill="none" stroke-linecap="round"><path d="M50 2v12M38 20c0-8 24-8 24 0" stroke="#000" stroke-width="9"/><path d="M50 2v12M38 20c0-8 24-8 24 0" stroke="#c9a24a" stroke-width="4"/><path d="M30 24h40l-6 8H36z" fill="#2a2018" stroke="#000" stroke-width="3"/><path d="M50 32v8M14 66c0 30 72 30 72 0M18 92c10 26 54 26 64 0" stroke="#000" stroke-width="7" opacity=".6"/><path d="M28 118h44l8 14H20z" fill="#2a2018" stroke="#000" stroke-width="4"/><path d="M30 118h40" stroke="#c9a24a" stroke-width="3"/><path d="M14 132c-8-6-10-16-2-20M86 132c8-6 10-16 2-20" stroke="#000" stroke-width="8"/><path d="M14 132c-8-6-10-16-2-20M86 132c8-6 10-16 2-20" stroke="#8a7a5a" stroke-width="3.5"/></g></svg>`;
+const ORB={
+ segen:(g)=>({c:G[g].c,i:G[g].i,l:g}),
+ gold:{c:'#e8b23a',i:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v10M9 9.5c0-1.5 6-1.5 6 0s-6 2-6 4 6 1.6 6 0" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',l:'Gold'},
+ erin:{c:'#5fc8ff',i:I.bell,l:'Erinnerung'},
+ relikt:{c:'#9b6bd8',i:I.watch,l:'Relikt'},
+ heil:{c:'#e04a5a',i:'<svg class="ic" viewBox="0 0 24 24"><path d="M10 2h4v4l3 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l3-3z"/></svg>',l:'Nachtelixier'},
+ stufe:{c:'#f2ede4',i:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 9h-5v9H9v-9H4z"/></svg>',l:'Segen stärken'},
+ laden:{c:'#d8a24a',i:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 8h16l-2 12H6zM8 8a4 4 0 0 1 8 0" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity=".9"/></svg>',l:'Nachtapotheke'},
+ ruhe:{c:'#ffcf7a',i:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 2c2 3 4 5 4 8a4 4 0 0 1-8 0c0-3 2-5 4-8zM10 15h4v7h-4z"/></svg>',l:'Letzte Kerze'},
+ event:{c:'#7ae0b8',i:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11zM9 20h6" stroke="currentColor" stroke-width="2.2" fill="none"/><circle cx="12" cy="9" r="2"/></svg>',l:'Begegnung'},
+ elite:{c:'#ff5a3a',i:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 18h16l-2-10-4 4-2-7-2 7-4-4z"/></svg>',l:'Elite'},
+ boss:{c:'#c0141c',i:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 2c5 0 8 4 8 8 0 3-2 5-3 6v4H7v-4c-1-1-3-3-3-6 0-4 3-8 8-8zM9 10a2 2 0 1 0 0 .1M15 10a2 2 0 1 0 0 .1"/></svg>',l:'Graf'},
+};
+const orb=(o,x,y,w=86,lbl=true,elite)=>`<div class="orb" style="left:${x}px;top:${y}px;--w:${w}px;--c:${o.c}">${CAGE}<div class="gl">${o.i}</div>${elite?'<div style="position:absolute;right:-6px;top:18%;width:22px;height:22px;transform:rotate(45deg);background:#c0141c;box-shadow:0 0 0 2px #000,0 0 0 3px #d9b55a,0 0 10px #ff3a2a"></div>':''}${lbl?`<div class="lbl">${o.l}</div>`:''}</div>`;
+E.doors=()=>`<div class="bg kampf"></div>${hudBase({slots:HB,lv:216,extra:'Morrígan',plus:2,plusTop:274,keepTop:512})}
+${orb(ORB.segen('Perun'),660,96,78,false)}${orb(ORB.gold,1120,170,78,false,true)}
+<div class="ab" style="left:600px;top:226px;width:200px;text-align:center"><div class="prompt2"><kbd>E</kbd>Tür öffnen</div></div>
+<div class="ab" style="left:1060px;top:300px;width:200px;text-align:center;font:700 15px 'Alegreya Sans SC';color:#ffb39a;text-shadow:0 1px 2px #000">Elite · Gold</div>`;
+E.orbs=()=>{const L2=[ORB.segen('Perun'),ORB.segen('Brigid'),ORB.segen('Morrígan'),ORB.segen('Perchta'),ORB.segen('Veles'),ORB.segen('Wodan'),ORB.gold,ORB.erin,ORB.relikt,ORB.heil,ORB.stufe,ORB.laden,ORB.ruhe,ORB.event,ORB.elite,ORB.boss];
+return `<div class="bg hof"></div><div class="ab" style="inset:0;background:#0b0710e0"></div>
+<div class="ab pt1" style="left:0;right:0;top:-10px;font-size:30px">Türsymbole</div>
+${L2.map((o,i)=>orb(o,70+(i%8)*146,120+Math.floor(i/8)*260,86)).join('')}
+<div class="ab" style="left:0;right:0;bottom:22px;text-align:center;font:500 15px 'Alegreya Sans';color:#bdb4a6">Obere Reihe: Segen je Gott. Dann Gold, Erinnerung, Relikt, Heilung, Segen stärken, Laden, Ruhe, Begegnung, Elite und Graf.</div>`};
+const STYLES={messing:A,flugblatt:B,bleiglas:C,geisterlicht:D,hades:E};
+const KEYS={messing:'A',flugblatt:'B',bleiglas:'C',geisterlicht:'D',hades:'E'};
+const SCREENS=[['hud','HUD im Kampf','Leben, Rüstung, Dash, Silberkeile, Anrufung'],['pause','Pausemenü','mit Bossleiste'],['banner','Banner','neues Relikt'],['doors','Türen','Belohnung des nächsten Raums über der Tür'],['orbs','Türsymbole','alle Belohnungsarten'],['boon','Segenswahl','drei Angebote, mittleres ausgewählt'],['inv','Pause und Inventar','Segen, Relikte, Werte'],['hub','Hub-Menü','Talente im Glockenturm'],['set','Einstellungen','Grafik, Audio, Steuerung'],['main','Hauptmenü','']];
+const tabs=document.getElementById('tabs'),out=document.getElementById('out');
+tabs.innerHTML=Object.entries(STYLES).map(([k,s],i)=>`<button data-k="${k}">${i+1} · ${s.name}</button>`).join('');
+function fit(){for(const f of document.querySelectorAll('.frame'))f.style.setProperty('--s',f.clientWidth/1280)}
+function show(k){
+ if(!STYLES[k])k='hades';const s=STYLES[k],c=KEYS[k];
+ for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.k==k);
+ out.innerHTML=`<section class="intro"><div><h2>${s.name}</h2><p>${s.pitch}</p><div class="sw">${s.sw.map(x=>`<i style="background:${x}"></i>`).join('')}</div></div><ul class="facts">${s.facts.map(f=>`<li><b>${f[0]}:</b> ${f[1]}</li>`).join('')}</ul></section>`+
+ SCREENS.filter(([id])=>s[id]).map(([id,t,d])=>`<figure><figcaption>${t} <span>${d?'· '+d:''}</span></figcaption><div class="frame"><div class="stage ${c}">${s[id]()}</div></div></figure>`).join('');
+ fit();
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.k}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const ro=new ResizeObserver(fit);ro.observe(out);
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
