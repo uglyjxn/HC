@@ -1,0 +1,83 @@
+extends Node
+
+func signature(value: int) -> String:
+	RNG.reset(value)
+	var rows := MapGenerator.generate()
+	assert(rows.size() >= 9 and rows.size() <= 13)
+	var result := ""
+	for row: Array in rows:
+		for node: MapGenerator.Stop in row:
+			assert(node.exits.size() <= 3)
+			assert(node.exits.is_empty() == (node.depth == rows.size()-1))
+			if node.depth > 0:
+				var reachable := false
+				for parent: MapGenerator.Stop in rows[node.depth-1]:
+					if node in parent.exits:
+						reachable = true
+				assert(reachable)
+			result += str(node.layout,node.reward,node.waves)
+			for next: MapGenerator.Stop in node.exits:
+				assert(next.depth == node.depth+1)
+				result += str(next.lane)
+	return result
+
+func frames(n: int) -> void:
+	for i: int in n:
+		await get_tree().physics_frame
+
+func _ready() -> void:
+	for i: int in 100:
+		assert(signature(i) == signature(i))
+	assert(signature(5) != signature(6))
+	RunManager.pending_seed = 18800217
+	var main := preload("res://scenes/main/old_town.tscn").instantiate()
+	add_child(main)
+	var room := main.get_node("Room") as OldTown
+	var hero := room.hero
+	hero.health.invincible = true
+	await frames(3)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_TAB
+	key.pressed = true
+	main._input(key)
+	assert(main.chart.visible and get_tree().paused)
+	await frames(2)
+	main._input(key)
+	assert(not get_tree().paused)
+	var gold := 0
+	var hp := 100
+	var power := 1.0
+	for depth: int in RunManager.rows.size():
+		var node := RunManager.current
+		assert(node.depth == depth and room.hero == hero and hero.ammo == 3)
+		assert(not RunManager.cleared and not room.warnings.is_empty())
+		for index: int in node.waves.size():
+			await frames(76)
+			assert(room.warnings.is_empty())
+			assert(room.wave == index+1 and room.enemies.size() == node.waves[index].size())
+			for door: TownDoor in room.doors:
+				assert(not door.unlocked and not RunManager.advance(door.target))
+			for enemy: Revenant in room.enemies.duplicate():
+				enemy.receive(9999,Vector2.ZERO)
+			await frames(9)
+		assert(RunManager.cleared)
+		RunManager.claim(hero)
+		match node.reward:
+			0: gold += 40
+			1: hp += 15
+			2: power += 0.1
+		assert(RunManager.gold == gold and hero.health.maximum == hp and is_equal_approx(hero.stats.power,power))
+		if room.doors.is_empty():
+			assert(main.get_node("Result").visible)
+			break
+		var choice := room.doors[depth % room.doors.size()]
+		assert(choice.unlocked)
+		var dest := choice.target
+		hero.position = choice.position
+		hero.ammo = 1
+		Input.action_press("interact")
+		await frames(2)
+		Input.action_release("interact")
+		assert(RunManager.current == dest)
+	print("PASS: 100 seeds, map, locked doors, waves, single rewards, transitions, victory, rooms=",RunManager.rows.size())
+	get_tree().quit()

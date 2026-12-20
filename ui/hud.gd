@@ -1,5 +1,9 @@
 extends CanvasLayer
 
+var town: OldTown
+var progress := Label.new()
+var place := Label.new()
+var guide := Label.new()
 var player: Hunter
 var hp := ProgressBar.new()
 var life := Label.new()
@@ -27,11 +31,12 @@ func setup(actor: Hunter) -> void:
 	add_child(hp)
 	label(dash,395,38,"","65e8d1")
 	label(ammo,640,38,"")
-	label(Label.new(),985,38,"FALKENBRÜCK   /   02:00")
-	label(Label.new(),54,654,"LMT   Säbel       RMT   Rundumschlag       Q   Silberkeil       Leertaste   Dash       F5   Neustart")
+	label(place,930,38,"FALKENBRÜCK   /   02:00")
+	label(progress,54,601,"","86eadb")
+	label(guide,54,654,"LMT   Säbel       RMT   Rundumschlag       Q   Silberkeil       Leertaste   Dash       F5   Neustart")
 	if OS.is_debug_build():
 		label(Label.new(),1100,654,"F1   Debug")
-	label(notice,490,93,"","ffac77")
+	label(notice,490,70,"","ffac77")
 	EventBus.impact.connect(show_hit)
 	EventBus.wall_slam.connect(show_slam)
 
@@ -50,3 +55,13 @@ func _process(delta: float) -> void:
 	life.text = "ELIAS DORN     %d / %d" % [player.health.current,player.health.maximum]
 	dash.text = "DASH    " + ("∞" if player.dash.infinite else "%d / 2" % player.dash.charges)
 	ammo.text = "SILBERKEILE    " + ("∞" if player.infinite_cast else "%d / 3" % player.ammo)
+
+	if town:
+		var node := RunManager.current
+		place.text = "ALTSTADT   %02d/%02d   ·   %d Gold" % [node.depth+1, RunManager.rows.size(), RunManager.gold]
+		guide.text = "Tab  Karte      E  Tür      Q  Silberkeil      Leertaste  Dash      LMT / RMT  Säbel      F5  Neue Nacht"
+		if RunManager.cleared:
+			progress.text = "%s     /     %s erhalten     ·     Wähle eine Tür im Norden" % [node.title(), node.prize()]
+		else:
+			progress.text = "%s     /     Welle %d von %d     ·     %d Gegner     /     Lohn  %s" % [node.title(),mini(town.wave + (1 if town.delay > 0 else 0),node.waves.size()),node.waves.size(),town.enemies.size(),node.prize()]
+		progress.text += "     /     Schaden +%d %%" % roundi((player.stats.power-1)*100)

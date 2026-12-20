@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="Die dreizehnte Stunde"
-run/main_scene="res://scenes/main/main.tscn"
+run/main_scene="res://scenes/main/old_town.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
 
 EventBus="*res://autoload/event_bus.gd"
 RNG="*res://autoload/rng.gd"
+RunManager="*res://autoload/run_manager.gd"
 
 [display]
 
