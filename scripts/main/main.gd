@@ -14,6 +14,7 @@ var last_tick := 0
 var shake := 0.0
 var hitstop_enabled := true
 var shake_enabled := true
+var view := WorldView.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -43,11 +44,13 @@ func _ready() -> void:
 		hud.town = $Room
 	EventBus.finished.connect(end_duel)
 	EventBus.impact.connect(impact)
-	project_world(Vector2.ZERO)
+	add_child(view)
+	view.setup($Room.hero, $Room.world_bounds)
 
 func project_world(offset: Vector2) -> void:
 	# Nur die Welt wird projiziert. Menüs bleiben pixelgenau.
-	get_viewport().canvas_transform = Transform2D(Vector2.RIGHT, Vector2(0,0.78), Vector2(0,80) + offset)
+	view.shake = offset
+	view.apply()
 
 func impact(_at: Vector2, _amount: int, heavy: bool, _friendly: bool) -> void:
 	if hitstop_enabled:
@@ -72,7 +75,10 @@ func _process(_delta: float) -> void:
 			Engine.time_scale = 1.0
 	if shake > 0:
 		shake = maxf(0, shake - 45 * real)
-		project_world(Vector2.from_angle(RNG.cosmetic.randf() * TAU) * shake)
+		view.shake = Vector2.from_angle(RNG.cosmetic.randf() * TAU) * shake
+	else:
+		view.shake = Vector2.ZERO
+	view.step(real)
 
 func end_town() -> void:
 	finish_run(true)

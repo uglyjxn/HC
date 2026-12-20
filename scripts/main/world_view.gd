@@ -1,0 +1,81 @@
+class_name WorldView
+extends Node
+
+# Gemeinsame Weltprojektion für Kampfräume und Hub.
+# Die Welt wird in Y auf PROJECTION gestaucht. Das Artwork ist für 0,65 gerendert (asin(0,65) ≈ 40,5°).
+# Menüs und HUD liegen auf CanvasLayern und bleiben davon unberührt.
+const PROJECTION := 0.65
+# Kritisch gedämpfte Annäherung: je größer, desto straffer folgt die Kamera.
+const STIFFNESS := 6.0
+
+var target: Node2D
+var bounds := Rect2(0,0,1280,720)
+# Vorausblick in Weltpixeln entlang der Blickrichtung des Ziels.
+var lookahead := 0.0
+var shake := Vector2.ZERO
+var focus := Vector2.ZERO
+var speed := Vector2.ZERO
+var started := false
+
+# Bildschirmversatz einer Weltposition ohne Kamera.
+static func project(point: Vector2) -> Vector2:
+	return Vector2(point.x, point.y*PROJECTION)
+
+func setup(actor: Node2D, room_bounds: Rect2) -> void:
+	target = actor
+	bounds = room_bounds
+	snap()
+
+func snap() -> void:
+	if is_instance_valid(target):
+		focus = goal()
+	speed = Vector2.ZERO
+	started = true
+	apply()
+
+func goal() -> Vector2:
+	var point := target.global_position
+	if lookahead > 0 and "facing" in target:
+		point += (target.facing as Vector2) * lookahead
+	return point
+
+# Echtzeit übergeben, damit die Kamera während der Zeitlupe nicht hängen bleibt.
+func step(dt: float) -> void:
+	if not started:
+		snap()
+	if is_instance_valid(target) and dt > 0:
+		var error := focus - goal()
+		var accel := -STIFFNESS*STIFFNESS*error - 2.0*STIFFNESS*speed
+		speed += accel*dt
+		focus += speed*dt
+	apply()
+
+func screen_size() -> Vector2:
+	return get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280,720)
+
+func origin() -> Vector2:
+	var screen := screen_size()
+	var area := Rect2(project(bounds.position), bounds.size*Vector2(1,PROJECTION))
+	var center := project(focus)
+	var result := Vector2.ZERO
+	for axis: int in 2:
+		if area.size[axis] <= screen[axis]:
+			result[axis] = (screen[axis]-area.size[axis])*0.5 - area.position[axis]
+		else:
+			var lowest := area.position[axis] + screen[axis]*0.5
+			var highest := area.end[axis] - screen[axis]*0.5
+			result[axis] = screen[axis]*0.5 - clampf(center[axis],lowest,highest)
+	return result
+
+func current() -> Transform2D:
+	return Transform2D(Vector2.RIGHT, Vector2(0,PROJECTION), origin() + shake)
+
+func apply() -> void:
+	if is_inside_tree():
+		get_viewport().canvas_transform = current()
+
+func to_screen(point: Vector2) -> Vector2:
+	return current() * point
+
+func _exit_tree() -> void:
+	get_viewport().canvas_transform = Transform2D.IDENTITY

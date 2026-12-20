@@ -5,6 +5,8 @@ const ENEMY := preload("res://scenes/enemies/revenant.tscn")
 var paths := AStarGrid2D.new()
 var hero: Hunter
 var foe: Revenant
+# Raumgrenzen in Weltkoordinaten für die Kamera.
+var world_bounds := Rect2(0,0,1280,720)
 
 func build_walls(container: Node2D, bounds: Array[Rect2]) -> void:
 	paths = AStarGrid2D.new()
