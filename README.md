@@ -1,8 +1,27 @@
 # Die dreizehnte Stunde
 
-Godot 4.8 · Phase 4 · Segen, Relikte und Anrufung
+Godot 4.8 · Phase 5 · Der stille Glockenturm
 
-Öffne project.godot und starte mit F5. Die bisherigen Raumprämien bleiben bestehen. Gold verfällt am Run-Ende und wird ab Phase 6 im Shop einsetzbar.
+Öffne project.godot und starte mit F5. Die Startszene ist scenes/hub/clock_tower.tscn. Gehe mit WASD oder dem linken Stick zu einer Station und drücke E oder A. Alternativ kannst du die Station anklicken. Esc oder B am Controller schließt das Menü.
+
+- Die Domuhr verwaltet sieben Talente. Der Preis steigt je Stufe um die Grundkosten. Zweimaliges Bestätigen des Zurücksetzens erstattet die gesamten Kosten.
+- Am Waffenständer stehen Jägersäbel und Silberlanze sofort zur Wahl. Die Lanze sticht in schmalen Winkeln. Rechtsklick oder RT wirft sie und trifft jedes Ziel einmal pro Flugrichtung.
+- An den Glockenseilen kannst du nach dem ersten Domtorsieg sieben Regeln kombinieren. Die Nacht ist kürzer begrenzt die Altstadt auf acht Minuten ohne Menüpausen. Zorn der Alten verkürzt vorläufig die Warnzeit am Domtor. Gebrochener Morgen setzt ein Extraleben voraus.
+- Am Stadttor beginnt eine neue Nacht. Pro abgeschlossenem Raum gibt es fünf Erinnerungen, am Domtor zusätzlich 25. Jeder Schwierigkeitspunkt erhöht den Gesamtbetrag um zehn Prozent. Tod, Zeitablauf und Sieg rechnen einmalig ab. Enter oder A führt zurück in den Turm. Die Zahlen sind Testwerte.
+
+## Schnelltest
+
+Wähle die Lanze und starte eine Nacht. Teste den Wurf. F1 bietet „+100 Erinnerungen für diesen Lauf“ und „Nacht beenden und abrechnen“. Das schreibt den Bonus dauerhaft auf denselben Spielstand. Kaufe im Turm ein Talent und starte das Projekt erneut. Waffe, Talente und Erinnerungen sollten erhalten sein. Für den ersten Sieg kannst du über F1 Räume abschließen, jeweils eine Karte wählen und die nächste Tür benutzen.
+
+## Spielstand
+
+Das Profil liegt unter user://meta_save.json. Im Godot-Editor öffnet „Projekt → Benutzerdatenordner öffnen“ den Speicherort. Beim Speichern wird eine temporäre Datei geprüft und eine Sicherung unter meta_save.json.bak geführt. Gespeichert werden Erinnerungen, Talente, Waffenwahl, Glockenschläge, abgeschlossene Nächte, Siege und höchste gewonnene Schwierigkeit. Ein laufender Run wird beim Beenden oder beim direkten F5-Neustart verworfen. Die Abrechnung erfolgt erst am Ergebnisbildschirm. Der Turm ist der Einstieg für das Profil. Die Altstadt allein per F6 bleibt eine isolierte Testszene.
+
+Der Integrationstest tests/meta/profile.tscn verwendet eine separate temporäre Datei im Godot-Cache. Mit F6 starten und auf PASS achten. QUELLTEXT_5.md enthält alle vollständigen Projektdateien für diesen Stand. Die früheren Abschnitte dokumentieren den jeweiligen Entwicklungsstand.
+
+## Phase 4 · Segen, Relikte und Anrufung
+
+Die bisherigen Raumprämien bleiben bestehen. Gold verfällt am Run-Ende und wird ab Phase 6 im Shop einsetzbar.
 
 ## Builds testen
 

@@ -52,7 +52,7 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 		"heal", "heal_third":
 			if rule.operation == "heal" or build.kills % 3 == 0:
 				if hero.health.current > 0:
-					hero.health.current = mini(hero.health.maximum,hero.health.current+roundi(amount*build.multiplier("healing")))
+					hero.health.current = mini(hero.health.maximum,hero.health.current+roundi(amount*build.multiplier("healing")*(0.75 if "cold" in GameState.bells else 1.0)))
 		"field_frost", "field_poison", "field_burn":
 			var kind := rule.operation.trim_prefix("field_")
 			show_area(target.position,rule.radius,seconds,Color("79dcff44") if kind == "frost" else (Color("95cb6255") if kind == "poison" else Color("ff784653")))

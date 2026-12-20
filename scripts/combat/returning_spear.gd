@@ -1,0 +1,54 @@
+class_name ReturningSpear
+extends Node2D
+
+var hero: Hunter
+var direction: Vector2
+var remaining: float
+var returning := false
+var hits: Array[int] = []
+var weapon: WeaponData
+
+func launch(actor: Fighter, data: WeaponData) -> void:
+	hero = actor as Hunter
+	weapon = data
+	position = hero.position
+	direction = hero.facing
+	remaining = data.reach[3]
+	z_index = 2
+
+func _physics_process(dt: float) -> void:
+	if returning:
+		direction = position.direction_to(hero.position)
+		if position.distance_to(hero.position) <= 16:
+			queue_free()
+			return
+	var step := minf(920*dt, position.distance_to(hero.position) if returning else remaining)
+	var end := position+direction*step
+	var wall := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(position,end,1))
+	if not wall.is_empty():
+		if returning:
+			queue_free()
+			return
+		end = wall.position + wall.normal*2
+		remaining = 0
+	rotation = direction.angle()
+	for child: Node in get_parent().get_children():
+		if not child is Revenant or child.get_instance_id() in hits or child.health.current <= 0:
+			continue
+		if Geometry2D.get_closest_point_to_segment(child.position,position,end).distance_to(child.position) > 24:
+			continue
+		hits.append(child.get_instance_id())
+		var amount := hero.stats.roll(weapon.damage[3])
+		if hero.build:
+			hero.build.strike(child,amount,direction*weapon.push[3],"special")
+		else:
+			child.receive(amount,direction*weapon.push[3])
+	position = end
+	remaining -= step
+	if remaining <= 0 and not returning:
+		returning = true
+		hits.clear()
+
+func _draw() -> void:
+	draw_line(Vector2(-38,0),Vector2(12,0),Color("f5cd89"),4)
+	draw_colored_polygon(PackedVector2Array([Vector2(5,-7),Vector2(26,0),Vector2(5,7)]),Color("ccfff5"))

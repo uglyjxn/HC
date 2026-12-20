@@ -1,0 +1,132 @@
+extends Node
+
+func frames(n: int) -> void:
+	for i: int in n:
+		await get_tree().physics_frame
+
+func return_to_tower(main: Node) -> void:
+	var event := InputEventAction.new()
+	event.action = &"interact"
+	event.pressed = true
+	main._unhandled_input(event)
+	await get_tree().scene_changed
+	assert(get_tree().current_scene.name == "ClockTower")
+	assert(not get_tree().paused and RunManager.gold == 0 and RunManager.rows.is_empty())
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var folder := "user://" if "--user-test" in OS.get_cmdline_user_args() else "res://.godot/"
+	SaveManager.path = folder+"meta_test_%d_%d.json" % [OS.get_process_id(),Time.get_ticks_usec()]
+	assert(not FileAccess.file_exists(SaveManager.path))
+	await get_tree().process_frame
+	var tower := preload("res://scenes/hub/clock_tower.tscn").instantiate()
+	get_tree().root.add_child(tower)
+	get_tree().current_scene = tower
+	await frames(2)
+	assert(GameState.memories == 0 and GameState.talents.size() == 7 and GameState.modifiers.size() == 7)
+	GameState.toggle("short")
+	assert(GameState.bells.is_empty())
+	tower.open(0)
+	tower.purchase("blood")
+	assert(GameState.level("blood") == 0)
+	tower.close()
+	tower.open(1)
+	tower.select("spear")
+	tower.close()
+	tower.open(2)
+	tower.close()
+	tower.open(3)
+	await get_tree().scene_changed
+	var main := get_tree().current_scene
+	var town := main.get_node("Room") as OldTown
+	main.hitstop_enabled = false
+	await frames(55)
+	assert(town.hero.attack.weapon.returning)
+	town.foe.position = town.hero.position + Vector2(180,0)
+	town.foe.stagger(5)
+	town.foe.health.setup(250)
+	town.hero.stats.crit = 0
+	town.hero.facing = Vector2.RIGHT
+	Input.action_press("special")
+	await frames(2)
+	Input.action_release("special")
+	await frames(85)
+	assert(town.foe.health.current == 160)
+	town.skip()
+	main.builds.choose(town.build.choices[0])
+	town.hero.receive(9999,Vector2.ZERO)
+	await frames(3)
+	assert(GameState.memories == 5 and GameState.runs == 1 and GameState.wins == 0)
+	RunManager.finish(false)
+	assert(GameState.memories == 5)
+	await return_to_tower(main)
+	tower = get_tree().current_scene
+	tower.open(3)
+	await get_tree().scene_changed
+	main = get_tree().current_scene
+	town = main.get_node("Room")
+	for row: Array in RunManager.rows:
+		town.skip()
+		if town.doors.is_empty():
+			break
+		main.builds.choose(town.build.choices[0])
+		if main.builds.pending:
+			main.builds.confirm()
+		assert(RunManager.advance(town.doors[0].target))
+		town.enter()
+	assert(GameState.wins == 1 and GameState.memories == 30 + 5*RunManager.rows.size())
+	await return_to_tower(main)
+	GameState.memories = 1000
+	tower = get_tree().current_scene
+	tower.open(0)
+	for id: String in GameState.talents:
+		tower.purchase(id)
+	tower.purchase("blood")
+	var balance := GameState.memories
+	assert(balance == 750)
+	tower.close()
+	tower.open(2)
+	for id: String in GameState.modifiers:
+		tower.ring(id)
+	tower.close()
+	GameState.load_profile()
+	assert(GameState.memories == balance and GameState.weapon == "spear" and GameState.points() == 11)
+	assert(GameState.runs == 2 and GameState.wins == 1)
+	tower.open(3)
+	await get_tree().scene_changed
+	main = get_tree().current_scene
+	town = main.get_node("Room")
+	await frames(60)
+	assert(town.hero.health.maximum == 120 and town.hero.health.lives == 0)
+	assert(town.hero.dash.maximum == 3 and RunManager.gold == 15)
+	for item: BuildItem in town.build.catalog:
+		if item.title == "Gesprungene Taschenuhr":
+			town.build.equip(town.build.make_entry(item))
+	assert(town.hero.dash.maximum == 4)
+	RunManager.base_memories = 10
+	assert(RunManager.payout() == 21)
+	RunManager.base_memories = 0
+	assert(RunManager.current.waves.size() == 3 and town.foe.health.armor == 20)
+	assert(town.foe.data.damage == 17 and RunManager.remaining < 480)
+	RunManager.remaining = 0.001
+	await frames(4)
+	assert(RunManager.expired and main.get_node("Result").visible)
+	await return_to_tower(main)
+	tower = get_tree().current_scene
+	tower.open(0)
+	tower.reset_talents()
+	assert(GameState.memories == balance)
+	tower.reset_talents()
+	assert(GameState.memories == 1000 and not "broken" in GameState.bells)
+	GameState.load_profile()
+	assert(GameState.ranks.is_empty())
+	GameState.persist()
+	var file := FileAccess.open(SaveManager.path,FileAccess.WRITE)
+	file.store_string("invalid")
+	file.close()
+	GameState.load_profile()
+	assert(GameState.memories == 1000 and not SaveManager.warning.is_empty())
+	for suffix: String in ["",".bak"]:
+		assert(DirAccess.remove_absolute(SaveManager.path+suffix) == OK)
+	print("PASS: tower spear death victory memories talents bells timeout refund reload backup")
+	get_tree().quit()

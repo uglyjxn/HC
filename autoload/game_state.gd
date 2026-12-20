@@ -1,0 +1,116 @@
+extends Node
+
+var talents: Dictionary[String,MetaOption] = {}
+var modifiers: Dictionary[String,MetaOption] = {}
+var ranks: Dictionary[String,int] = {}
+var bells: Array[String] = []
+var weapon := "sabre"
+var memories := 0
+var runs := 0
+var wins := 0
+var best := 0
+var loaded := false
+
+func _ready() -> void:
+	for folder: String in ["talents","modifiers"]:
+		var base := "res://data/"+folder+"/"
+		var files := ResourceLoader.list_directory(base)
+		files.sort()
+		for file: String in files:
+			if file.ends_with(".tres"):
+				var option := load(base+file) as MetaOption
+				if option.points:
+					modifiers[file.get_basename()] = option
+				else:
+					talents[file.get_basename()] = option
+
+func load_profile() -> void:
+	var data := SaveManager.load_meta()
+	memories = int(data.get("memories",0))
+	runs = int(data.get("runs",0))
+	wins = int(data.get("wins",0))
+	best = int(data.get("best",0))
+	weapon = data.get("weapon","sabre")
+	ranks.clear()
+	bells.clear()
+	var saved: Dictionary = data.get("talents",{})
+	for key: String in talents:
+		if typeof(saved.get(key)) in [TYPE_INT,TYPE_FLOAT]:
+			ranks[key] = clampi(int(saved[key]),0,talents[key].limit)
+	for id: Variant in data.get("bells",[]):
+		if id is String and can_ring(id) and id not in bells:
+			bells.append(id)
+	loaded = true
+
+func persist() -> void:
+	if loaded:
+		SaveManager.save({"version":1,"memories":memories,"runs":runs,"wins":wins,
+			"best":best,"weapon":weapon,"talents":ranks,"bells":bells})
+
+func level(key: String) -> int:
+	return ranks.get(key,0)
+
+func price(key: String) -> int:
+	return talents[key].cost*(level(key)+1)
+
+func buy(key: String) -> void:
+	if level(key) >= talents[key].limit or memories < price(key):
+		return
+	memories -= price(key)
+	ranks[key] = level(key)+1
+	persist()
+
+func refund_value() -> int:
+	var total := 0
+	for key: String in ranks:
+		for i: int in ranks[key]:
+			total += talents[key].cost*(i+1)
+	return total
+
+func refund() -> void:
+	memories += refund_value()
+	ranks.clear()
+	bells.erase("broken")
+	persist()
+
+func can_ring(key: String) -> bool:
+	return wins > 0 and key in modifiers and (key != "broken" or level("breath") > 0)
+
+func toggle(key: String) -> void:
+	if not can_ring(key):
+		return
+	if key in bells:
+		bells.erase(key)
+	else:
+		bells.append(key)
+	persist()
+
+func points() -> int:
+	var total := 0
+	for key: String in bells:
+		total += modifiers[key].points
+	return total
+
+func select_weapon(id: String) -> void:
+	if id in ["sabre","spear"]:
+		weapon = id
+		persist()
+
+func weapon_data() -> WeaponData:
+	return preload("res://data/weapons/silver_spear.tres") if weapon == "spear" else preload("res://data/weapons/hunter_sabre.tres")
+
+func apply_to(hero: Hunter) -> void:
+	hero.attack.weapon = weapon_data()
+	hero.health.setup(100+10*level("blood"))
+	hero.health.lives = maxi(0,level("breath")-int("broken" in bells))
+	hero.dash.maximum = 2+level("shadow")
+	hero.dash.charges = hero.dash.maximum
+	hero.stats.crit = 0.05+0.02*level("aim")
+
+func settle(earned: int, victory: bool) -> void:
+	memories += earned
+	runs += 1
+	if victory:
+		wins += 1
+		best = maxi(best,points())
+	persist()

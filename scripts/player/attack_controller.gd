@@ -42,5 +42,10 @@ func strike(actor: Fighter, index: int) -> void:
 			actor.build.executor.special()
 		else:
 			cooldown /= actor.build.multiplier("haste") + 0.1 * actor.status.count(&"rage")
+	if index == 3 and weapon.returning:
+		var spear := ReturningSpear.new()
+		actor.get_parent().add_child(spear)
+		spear.launch(actor,weapon)
+		return
 	var box := HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], actor.stats.roll(weapon.damage[index]), weapon.push[index])
 	box.kind = "special" if index == 3 else "attack"

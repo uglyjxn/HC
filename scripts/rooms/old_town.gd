@@ -20,6 +20,7 @@ func _ready() -> void:
 	RunManager.begin()
 	hero = PLAYER.instantiate()
 	$Entities.add_child(hero)
+	GameState.apply_to(hero)
 	add_child(build)
 	build.setup(self)
 	enter()
@@ -88,6 +89,14 @@ func spawn_wave() -> void:
 	wave += 1
 	for slot: int in slots:
 		var enemy := ENEMY.instantiate() as Revenant
+		if not GameState.bells.is_empty():
+			enemy.data = enemy.data.duplicate() as EnemyData
+			if "hunger" in GameState.bells:
+				enemy.data.damage = roundi(enemy.data.damage*1.2)
+			if "iron" in GameState.bells:
+				enemy.data.armor += 20
+			if "wrath" in GameState.bells and doors.is_empty():
+				enemy.data.warning *= 0.75
 		enemy.position = layout.get_node("Spawn%d" % slot).position
 		enemy.target = hero
 		enemy.paths = paths
@@ -140,6 +149,14 @@ func skip() -> void:
 func _physics_process(dt: float) -> void:
 	if hero.health.current <= 0:
 		return
+	if RunManager.expired:
+		return
+	if "short" in GameState.bells:
+		RunManager.remaining = maxf(0,RunManager.remaining-dt)
+		if RunManager.remaining <= 0:
+			RunManager.expired = true
+			EventBus.finished.emit()
+			return
 	if not build.choices.is_empty():
 		return
 	if RunManager.cleared:

@@ -1,5 +1,9 @@
 extends Node
 
+var base_memories := 0
+var remaining := 480.0
+var expired := false
+var settled := false
 var run_seed := RNG.RUN_SEED
 var rows: Array[Array] = []
 var current: MapGenerator.Stop
@@ -14,10 +18,18 @@ func begin() -> void:
 	pending_seed = -1
 	RNG.reset(run_seed)
 	rows = MapGenerator.generate()
+	base_memories = 0
+	remaining = 480.0
+	expired = false
+	settled = false
+	if "restless" in GameState.bells:
+		for row: Array in rows:
+			for stop: MapGenerator.Stop in row:
+				stop.waves.append(stop.waves.back().duplicate())
 	current = rows[0][0]
 	current.visited = true
 	cleared = false
-	gold = 0
+	gold = GameState.level("pocket")*15
 	gold_bonus = 0.0
 	receipt = ""
 
@@ -36,6 +48,7 @@ func claim(hero: Hunter) -> void:
 	if cleared:
 		return
 	cleared = true
+	base_memories += 5
 	receipt = current.base_prize()
 	match current.reward:
 		0:
@@ -45,3 +58,24 @@ func claim(hero: Hunter) -> void:
 			hero.health.current += 15
 		2:
 			hero.stats.power += 0.1
+
+func payout() -> int:
+	return roundi(base_memories*(1.0+GameState.points()*0.1))
+
+func finish(victory: bool) -> void:
+	if settled:
+		return
+	settled = true
+	if victory:
+		base_memories += 25
+	GameState.settle(payout(),victory)
+
+func leave() -> void:
+	current = null
+	rows.clear()
+	gold = 0
+	gold_bonus = 0
+	base_memories = 0
+	cleared = false
+	expired = false
+	receipt = ""

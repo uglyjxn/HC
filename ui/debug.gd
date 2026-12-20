@@ -6,7 +6,7 @@ func setup(main: Node, room: Node) -> void:
 	hide()
 	layer = 4
 	var panel := PanelContainer.new()
-	panel.position = Vector2(440,40)
+	panel.position = Vector2(440,15)
 	panel.custom_minimum_size.x = 400
 	add_child(panel)
 	panel.add_child(list)
@@ -28,6 +28,10 @@ func setup(main: Node, room: Node) -> void:
 			else:
 				field.clear())
 		button("Raum abschließen", room.skip)
+		button("+100 Erinnerungen für diesen Lauf", func() -> void:
+			RunManager.base_memories += 100
+			title.text = "   Erinnerungen im Lauf   +%d" % RunManager.payout())
+		button("Nacht beenden und abrechnen", main.end_duel)
 		var items := OptionButton.new()
 		list.add_child(items)
 		for item: BuildItem in room.build.catalog:

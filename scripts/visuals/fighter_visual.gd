@@ -25,9 +25,13 @@ func _draw() -> void:
 	var side := front.orthogonal()
 	draw_colored_polygon(PackedVector2Array([front*27, front*8+side*7, front*8-side*7]), Color("fff3db"))
 	if hero:
-		draw_line(side*18, side*20+front*33, Color("eee3cb"), 4)
+		var spear := hero.attack.weapon.returning
+		draw_line(side*18-front*(35 if spear else 0), side*20+front*(72 if spear else 33), Color("eee3cb"), 4)
 		if hero.attack.windup > 0:
-			draw_circle(Vector2.ZERO, 154, Color("7ef6d4"), false, 2)
+			if spear:
+				draw_line(Vector2.ZERO,front*hero.attack.weapon.reach[3],Color("7ef6d4"),2)
+			else:
+				draw_circle(Vector2.ZERO, 154, Color("7ef6d4"), false, 2)
 		if hero.dash.remaining > 0:
 			draw_line(Vector2.ZERO, -hero.dash.direction * 55, Color("59eacd70"), 18)
 	for i: int in actor.status.count(&"mark"):

@@ -2,6 +2,7 @@ extends CanvasLayer
 
 var town: OldTown
 var charge := ProgressBar.new()
+var meta := Label.new()
 var summary := Label.new()
 var progress := Label.new()
 var place := Label.new()
@@ -44,9 +45,11 @@ func setup(actor: Hunter) -> void:
 	add_child(charge)
 	label(summary,54,635,"","e6c982")
 	label(progress,54,601,"","86eadb")
-	label(guide,54,675,"LMT   Säbel       RMT   Rundumschlag       Q   Silberkeil       Leertaste   Dash       F5   Neustart")
+	label(guide,54,675,"LMT   Angriff       RMT   Special       Q   Silberkeil       Leertaste   Dash       F5   Neustart")
 	if OS.is_debug_build():
 		label(Label.new(),1100,675,"F1   Debug")
+	label(meta,54,76,"","d5c5fc")
+	meta.add_theme_font_size_override("font_size",15)
 	label(notice,490,70,"","ffac77")
 	EventBus.impact.connect(show_hit)
 	EventBus.wall_slam.connect(show_slam)
@@ -69,6 +72,9 @@ func _process(delta: float) -> void:
 
 	if town:
 		var node := RunManager.current
+		meta.text = "Erinnerungen +%d   ·   Atemzüge %d   ·   Schläge %d" % [RunManager.payout(),player.health.lives,GameState.points()]
+		if "short" in GameState.bells:
+			meta.text += "   ·   %02d:%02d" % [floori(RunManager.remaining/60.0),int(RunManager.remaining)%60]
 		place.text = "ALTSTADT   %02d/%02d   ·   %d Gold" % [node.depth+1, RunManager.rows.size(), RunManager.gold]
 		guide.text = "Tab  Karte      E  Tür      Q  Silberkeil      Leertaste  Dash      F  Anrufung      B  Build      F5  Neue Nacht"
 		var names := PackedStringArray()

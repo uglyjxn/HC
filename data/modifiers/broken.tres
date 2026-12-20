@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MetaOption" format=3]
+[ext_resource type="Script" path="res://resources/definitions/meta_option.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Gebrochener Morgen"
+detail = "−1 Extraleben · erfordert Letzter Atemzug"
+cost = 0
+limit = 1
+points = 2

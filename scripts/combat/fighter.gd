@@ -12,6 +12,8 @@ var flash := 0.0
 func receive(base: int, impulse: Vector2, slam := false, secondary := false) -> void:
 	var hero := collision_layer == 2
 	var amount := roundi(base * (1.0 + 0.15 * status.count(&"mark") + 0.15 * status.count(&"vulnerable")))
+	if not hero and status.count(&"mark") > 0:
+		amount = roundi(amount*(1.0+0.1*GameState.level("silver")))
 	if hero and build:
 		amount = roundi(amount * build.multiplier("incoming"))
 	var dealt := mini(amount, health.current + health.armor)

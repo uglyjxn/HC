@@ -49,6 +49,8 @@ func impact(_at: Vector2, _amount: int, heavy: bool, _friendly: bool) -> void:
 		shake = maxf(shake, 7 if heavy else 3)
 
 func sync_pause() -> void:
+	if not is_inside_tree():
+		return
 	get_tree().paused = stop > 0 or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible
 
 func _process(delta: float) -> void:
@@ -61,10 +63,20 @@ func _process(delta: float) -> void:
 		project_world(Vector2.from_angle(RNG.cosmetic.randf() * TAU) * shake)
 
 func end_town() -> void:
-	$Result/Caption.text = "03:00   ·   Das Domtor ist frei.\n%d Stationen   /   %d Gold   /   Seed %d\n\nEnter oder A   ·   Neue Nacht" % [RunManager.rows.size(),RunManager.gold,RunManager.run_seed]
-	end_duel()
+	finish_run(true)
 
 func end_duel() -> void:
+	finish_run(false)
+
+func finish_run(victory: bool) -> void:
+	if $Result.visible:
+		return
+	if $Room is OldTown:
+		var first := victory and GameState.wins == 0
+		RunManager.finish(victory)
+		var heading := "03:00   ·   Das Domtor ist frei." if victory else ("Die Nacht ist abgelaufen." if RunManager.expired else "Die Uhr schlägt wieder zwei.")
+		var note := "Glockenschläge freigeschaltet" if first else "Gold und Funde vergehen."
+		$Result/Caption.text = "%s\n\n+%d Erinnerungen   ·   Gesamt %d\n%s\n%s\nEnter oder A   ·   Zum Glockenturm" % [heading,RunManager.payout(),GameState.memories,note,SaveManager.warning]
 	$Result.show()
 	menu.hide()
 	sync_pause.call_deferred()
@@ -98,7 +110,10 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_restart") or ($Result.visible and (event.is_action_pressed("ui_accept") or event.is_action_pressed("interact"))):
 		get_tree().paused = false
-		get_tree().reload_current_scene()
+		if $Room is OldTown and $Result.visible:
+			get_tree().change_scene_to_file("res://scenes/hub/clock_tower.tscn")
+		else:
+			get_tree().reload_current_scene()
 
 func _exit_tree() -> void:
 	get_tree().paused = false

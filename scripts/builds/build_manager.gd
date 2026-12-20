@@ -105,7 +105,7 @@ func offer(kind: String) -> void:
 		pool.erase(pick)
 		priority.erase(pick)
 		var roll := RNG.builds.randi_range(1,100)
-		var tier := 0 if roll <= 60 else (1 if roll <= 87 else (2 if roll <= 97 else 3))
+		var tier := 0 if roll <= 60 - 3*GameState.level("lore") else (1 if roll <= 87 else (2 if roll <= 97 else 3))
 		choices.append(make_entry(pick,0 if kind == "Relikt" else tier))
 	offer_ready.emit()
 
@@ -140,7 +140,7 @@ func rebuild() -> void:
 	hero.health.current = clampi(hero.health.current+extra,1,hero.health.maximum)
 	hero.max_ammo = 3 + roundi(stat("ammo"))
 	hero.ammo += hero.max_ammo-old_ammo
-	hero.dash.maximum = 2 + roundi(stat("dash"))
+	hero.dash.maximum = 2 + GameState.level("shadow") + roundi(stat("dash"))
 	hero.dash.charges += hero.dash.maximum-old_dash
 	hero.stats.speed = 260 * multiplier("speed")
 	RunManager.gold_bonus = stat("gold")
