@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Silberlanze"
-damage = PackedInt32Array(16,20,35,45,32)
+damage = PackedInt32Array(18,23,40,45,32)
 reach = PackedFloat32Array(155,182,214,415,222)
 arc = PackedFloat32Array(36,30,26,0,45)
-recovery = PackedFloat32Array(0.25,0.28,0.44,0.82,0.32)
+recovery = PackedFloat32Array(0.29,0.32,0.5,0.82,0.32)
 push = PackedFloat32Array(95,125,490,240,395)
 returning = true

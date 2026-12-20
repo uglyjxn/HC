@@ -67,7 +67,7 @@ static func generate() -> Array[Array]:
 			for wave: int in (3 if depth == length else 2):
 				var slots := PackedInt32Array([0,1,2,3])
 				var group := PackedInt32Array()
-				var count := mini(4, 1 + wave + floori(depth / 4.0))
+				var count := mini(4, 2 + wave + floori(depth / 4.0))
 				for i: int in count:
 					var pick := RNG.encounters.randi_range(0, slots.size()-1)
 					group.append(slots[pick])
@@ -120,11 +120,17 @@ static func configure(node: Stop, length: int) -> void:
 	if node.kind == "curse":
 		node.waves.append(PackedInt32Array([0,1,2,3]))
 		node.bonus = "Relikt"
+	elif node.kind == "fight" and depth >= 4:
+		# Spätere Kampfräume bekommen eine Zwischenwelle aus normalen Gegnern.
+		node.waves.insert(1,PackedInt32Array([0,2,3]))
 	for wave: PackedInt32Array in node.waves:
 		var types := PackedStringArray()
 		for slot: int in wave:
 			var pool := ["revenant","will_o_wisp","grave_guard","nightmare"]
 			var pick := RNG.encounters.randi_range(0,mini(3,depth))
+			# Schwere Gegner werden seltener, damit die Masse aus normalen besteht.
+			if pick >= 2 and RNG.encounters.randf() < 0.35:
+				pick = RNG.encounters.randi_range(0,1)
 			if pick == 3 and "nightmare" in types:
 				pick = 0
 			types.append(pool[pick])
