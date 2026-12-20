@@ -22,7 +22,7 @@ func _physics_process(delta: float) -> void:
 	if health.current <= 0:
 		return
 	var movement := Input.get_vector("move_left","move_right","move_up","move_down")
-	facing = controls.aim(self, movement)
+	facing = controls.aim(self)
 	travel(dash.update(self, movement, delta), delta)
 	attack.update(self, dash, delta)
 	if build and Input.is_action_just_pressed("ultimate"):

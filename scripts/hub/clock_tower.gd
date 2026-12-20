@@ -80,8 +80,7 @@ func _physics_process(dt: float) -> void:
 		return
 	var movement := Input.get_vector("move_left","move_right","move_up","move_down")
 	# Wände, Gitter und Requisiten begrenzen den Hof über ihre Kollisionen.
-	if movement.length() > 0:
-		hero.facing = movement.normalized()
+	hero.facing = hero.controls.aim(hero)
 	hero.velocity = movement*295
 	hero.move_and_slide()
 	var next := -1

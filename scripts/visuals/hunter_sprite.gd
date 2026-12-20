@@ -64,13 +64,14 @@ func show_clip(clip: String) -> void:
 		set_frame_and_progress(index, progress)
 
 # Einmal-Animation. start überspringt das Ausholen, duration staucht den Rest bei Bedarf.
-func perform(clip: String, start := 0, duration := 0.0) -> void:
+# toward: Richtung des Clips, sonst die Blickrichtung (Maus).
+func perform(clip: String, start := 0, duration := 0.0, toward := Vector2.ZERO) -> void:
 	if not clips.has(clip) or action == "death":
 		return
 	if action in UNINTERRUPTIBLE and action != clip and clip != "death" and is_playing():
 		return
 	action = clip
-	direction = heading(actor.facing)
+	direction = heading(toward if toward.length() > 0 else actor.facing)
 	var info: Dictionary = clips[clip]
 	var remaining := float(info.length - start)
 	speed_scale = 1.0
@@ -110,14 +111,14 @@ func _process(delta: float) -> void:
 		if attack.windup > last_windup + 0.001:
 			perform("special", 0, attack.windup + attack.weapon.recovery[3])
 		elif dash.remaining > last_dash + 0.001:
-			perform("dash", 0, dash.remaining)
+			perform("dash", 0, dash.remaining, dash.direction)
 		elif actor.flash > last_flash + 0.001 and action == "":
 			perform("hit")
 		last_windup = attack.windup
 		last_dash = dash.remaining
 		if action == "":
 			if travel > 25:
-				direction = heading(moved if moved.length() > 0.5 else actor.facing)
+				direction = heading(actor.facing)
 				show_clip("run")
 			else:
 				direction = heading(actor.facing)
