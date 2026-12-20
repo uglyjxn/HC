@@ -69,7 +69,8 @@ func _ready() -> void:
 		town.skip()
 		if town.doors.is_empty():
 			break
-		main.builds.choose(town.build.choices[0])
+		if not town.build.choices.is_empty():
+			main.builds.choose(town.build.choices[0])
 		if main.builds.pending:
 			main.builds.confirm()
 		assert(RunManager.advance(town.doors[0].target))

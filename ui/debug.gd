@@ -10,6 +10,7 @@ func setup(main: Node, room: Node) -> void:
 	panel.custom_minimum_size.x = 400
 	add_child(panel)
 	panel.add_child(list)
+	list.add_theme_constant_override("separation",2)
 	var title := Label.new()
 	title.text = "   ÜBUNGSHOF     /     Seed %d" % RNG.RUN_SEED
 	list.add_child(title)
@@ -28,6 +29,18 @@ func setup(main: Node, room: Node) -> void:
 			else:
 				field.clear())
 		button("Raum abschließen", room.skip)
+		var quick := HBoxContainer.new()
+		list.add_child(quick)
+		for id: String in ["mini","boss","shop"]:
+			var jump := Button.new()
+			jump.text = {"mini":"Kirchengrimm","boss":"Domtor","shop":"Shop"}[id]
+			jump.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			quick.add_child(jump)
+			jump.pressed.connect(jump_to.bind(main,room,id))
+		var money := Button.new()
+		money.text = "+100 Gold"
+		quick.add_child(money)
+		money.pressed.connect(func() -> void: RunManager.gold += 100)
 		button("+100 Erinnerungen für diesen Lauf", func() -> void:
 			RunManager.base_memories += 100
 			title.text = "   Erinnerungen im Lauf   +%d" % RunManager.payout())
@@ -69,6 +82,18 @@ func setup(main: Node, room: Node) -> void:
 	button("Weiter    F1", func() -> void:
 		hide()
 		main.sync_pause())
+
+func jump_to(main: Node, room: OldTown, kind: String) -> void:
+	for row: Array in RunManager.rows:
+		for node: MapGenerator.Stop in row:
+			if node.kind == kind:
+				RunManager.current = node
+				node.visited = true
+				RunManager.cleared = false
+				room.enter()
+				hide()
+				main.sync_pause()
+				return
 
 func toggle(title: String, obj: Object, key: StringName) -> void:
 	var box := CheckButton.new()

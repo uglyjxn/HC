@@ -25,7 +25,10 @@ func begin() -> void:
 	if "restless" in GameState.bells:
 		for row: Array in rows:
 			for stop: MapGenerator.Stop in row:
-				stop.waves.append(stop.waves.back().duplicate())
+				if stop.peaceful():
+					continue
+				stop.waves.push_front(PackedInt32Array([1,2]))
+				stop.roster.push_front(PackedStringArray(["revenant","will_o_wisp"]))
 	current = rows[0][0]
 	current.visited = true
 	cleared = false
@@ -50,14 +53,15 @@ func claim(hero: Hunter) -> void:
 	cleared = true
 	base_memories += 5
 	receipt = current.base_prize()
+	var factor := current.factor()
 	match current.reward:
 		0:
-			gold += gold_value()
+			gold += gold_value()*factor
 		1:
-			hero.health.maximum += 15
-			hero.health.current += 15
+			hero.health.maximum += 15*factor
+			hero.health.current += 15*factor
 		2:
-			hero.stats.power += 0.1
+			hero.stats.power += 0.1*factor
 
 func payout() -> int:
 	return roundi(base_memories*(1.0+GameState.points()*0.1))

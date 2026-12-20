@@ -1,0 +1,24 @@
+[gd_scene format=3]
+[node name="Layout" type="Node2D"]
+[node name="Edge" type="Marker2D" parent="."]
+position = Vector2(54,80)
+[node name="PlayerStart" type="Marker2D" parent="."]
+position = Vector2(640,560)
+[node name="Lamp" type="Marker2D" parent="."]
+position = Vector2(790,365)
+[node name="Spawn0" type="Marker2D" parent="."]
+position = Vector2(640,210)
+[node name="Spawn1" type="Marker2D" parent="."]
+position = Vector2(1132,220)
+[node name="Spawn2" type="Marker2D" parent="."]
+position = Vector2(154,465)
+[node name="Spawn3" type="Marker2D" parent="."]
+position = Vector2(1126,465)
+[node name="Door0" type="Marker2D" parent="."]
+position = Vector2(392,105)
+[node name="Door1" type="Marker2D" parent="."]
+position = Vector2(640,105)
+[node name="Door2" type="Marker2D" parent="."]
+position = Vector2(888,105)
+[node name="Station" type="Marker2D" parent="."]
+position = Vector2(640,350)

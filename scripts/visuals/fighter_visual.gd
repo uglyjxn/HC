@@ -8,6 +8,13 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var hero := actor as Hunter
 	var color := Color("40e7ce") if hero else Color("f25d60")
+	if actor is Revenant:
+		color = actor.data.tint
+		if actor.data.elite:
+			draw_circle(Vector2(0,-29),36,Color("f1ca76"),false,3)
+		if actor.data.title != "Wiedergänger" or actor.data.elite:
+			var title: String = ("Elite · " if actor.data.elite and actor.data.second.is_empty() else "") + actor.data.title
+			draw_string(ThemeDB.fallback_font,Vector2(-130,-109),title,HORIZONTAL_ALIGNMENT_CENTER,260,16,color.lightened(0.35))
 	if actor.flash > 0:
 		color = Color.WHITE
 	elif hero and hero.health.immune > 0:
@@ -21,6 +28,29 @@ func _draw() -> void:
 		draw_rect(Rect2(-10,-66,20,16),Color("111826"))
 	else:
 		draw_line(Vector2(-6,-45), Vector2(6,-45), Color("ffddb0"), 3)
+	if actor is Revenant:
+		var enemy := actor as Revenant
+		match enemy.data.patterns[0]:
+			"shot":
+				draw_circle(Vector2(0,-35),26,Color("beadff66"))
+				draw_circle(Vector2(0,-35),7,Color.WHITE)
+			"smash":
+				draw_rect(Rect2(-25,-38,50,24),color.lightened(0.25))
+				draw_line(Vector2(-21,-43),Vector2(21,-43),Color("0f1522"),5)
+			"summon":
+				for side_sign: int in [-1,1]:
+					draw_line(Vector2(side_sign*7,-49),Vector2(side_sign*17,-68),color,6)
+					draw_circle(Vector2(side_sign*25,-26),6,Color("f8b4e1"))
+			"charge":
+				draw_circle(Vector2(0,-19),26,color.darkened(0.35))
+				for side_sign: int in [-1,1]:
+					draw_colored_polygon(PackedVector2Array([Vector2(0,-39),Vector2(side_sign*19,-63),Vector2(side_sign*20,-28)]),color)
+				draw_line(Vector2(-7,-41),Vector2(7,-41),Color("fff0b0"),4)
+			"blink":
+				for side_sign: int in [-1,1]:
+					var span := 54 if enemy.pattern.phase == 2 else 32
+					draw_colored_polygon(PackedVector2Array([Vector2(0,-32),Vector2(side_sign*span,-58),Vector2(side_sign*38,4)]),color.darkened(0.15))
+				draw_circle(Vector2(0,-45),11,Color("e5c4ba"))
 	var front := actor.facing
 	var side := front.orthogonal()
 	draw_colored_polygon(PackedVector2Array([front*27, front*8+side*7, front*8-side*7]), Color("fff3db"))

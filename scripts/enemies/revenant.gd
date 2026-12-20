@@ -7,7 +7,8 @@ var state := State.IDLE
 var timer := 0.8
 var paths: AStarGrid2D
 var target: Hunter
-var preview: HitboxComponent
+var pattern := AttackPattern.new()
+var minion := false
 
 func _ready() -> void:
 	health.setup(data.life, data.armor, data.elite)
@@ -15,9 +16,7 @@ func _ready() -> void:
 	health.died.connect(die)
 
 func cancel_preview() -> void:
-	if is_instance_valid(preview):
-		preview.queue_free()
-		preview = null
+	pattern.clear()
 
 func die() -> void:
 	state = State.DEAD
@@ -25,6 +24,9 @@ func die() -> void:
 	queue_free()
 
 func stagger(duration: float) -> void:
+	if not data.second.is_empty():
+		push *= 0.1
+		return
 	cancel_preview()
 	state = State.STUNNED
 	timer = duration
@@ -32,29 +34,36 @@ func stagger(duration: float) -> void:
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(target) or target.health.current <= 0:
 		return
+	pattern.update_phase(self)
 	timer -= dt
 	var motion := Vector2.ZERO
 	match state:
-		State.IDLE, State.STUNNED, State.ATTACK:
+		State.IDLE, State.STUNNED:
+			if timer <= 0:
+				state = State.CHASE
+		State.ATTACK:
+			motion = pattern.advance(self,dt)
 			if timer <= 0:
 				state = State.CHASE
 		State.CHASE:
 			facing = global_position.direction_to(target.global_position)
-			if global_position.distance_to(target.global_position) < data.reach - 18:
+			var distance := position.distance_to(target.position)
+			var ray := PhysicsRayQueryParameters2D.create(position,target.position,1)
+			var visible_target := get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+			if distance < pattern.range_for(self) and visible_target:
 				state = State.TELEGRAPH
 				timer = data.warning
-				preview = HitboxComponent.create(self, facing, data.reach, 105, 0, 0, true)
+				pattern.prepare(self)
 			else:
 				motion = pursuit() * stats.speed
 		State.TELEGRAPH:
 			if timer <= 0:
-				cancel_preview()
-				HitboxComponent.create(self, facing, data.reach, 105, data.damage, 190)
 				state = State.ATTACK
-				timer = 0.54
-	travel(motion, dt)
-	if is_instance_valid(preview):
-		preview.global_position = global_position
+				timer = 0.54 if data.reach < 200 else 1.15
+				pattern.execute(self)
+	if state == State.ATTACK and data.second.is_empty() and data.reach > 200 and position.distance_to(target.position) < 225:
+		motion = -facing*stats.speed
+	travel(motion,dt)
 
 func pursuit() -> Vector2:
 	# Freie Sicht erlaubt direkte Verfolgung ohne Rasterbewegung.

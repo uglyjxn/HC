@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Graf Severin von Rabenau"
+life = 1800
+speed = 138.0
+damage = 24
+reach = 490.0
+warning = 0.86
+armor = 200
+elite = true
+tint = Color(0.8509803921568627,0.1607843137254902,0.35294117647058826,1)
+patterns = PackedStringArray("blink","claws","fan")
+second = PackedStringArray("swarm","summon","spiral","blasts","blink","claws")

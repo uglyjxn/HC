@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Kirchengrimm"
+life = 650
+speed = 155.0
+damage = 22
+reach = 430.0
+warning = 0.8
+armor = 100
+elite = true
+tint = Color(1,0.592156862745098,0.30196078431372547,1)
+patterns = PackedStringArray("charge","bite","leap")
+second = PackedStringArray("charge","charge","howl","leap","bite")

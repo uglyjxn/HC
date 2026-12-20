@@ -4,6 +4,7 @@ const HUD := preload("res://ui/hud.gd")
 const DEBUG := preload("res://ui/debug.gd")
 var hud: CanvasLayer
 var menu: CanvasLayer
+var station: StationMenu
 var builds: BuildMenu
 var chart: CanvasLayer
 var stop := 0.0
@@ -20,6 +21,10 @@ func _ready() -> void:
 	menu = DEBUG.new()
 	add_child(menu)
 	if $Room is OldTown:
+		station = StationMenu.new()
+		add_child(station)
+		station.setup($Room)
+		station.changed.connect(sync_pause)
 		builds = BuildMenu.new()
 		add_child(builds)
 		builds.setup($Room.build)
@@ -51,7 +56,7 @@ func impact(_at: Vector2, _amount: int, heavy: bool, _friendly: bool) -> void:
 func sync_pause() -> void:
 	if not is_inside_tree():
 		return
-	get_tree().paused = stop > 0 or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible
+	get_tree().paused = stop > 0 or (station != null and station.visible) or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible
 
 func _process(delta: float) -> void:
 	if stop > 0:
@@ -89,6 +94,8 @@ func _input(event: InputEvent) -> void:
 		elif builds.pending and event.is_action_pressed("ui_cancel"):
 			builds.back()
 			get_viewport().set_input_as_handled()
+		return
+	if station and station.visible:
 		return
 	if builds and event.is_action_pressed("toggle_build") and not chart.visible and not menu.visible and not $Result.visible:
 		builds.overview()

@@ -5,6 +5,7 @@ func signature(value: int) -> String:
 	var rows := MapGenerator.generate()
 	assert(rows.size() >= 9 and rows.size() <= 13)
 	var result := ""
+	var kinds := {}
 	for row: Array in rows:
 		for node: MapGenerator.Stop in row:
 			assert(node.exits.size() <= 3)
@@ -15,10 +16,14 @@ func signature(value: int) -> String:
 					if node in parent.exits:
 						reachable = true
 				assert(reachable)
-			result += str(node.layout,node.reward,node.waves)
+			kinds[node.kind] = true
+			assert(node.waves.size() == node.roster.size())
+			assert(node.peaceful() == node.waves.is_empty())
+			result += str(node.kind,node.event_id,node.layout,node.reward,node.waves,node.roster)
 			for next: MapGenerator.Stop in node.exits:
 				assert(next.depth == node.depth+1)
 				result += str(next.lane)
+	assert(kinds.size() == 9)
 	return result
 
 func frames(n: int) -> void:
@@ -50,7 +55,27 @@ func _ready() -> void:
 	for depth: int in RunManager.rows.size():
 		var node := RunManager.current
 		assert(node.depth == depth and room.hero == hero and hero.ammo == hero.max_ammo)
-		assert(not RunManager.cleared and not room.warnings.is_empty())
+		assert(not RunManager.cleared)
+		if node.peaceful():
+			hero.position = room.layout.get_node("Station").position
+			Input.action_press("interact")
+			await frames(2)
+			Input.action_release("interact")
+			assert(main.station.visible and get_tree().paused)
+			match node.kind:
+				"shop": main.station.choose("leave")
+				"rest": main.station.choose("upgrade")
+				"treasure":
+					main.station.choose("coins")
+					gold += 80
+				"event":
+					if node.event_id == 0:
+						main.station.choose("leave")
+					else:
+						main.station.choose("gift")
+						gold += 15
+		else:
+			assert(not room.warnings.is_empty())
 		for index: int in node.waves.size():
 			await frames(76)
 			assert(room.warnings.is_empty())
@@ -63,17 +88,18 @@ func _ready() -> void:
 		assert(RunManager.cleared)
 		RunManager.claim(hero)
 		match node.reward:
-			0: gold += RunManager.gold_value()
-			1: hp += 15
-			2: power += 0.1
+			0: gold += RunManager.gold_value()*node.factor()
+			1: hp += 15*node.factor()
+			2: power += 0.1*node.factor()
 		assert(RunManager.gold == gold and hero.health.maximum == hp and is_equal_approx(hero.stats.power,power))
 		if room.doors.is_empty():
 			assert(main.get_node("Result").visible)
 			break
-		assert(room.build.choices.size() == 3)
-		main.builds.choose(room.build.choices[0])
-		if main.builds.pending:
-			main.builds.confirm()
+		if not node.peaceful() or node.kind == "rest":
+			assert(room.build.choices.size() == 3)
+			main.builds.choose(room.build.choices[0])
+			if main.builds.pending:
+				main.builds.confirm()
 		assert(not main.builds.visible)
 		hp = hero.health.maximum
 		var choice := room.doors[depth % room.doors.size()]

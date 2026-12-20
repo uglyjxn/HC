@@ -9,3 +9,7 @@ extends Resource
 
 @export var armor := 0
 @export var elite := false
+@export var title := "Wiedergänger"
+@export var tint := Color("f25d60")
+@export var patterns := PackedStringArray(["bite"])
+@export var second := PackedStringArray()

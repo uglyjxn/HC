@@ -2,6 +2,8 @@ extends CanvasLayer
 
 var town: OldTown
 var charge := ProgressBar.new()
+var boss_bar := ProgressBar.new()
+var boss_title := Label.new()
 var meta := Label.new()
 var summary := Label.new()
 var progress := Label.new()
@@ -50,6 +52,12 @@ func setup(actor: Hunter) -> void:
 		label(Label.new(),1100,675,"F1   Debug")
 	label(meta,54,76,"","d5c5fc")
 	meta.add_theme_font_size_override("font_size",15)
+	boss_bar.position = Vector2(395,121)
+	boss_bar.size = Vector2(490,12)
+	boss_bar.show_percentage = false
+	boss_bar.hide()
+	add_child(boss_bar)
+	label(boss_title,395,93,"","ffaf91")
 	label(notice,490,70,"","ffac77")
 	EventBus.impact.connect(show_hit)
 	EventBus.wall_slam.connect(show_slam)
@@ -83,8 +91,17 @@ func _process(delta: float) -> void:
 		charge.show()
 		charge.value = town.build.charge
 		summary.text = "Anrufung   %d %%     /     %s" % [int(town.build.charge),"   ·   ".join(names).left(80)]
+		boss_bar.visible = is_instance_valid(town.boss)
+		boss_title.visible = boss_bar.visible
+		if boss_bar.visible:
+			var boss := town.boss
+			boss_bar.max_value = boss.health.maximum
+			boss_bar.value = boss.health.current
+			boss_title.text = "%s   /   Phase %d   ·   %d LP   ·   %d Rüstung" % [boss.data.title,boss.pattern.phase,boss.health.current,boss.health.armor]
 		if RunManager.cleared:
 			progress.text = "%s     /     %s erhalten     ·     Wähle eine Tür im Norden" % [node.title(), RunManager.receipt]
+		elif node.peaceful():
+			progress.text = "%s     /     Station in der Mitte mit E oder A benutzen" % node.title()
 		else:
 			progress.text = "%s     /     Welle %d von %d     ·     %d Gegner     /     Lohn  %s" % [node.title(),mini(town.wave + (1 if town.delay > 0 else 0),node.waves.size()),node.waves.size(),town.enemies.size(),node.prize()]
 		progress.text += "     /     Schaden +%d %%" % roundi((player.stats.power-1)*100)

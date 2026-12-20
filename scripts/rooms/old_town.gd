@@ -2,6 +2,19 @@ class_name OldTown
 extends "res://scripts/rooms/arena.gd"
 
 signal completed
+signal station_requested
+var boss: Revenant
+var stock: Array[String] = []
+var service_result := ""
+const SPECIAL := {
+	"mini": preload("res://scenes/rooms/old_town/graveyard.tscn"),
+	"boss": preload("res://scenes/rooms/old_town/cathedral_gate.tscn"),
+	"rest": preload("res://scenes/rooms/old_town/rest.tscn"),
+	"treasure": preload("res://scenes/rooms/old_town/treasure.tscn"),
+	"shop": preload("res://scenes/rooms/old_town/shop.tscn"),
+	"event": preload("res://scenes/rooms/old_town/event.tscn")
+}
+var catalog: Dictionary[String,EnemyData] = {}
 const LAYOUTS := [
 	preload("res://scenes/rooms/old_town/alley.tscn"),
 	preload("res://scenes/rooms/old_town/court.tscn"),
@@ -17,6 +30,9 @@ var delay := 0.0
 var lamp: GasLamp
 
 func _ready() -> void:
+	for file: String in ResourceLoader.list_directory("res://data/enemies/"):
+		if file.ends_with(".tres"):
+			catalog[file.get_basename()] = load("res://data/enemies/"+file)
 	RunManager.begin()
 	hero = PLAYER.instantiate()
 	$Entities.add_child(hero)
@@ -26,6 +42,7 @@ func _ready() -> void:
 	enter()
 
 func enter() -> void:
+	clear_warnings()
 	build.executor.reset_room()
 	if layout:
 		layout.free()
@@ -34,7 +51,11 @@ func enter() -> void:
 				child.free()
 	doors.clear()
 	enemies.clear()
-	layout = LAYOUTS[RunManager.current.layout].instantiate()
+	boss = null
+	stock.clear()
+	service_result = ""
+	var scene: PackedScene = SPECIAL.get(RunManager.current.kind,LAYOUTS[RunManager.current.layout])
+	layout = scene.instantiate()
 	add_child(layout)
 	move_child(layout,0)
 	var edge: float = layout.get_node("Edge").position.x
@@ -63,7 +84,15 @@ func enter() -> void:
 	lamp.position = layout.get_node("Lamp").position
 	layout.add_child(lamp)
 	wave = 0
-	announce(0.8)
+	if RunManager.current.peaceful():
+		lamp.hide()
+		var station := preload("res://scripts/rooms/station.gd").new()
+		station.position = layout.get_node("Station").position
+		layout.add_child(station)
+		delay = 0
+	else:
+		lamp.visible = not RunManager.current.kind in ["mini","boss"]
+		announce(0.8)
 
 func announce(seconds: float) -> void:
 	delay = seconds
@@ -86,29 +115,70 @@ func clear_warnings() -> void:
 func spawn_wave() -> void:
 	clear_warnings()
 	var slots := RunManager.current.waves[wave]
+	var types := RunManager.current.roster[wave]
 	wave += 1
-	for slot: int in slots:
-		var enemy := ENEMY.instantiate() as Revenant
-		if not GameState.bells.is_empty():
-			enemy.data = enemy.data.duplicate() as EnemyData
-			if "hunger" in GameState.bells:
-				enemy.data.damage = roundi(enemy.data.damage*1.2)
-			if "iron" in GameState.bells:
-				enemy.data.armor += 20
-			if "wrath" in GameState.bells and doors.is_empty():
-				enemy.data.warning *= 0.75
-		enemy.position = layout.get_node("Spawn%d" % slot).position
-		enemy.target = hero
-		enemy.paths = paths
-		$Entities.add_child(enemy)
-		enemy.build = build
-		enemy.health.setup(roundi(enemy.data.life*build.multiplier("enemy_hp")),enemy.data.armor,enemy.data.elite)
-		enemies.append(enemy)
-		enemy.health.died.connect(on_kill.bind(enemy))
+	for i: int in slots.size():
+		var at: Vector2 = layout.get_node("Spawn%d" % slots[i]).position
+		spawn(types[i],at,RunManager.current.kind == "elite" and i == 0)
 	foe = enemies.front()
+
+func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Revenant:
+	var enemy := ENEMY.instantiate() as Revenant
+	enemy.data = catalog[id].duplicate() as EnemyData
+	var data := enemy.data
+	if enhanced:
+		data.elite = true
+		data.armor += 50
+		data.life = ceili(data.life*1.5)
+		data.damage = roundi(data.damage*1.2)
+		data.warning *= 0.9
+	if "hunger" in GameState.bells:
+		data.damage = roundi(data.damage*1.2)
+	if "iron" in GameState.bells:
+		data.armor += 20
+	if not data.second.is_empty():
+		boss = enemy
+		if "wrath" in GameState.bells:
+			data.warning *= 0.75
+	enemy.minion = summoned
+	enemy.position = at
+	enemy.target = hero
+	enemy.paths = paths
+	$Entities.add_child(enemy)
+	enemy.build = build
+	enemy.health.setup(roundi(data.life*build.multiplier("enemy_hp")),data.armor,data.elite)
+	enemies.append(enemy)
+	enemy.health.died.connect(on_kill.bind(enemy))
+	return enemy
+
+func minions() -> int:
+	var count := 0
+	for unit: Revenant in enemies:
+		if unit.minion:
+			count += 1
+	return count
+
+func summon_point() -> Vector2:
+	var best := Vector2.ZERO
+	var score := -1.0
+	for slot: int in 4:
+		var point: Vector2 = layout.get_node("Spawn%d" % slot).position
+		var distance := hero.position.distance_to(point)
+		for unit: Revenant in enemies:
+			distance = minf(distance,unit.position.distance_to(point))
+		if distance > score:
+			score = distance
+			best = point
+	return best
+
+func summon(at: Vector2) -> void:
+	if not RunManager.cleared and minions() < 3:
+		spawn("revenant",at,false,true)
 
 func on_kill(enemy: Revenant) -> void:
 	enemies.erase(enemy)
+	if boss == enemy:
+		boss = null
 	build.executor.killed(enemy)
 	if RunManager.cleared:
 		return
@@ -121,18 +191,22 @@ func on_kill(enemy: Revenant) -> void:
 	else:
 		finish_room()
 
-func finish_room() -> void:
+func finish_room(extra := "") -> void:
 	if RunManager.cleared or hero.health.current <= 0:
 		return
 	clear_warnings()
 	RunManager.claim(hero)
+	if service_result != "":
+		RunManager.receipt = service_result
 	delay = 0
 	lamp.hide()
 	for door: TownDoor in doors:
 		door.unlocked = true
 		door.queue_redraw()
 	if not doors.is_empty():
-		build.offer(RunManager.current.bonus)
+		var offer := extra if extra else RunManager.current.bonus
+		if offer:
+			build.offer(offer)
 	else:
 		completed.emit()
 
@@ -144,6 +218,7 @@ func skip() -> void:
 		enemy.queue_free()
 	enemies.clear()
 	foe = null
+	boss = null
 	finish_room()
 
 func _physics_process(dt: float) -> void:
@@ -166,11 +241,14 @@ func _physics_process(dt: float) -> void:
 			if door.near and Input.is_action_just_pressed("interact") and RunManager.advance(door.target):
 				enter()
 				return
+	elif RunManager.current.peaceful():
+		if Input.is_action_just_pressed("interact") and hero.position.distance_to(layout.get_node("Station").position) <= 115:
+			station_requested.emit()
 	elif delay > 0:
 		delay -= dt
 		for ring: Line2D in warnings:
 			ring.scale = Vector2.ONE * (0.8 + delay * 0.6)
 		if delay <= 0:
 			spawn_wave()
-	else:
+	elif lamp.visible:
 		lamp.tick(dt,hero)

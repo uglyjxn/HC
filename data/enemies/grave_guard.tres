@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Grabwächter"
+life = 90
+speed = 66.0
+damage = 23
+reach = 129.0
+warning = 1
+armor = 50
+elite = false
+tint = Color(0.788235294117647,0.5803921568627451,0.3803921568627451,1)
+patterns = PackedStringArray("smash")
+second = PackedStringArray()

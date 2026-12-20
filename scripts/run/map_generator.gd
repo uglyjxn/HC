@@ -5,6 +5,9 @@ const NAMES := ["Krämergasse", "Laternenhof", "Dommarkt"]
 const REWARDS := ["+40 Gold", "+15 Max-LP", "+10 % Schaden"]
 
 class Stop:
+	var kind := "fight"
+	var event_id := 0
+	var roster: Array[PackedStringArray] = []
 	var depth: int
 	var lane: int
 	var layout: int
@@ -15,9 +18,19 @@ class Stop:
 	var visited := false
 
 	func title() -> String:
-		return "Domtor" if exits.is_empty() else NAMES[layout]
+		return {"elite":"Elite","mini":"Kirchengrimm","boss":"Domtor","shop":"Nachtmarkt","event":"Begegnung","rest":"Zuflucht","treasure":"Schatz","curse":"Fluch"}.get(kind,NAMES[layout])
+
+	func peaceful() -> bool:
+		return kind in ["shop","event","rest","treasure"]
+
+	func factor() -> int:
+		return 2 if kind in ["curse","elite","mini"] else 1
 
 	func base_prize() -> String:
+		if peaceful():
+			return {"event":"Entscheidung","shop":"Handel","rest":"Heilung / Stufe","treasure":"Freie Wahl"}[kind]
+		if factor() == 2:
+			return ["+%d Gold" % (2*RunManager.gold_value()),"+30 Max-LP","+20 % Schaden"][reward]
 		if reward == 0:
 			return "+%d Gold" % RunManager.gold_value()
 		return REWARDS[reward]
@@ -31,8 +44,12 @@ static func generate() -> Array[Array]:
 	for depth: int in range(length + 1):
 		var row: Array[Stop] = []
 		var width := RNG.map.randi_range(2,3)
-		if depth == 0 or depth == length:
+		if depth in [0,length,length >> 1]:
 			width = 1
+		elif depth == length-1:
+			width = 2
+		elif depth in [2,3]:
+			width = 3
 		var first := RNG.rewards.randi_range(0,2)
 		var offset := RNG.map.randi_range(0,2)
 		for lane: int in width:
@@ -56,6 +73,7 @@ static func generate() -> Array[Array]:
 					group.append(slots[pick])
 					slots.remove_at(pick)
 				node.waves.append(group)
+			configure(node,length)
 			row.append(node)
 		if depth > 0:
 			var previous: Array = rows.back()
@@ -66,3 +84,48 @@ static func generate() -> Array[Array]:
 						parent.exits.append(child)
 		rows.append(row)
 	return rows
+
+static func configure(node: Stop, length: int) -> void:
+	var depth := node.depth
+	var lane := node.lane
+	if depth == length:
+		node.kind = "boss"
+	elif depth == (length >> 1):
+		node.kind = "mini"
+	elif depth == length-1:
+		node.kind = ["rest","shop"][lane]
+	elif depth == 1 and lane == 1:
+		node.kind = "event"
+	elif depth == 2:
+		node.kind = ["fight","shop","elite"][lane]
+	elif depth == 3:
+		node.kind = ["fight","treasure","curse"][lane]
+	elif depth > 3 and lane > 0:
+		node.kind = ["elite","event","curse","treasure","shop"][RNG.map.randi_range(0,4)]
+	node.event_id = RNG.map.randi_range(0,1)
+	if depth == 0:
+		node.reward = 0
+	if node.peaceful():
+		node.reward = -1
+		node.waves.clear()
+		node.bonus = ""
+		return
+	if node.kind in ["mini","boss"]:
+		node.waves.clear()
+		node.waves.append(PackedInt32Array([0]))
+		node.roster.append(PackedStringArray(["church_grim" if node.kind == "mini" else "ancient_vampire"]))
+		if node.kind == "mini":
+			node.bonus = "Relikt"
+		return
+	if node.kind == "curse":
+		node.waves.append(PackedInt32Array([0,1,2,3]))
+		node.bonus = "Relikt"
+	for wave: PackedInt32Array in node.waves:
+		var types := PackedStringArray()
+		for slot: int in wave:
+			var pool := ["revenant","will_o_wisp","grave_guard","nightmare"]
+			var pick := RNG.encounters.randi_range(0,mini(3,depth))
+			if pick == 3 and "nightmare" in types:
+				pick = 0
+			types.append(pool[pick])
+		node.roster.append(types)

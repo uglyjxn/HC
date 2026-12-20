@@ -1,6 +1,49 @@
 # Die dreizehnte Stunde
 
-Godot 4.8 · Phase 5 · Der stille Glockenturm
+Ein 2D-Action-Roguelike in Godot 4.8 und GDScript. Im Februar 1880 steht die Uhr von Falkenbrück still. Elias Dorn nimmt seine Erinnerungen aus jeder gescheiterten Nacht mit in die nächste.
+
+## Start
+
+Öffne project.godot in Godot 4.8 Standard und starte mit F5. Es sind keine zusätzlichen Plugins nötig. Im Glockenturm kannst du Stationen anklicken oder mit WASD und E benutzen. „Nacht beginnen“ führt in die Altstadt. Aktuell endet die spielbare Strecke nach dem Domtor. Grafik, Zeiten und Werte sind vorläufig.
+
+| Aktion | Tastatur und Maus | Gamepad |
+|---|---|---|
+| Bewegen / Zielen | WASD / Maus | Linker / rechter Stick |
+| Combo / Special | Linksklick halten / Rechtsklick | RB / RT |
+| Dash / Silberkeil | Leertaste / Q | LT / LB |
+| Anrufung | F | Y |
+| Benutzen | E | A |
+| Karte / Build | Tab / B | View / X |
+
+## Phase 6 · Die Altstadt
+
+Ein Run hat 8–12 Stationen plus Endkampf. Die erste Begegnung gibt Gold. Nach der letzten Welle zeigen die Türen den nächsten Raum und seine Prämie an. In friedlichen Räumen gehst du zur goldenen oder grünen Markierung in der Mitte und drückst E oder A. Mit der Entscheidung oder dem Verlassen des Shops öffnen sich die Türen.
+
+| Station | Ablauf |
+|---|---|
+| Kampf | Zwei Wellen mit Wiedergängern, Irrlichtern, Grabwächtern und Alben im wachsenden Gegnerpool |
+| Elite | Verstärkter Gegner pro Welle, Goldrand und Rüstung, doppelte Grundprämie |
+| Kirchengrimm | Pflichtkampf in der Mitte, Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
+| Nachtmarkt | Nachtelixier für 25 Gold, Silberschliff für 45, Segen für 55, Relikt für 75. Jede Ware höchstens einmal. Zum Abschließen „Weiterziehen“ wählen. |
+| Begegnung | Blutpfand oder Münzerin mit freiwilligem Tausch von Leben gegen Segen oder Gold |
+| Zuflucht | 50 % der maximalen LP heilen oder eine Auswahl mit bevorzugten Segensverbesserungen |
+| Schatz | Relikt wählen oder 80 Gold nehmen |
+| Fluch | Zusätzliche Gegnerwelle, doppelte Grundprämie und Reliktauswahl |
+| Domtor | Graf Severin von Rabenau mit Teleport, dreifachen Klauenhieben und Projektilfächern. Ab 50 % LP kommen Schwarm, Beschwörungen, Projektilspiralen und Bodenexplosionen hinzu. |
+
+Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Der Glockenschlag „Unruhige Gräber“ fügt Kampfräumen eine Vorwelle hinzu. „Zorn der Alten“ verkürzt die Warnzeiten der beiden Bosse. Vor dem Domtor gibt es eine Wahl zwischen Zuflucht und Nachtmarkt.
+
+## Schnelltests
+
+F1 öffnet in der Altstadt die Entwicklungswerkzeuge. „+100 Gold“ und „Shop“ ermöglichen einen schnellen Handelstest. „Kirchengrimm“ und „Domtor“ springen direkt in die jeweilige Arena. Debug-Sprünge umgehen Zwischenräume. Siege und Erinnerungen zählen bei einem über den Hub gestarteten Lauf auch mit Debug-Hilfen. Zum Testen ohne dauerhafte Änderung am Profil starte scenes/main/old_town.tscn separat mit F6.
+
+Die sechs Testszenen können einzeln per F6 gestartet werden. Erfolgreiche Tests melden PASS in der Ausgabe. tests/content/encounters.tscn prüft die neuen Gegner, Angriffsmuster, Stationspreise und beide Bossphasen. tests/generation/old_town.tscn vergleicht 100 Seeds und spielt einen Pfad mit simulierten Kills. Die vollständigen Projektdateien dieses Stands stehen in QUELLTEXT_6.md.
+
+## Frühere Entwicklungsstände
+
+Die folgenden Einträge beschreiben den jeweiligen historischen Stand. Die Angaben zu Shop, Bossen und Raumfolge oben haben Vorrang.
+
+## Godot 4.8 · Phase 5 · Der stille Glockenturm
 
 Öffne project.godot und starte mit F5. Die Startszene ist scenes/hub/clock_tower.tscn. Gehe mit WASD oder dem linken Stick zu einer Station und drücke E oder A. Alternativ kannst du die Station anklicken. Esc oder B am Controller schließt das Menü.
 

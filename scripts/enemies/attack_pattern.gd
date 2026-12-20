@@ -1,0 +1,164 @@
+class_name AttackPattern
+extends RefCounted
+
+var kind := ""
+var points: Array[Vector2] = []
+var headings: Array[Vector2] = []
+var warnings: Array[Node2D] = []
+var radius := 0.0
+var arc := 360.0
+var phase := 1
+var index := 0
+var timer := 0.0
+var remaining := 0
+
+func clear() -> void:
+	for warning: Node2D in warnings:
+		if is_instance_valid(warning):
+			warning.queue_free()
+	warnings.clear()
+	remaining = 0
+
+func update_phase(actor: Revenant) -> void:
+	if phase == 1 and not actor.data.second.is_empty() and actor.health.current*2 <= actor.health.maximum:
+		phase = 2
+		index = 0
+
+func next(actor: Revenant) -> String:
+	var sequence := actor.data.patterns if phase == 1 else actor.data.second
+	return sequence[index % sequence.size()]
+
+func range_for(actor: Revenant) -> float:
+	match next(actor):
+		"bite","claws": return minf(110,actor.data.reach-18)
+		"howl": return 175
+	return actor.data.reach-18
+
+func area(actor: Revenant, at: Vector2, size: float, angle := 360.0) -> void:
+	radius = size
+	arc = angle
+	points.append(at)
+	var warning := HitboxComponent.create(actor,actor.facing,size,angle,0,0,true)
+	warning.position = at
+	warnings.append(warning)
+
+func ray(actor: Revenant, direction: Vector2, width := 5.0) -> void:
+	headings.append(direction)
+	var line := Line2D.new()
+	actor.get_parent().add_child(line)
+	line.points = PackedVector2Array([actor.position,actor.position+direction*(370 if kind == "charge" else 670)])
+	line.width = width
+	line.default_color = Color("ff465a98")
+	warnings.append(line)
+
+func prepare(actor: Revenant) -> void:
+	clear()
+	points.clear()
+	headings.clear()
+	kind = next(actor)
+	index += 1
+	var aim := actor.target.position
+	match kind:
+		"shot","fan","spiral":
+			var count := 1 if kind == "shot" else (5 if kind == "fan" else 14)
+			if actor.data.elite and kind == "shot":
+				count = 3
+			for i: int in count:
+				var spread := i*TAU/count if kind == "spiral" else (i-(count-1)*0.5)*0.23
+				ray(actor,actor.facing.rotated(spread))
+		"summon":
+			if actor.build and actor.build.town.minions() < 3:
+				area(actor,actor.build.town.summon_point(),34)
+			else:
+				kind = "shot"
+				ray(actor,actor.facing)
+		"charge":
+			ray(actor,actor.facing,46)
+		"leap","blink":
+			area(actor,aim,86)
+		"swarm":
+			area(actor,aim,110)
+			for i: int in 8:
+				ray(actor,Vector2.from_angle(i*TAU/8))
+		"blasts":
+			for i: int in 5:
+				area(actor,aim+Vector2.from_angle(i*TAU/5)*103,78)
+			area(actor,aim,65)
+		"howl": area(actor,actor.position,210)
+		"smash": area(actor,actor.position,actor.data.reach)
+		"claws": area(actor,actor.position,150,155)
+		_: area(actor,actor.position,actor.data.reach,145 if actor.data.elite else 105)
+
+func strike(actor: Revenant) -> void:
+	for point: Vector2 in points:
+		var hit := HitboxComponent.create(actor,actor.facing,radius,arc,actor.data.damage,260 if kind == "smash" else 190)
+		hit.position = point
+
+func shoot(actor: Revenant, heading: Vector2) -> void:
+	var shot := EnemyProjectile.new()
+	actor.get_parent().add_child(shot)
+	shot.launch(actor,heading)
+
+func execute(actor: Revenant) -> void:
+	clear()
+	timer = 0
+	match kind:
+		"summon":
+			actor.build.town.summon(points[0])
+		"shot","fan":
+			for heading: Vector2 in headings:
+				shoot(actor,heading)
+		"spiral":
+			remaining = headings.size()
+			actor.timer = 1.65
+		"charge":
+			timer = 0.4
+			actor.timer = 0.78
+		"swarm":
+			for heading: Vector2 in headings:
+				shoot(actor,heading)
+			strike(actor)
+		"blink","leap":
+			# Die markierte Landefläche bleibt beim Ausweichen stehen.
+			var goal := points[0]
+			if goal.distance_to(actor.target.position) < 34:
+				goal -= actor.facing*38
+			if not actor.test_move(Transform2D(0.0,goal),Vector2.ZERO,null,0.08,true):
+				actor.position = goal
+			strike(actor)
+		"claws":
+			strike(actor)
+			timer = 0.32
+			remaining = 2
+			actor.timer = 1.18
+			area_repeat(actor)
+		_: strike(actor)
+
+func area_repeat(actor: Revenant) -> void:
+	var warning := HitboxComponent.create(actor,actor.facing,radius,arc,0,0,true)
+	warning.position = points[0]
+	warnings.append(warning)
+
+func advance(actor: Revenant, dt: float) -> Vector2:
+	timer -= dt
+	if kind == "charge" and timer > 0:
+		if actor.position.distance_to(actor.target.position) < 46:
+			var hit := HitboxComponent.create(actor,actor.facing,46,360,actor.data.damage,350)
+			hit.life = 0.06
+			timer = 0
+			return Vector2.ZERO
+		return actor.facing*925
+	if remaining > 0 and timer <= 0:
+		if kind == "spiral":
+			shoot(actor,headings[headings.size()-remaining])
+			timer = 0.075
+		elif kind == "claws":
+			for warning: Node2D in warnings:
+				warning.queue_free()
+			warnings.clear()
+			strike(actor)
+			timer = 0.32
+			if remaining > 1:
+				area_repeat(actor)
+		remaining -= 1
+	return Vector2.ZERO
