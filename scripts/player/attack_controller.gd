@@ -1,0 +1,40 @@
+class_name AttackController
+extends Node
+
+@export var weapon: WeaponData
+var combo := 0
+var timeout := 0.0
+var cooldown := 0.0
+var buffer := 0.0
+var windup := 0.0
+
+func update(actor: Fighter, dash: DashController, dt: float) -> void:
+	timeout -= dt
+	cooldown -= dt
+	buffer -= dt
+	if timeout <= 0:
+		combo = 0
+	if Input.is_action_just_pressed("attack"):
+		buffer = 0.12
+	if windup > 0:
+		windup -= dt
+		if windup <= 0:
+			strike(actor, 3)
+		return
+	if buffer > 0 and dash.window > 0:
+		dash.window = 0
+		combo = 0
+		strike(actor, 4)
+	elif cooldown <= 0:
+		if Input.is_action_just_pressed("special"):
+			windup = 0.24
+			combo = 0
+		elif buffer > 0 or Input.is_action_pressed("attack"):
+			strike(actor, combo)
+			combo = (combo + 1) % 3
+			timeout = 0.65
+
+func strike(actor: Fighter, index: int) -> void:
+	buffer = 0
+	cooldown = weapon.recovery[index]
+	HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], actor.stats.roll(weapon.damage[index]), weapon.push[index])

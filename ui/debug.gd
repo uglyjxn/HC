@@ -1,0 +1,52 @@
+extends CanvasLayer
+
+var list := VBoxContainer.new()
+
+func setup(main: Node, room: Node) -> void:
+	hide()
+	layer = 4
+	var panel := PanelContainer.new()
+	panel.position = Vector2(440,100)
+	panel.custom_minimum_size.x = 400
+	add_child(panel)
+	panel.add_child(list)
+	var title := Label.new()
+	title.text = "   ÜBUNGSHOF     /     Seed %d" % RNG.RUN_SEED
+	list.add_child(title)
+	var hero: Hunter = room.hero
+	toggle("Unverwundbar", hero.health, &"invincible")
+	toggle("Unendlich Dash", hero.dash, &"infinite")
+	toggle("Unendlich Silberkeile", hero, &"infinite_cast")
+	toggle("Hitstop", main, &"hitstop_enabled")
+	toggle("Kamerawackeln", main, &"shake_enabled")
+	button("Vollständig heilen", func() -> void: hero.health.current = hero.health.maximum)
+	button("Gegner mit 50 Rüstung ausstatten", func() -> void:
+		if is_instance_valid(room.foe):
+			room.foe.health.setup(45,50,true))
+	button("Wandaufprall vorbereiten · RMT", func() -> void:
+		if is_instance_valid(room.foe):
+			hero.position = Vector2(1040,365)
+			hero.push = Vector2.ZERO
+			room.foe.position = Vector2(1150,365)
+			room.foe.health.setup(100)
+			room.foe.push = Vector2.ZERO
+			room.foe.stagger(2.0))
+	button("Gegner besiegen", func() -> void:
+		if is_instance_valid(room.foe):
+			room.foe.receive(9999,Vector2.ZERO))
+	button("Weiter    F1", func() -> void:
+		hide()
+		main.sync_pause())
+
+func toggle(title: String, obj: Object, key: StringName) -> void:
+	var box := CheckButton.new()
+	box.text = title
+	box.button_pressed = obj.get(key)
+	box.toggled.connect(func(active: bool) -> void: obj.set(key,active))
+	list.add_child(box)
+
+func button(title: String, action: Callable) -> void:
+	var item := Button.new()
+	item.text = title
+	item.pressed.connect(action)
+	list.add_child(item)

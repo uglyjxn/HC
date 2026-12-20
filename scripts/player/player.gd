@@ -1,0 +1,28 @@
+class_name Hunter
+extends Fighter
+
+@onready var controls: PlayerInput = $Controls
+@onready var dash: DashController = $Dash
+@onready var attack: AttackController = $Attack
+
+
+var ammo := 3
+var infinite_cast := false
+
+func _ready() -> void:
+	health.setup(100)
+	health.died.connect(EventBus.finished.emit)
+
+func _physics_process(delta: float) -> void:
+	if health.current <= 0:
+		return
+	var movement := Input.get_vector("move_left","move_right","move_up","move_down")
+	facing = controls.aim(self, movement)
+	travel(dash.update(self, movement, delta), delta)
+	attack.update(self, dash, delta)
+	if Input.is_action_just_pressed("cast") and (ammo > 0 or infinite_cast):
+		if not infinite_cast:
+			ammo -= 1
+		var bolt := SilverBolt.new()
+		get_parent().add_child(bolt)
+		bolt.launch(self, not infinite_cast)

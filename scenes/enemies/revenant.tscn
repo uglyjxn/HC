@@ -1,0 +1,33 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/enemies/revenant.gd" id="root"]
+[ext_resource type="Resource" path="res://data/enemies/revenant.tres" id="data"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="Health"]
+[ext_resource type="Script" path="res://scripts/components/stats_component.gd" id="Stats"]
+[ext_resource type="Script" path="res://scripts/components/status_effect_component.gd" id="Status"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox_component.gd" id="Hurtbox"]
+[ext_resource type="Script" path="res://scripts/visuals/fighter_visual.gd" id="Visual"]
+[sub_resource type="CircleShape2D" id="body"]
+radius = 16.0
+[node name="Revenant" type="CharacterBody2D"]
+motion_mode = 1
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("root")
+data = ExtResource("data")
+[node name="Body" type="CollisionShape2D" parent="."]
+shape = SubResource("body")
+[node name="Health" type="Node" parent="."]
+
+script = ExtResource("Health")
+[node name="Stats" type="Node" parent="."]
+
+script = ExtResource("Stats")
+[node name="Status" type="Node" parent="."]
+
+script = ExtResource("Status")
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+script = ExtResource("Hurtbox")
+[node name="Visual" type="Node2D" parent="."]
+
+script = ExtResource("Visual")

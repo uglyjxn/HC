@@ -1,0 +1,63 @@
+class_name SilverBolt
+extends Node2D
+
+enum State { FLYING, EMBEDDED, GROUND }
+var state := State.FLYING
+var shooter: Hunter
+var target: Fighter
+var direction: Vector2
+var remaining := 1.1
+var refundable: bool
+
+func launch(actor: Hunter, spent: bool) -> void:
+	shooter = actor
+	refundable = spent
+	global_position = actor.global_position
+	direction = actor.facing
+	rotation = direction.angle()
+	z_index = 3
+
+func drop() -> void:
+	state = State.GROUND
+	remaining = 0.18
+	queue_redraw()
+
+func _physics_process(delta: float) -> void:
+	remaining -= delta
+	match state:
+		State.FLYING:
+			# Segmentprüfung verhindert das Überspringen dünner Ziele.
+			var end := global_position + direction * 650 * delta
+			var query := PhysicsRayQueryParameters2D.create(global_position, end, 17)
+			query.collide_with_areas = true
+			query.hit_from_inside = true
+			var hit := get_world_2d().direct_space_state.intersect_ray(query)
+			if hit.is_empty():
+				global_position = end
+				if remaining <= 0:
+					drop()
+			elif hit.collider is HurtboxComponent:
+				target = hit.collider.get_parent() as Fighter
+				global_position = target.global_position
+				target.receive(shooter.stats.roll(25), direction * 90)
+				target.status.add(&"mark", get_instance_id(), 5)
+				state = State.EMBEDDED
+			else:
+				global_position = hit.position + hit.normal * 10
+				drop()
+		State.EMBEDDED:
+			if is_instance_valid(target) and target.status.active(&"mark", get_instance_id()):
+				global_position = target.global_position - direction * 12 - Vector2(0,20)
+			else:
+				global_position += Vector2(0,20)
+				drop()
+		State.GROUND:
+			if remaining <= 0 and global_position.distance_to(shooter.global_position) < 42:
+				if refundable:
+					shooter.ammo = mini(3, shooter.ammo + 1)
+				queue_free()
+
+func _draw() -> void:
+	if state == State.GROUND:
+		draw_circle(Vector2.ZERO, 16, Color("fada82"), false, 2)
+	draw_colored_polygon(PackedVector2Array([Vector2(-12,-5),Vector2(14,0),Vector2(-12,5)]), Color("fff3bb"))

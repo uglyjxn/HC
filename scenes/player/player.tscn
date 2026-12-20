@@ -1,0 +1,46 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="root"]
+[ext_resource type="Resource" path="res://data/weapons/hunter_sabre.tres" id="data"]
+[ext_resource type="Script" path="res://scripts/components/health_component.gd" id="Health"]
+[ext_resource type="Script" path="res://scripts/components/stats_component.gd" id="Stats"]
+[ext_resource type="Script" path="res://scripts/components/status_effect_component.gd" id="Status"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox_component.gd" id="Hurtbox"]
+[ext_resource type="Script" path="res://scripts/visuals/fighter_visual.gd" id="Visual"]
+[ext_resource type="Script" path="res://scripts/player/player_input.gd" id="Controls"]
+[ext_resource type="Script" path="res://scripts/player/dash_controller.gd" id="Dash"]
+[ext_resource type="Script" path="res://scripts/player/attack_controller.gd" id="Attack"]
+[sub_resource type="CircleShape2D" id="body"]
+radius = 16.0
+[node name="Player" type="CharacterBody2D"]
+motion_mode = 1
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("root")
+
+[node name="Body" type="CollisionShape2D" parent="."]
+shape = SubResource("body")
+[node name="Health" type="Node" parent="."]
+
+script = ExtResource("Health")
+[node name="Stats" type="Node" parent="."]
+
+script = ExtResource("Stats")
+[node name="Status" type="Node" parent="."]
+
+script = ExtResource("Status")
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 8
+script = ExtResource("Hurtbox")
+[node name="Visual" type="Node2D" parent="."]
+
+script = ExtResource("Visual")
+[node name="Controls" type="Node" parent="."]
+
+script = ExtResource("Controls")
+[node name="Dash" type="Node" parent="."]
+
+script = ExtResource("Dash")
+[node name="Attack" type="Node" parent="."]
+
+script = ExtResource("Attack")
+weapon = ExtResource("data")

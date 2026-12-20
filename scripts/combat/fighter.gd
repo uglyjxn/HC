@@ -1,0 +1,42 @@
+class_name Fighter
+extends CharacterBody2D
+
+@onready var health: HealthComponent = $Health
+@onready var stats: StatsComponent = $Stats
+@onready var status: StatusEffectComponent = $Status
+var facing := Vector2.RIGHT
+var push := Vector2.ZERO
+var flash := 0.0
+
+func receive(base: int, impulse: Vector2, slam := false) -> void:
+	var hero := collision_layer == 2
+	var amount := roundi(base * (1.0 + 0.15 * status.count(&"mark")))
+	if not health.hurt(amount, 0.6 if hero else 0.0):
+		return
+	flash = 0.09
+	EventBus.impact.emit(global_position, amount, slam or impulse.length() > 400, hero)
+	if slam:
+		EventBus.wall_slam.emit(global_position)
+	if health.elite and health.armor > 0:
+		push = impulse * 0.2
+		return
+	push = impulse
+	if not hero and health.current > 0:
+		stagger(0.25 if slam else 0.14)
+
+func stagger(_duration: float) -> void:
+	pass
+
+func travel(motion: Vector2, delta: float) -> void:
+	flash = maxf(0, flash - delta)
+	velocity = motion + push
+	move_and_slide()
+	# Nur die senkrechte Komponente des Rückstoßes zählt.
+	if collision_layer == 4 and push.length() > 220:
+		for i: int in get_slide_collision_count():
+			var hit := get_slide_collision(i)
+			if hit.get_collider() is StaticBody2D and -push.dot(hit.get_normal()) > 220:
+				push = Vector2.ZERO
+				receive(15, Vector2.ZERO, true)
+				break
+	push = push.move_toward(Vector2.ZERO, 1650 * delta)

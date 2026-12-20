@@ -1,0 +1,66 @@
+extends Node
+
+func frames(n: int) -> void:
+	for i: int in n:
+		await get_tree().physics_frame
+
+func _ready() -> void:
+	var main := preload("res://scenes/main/main.tscn").instantiate()
+	add_child(main)
+	var room: Node = main.get_node("Room")
+	var hero: Hunter = room.hero
+	var foe: Revenant = room.foe
+	hero.stats.crit = 0
+	foe.position = hero.position + Vector2(125,0)
+	foe.health.setup(200)
+	await frames(3)
+	Input.action_press("cast")
+	await frames(2)
+	Input.action_release("cast")
+	await frames(16)
+	assert(hero.ammo == 2 and foe.status.count(&"mark") == 1)
+	assert(foe.health.current == 175)
+	foe.receive(20,Vector2.ZERO)
+	assert(foe.health.current == 152 and main.stop > 0 and main.shake > 0)
+	await frames(1)
+	assert(get_tree().paused)
+	await frames(16)
+	assert(not get_tree().paused and main.shake == 0)
+	foe.stagger(8)
+	await frames(310)
+	assert(foe.status.count(&"mark") == 0)
+	hero.position = foe.position
+	await frames(20)
+	assert(hero.ammo == 3)
+	hero.position = Vector2(1040,365)
+	foe.position = Vector2(1150,365)
+	foe.health.setup(100)
+	Input.action_press("special")
+	await frames(2)
+	Input.action_release("special")
+	await frames(48)
+	assert(foe.health.current == 45)
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_F1
+	event.pressed = true
+	main._input(event)
+	assert(main.menu.visible and get_tree().paused)
+	main._input(event)
+	assert(not main.menu.visible and not get_tree().paused)
+	hero.position = Vector2(160,365)
+	hero.facing = Vector2.LEFT
+	Input.action_press("cast")
+	await frames(2)
+	Input.action_release("cast")
+	await frames(30)
+	assert(hero.ammo == 2)
+	hero.position = Vector2(75,365)
+	await frames(5)
+	assert(hero.ammo == 3)
+	hero.position = Vector2(460,205)
+	foe.position = Vector2(820,205)
+	foe.stagger(0.1)
+	await frames(385)
+	assert(foe.position.distance_to(hero.position) < 100)
+	print("PASS: navigation bolt mark timeout pickup wall slam hitstop shake F1")
+	get_tree().quit()
