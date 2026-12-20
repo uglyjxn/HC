@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "hit"
+operation = "burst"
+amount = 32
+duration = 0
+radius = 175
+conditions = PackedStringArray("frost","burn")
+[resource]
+script = ExtResource("1")
+title = "Tauwasser"
+patron = "Perchta + Brigid"
+slot = "Duo"
+description = "Frost und Brennen lösen eine Dampfwelle für {a} Schaden aus."
+requires = PackedStringArray("Perchta","Brigid")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

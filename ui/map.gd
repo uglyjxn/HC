@@ -29,7 +29,8 @@ func _draw() -> void:
 			if node == RunManager.current:
 				draw_circle(p,27,MINT,false,2,true)
 			caption(p+Vector2(0,6),str(node.depth+1),tint,16)
-			draw_rect(Rect2(p+Vector2(-42,29),Vector2(84,39)),Color("111624"))
+			draw_rect(Rect2(p+Vector2(-42,29),Vector2(84,56)),Color("111624"))
 			caption(p+Vector2(0,44),node.title(),tint,12)
-			caption(p+Vector2(0,62),node.prize(),tint,12)
+			caption(p+Vector2(0,62),node.base_prize(),tint,12)
+			caption(p+Vector2(0,78),node.bonus,tint,12)
 	draw_string(font,Vector2(65,656),"Doppelring   Standort       /       Türkis   Dein Weg       /       Gold   Nächste Türen                         Tab   Zurück",HORIZONTAL_ALIGNMENT_LEFT,-1,18,MINT)

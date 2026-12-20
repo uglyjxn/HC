@@ -15,7 +15,27 @@ func count(kind: StringName) -> int:
 func active(kind: StringName, token: int) -> bool:
 	return stacks.get(kind, {}).has(token)
 
+var serial := 0
+var tick := 0.5
+
+func stack(kind: StringName, amount: int, duration: float, cap: int) -> void:
+	for i: int in amount:
+		if count(kind) >= cap:
+			stacks[kind].erase(stacks[kind].keys()[0])
+		serial += 1
+		add(kind,serial,duration)
+
+func extend(kind: StringName, duration: float) -> void:
+	for token: int in stacks.get(kind,{}):
+		stacks[kind][token] += duration
+
 func _physics_process(delta: float) -> void:
+	tick -= delta
+	if tick <= 0:
+		tick += 0.5
+		var amount := count(&"poison")*2 + count(&"burn")*3
+		if amount > 0:
+			(get_parent() as Fighter).receive(amount,Vector2.ZERO,false,true)
 	for kind: StringName in stacks:
 		var times: Dictionary = stacks[kind]
 		for token: int in times.keys():

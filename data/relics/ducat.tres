@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "gold"
+amount = 75
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "incoming"
+amount = 15
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Verfluchter Dukat"
+patron = ""
+slot = "Relikt"
+description = "+75 % Gold, +15 % erlittener Schaden."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0"),SubResource("effect1")])

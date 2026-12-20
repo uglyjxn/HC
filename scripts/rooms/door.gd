@@ -14,6 +14,6 @@ func _draw() -> void:
 	draw_rect(Rect2(-115,-80,230,54), Color("0d1120"))
 	var font := ThemeDB.fallback_font
 	draw_string(font, Vector2(-115,-59),target.title(),HORIZONTAL_ALIGNMENT_CENTER,230,18,Color.WHITE)
-	draw_string(font, Vector2(-115,-34),target.prize(),HORIZONTAL_ALIGNMENT_CENTER,230,21,tint)
+	draw_string(font, Vector2(-115,-34),target.prize(),HORIZONTAL_ALIGNMENT_CENTER,230,16,tint)
 	if near and unlocked:
 		draw_string(font,Vector2(-95,65),"E / A   •   Betreten",HORIZONTAL_ALIGNMENT_CENTER,190,20,tint)

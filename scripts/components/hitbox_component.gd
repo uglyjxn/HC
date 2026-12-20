@@ -3,6 +3,7 @@ extends Area2D
 
 var struck: Array[int] = []
 var life := 0.13
+var kind := "attack"
 var power: int
 var force: float
 var source: Fighter
@@ -48,7 +49,11 @@ func contact(area: Area2D) -> void:
 	if target.get_instance_id() in struck:
 		return
 	struck.append(target.get_instance_id())
-	target.receive(power, global_position.direction_to(target.global_position) * force)
+	var impulse := global_position.direction_to(target.global_position) * force
+	if source is Hunter and source.build:
+		source.build.strike(target,power,impulse,kind)
+	else:
+		target.receive(roundi(power*(1.0-0.15*source.status.count(&"weak"))),impulse)
 
 func _physics_process(delta: float) -> void:
 	if warning:

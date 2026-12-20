@@ -4,6 +4,7 @@ const HUD := preload("res://ui/hud.gd")
 const DEBUG := preload("res://ui/debug.gd")
 var hud: CanvasLayer
 var menu: CanvasLayer
+var builds: BuildMenu
 var chart: CanvasLayer
 var stop := 0.0
 var shake := 0.0
@@ -18,6 +19,11 @@ func _ready() -> void:
 	hud.setup($Room.hero)
 	menu = DEBUG.new()
 	add_child(menu)
+	if $Room is OldTown:
+		builds = BuildMenu.new()
+		add_child(builds)
+		builds.setup($Room.build)
+		builds.visibility_updated.connect(sync_pause)
 	menu.setup(self, $Room)
 	if $Room is OldTown:
 		chart = CanvasLayer.new()
@@ -43,7 +49,7 @@ func impact(_at: Vector2, _amount: int, heavy: bool, _friendly: bool) -> void:
 		shake = maxf(shake, 7 if heavy else 3)
 
 func sync_pause() -> void:
-	get_tree().paused = stop > 0 or (chart != null and chart.visible) or menu.visible or $Result.visible
+	get_tree().paused = stop > 0 or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible
 
 func _process(delta: float) -> void:
 	if stop > 0:
@@ -64,6 +70,18 @@ func end_duel() -> void:
 	sync_pause.call_deferred()
 
 func _input(event: InputEvent) -> void:
+	if builds and builds.visible:
+		if builds.viewing and (event.is_action_pressed("toggle_build") or event.is_action_pressed("ui_cancel")):
+			builds.close()
+			get_viewport().set_input_as_handled()
+		elif builds.pending and event.is_action_pressed("ui_cancel"):
+			builds.back()
+			get_viewport().set_input_as_handled()
+		return
+	if builds and event.is_action_pressed("toggle_build") and not chart.visible and not menu.visible and not $Result.visible:
+		builds.overview()
+		get_viewport().set_input_as_handled()
+		return
 	if chart and event.is_action_pressed("toggle_map") and not menu.visible and not $Result.visible:
 		chart.visible = not chart.visible
 		chart.get_child(0).queue_redraw()

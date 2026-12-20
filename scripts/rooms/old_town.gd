@@ -11,6 +11,7 @@ var layout: Node2D
 var doors: Array[TownDoor] = []
 var enemies: Array[Revenant] = []
 var warnings: Array[Line2D] = []
+var build := BuildManager.new()
 var wave := 0
 var delay := 0.0
 var lamp: GasLamp
@@ -19,9 +20,12 @@ func _ready() -> void:
 	RunManager.begin()
 	hero = PLAYER.instantiate()
 	$Entities.add_child(hero)
+	add_child(build)
+	build.setup(self)
 	enter()
 
 func enter() -> void:
+	build.executor.reset_room()
 	if layout:
 		layout.free()
 		for child: Node in $Entities.get_children():
@@ -40,7 +44,7 @@ func enter() -> void:
 	build_walls(layout,bounds)
 	hero.position = layout.get_node("PlayerStart").position
 	hero.push = Vector2.ZERO
-	hero.ammo = 3
+	hero.ammo = hero.max_ammo
 	hero.dash.remaining = 0
 	hero.dash.window = 0
 	hero.attack.windup = 0
@@ -88,12 +92,17 @@ func spawn_wave() -> void:
 		enemy.target = hero
 		enemy.paths = paths
 		$Entities.add_child(enemy)
+		enemy.build = build
+		enemy.health.setup(roundi(enemy.data.life*build.multiplier("enemy_hp")),enemy.data.armor,enemy.data.elite)
 		enemies.append(enemy)
 		enemy.health.died.connect(on_kill.bind(enemy))
 	foe = enemies.front()
 
 func on_kill(enemy: Revenant) -> void:
 	enemies.erase(enemy)
+	build.executor.killed(enemy)
+	if RunManager.cleared:
+		return
 	if not enemies.is_empty():
 		foe = enemies.front()
 		return
@@ -113,7 +122,9 @@ func finish_room() -> void:
 	for door: TownDoor in doors:
 		door.unlocked = true
 		door.queue_redraw()
-	if doors.is_empty():
+	if not doors.is_empty():
+		build.offer(RunManager.current.bonus)
+	else:
 		completed.emit()
 
 func skip() -> void:
@@ -128,6 +139,8 @@ func skip() -> void:
 
 func _physics_process(dt: float) -> void:
 	if hero.health.current <= 0:
+		return
+	if not build.choices.is_empty():
 		return
 	if RunManager.cleared:
 		for door: TownDoor in doors:

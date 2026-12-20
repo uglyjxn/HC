@@ -28,6 +28,18 @@ func setup(main: Node, room: Node) -> void:
 			else:
 				field.clear())
 		button("Raum abschließen", room.skip)
+		var items := OptionButton.new()
+		list.add_child(items)
+		for item: BuildItem in room.build.catalog:
+			items.add_item(item.title+"   /   "+item.slot)
+		button("Auswahl geben",func() -> void:
+			var item: BuildItem = room.build.catalog[items.selected]
+			if room.build.eligible(item):
+				main.builds.debug_choice = true
+				main.builds.choose(room.build.make_entry(item))
+			else:
+				title.text = "Fehlt oder bereits aktiv: " + item.patron)
+		button("Anrufung aufladen",func() -> void: room.build.charge = 100)
 	var hero: Hunter = room.hero
 	toggle("Unverwundbar", hero.health, &"invincible")
 	toggle("Unendlich Dash", hero.dash, &"infinite")

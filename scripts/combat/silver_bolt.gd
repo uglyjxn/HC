@@ -39,7 +39,10 @@ func _physics_process(delta: float) -> void:
 			elif hit.collider is HurtboxComponent:
 				target = hit.collider.get_parent() as Fighter
 				global_position = target.global_position
-				target.receive(shooter.stats.roll(25), direction * 90)
+				if shooter.build:
+					shooter.build.strike(target,shooter.stats.roll(25), direction * 90,"cast")
+				else:
+					target.receive(shooter.stats.roll(25), direction * 90)
 				target.status.add(&"mark", get_instance_id(), 5)
 				state = State.EMBEDDED
 			else:
@@ -54,7 +57,7 @@ func _physics_process(delta: float) -> void:
 		State.GROUND:
 			if remaining <= 0 and global_position.distance_to(shooter.global_position) < 42:
 				if refundable:
-					shooter.ammo = mini(3, shooter.ammo + 1)
+					shooter.ammo = mini(shooter.max_ammo, shooter.ammo + 1)
 				queue_free()
 
 func _draw() -> void:

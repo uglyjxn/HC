@@ -4,6 +4,8 @@ var run_seed := RNG.RUN_SEED
 var rows: Array[Array] = []
 var current: MapGenerator.Stop
 var gold := 0
+var gold_bonus := 0.0
+var receipt := ""
 var cleared := false
 var pending_seed := -1
 
@@ -16,6 +18,8 @@ func begin() -> void:
 	current.visited = true
 	cleared = false
 	gold = 0
+	gold_bonus = 0.0
+	receipt = ""
 
 func advance(destination: MapGenerator.Stop) -> bool:
 	if not cleared or destination not in current.exits:
@@ -25,13 +29,17 @@ func advance(destination: MapGenerator.Stop) -> bool:
 	cleared = false
 	return true
 
+func gold_value() -> int:
+	return roundi(40 * (1.0 + gold_bonus * 0.01))
+
 func claim(hero: Hunter) -> void:
 	if cleared:
 		return
 	cleared = true
+	receipt = current.base_prize()
 	match current.reward:
 		0:
-			gold += 40
+			gold += gold_value()
 		1:
 			hero.health.maximum += 15
 			hero.health.current += 15

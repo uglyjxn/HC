@@ -4,16 +4,24 @@ extends CharacterBody2D
 @onready var health: HealthComponent = $Health
 @onready var stats: StatsComponent = $Stats
 @onready var status: StatusEffectComponent = $Status
+var build: BuildManager
 var facing := Vector2.RIGHT
 var push := Vector2.ZERO
 var flash := 0.0
 
-func receive(base: int, impulse: Vector2, slam := false) -> void:
+func receive(base: int, impulse: Vector2, slam := false, secondary := false) -> void:
 	var hero := collision_layer == 2
-	var amount := roundi(base * (1.0 + 0.15 * status.count(&"mark")))
+	var amount := roundi(base * (1.0 + 0.15 * status.count(&"mark") + 0.15 * status.count(&"vulnerable")))
+	if hero and build:
+		amount = roundi(amount * build.multiplier("incoming"))
+	var dealt := mini(amount, health.current + health.armor)
 	if not health.hurt(amount, 0.6 if hero else 0.0):
 		return
+	if build:
+		build.charge = minf(100,build.charge + dealt * (1.0 if hero else 0.2))
 	flash = 0.09
+	if secondary:
+		return
 	EventBus.impact.emit(global_position, amount, slam or impulse.length() > 400, hero)
 	if slam:
 		EventBus.wall_slam.emit(global_position)
@@ -29,7 +37,7 @@ func stagger(_duration: float) -> void:
 
 func travel(motion: Vector2, delta: float) -> void:
 	flash = maxf(0, flash - delta)
-	velocity = motion + push
+	velocity = motion * (1.0 - 0.12 * status.count(&"frost")) + push
 	move_and_slide()
 	# Nur die senkrechte Komponente des Rückstoßes zählt.
 	if collision_layer == 4 and push.length() > 220:

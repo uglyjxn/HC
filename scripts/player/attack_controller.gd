@@ -37,4 +37,10 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 func strike(actor: Fighter, index: int) -> void:
 	buffer = 0
 	cooldown = weapon.recovery[index]
-	HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], actor.stats.roll(weapon.damage[index]), weapon.push[index])
+	if actor.build:
+		if index == 3:
+			actor.build.executor.special()
+		else:
+			cooldown /= actor.build.multiplier("haste") + 0.1 * actor.status.count(&"rage")
+	var box := HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], actor.stats.roll(weapon.damage[index]), weapon.push[index])
+	box.kind = "special" if index == 3 else "attack"

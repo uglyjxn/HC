@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 var town: OldTown
+var charge := ProgressBar.new()
+var summary := Label.new()
 var progress := Label.new()
 var place := Label.new()
 var guide := Label.new()
@@ -32,10 +34,19 @@ func setup(actor: Hunter) -> void:
 	label(dash,395,38,"","65e8d1")
 	label(ammo,640,38,"")
 	label(place,930,38,"FALKENBRÜCK   /   02:00")
+	charge.position = Vector2(54,629)
+	charge.size = Vector2(174,6)
+	charge.show_percentage = false
+	var gold := StyleBoxFlat.new()
+	gold.bg_color = Color("f6c963")
+	charge.add_theme_stylebox_override("fill",gold)
+	charge.hide()
+	add_child(charge)
+	label(summary,54,635,"","e6c982")
 	label(progress,54,601,"","86eadb")
-	label(guide,54,654,"LMT   Säbel       RMT   Rundumschlag       Q   Silberkeil       Leertaste   Dash       F5   Neustart")
+	label(guide,54,675,"LMT   Säbel       RMT   Rundumschlag       Q   Silberkeil       Leertaste   Dash       F5   Neustart")
 	if OS.is_debug_build():
-		label(Label.new(),1100,654,"F1   Debug")
+		label(Label.new(),1100,675,"F1   Debug")
 	label(notice,490,70,"","ffac77")
 	EventBus.impact.connect(show_hit)
 	EventBus.wall_slam.connect(show_slam)
@@ -53,15 +64,21 @@ func _process(delta: float) -> void:
 	hp.max_value = player.health.maximum
 	hp.value = player.health.current
 	life.text = "ELIAS DORN     %d / %d" % [player.health.current,player.health.maximum]
-	dash.text = "DASH    " + ("∞" if player.dash.infinite else "%d / 2" % player.dash.charges)
-	ammo.text = "SILBERKEILE    " + ("∞" if player.infinite_cast else "%d / 3" % player.ammo)
+	dash.text = "DASH    " + ("∞" if player.dash.infinite else "%d / %d" % [player.dash.charges,player.dash.maximum])
+	ammo.text = "SILBERKEILE    " + ("∞" if player.infinite_cast else "%d / %d" % [player.ammo,player.max_ammo])
 
 	if town:
 		var node := RunManager.current
 		place.text = "ALTSTADT   %02d/%02d   ·   %d Gold" % [node.depth+1, RunManager.rows.size(), RunManager.gold]
-		guide.text = "Tab  Karte      E  Tür      Q  Silberkeil      Leertaste  Dash      LMT / RMT  Säbel      F5  Neue Nacht"
+		guide.text = "Tab  Karte      E  Tür      Q  Silberkeil      Leertaste  Dash      F  Anrufung      B  Build      F5  Neue Nacht"
+		var names := PackedStringArray()
+		for entry: BuildManager.Entry in town.build.active:
+			names.append(entry.item.title)
+		charge.show()
+		charge.value = town.build.charge
+		summary.text = "Anrufung   %d %%     /     %s" % [int(town.build.charge),"   ·   ".join(names).left(80)]
 		if RunManager.cleared:
-			progress.text = "%s     /     %s erhalten     ·     Wähle eine Tür im Norden" % [node.title(), node.prize()]
+			progress.text = "%s     /     %s erhalten     ·     Wähle eine Tür im Norden" % [node.title(), RunManager.receipt]
 		else:
 			progress.text = "%s     /     Welle %d von %d     ·     %d Gegner     /     Lohn  %s" % [node.title(),mini(town.wave + (1 if town.delay > 0 else 0),node.waves.size()),node.waves.size(),town.enemies.size(),node.prize()]
 		progress.text += "     /     Schaden +%d %%" % roundi((player.stats.power-1)*100)

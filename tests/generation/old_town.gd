@@ -49,7 +49,7 @@ func _ready() -> void:
 	var power := 1.0
 	for depth: int in RunManager.rows.size():
 		var node := RunManager.current
-		assert(node.depth == depth and room.hero == hero and hero.ammo == 3)
+		assert(node.depth == depth and room.hero == hero and hero.ammo == hero.max_ammo)
 		assert(not RunManager.cleared and not room.warnings.is_empty())
 		for index: int in node.waves.size():
 			await frames(76)
@@ -63,13 +63,19 @@ func _ready() -> void:
 		assert(RunManager.cleared)
 		RunManager.claim(hero)
 		match node.reward:
-			0: gold += 40
+			0: gold += RunManager.gold_value()
 			1: hp += 15
 			2: power += 0.1
 		assert(RunManager.gold == gold and hero.health.maximum == hp and is_equal_approx(hero.stats.power,power))
 		if room.doors.is_empty():
 			assert(main.get_node("Result").visible)
 			break
+		assert(room.build.choices.size() == 3)
+		main.builds.choose(room.build.choices[0])
+		if main.builds.pending:
+			main.builds.confirm()
+		assert(not main.builds.visible)
+		hp = hero.health.maximum
 		var choice := room.doors[depth % room.doors.size()]
 		assert(choice.unlocked)
 		var dest := choice.target

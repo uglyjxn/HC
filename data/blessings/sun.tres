@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "ultimate"
+operation = "nova"
+amount = 45
+duration = 0
+radius = 340
+conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "ultimate"
+operation = "heal"
+amount = 15
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Sonnenbrand"
+patron = "Brigid"
+slot = "Ultimate"
+description = "Feuerwelle für {a} Schaden, heilt {b} LP."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0"),SubResource("effect1")])

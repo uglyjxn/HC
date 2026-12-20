@@ -6,6 +6,7 @@ extends Fighter
 @onready var attack: AttackController = $Attack
 
 
+var max_ammo := 3
 var ammo := 3
 var infinite_cast := false
 
@@ -20,6 +21,8 @@ func _physics_process(delta: float) -> void:
 	facing = controls.aim(self, movement)
 	travel(dash.update(self, movement, delta), delta)
 	attack.update(self, dash, delta)
+	if build and Input.is_action_just_pressed("ultimate"):
+		build.call_power()
 	if Input.is_action_just_pressed("cast") and (ammo > 0 or infinite_cast):
 		if not infinite_cast:
 			ammo -= 1

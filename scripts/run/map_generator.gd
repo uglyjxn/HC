@@ -9,6 +9,7 @@ class Stop:
 	var lane: int
 	var layout: int
 	var reward: int
+	var bonus := ""
 	var waves: Array[PackedInt32Array] = []
 	var exits: Array[Stop] = []
 	var visited := false
@@ -16,8 +17,13 @@ class Stop:
 	func title() -> String:
 		return "Domtor" if exits.is_empty() else NAMES[layout]
 
-	func prize() -> String:
+	func base_prize() -> String:
+		if reward == 0:
+			return "+%d Gold" % RunManager.gold_value()
 		return REWARDS[reward]
+
+	func prize() -> String:
+		return base_prize() + (" · " + bonus if bonus != "" else "")
 
 static func generate() -> Array[Array]:
 	var rows: Array[Array] = []
@@ -38,6 +44,8 @@ static func generate() -> Array[Array]:
 				node.layout = 0
 			elif depth >= length - 1:
 				node.layout = 2 if depth == length else 1 + lane % 2
+			if depth < length:
+				node.bonus = "Relikt" if depth in [2,6] else ("Stufe" if depth == 4 else "Segen")
 			node.reward = (first + lane) % 3
 			for wave: int in (3 if depth == length else 2):
 				var slots := PackedInt32Array([0,1,2,3])

@@ -32,6 +32,14 @@ func _draw() -> void:
 			draw_line(Vector2.ZERO, -hero.dash.direction * 55, Color("59eacd70"), 18)
 	for i: int in actor.status.count(&"mark"):
 		draw_circle(Vector2(-10+i*10,-63),4,Color("ffe7a2"))
+	var marks := ""
+	for kind: String in ["poison","burn","frost","vulnerable","weak","rage"]:
+		var n := actor.status.count(kind)
+		if n > 0:
+			var names := {"poison":"Gift","burn":"Glut","frost":"Frost","vulnerable":"Mal","weak":"Schwäche","rage":"Wut"}
+			marks += "%s %d  " % [names[kind],n]
+	if marks != "":
+		draw_string(ThemeDB.fallback_font,Vector2(-120,-92),marks,HORIZONTAL_ALIGNMENT_CENTER,240,16,Color("ffe5a0"))
 	var hp := actor.health
 	bar(-78, float(hp.current)/hp.maximum, color)
 	if hp.max_armor > 0:

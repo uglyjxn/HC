@@ -1,6 +1,63 @@
 # Die dreizehnte Stunde
 
-Godot 4.8 · Phase 3 · Gassen der Altstadt
+Godot 4.8 · Phase 4 · Segen, Relikte und Anrufung
+
+Öffne project.godot und starte mit F5. Die bisherigen Raumprämien bleiben bestehen. Gold verfällt am Run-Ende und wird ab Phase 6 im Shop einsetzbar.
+
+## Builds testen
+
+1. Gewinne die erste Begegnung oder verwende F1 und „Raum abschließen“. Wähle eine von drei Karten. Bei einem bereits besetzten Aktionsslot kannst du den Tausch bestätigen oder zur Auswahl zurückkehren. Nach der Debug-Abkürzung schließt F1 die Entwicklungstools.
+2. B oder X öffnet die Übersicht. Angriffe, Special, Cast, Dash und Anrufung haben je einen Slot. Passive Segen, Duos und verschiedene Relikte lassen sich kombinieren.
+3. In der dritten und siebten Station gibt es Relikte. In der fünften Station werden vorhandene Segen bei der Auswahl bevorzugt. Eine erneute Wahl desselben Segens steigert seine Stufe. Die Seltenheit bleibt erhalten. Der Abschluss am Domtor vergibt nur die Raumprämie.
+4. Verursache oder erleide Schaden. Bei 100 Prozent löst F oder Y die Anrufung aus. F1 bietet „Anrufung aufladen“.
+5. Mit F1 kannst du über die Auswahlliste gezielt Inhalte geben. Teste Schlangenzahn und Glutkreis, danach Alchemistenbrand. Vergifte ein Ziel mit Linksklick und aktiviere im Nahbereich den Rundumschlag. Der Gegner muss den direkten Treffer überleben. Nutze dafür die Rüstungsoption. Als Alternative teste Frostklinge und Donnerstahl nacheinander für den Slotvergleich.
+
+Duos benötigen beim Erwerb je einen aktiven Segen beider Patrone. Nach dem Erwerb bleiben sie auch bei einem späteren Slotwechsel erhalten. Die zugehörigen Kampfbedingungen gelten weiterhin. Berechtigte neue Duos werden bei der Auswahl bevorzugt. Weitere Angebote hängen von Seed und bisherigen Entscheidungen ab.
+
+## Inhalte
+
+| Quelle | Name | Slot |
+|---|---|---|
+| Wodan | [Sturmhand](data/blessings/storm_hand.tres) | Attack |
+| Wodan | [Windritt](data/blessings/wind_ride.tres) | Dash |
+| Wodan | [Wilde Jagd](data/blessings/wild_hunt.tres) | Passiv |
+| Perun | [Donnerstahl](data/blessings/thunder.tres) | Attack |
+| Perun | [Himmelszorn](data/blessings/sky.tres) | Special |
+| Perun | [Gewitterruf](data/blessings/tempest.tres) | Ultimate |
+| Morrígan | [Rabenmal](data/blessings/raven.tres) | Cast |
+| Morrígan | [Schwarze Schwingen](data/blessings/wings.tres) | Dash |
+| Morrígan | [Aaslächeln](data/blessings/carrion.tres) | Passiv |
+| Perchta | [Frostklinge](data/blessings/frost.tres) | Attack |
+| Perchta | [Winteratem](data/blessings/winter.tres) | Special |
+| Perchta | [Eisige Stille](data/blessings/ice.tres) | Cast |
+| Veles | [Schlangenzahn](data/blessings/fang.tres) | Attack |
+| Veles | [Totenhauch](data/blessings/miasma.tres) | Dash |
+| Veles | [Tiefe Wurzeln](data/blessings/roots.tres) | Passiv |
+| Brigid | [Glutkreis](data/blessings/embers.tres) | Special |
+| Brigid | [Herdfeuer](data/blessings/hearth.tres) | Passiv |
+| Brigid | [Sonnenbrand](data/blessings/sun.tres) | Ultimate |
+| Perun + Perchta | [Gewitterfrost](data/blessings/sleet.tres) | Duo |
+| Brigid + Veles | [Alchemistenbrand](data/blessings/alchemy.tres) | Duo |
+| Wodan + Morrígan | [Wilde Krähenjagd](data/blessings/hunt.tres) | Duo |
+| Perchta + Brigid | [Tauwasser](data/blessings/thaw.tres) | Duo |
+| Fundstück | [Gesprungene Taschenuhr](data/relics/watch.tres) | Relikt |
+| Fundstück | [Schwarzer Rosenkranz](data/relics/rosary.tres) | Relikt |
+| Fundstück | [Phiole des Alchemisten](data/relics/vial.tres) | Relikt |
+| Fundstück | [Blinder Silberspiegel](data/relics/mirror.tres) | Relikt |
+| Fundstück | [Handschuhe des Jägers](data/relics/gloves.tres) | Relikt |
+| Fundstück | [Verfluchter Dukat](data/relics/ducat.tres) | Relikt |
+| Fundstück | [Bleiernes Herz](data/relics/heart.tres) | Relikt |
+| Fundstück | [Knochenpfeife](data/relics/whistle.tres) | Relikt |
+
+## Aufbau und Tests
+
+BuildItem und EffectRule sind Custom Resources. Neue .tres-Dateien in data/blessings oder data/relics werden nach Dateinamen sortiert geladen. Bestehende Operationen können über Trigger, Stärke, Dauer, Radius und Statusbedingungen kombiniert werden. Neue Operationen brauchen eine Implementierung. Die Ressourcen bleiben unverändert, Stufen und Seltenheiten gehören zur laufenden Partie.
+
+Gewöhnlich, Selten, Episch und Legendär multiplizieren den Effektwert oder die Dauer mit 1, 1,25, 1,55 und 2. Jede zusätzliche Stufe erhöht den skalierten Grundwert um 25 Prozent. Relikte haben feste Werte. Alle Werte bleiben vorläufig.
+
+Starte tests/builds/builds.tscn mit F6 für die Build-Tests. QUELLTEXT_4.md enthält alle vollständigen Projektdateien für diesen Stand.
+
+## Phase 3 · Gassen der Altstadt
 
 Öffne project.godot und starte mit F5. Die Startszene ist scenes/main/old_town.tscn. Der bisherige Übungshof bleibt unter scenes/main/main.tscn mit F6 spielbar.
 
