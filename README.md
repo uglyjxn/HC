@@ -39,6 +39,16 @@ F1 öffnet in der Altstadt die Entwicklungswerkzeuge. „+100 Gold“ und „Sho
 
 Die sechs Testszenen können einzeln per F6 gestartet werden. Erfolgreiche Tests melden PASS in der Ausgabe. tests/content/encounters.tscn prüft die neuen Gegner, Angriffsmuster, Stationspreise und beide Bossphasen. tests/generation/old_town.tscn vergleicht 100 Seeds und spielt einen Pfad mit simulierten Kills. Die vollständigen Projektdateien dieses Stands stehen in QUELLTEXT_6.md.
 
+## Grafik-Einbau
+
+Die Welt wird über `WorldView` (scripts/main/world_view.gd) mit `PROJECTION = 0.65` in Y gestaucht. Das Artwork ist für diesen Wert gerendert. Kampfräume und Glockenturm nutzen denselben Helfer. Die Kamera folgt dem Jäger kritisch gedämpft, bleibt in `world_bounds` des Raums und zentriert Räume, die kleiner als der Bildschirm sind. Der Screenshake wird in dieselbe Transformation eingerechnet. HUD und Menüs liegen auf CanvasLayern und bleiben pixelgenau.
+
+- Elias (Jägerhut-Fassung): assets/elias, gesteuert von scripts/visuals/hunter_sprite.gd. 8 Richtungen, Clips nach Zustand. Die Hitbox-Zeiten sind unverändert, timing.json bestimmt nur das Abspieltempo.
+- Gegner: assets/enemies. `python tools/build_enemy_frames.py` erzeugt aus den Sheets die SpriteFrames und timing.json. scripts/visuals/enemy_sprite.gd streckt das Ausholen auf die echte Warnzeit und spielt danach mit 20 fps, wie die Bewegungsstudie im Bestiarium.
+- Glockenturm als Laternenhof: Module unter scenes/hub/modules (Boden, Zifferblatt, Wandsegmente mit Tor, Fenstern und Nische, Eckpfeiler, Gitter, Laterne, Wasserspeier, Brunnen, Kutsche). `python tools/build_court.py` baut daraus scenes/hub/clock_tower.tscn neu. Gitter und Requisiten blenden auf 35 % aus, wenn Elias dahinter steht.
+- Die Sprite-Sheets werden als VRAM-komprimierte Texturen (BPTC) importiert, die Hof-Bilder verlustfrei.
+- Screenshots aus dem laufenden Spiel: `<godot> --path . res://tools/capture.tscn` (mit Fenster) schreibt nach art_preview_ingame/.
+
 ## Frühere Entwicklungsstände
 
 Die folgenden Einträge beschreiben den jeweiligen historischen Stand. Die Angaben zu Shop, Bossen und Raumfolge oben haben Vorrang.
