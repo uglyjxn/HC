@@ -6,16 +6,21 @@ var combo := 0
 var timeout := 0.0
 var cooldown := 0.0
 var buffer := 0.0
+var special_buffer := 0.0
 var windup := 0.0
 
 func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	timeout -= dt
 	cooldown -= dt
 	buffer -= dt
+	special_buffer -= dt
 	if timeout <= 0:
 		combo = 0
 	if Input.is_action_just_pressed("attack"):
 		buffer = 0.12
+	# Special wird gepuffert, damit es während der Erholung nicht verloren geht.
+	if Input.is_action_just_pressed("special"):
+		special_buffer = 0.15
 	if windup > 0:
 		windup -= dt
 		if windup <= 0:
@@ -26,7 +31,8 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 		combo = 0
 		strike(actor, 4)
 	elif cooldown <= 0:
-		if Input.is_action_just_pressed("special"):
+		if special_buffer > 0:
+			special_buffer = 0
 			windup = 0.24
 			combo = 0
 		elif buffer > 0 or Input.is_action_pressed("attack"):

@@ -8,10 +8,15 @@ var remaining := 0.0
 var window := 0.0
 var refill := 0.0
 var direction := Vector2.ZERO
+var buffer := 0.0
 
 func update(actor: Fighter, movement: Vector2, dt: float) -> Vector2:
 	remaining = maxf(0, remaining - dt)
 	window = maxf(0, window - dt)
+	buffer = maxf(0, buffer - dt)
+	# Dash-Druck kurz merken, falls gerade ein Dash läuft oder keine Ladung bereit ist.
+	if Input.is_action_just_pressed("dash"):
+		buffer = 0.12
 	if infinite:
 		charges = maximum
 	if charges < maximum:
@@ -19,7 +24,8 @@ func update(actor: Fighter, movement: Vector2, dt: float) -> Vector2:
 		if refill >= 1.1:
 			charges += 1
 			refill = 0
-	if Input.is_action_just_pressed("dash") and charges > 0 and remaining == 0:
+	if buffer > 0 and charges > 0 and remaining == 0:
+		buffer = 0
 		charges -= 1
 		direction = movement.normalized() if movement.length() else actor.facing
 		remaining = 0.16

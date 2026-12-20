@@ -7,7 +7,10 @@ var menu: CanvasLayer
 var station: StationMenu
 var builds: BuildMenu
 var chart: CanvasLayer
+# Hitstop läuft über Zeitlupe statt Pause, damit keine Eingaben verloren gehen.
+const HITSTOP_SCALE := 0.02
 var stop := 0.0
+var last_tick := 0
 var shake := 0.0
 var hitstop_enabled := true
 var shake_enabled := true
@@ -49,22 +52,26 @@ func project_world(offset: Vector2) -> void:
 func impact(_at: Vector2, _amount: int, heavy: bool, _friendly: bool) -> void:
 	if hitstop_enabled:
 		stop = maxf(stop, 0.065 if heavy else 0.035)
-		sync_pause.call_deferred()
+		Engine.time_scale = HITSTOP_SCALE
 	if shake_enabled:
 		shake = maxf(shake, 7 if heavy else 3)
 
 func sync_pause() -> void:
 	if not is_inside_tree():
 		return
-	get_tree().paused = stop > 0 or (station != null and station.visible) or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible
+	get_tree().paused = (station != null and station.visible) or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
+	# Echtzeit messen, weil delta während der Zeitlupe mitskaliert wird.
+	var now := Time.get_ticks_usec()
+	var real := minf(0.1, (now - last_tick) / 1000000.0) if last_tick > 0 else 0.0
+	last_tick = now
 	if stop > 0:
-		stop = maxf(0, stop - delta)
+		stop = maxf(0, stop - real)
 		if stop == 0:
-			sync_pause()
+			Engine.time_scale = 1.0
 	if shake > 0:
-		shake = maxf(0, shake - 45 * delta)
+		shake = maxf(0, shake - 45 * real)
 		project_world(Vector2.from_angle(RNG.cosmetic.randf() * TAU) * shake)
 
 func end_town() -> void:
@@ -123,5 +130,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().reload_current_scene()
 
 func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 	get_tree().paused = false
 	get_viewport().canvas_transform = Transform2D.IDENTITY
