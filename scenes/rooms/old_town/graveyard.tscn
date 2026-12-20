@@ -7,46 +7,46 @@
 
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
-outline = PackedVector2Array(-260, 0, 1540, 0, 1540, 700, 1300, 940, -20, 940, -260, 700)
+outline = PackedVector2Array(-125, 50, 1405, 50, 1405, 644, 1201, 848, 79, 848, -125, 644)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(640, 700)
+position = Vector2(640, 644)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(790, 365)
+position = Vector2(768, 360)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(640, 210)
+position = Vector2(640, 228)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1132, 220)
+position = Vector2(1058, 236)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(154, 465)
+position = Vector2(227, 445)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(1126, 465)
+position = Vector2(1053, 445)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(160, 0)
+position = Vector2(232, 50)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(640, 0)
+position = Vector2(640, 50)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(1120, 0)
+position = Vector2(1048, 50)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(640, 350)
+position = Vector2(640, 347)
 
 [node name="Lamp1" parent="." instance=ExtResource("lamp")]
-position = Vector2(-120, 170)
+position = Vector2(-6, 194)
 
 [node name="Lamp2" parent="." instance=ExtResource("lamp")]
-position = Vector2(1400, 170)
+position = Vector2(1286, 194)
 
 [node name="Gargoyle1" parent="." instance=ExtResource("gargoyle")]
-position = Vector2(-80, 640)
+position = Vector2(28, 594)
 
 [node name="Gargoyle2" parent="." instance=ExtResource("gargoyle")]
-position = Vector2(1360, 640)
+position = Vector2(1252, 594)

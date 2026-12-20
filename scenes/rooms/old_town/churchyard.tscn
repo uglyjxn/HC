@@ -9,73 +9,73 @@
 
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
-outline = PackedVector2Array(0, 0, 1100, 0, 1100, 950, 2700, 950, 2700, 1950, 0, 1950)
+outline = PackedVector2Array(192, 99, 962, 99, 962, 764, 2082, 764, 2082, 1464, 192, 1464)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(300, 1750)
+position = Vector2(486, 1191)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(1000, 1500)
+position = Vector2(892, 1149)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(300, 760)
+position = Vector2(402, 631)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(820, 760)
+position = Vector2(766, 631)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(1900, 1250)
+position = Vector2(1522, 974)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(2500, 1720)
+position = Vector2(1872, 1394)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(350, 0)
+position = Vector2(437, 99)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(800, 0)
+position = Vector2(752, 99)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(2200, 950)
+position = Vector2(1732, 764)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(550, 1300)
+position = Vector2(577, 1009)
 
 [node name="Pit0" type="StaticBody2D" parent="."]
 script = ExtResource("2")
-outline = PackedVector2Array(1650, 1520, 1685, 1526, 1742, 1531, 1769, 1511, 1810, 1511, 1872, 1508, 1908, 1511, 1950, 1520, 1943, 1563, 1961, 1613, 1934, 1648, 1950, 1700, 1896, 1712, 1874, 1710, 1832, 1708, 1793, 1709, 1728, 1711, 1692, 1708, 1650, 1700, 1652, 1653, 1646, 1608, 1644, 1553)
+outline = PackedVector2Array(1312, 1079, 1341, 1083, 1386, 1087, 1410, 1073, 1444, 1073, 1492, 1071, 1523, 1073, 1552, 1078, 1600, 1081, 1627, 1079, 1616, 1113, 1619, 1166, 1634, 1205, 1634, 1243, 1637, 1284, 1627, 1317, 1586, 1325, 1557, 1323, 1523, 1316, 1484, 1316, 1448, 1309, 1424, 1324, 1393, 1321, 1348, 1323, 1312, 1317, 1304, 1281, 1311, 1230, 1305, 1199, 1306, 1157, 1314, 1116)
 
 [node name="Pit1" type="StaticBody2D" parent="."]
 script = ExtResource("2")
-outline = PackedVector2Array(2150, 1520, 2180, 1526, 2241, 1534, 2271, 1512, 2329, 1525, 2358, 1526, 2404, 1529, 2450, 1520, 2438, 1556, 2463, 1605, 2442, 1665, 2450, 1700, 2411, 1689, 2366, 1705, 2311, 1705, 2267, 1695, 2222, 1691, 2208, 1697, 2150, 1700, 2166, 1653, 2153, 1622, 2156, 1553)
+outline = PackedVector2Array(1732, 1079, 1759, 1083, 1808, 1089, 1835, 1073, 1881, 1082, 1908, 1083, 1946, 1085, 1984, 1079, 1976, 1113, 1993, 1155, 1978, 1205, 1987, 1230, 1985, 1281, 1984, 1317, 1941, 1320, 1904, 1314, 1866, 1311, 1851, 1315, 1815, 1316, 1770, 1325, 1732, 1317, 1736, 1269, 1734, 1241, 1725, 1189, 1740, 1159, 1725, 1118)
 
 [node name="Pit2" type="StaticBody2D" parent="."]
 script = ExtResource("2")
-outline = PackedVector2Array(420, 960, 476, 946, 513, 950, 564, 946, 604, 965, 647, 974, 680, 960, 673, 1002, 686, 1047, 680, 1100, 630, 1092, 603, 1110, 558, 1092, 519, 1100, 456, 1099, 420, 1100, 418, 1042, 422, 1003)
+outline = PackedVector2Array(472, 743, 518, 733, 551, 736, 594, 733, 629, 746, 666, 753, 696, 743, 691, 782, 700, 823, 691, 863, 696, 911, 666, 918, 627, 905, 592, 911, 541, 910, 508, 903, 472, 911, 473, 866, 473, 835, 475, 783)
 
 [node name="Gargoyle1" parent="." instance=ExtResource("gargoyle")]
-position = Vector2(230, 520)
+position = Vector2(353, 463)
 
 [node name="Gargoyle2" parent="." instance=ExtResource("gargoyle")]
-position = Vector2(870, 520)
+position = Vector2(801, 463)
 
 [node name="Gargoyle3" parent="." instance=ExtResource("gargoyle")]
-position = Vector2(230, 1060)
+position = Vector2(353, 841)
 
 [node name="Gargoyle4" parent="." instance=ExtResource("gargoyle")]
-position = Vector2(870, 1060)
+position = Vector2(801, 841)
 
 [node name="Lamp1" parent="." instance=ExtResource("lamp")]
-position = Vector2(550, 1550)
+position = Vector2(332, 1114)
 
 [node name="Lamp2" parent="." instance=ExtResource("lamp")]
-position = Vector2(1350, 1050)
+position = Vector2(1137, 834)
 
 [node name="Lamp3" parent="." instance=ExtResource("lamp")]
-position = Vector2(2550, 1050)
+position = Vector2(1977, 834)
 
 [node name="Carriage1" parent="." instance=ExtResource("carriage")]
-position = Vector2(1300, 1750)
+position = Vector2(1102, 1324)
 
 [node name="Fountain1" parent="." instance=ExtResource("fountain")]
-position = Vector2(2300, 1250)
+position = Vector2(1802, 974)
