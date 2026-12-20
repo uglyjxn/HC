@@ -33,9 +33,17 @@ func _physics_process(delta: float) -> void:
 	tick -= delta
 	if tick <= 0:
 		tick += 0.5
-		var amount := count(&"poison")*2 + count(&"burn")*3
+		var fighter := get_parent() as Fighter
+		var poison := count(&"poison") * 2 * fighter.potency(&"poison")
+		var amount := count(&"burn") * 3 * fighter.potency(&"burn")
+		if fighter.build and fighter.collision_layer == 4:
+			if count(&"frost"):
+				poison *= fighter.build.multiplier("frost_poison")
+			amount = (amount + poison) * fighter.build.hero.stats.power
+		else:
+			amount += poison
 		if amount > 0:
-			(get_parent() as Fighter).receive(amount,Vector2.ZERO,false,true)
+			fighter.receive(roundi(amount),Vector2.ZERO,false,true)
 	for kind: StringName in stacks:
 		var times: Dictionary = stacks[kind]
 		for token: int in times.keys():

@@ -6,6 +6,12 @@ signal offer_ready
 
 const TIERS := ["Gewöhnlich","Selten","Episch","Legendär"]
 const SCALE := [1.0,1.25,1.55,2.0]
+# Welche Operation welchen Status setzt. Die Seltenheit verstärkt den Status, nicht seine Dauer.
+const STATUS_OPS: Dictionary[String,String] = {
+	"rage":"rage", "frost":"frost", "poison":"poison", "vulnerable":"vulnerable", "burn":"burn",
+	"weak":"weak", "weaken":"weak", "field_frost":"frost", "field_poison":"poison", "field_burn":"burn",
+	"poison_area":"poison", "spread_poison":"poison", "frost_burst":"frost"
+}
 
 class Entry:
 	var item: BuildItem
@@ -18,7 +24,8 @@ class Entry:
 	func info() -> String:
 		var first := item.effects[0]
 		var second := item.effects.back() as EffectRule
-		return item.description.replace("{a}",str(roundi(first.amount*factor()))).replace("{b}",str(roundi(second.amount*factor()))).replace("{d}",str(snappedf(first.duration*factor(),0.01)))
+		var seconds := first.duration * (factor() if first.operation == "extend" else 1.0)
+		return item.description.replace("{a}",str(roundi(first.amount*factor()))).replace("{b}",str(roundi(second.amount*factor()))).replace("{d}",str(snappedf(seconds,0.01))).replace("{f}",str(roundi(factor()*100)))
 
 	func label() -> String:
 		if item.slot == "Relikt":
@@ -34,6 +41,7 @@ var executor: EffectExecutor
 var charge := 0.0
 var kills := 0
 var stats: Dictionary[String,float] = {}
+var potencies: Dictionary[String,float] = {}
 
 func setup(room: OldTown) -> void:
 	town = room
@@ -64,10 +72,11 @@ func conflict(item: BuildItem) -> Entry:
 	return null
 
 func eligible(item: BuildItem) -> bool:
-	for patron: String in item.requires:
+	for requirement: String in item.requires:
+		var options := requirement.split("|")
 		var found := false
 		for entry: Entry in active:
-			if entry.item.patron == patron:
+			if entry.item.title in options or entry.item.patron in options:
 				found = true
 		if not found:
 			return false
@@ -131,10 +140,14 @@ func rebuild() -> void:
 	var old_ammo := hero.max_ammo
 	var old_dash := hero.dash.maximum
 	stats.clear()
+	potencies.clear()
 	for entry: Entry in active:
 		for rule: EffectRule in entry.item.effects:
 			if rule.trigger == "stat":
 				stats[rule.operation] = stat(rule.operation) + rule.amount*entry.factor()
+			elif STATUS_OPS.has(rule.operation):
+				var kind := STATUS_OPS[rule.operation]
+				potencies[kind] = maxf(potencies.get(kind,1.0),entry.factor())
 	var extra := roundi(stat("hp"))-old_hp
 	hero.health.maximum += extra
 	hero.health.current = clampi(hero.health.current+extra,1,hero.health.maximum)
@@ -150,6 +163,9 @@ func rebuild() -> void:
 func stat(key: String) -> float:
 	return stats.get(key,0.0)
 
+func potency(kind: StringName) -> float:
+	return potencies.get(String(kind),1.0)
+
 func multiplier(key: String) -> float:
 	return 1.0 + stat(key)*0.01
 
@@ -157,6 +173,7 @@ func strike(target: Fighter, amount: int, impulse: Vector2, kind: String) -> voi
 	var scale := multiplier("direct")
 	if kind == "special":
 		scale *= multiplier("special")
+		impulse *= multiplier("special_push")
 	if hero.health.current < hero.health.maximum*0.35:
 		scale *= multiplier("low")
 	if target.status.count(&"weak"):
@@ -164,6 +181,9 @@ func strike(target: Fighter, amount: int, impulse: Vector2, kind: String) -> voi
 		if hero.status.count(&"rage"):
 			scale *= multiplier("rage_weak")
 	target.receive(roundi(amount*scale), impulse)
+	var health := target.health
+	if not health.elite and health.current > 0 and health.current < health.maximum*stat("execute")*0.01:
+		target.receive(health.current+health.armor,Vector2.ZERO,false,true)
 	executor.fire(kind,target)
 
 func call_power() -> void:

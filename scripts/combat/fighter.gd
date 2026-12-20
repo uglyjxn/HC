@@ -9,15 +9,22 @@ var facing := Vector2.RIGHT
 var push := Vector2.ZERO
 var flash := 0.0
 
-func receive(base: int, impulse: Vector2, slam := false, secondary := false) -> void:
+# Stärke eines Status, abhängig von den aktiven Segen.
+func potency(kind: StringName) -> float:
+	return build.potency(kind) if build else 1.0
+
+func weakness() -> float:
+	return 1.0 - minf(0.8, 0.15 * status.count(&"weak") * potency(&"weak"))
+
+func receive(base: int, impulse: Vector2, slam := false, secondary := false, armor_scale := 1.0) -> void:
 	var hero := collision_layer == 2
-	var amount := roundi(base * (1.0 + 0.15 * status.count(&"mark") + 0.15 * status.count(&"vulnerable")))
+	var amount := roundi(base * (1.0 + 0.15 * status.count(&"mark") + 0.15 * status.count(&"vulnerable") * potency(&"vulnerable")))
 	if not hero and status.count(&"mark") > 0:
 		amount = roundi(amount*(1.0+0.1*GameState.level("silver")))
 	if hero and build:
 		amount = roundi(amount * build.multiplier("incoming"))
 	var dealt := mini(amount, health.current + health.armor)
-	if not health.hurt(amount, 0.6 if hero else 0.0):
+	if not health.hurt(amount, 0.6 if hero else 0.0, armor_scale):
 		return
 	if build:
 		build.charge = minf(100,build.charge + dealt * (1.0 if hero else 0.2))
@@ -39,7 +46,7 @@ func stagger(_duration: float) -> void:
 
 func travel(motion: Vector2, delta: float) -> void:
 	flash = maxf(0, flash - delta)
-	velocity = motion * (1.0 - 0.12 * status.count(&"frost")) + push
+	velocity = motion * maxf(0.2, 1.0 - 0.12 * status.count(&"frost") * potency(&"frost")) + push
 	move_and_slide()
 	# Nur die senkrechte Komponente des Rückstoßes zählt.
 	if collision_layer == 4 and push.length() > 220:
@@ -47,6 +54,6 @@ func travel(motion: Vector2, delta: float) -> void:
 			var hit := get_slide_collision(i)
 			if hit.get_collider() is StaticBody2D and -push.dot(hit.get_normal()) > 220:
 				push = Vector2.ZERO
-				receive(15, Vector2.ZERO, true)
+				receive(15 + (roundi(build.stat("slam")) if build else 0), Vector2.ZERO, true)
 				break
 	push = push.move_toward(Vector2.ZERO, 1650 * delta)

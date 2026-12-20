@@ -47,7 +47,7 @@ func strike(actor: Fighter, index: int) -> void:
 		if index == 3:
 			actor.build.executor.special()
 		else:
-			cooldown /= actor.build.multiplier("haste") + 0.1 * actor.status.count(&"rage")
+			cooldown /= actor.build.multiplier("haste") + 0.1 * actor.status.count(&"rage") * actor.potency(&"rage")
 	if index == 3 and weapon.returning:
 		var spear := ReturningSpear.new()
 		actor.get_parent().add_child(spear)

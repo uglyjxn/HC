@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Glutkreis"
 patron = "Brigid"
 slot = "Special"
-description = "Hinterlässt eine brennende Fläche für {d} s."
+description = "Hinterlässt eine brennende Fläche für {d} s (Stärke {f} %)."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

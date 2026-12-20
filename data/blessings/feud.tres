@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "poison_lightning"
+amount = 50
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "chain"
+operation = "spread_poison"
+amount = 2
+duration = 4
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Ewige Fehde"
+patron = "Perun + Veles"
+slot = "Duo"
+description = "+{a} % Blitzschaden gegen Vergiftete. Kettenblitze tragen Gift weiter."
+requires = PackedStringArray("Donnerstahl|Himmelszorn|Gewitterruf|Donnerkeil|Wetterleuchten","Schlangenzahn|Totenhauch|Natternbiss|Sumpflicht")
+effects = Array[ExtResource("2")]([SubResource("effect0"),SubResource("effect1")])

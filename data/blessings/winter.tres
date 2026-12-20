@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Winteratem"
 patron = "Perchta"
 slot = "Special"
-description = "Der Rundumschlag hinterlässt ein Frostfeld für {d} s."
+description = "Der Rundumschlag hinterlässt ein Frostfeld für {d} s (Stärke {f} %)."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

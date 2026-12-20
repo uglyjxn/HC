@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "kill"
+operation = "pyre"
+amount = 20
+duration = 0
+radius = 110
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Scheiterhaufen"
+patron = "Morrígan + Brigid"
+slot = "Duo"
+description = "Brennende und geschwächte Gegner explodieren beim Tod für {a} Schaden."
+requires = PackedStringArray("Schwarze Schwingen|Krähenschnabel|Unheilsruf","Glutkreis|Elmsfeuer")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

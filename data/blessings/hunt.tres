@@ -15,5 +15,5 @@ title = "Wilde Krähenjagd"
 patron = "Wodan + Morrígan"
 slot = "Duo"
 description = "In Raserei +{a} % Schaden gegen geschwächte Gegner."
-requires = PackedStringArray("Wodan","Morrígan")
+requires = PackedStringArray("Sturmhand|Windritt|Jagdhorn","Schwarze Schwingen|Krähenschnabel|Unheilsruf")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

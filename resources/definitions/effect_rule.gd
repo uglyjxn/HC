@@ -1,7 +1,7 @@
 class_name EffectRule
 extends Resource
 
-@export_enum("stat", "attack", "special", "cast", "dash", "ultimate", "kill", "hit") var trigger: String
+@export_enum("stat", "attack", "special", "cast", "dash", "ultimate", "kill", "hit", "chain") var trigger: String
 @export var operation: String
 @export var amount: float
 @export var duration: float

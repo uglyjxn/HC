@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "kill"
+operation = "frost_burst"
+amount = 2
+duration = 3
+radius = 160
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Raunachtzug"
+patron = "Wodan + Perchta"
+slot = "Duo"
+description = "Kills in Raserei geben Gegnern im Umkreis zwei Stapel Frost für {d} s (Stärke {f} %)."
+requires = PackedStringArray("Sturmhand|Windritt|Jagdhorn","Perchta")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

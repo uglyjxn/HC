@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Frostklinge"
 patron = "Perchta"
 slot = "Attack"
-description = "Säbeltreffer verursachen Frost für {d} s."
+description = "Säbeltreffer verursachen Frost für {d} s (Stärke {f} %)."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

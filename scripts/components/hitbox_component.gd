@@ -53,7 +53,7 @@ func contact(area: Area2D) -> void:
 	if source is Hunter and source.build:
 		source.build.strike(target,power,impulse,kind)
 	else:
-		target.receive(roundi(power*(1.0-0.15*source.status.count(&"weak"))),impulse)
+		target.receive(roundi(power*source.weakness()),impulse)
 
 func _physics_process(delta: float) -> void:
 	if warning:

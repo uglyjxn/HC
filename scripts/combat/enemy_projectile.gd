@@ -11,7 +11,7 @@ func launch(source: Revenant, heading: Vector2) -> void:
 	town = source.build.town if source.build else null
 	position = source.position
 	direction = heading
-	damage = roundi(source.data.damage*(1.0-0.15*source.status.count(&"weak")))
+	damage = roundi(source.data.damage*source.weakness())
 	collision_layer = 2048
 	collision_mask = 9
 	var shape := CollisionShape2D.new()

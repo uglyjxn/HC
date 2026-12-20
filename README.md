@@ -74,7 +74,7 @@ Die bisherigen Raumprämien bleiben bestehen. Gold verfällt am Run-Ende und wir
 4. Verursache oder erleide Schaden. Bei 100 Prozent löst F oder Y die Anrufung aus. F1 bietet „Anrufung aufladen“.
 5. Mit F1 kannst du über die Auswahlliste gezielt Inhalte geben. Teste Schlangenzahn und Glutkreis, danach Alchemistenbrand. Vergifte ein Ziel mit Linksklick und aktiviere im Nahbereich den Rundumschlag. Der Gegner muss den direkten Treffer überleben. Nutze dafür die Rüstungsoption. Als Alternative teste Frostklinge und Donnerstahl nacheinander für den Slotvergleich.
 
-Duos benötigen beim Erwerb je einen aktiven Segen beider Patrone. Nach dem Erwerb bleiben sie auch bei einem späteren Slotwechsel erhalten. Die zugehörigen Kampfbedingungen gelten weiterhin. Berechtigte neue Duos werden bei der Auswahl bevorzugt. Weitere Angebote hängen von Seed und bisherigen Entscheidungen ab.
+Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel einen Gift- und einen Brandsegen für Alchemistenbrand. Die Bedingungen stehen im Feld requires der Ressource, „|“ trennt Alternativen. Nach dem Erwerb bleiben sie auch bei einem späteren Slotwechsel erhalten. Die zugehörigen Kampfbedingungen gelten weiterhin. Berechtigte neue Duos werden bei der Auswahl bevorzugt. Weitere Angebote hängen von Seed und bisherigen Entscheidungen ab.
 
 ## Inhalte
 
@@ -83,18 +83,29 @@ Duos benötigen beim Erwerb je einen aktiven Segen beider Patrone. Nach dem Erwe
 | Wodan | [Sturmhand](data/blessings/storm_hand.tres) | Attack |
 | Wodan | [Windritt](data/blessings/wind_ride.tres) | Dash |
 | Wodan | [Wilde Jagd](data/blessings/wild_hunt.tres) | Passiv |
+| Wodan | [Sturmböe](data/blessings/gust.tres) | Special |
+| Wodan | [Jagdhorn](data/blessings/horn.tres) | Cast |
+| Wodan | [Geisterheer](data/blessings/ghost_host.tres) | Ultimate |
 | Perun | [Donnerstahl](data/blessings/thunder.tres) | Attack |
 | Perun | [Himmelszorn](data/blessings/sky.tres) | Special |
 | Perun | [Gewitterruf](data/blessings/tempest.tres) | Ultimate |
+| Perun | [Donnerkeil](data/blessings/thunderbolt.tres) | Cast |
+| Perun | [Wetterleuchten](data/blessings/sheet_lightning.tres) | Dash |
+| Perun | [Gespaltene Eiche](data/blessings/oak.tres) | Passiv |
 | Morrígan | [Rabenmal](data/blessings/raven.tres) | Cast |
 | Morrígan | [Schwarze Schwingen](data/blessings/wings.tres) | Dash |
 | Morrígan | [Aaslächeln](data/blessings/carrion.tres) | Passiv |
+| Morrígan | [Krähenschnabel](data/blessings/beak.tres) | Attack |
+| Morrígan | [Unheilsruf](data/blessings/doom_call.tres) | Special |
+| Morrígan | [Totenvogel](data/blessings/death_bird.tres) | Passiv |
 | Perchta | [Frostklinge](data/blessings/frost.tres) | Attack |
 | Perchta | [Winteratem](data/blessings/winter.tres) | Special |
 | Perchta | [Eisige Stille](data/blessings/ice.tres) | Cast |
 | Veles | [Schlangenzahn](data/blessings/fang.tres) | Attack |
 | Veles | [Totenhauch](data/blessings/miasma.tres) | Dash |
 | Veles | [Tiefe Wurzeln](data/blessings/roots.tres) | Passiv |
+| Veles | [Natternbiss](data/blessings/adder.tres) | Special |
+| Veles | [Sumpflicht](data/blessings/marsh_light.tres) | Cast |
 | Brigid | [Glutkreis](data/blessings/embers.tres) | Special |
 | Brigid | [Herdfeuer](data/blessings/hearth.tres) | Passiv |
 | Brigid | [Sonnenbrand](data/blessings/sun.tres) | Ultimate |
@@ -102,6 +113,13 @@ Duos benötigen beim Erwerb je einen aktiven Segen beider Patrone. Nach dem Erwe
 | Brigid + Veles | [Alchemistenbrand](data/blessings/alchemy.tres) | Duo |
 | Wodan + Morrígan | [Wilde Krähenjagd](data/blessings/hunt.tres) | Duo |
 | Perchta + Brigid | [Tauwasser](data/blessings/thaw.tres) | Duo |
+| Perun + Veles | [Ewige Fehde](data/blessings/feud.tres) | Duo |
+| Wodan + Perchta | [Raunachtzug](data/blessings/rough_nights.tres) | Duo |
+| Morrígan + Brigid | [Scheiterhaufen](data/blessings/pyre.tres) | Duo |
+| Wodan + Perun | [Sturmnacht](data/blessings/storm_night.tres) | Duo |
+| Perchta + Veles | [Moorfrost](data/blessings/moor_frost.tres) | Duo |
+| Morrígan + Veles | [Seelenzoll](data/blessings/soul_toll.tres) | Duo |
+| Perun + Brigid | [Elmsfeuer](data/blessings/elmo_fire.tres) | Duo |
 | Fundstück | [Gesprungene Taschenuhr](data/relics/watch.tres) | Relikt |
 | Fundstück | [Schwarzer Rosenkranz](data/relics/rosary.tres) | Relikt |
 | Fundstück | [Phiole des Alchemisten](data/relics/vial.tres) | Relikt |
@@ -115,7 +133,7 @@ Duos benötigen beim Erwerb je einen aktiven Segen beider Patrone. Nach dem Erwe
 
 BuildItem und EffectRule sind Custom Resources. Neue .tres-Dateien in data/blessings oder data/relics werden nach Dateinamen sortiert geladen. Bestehende Operationen können über Trigger, Stärke, Dauer, Radius und Statusbedingungen kombiniert werden. Neue Operationen brauchen eine Implementierung. Die Ressourcen bleiben unverändert, Stufen und Seltenheiten gehören zur laufenden Partie.
 
-Gewöhnlich, Selten, Episch und Legendär multiplizieren den Effektwert oder die Dauer mit 1, 1,25, 1,55 und 2. Jede zusätzliche Stufe erhöht den skalierten Grundwert um 25 Prozent. Relikte haben feste Werte. Alle Werte bleiben vorläufig.
+Gewöhnlich, Selten, Episch und Legendär multiplizieren den Effektwert mit 1, 1,25, 1,55 und 2. Bei Statuseffekten steigt die Stärke, die Dauer bleibt gleich. Es zählt der stärkste aktive Segen, der den Status setzt. Nur Wilde Jagd skaliert die Dauer. Jede zusätzliche Stufe erhöht den skalierten Grundwert um 25 Prozent. Relikte haben feste Werte. Alle Werte bleiben vorläufig.
 
 Starte tests/builds/builds.tscn mit F6 für die Build-Tests. QUELLTEXT_4.md enthält alle vollständigen Projektdateien für diesen Stand.
 
