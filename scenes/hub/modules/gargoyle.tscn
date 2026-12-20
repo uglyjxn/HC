@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/court_prop.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/hub/gargoyle.tres" id="2"]
+
+[node name="Gargoyle" type="StaticBody2D"]
+script = ExtResource("1")
+art = ExtResource("2")
+height = 180.0
+radius = 42.0
+plinth = 4

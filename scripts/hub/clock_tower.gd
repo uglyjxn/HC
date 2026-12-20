@@ -4,13 +4,18 @@ const GOLD := Color("e8c689")
 const MINT := Color("77e1cc")
 const STATIONS := ["Talente","Waffen","Glockenschläge","Nacht beginnen"]
 @onready var markers: Array[Marker2D] = [$Clock,$Rack,$Bells,$Gate]
-@onready var hero: Hunter = $Hunter
+@onready var hero: Hunter = $World/Hunter
 var buttons: Array[Button] = []
 var panel := PanelContainer.new()
 var list := VBoxContainer.new()
 var nearest := 3
 var screen := -1
 var reset_pending := false
+var view := WorldView.new()
+# Grenzen des Laternenhofs inklusive Wandhöhe, für die Kamera.
+var world_bounds := Rect2(-1160,-1163,2320,2132)
+var overlay := Control.new()
+var backdrop := Control.new()
 
 func _ready() -> void:
 	if not GameState.loaded:
@@ -38,22 +43,47 @@ func _ready() -> void:
 	margin.add_child(list)
 	list.add_theme_constant_override("separation",8)
 	panel.hide()
+	add_child(view)
+	view.lookahead = 60
+	view.setup(hero, world_bounds)
+	for node: Node in get_tree().get_nodes_in_group(&"court_occluder"):
+		if is_ancestor_of(node):
+			node.viewer = hero
+	var sky := CanvasLayer.new()
+	sky.layer = -1
+	add_child(sky)
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.draw.connect(draw_backdrop)
+	sky.add_child(backdrop)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.draw.connect(draw_overlay)
+	$Interface.add_child(overlay)
+	$Interface.move_child(overlay,0)
+	place_buttons()
 	refresh()
+
+func place_buttons() -> void:
+	for i: int in buttons.size():
+		buttons[i].position = view.to_screen(markers[i].position) - Vector2(122,0)
 
 func refresh() -> void:
 	for i: int in buttons.size():
 		buttons[i].disabled = panel.visible
 		buttons[i].text = ("E / A   ·   " if i == nearest else "") + STATIONS[i]
 		buttons[i].modulate = MINT if i == nearest else Color.WHITE
-	queue_redraw()
+	overlay.queue_redraw()
 
 func _physics_process(dt: float) -> void:
 	if panel.visible or screen == 3 or not is_inside_tree():
 		return
 	var movement := Input.get_vector("move_left","move_right","move_up","move_down")
+	# Wände, Gitter und Requisiten begrenzen den Hof über ihre Kollisionen.
 	if movement.length() > 0:
 		hero.facing = movement.normalized()
-		hero.position = (hero.position+movement*295*dt).clamp(Vector2(155,225),Vector2(1125,588))
+	hero.velocity = movement*295
+	hero.move_and_slide()
 	var next := -1
 	var closest := 155.0
 	for i: int in markers.size():
@@ -61,6 +91,9 @@ func _physics_process(dt: float) -> void:
 		if distance < closest:
 			closest = distance
 			next = i
+	view.step(dt)
+	place_buttons()
+	backdrop.queue_redraw()
 	if next != nearest:
 		nearest = next
 		refresh()
@@ -163,34 +196,25 @@ func ring(key: String) -> void:
 	list.get_child(2+GameState.modifiers.keys().find(key)).grab_focus()
 
 func caption(at: Vector2, value: String, size: int, tint: Color) -> void:
-	draw_string(ThemeDB.fallback_font,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,tint)
+	overlay.draw_string(ThemeDB.fallback_font,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,tint)
 
-func _draw() -> void:
-	draw_rect(Rect2(0,0,1280,720),Color("0d1220"))
-	draw_rect(Rect2(86,104,1108,508),Color("1b2132"))
-	for x: int in range(110,1190,54):
-		draw_line(Vector2(x,105),Vector2(x,612),Color("25293a"),1)
-	for radius: int in [173,185,305]:
-		draw_arc(Vector2(640,370),radius,0,TAU,96,Color("524639"),2,true)
-	for x: int in [124,1156]:
-		draw_line(Vector2(x,115),Vector2(x,605),Color("786047"),5)
-		for y: int in [165,535]:
-			draw_circle(Vector2(x,y),38,Color("ffb05016"))
-			draw_circle(Vector2(x,y),9,GOLD)
-	var center := Vector2(640,164)
-	draw_circle(center,71,Color("101423"))
-	draw_circle(center,71,GOLD,false,3,true)
-	for i: int in 12:
-		var ray := Vector2.from_angle(i*TAU/12)
-		draw_line(center+ray*53,center+ray*63,GOLD,3)
-	draw_line(center,center+Vector2(0,-48),MINT,4)
-	draw_line(center,center+Vector2(30,-17),GOLD,5)
-	for x: int in [990,1030]:
-		draw_line(Vector2(x,110),Vector2(x,336),GOLD,3)
-		draw_circle(Vector2(x,340),10,GOLD)
-	draw_line(Vector2(228,361),Vector2(308,260),GOLD,6)
-	draw_line(Vector2(228,280),Vector2(308,361),MINT,5)
+# Hintergrund hinter dem Hof: Dächer der Domstadt mit leichter Parallaxe.
+func draw_backdrop() -> void:
+	var cam := WorldView.project(view.focus)
+	backdrop.draw_rect(Rect2(0,0,1280,720),Color("0c0b18"))
+	for j: int in 40:
+		var x := fposmod(j*44 - cam.x*0.25, 1760.0) - 240
+		var y := 145 + sin(j*8)*102 - cam.y*0.24 - 150
+		var roof := PackedVector2Array([Vector2(x-31,720),Vector2(x-31,y),Vector2(x,y-58-(j%4)*19),Vector2(x+31,y),Vector2(x+31,720)])
+		backdrop.draw_colored_polygon(roof, Color("17192a") if j % 3 == 0 else Color("131423"))
+		for k: int in 4:
+			backdrop.draw_rect(Rect2(x-14+9*k,y+16,3,13),Color("efaa4b66"))
+
+func draw_overlay() -> void:
+	var shade := Color("0c0b1899")
+	overlay.draw_rect(Rect2(0,0,1280,78),shade)
+	overlay.draw_rect(Rect2(0,628,1280,92),shade)
 	caption(Vector2(86,54),"DER STILLE GLOCKENTURM",26,GOLD)
 	caption(Vector2(804,54),"%d Erinnerungen   ·   %d Siege   ·   %d Nächte" % [GameState.memories,GameState.wins,GameState.runs],19,MINT)
-	caption(Vector2(90,650),"%s    /    %d LP    /    %d Dash    /    %d Atemzüge    /    %d Glockenschläge" % [hero.attack.weapon.title,hero.health.maximum,hero.dash.maximum,hero.health.lives,GameState.points()],18,GOLD)
-	caption(Vector2(90,692),SaveManager.warning if SaveManager.warning else "WASD oder Stick   ·   E / A zum Benutzen   ·   Stationen auch direkt anklickbar",17,MINT)
+	caption(Vector2(90,660),"%s    /    %d LP    /    %d Dash    /    %d Atemzüge    /    %d Glockenschläge" % [hero.attack.weapon.title,hero.health.maximum,hero.dash.maximum,hero.health.lives,GameState.points()],18,GOLD)
+	caption(Vector2(90,698),SaveManager.warning if SaveManager.warning else "WASD oder Stick   ·   E / A zum Benutzen   ·   Stationen auch direkt anklickbar",17,MINT)
