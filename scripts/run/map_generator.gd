@@ -1,7 +1,7 @@
 class_name MapGenerator
 extends RefCounted
 
-const NAMES := ["Krämergasse", "Laternenhof", "Dommarkt"]
+const NAMES := ["Domplatz", "Eingestürzte Gasse", "Einsturzmarkt", "Friedhofsgasse"]
 const REWARDS := ["+40 Gold", "+15 Max-LP", "+10 % Schaden"]
 
 class Stop:
@@ -51,12 +51,12 @@ static func generate() -> Array[Array]:
 		elif depth in [2,3]:
 			width = 3
 		var first := RNG.rewards.randi_range(0,2)
-		var offset := RNG.map.randi_range(0,2)
+		var offset := RNG.map.randi_range(0,NAMES.size()-1)
 		for lane: int in width:
 			var node := Stop.new()
 			node.depth = depth
 			node.lane = lane
-			node.layout = (offset + lane) % 3
+			node.layout = (offset + lane) % NAMES.size()
 			if depth == 0:
 				node.layout = 0
 			elif depth >= length - 1:

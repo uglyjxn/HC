@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/room_layout.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/carriage.tscn" id="carriage"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/fountain.tscn" id="fountain"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/gargoyle.tscn" id="gargoyle"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/lamp.tscn" id="lamp"]
+
+[node name="Layout" type="Node2D"]
+script = ExtResource("1")
+outline = PackedVector2Array(0, 0, 1100, 0, 1100, 950, 2700, 950, 2700, 1950, 0, 1950)
+
+[node name="PlayerStart" type="Marker2D" parent="."]
+position = Vector2(300, 1750)
+
+[node name="Lamp" type="Marker2D" parent="."]
+position = Vector2(1000, 1500)
+
+[node name="Spawn0" type="Marker2D" parent="."]
+position = Vector2(300, 760)
+
+[node name="Spawn1" type="Marker2D" parent="."]
+position = Vector2(820, 760)
+
+[node name="Spawn2" type="Marker2D" parent="."]
+position = Vector2(1900, 1250)
+
+[node name="Spawn3" type="Marker2D" parent="."]
+position = Vector2(2500, 1720)
+
+[node name="Door0" type="Marker2D" parent="."]
+position = Vector2(350, 0)
+
+[node name="Door1" type="Marker2D" parent="."]
+position = Vector2(800, 0)
+
+[node name="Door2" type="Marker2D" parent="."]
+position = Vector2(2200, 950)
+
+[node name="Station" type="Marker2D" parent="."]
+position = Vector2(550, 1300)
+
+[node name="Pit0" type="StaticBody2D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(1650, 1520, 1685, 1526, 1742, 1531, 1769, 1511, 1810, 1511, 1872, 1508, 1908, 1511, 1950, 1520, 1943, 1563, 1961, 1613, 1934, 1648, 1950, 1700, 1896, 1712, 1874, 1710, 1832, 1708, 1793, 1709, 1728, 1711, 1692, 1708, 1650, 1700, 1652, 1653, 1646, 1608, 1644, 1553)
+
+[node name="Pit1" type="StaticBody2D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(2150, 1520, 2180, 1526, 2241, 1534, 2271, 1512, 2329, 1525, 2358, 1526, 2404, 1529, 2450, 1520, 2438, 1556, 2463, 1605, 2442, 1665, 2450, 1700, 2411, 1689, 2366, 1705, 2311, 1705, 2267, 1695, 2222, 1691, 2208, 1697, 2150, 1700, 2166, 1653, 2153, 1622, 2156, 1553)
+
+[node name="Pit2" type="StaticBody2D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(420, 960, 476, 946, 513, 950, 564, 946, 604, 965, 647, 974, 680, 960, 673, 1002, 686, 1047, 680, 1100, 630, 1092, 603, 1110, 558, 1092, 519, 1100, 456, 1099, 420, 1100, 418, 1042, 422, 1003)
+
+[node name="Gargoyle1" parent="." instance=ExtResource("gargoyle")]
+position = Vector2(230, 520)
+
+[node name="Gargoyle2" parent="." instance=ExtResource("gargoyle")]
+position = Vector2(870, 520)
+
+[node name="Gargoyle3" parent="." instance=ExtResource("gargoyle")]
+position = Vector2(230, 1060)
+
+[node name="Gargoyle4" parent="." instance=ExtResource("gargoyle")]
+position = Vector2(870, 1060)
+
+[node name="Lamp1" parent="." instance=ExtResource("lamp")]
+position = Vector2(550, 1550)
+
+[node name="Lamp2" parent="." instance=ExtResource("lamp")]
+position = Vector2(1350, 1050)
+
+[node name="Lamp3" parent="." instance=ExtResource("lamp")]
+position = Vector2(2550, 1050)
+
+[node name="Carriage1" parent="." instance=ExtResource("carriage")]
+position = Vector2(1300, 1750)
+
+[node name="Fountain1" parent="." instance=ExtResource("fountain")]
+position = Vector2(2300, 1250)

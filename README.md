@@ -46,6 +46,7 @@ Die Welt wird über `WorldView` (scripts/main/world_view.gd) mit `PROJECTION = 0
 - Elias (Jägerhut-Fassung): assets/elias, gesteuert von scripts/visuals/hunter_sprite.gd. 8 Richtungen, Clips nach Zustand. Die Hitbox-Zeiten sind unverändert, timing.json bestimmt nur das Abspieltempo.
 - Gegner: assets/enemies. `python tools/build_enemy_frames.py` erzeugt aus den Sheets die SpriteFrames und timing.json. scripts/visuals/enemy_sprite.gd streckt das Ausholen auf die echte Warnzeit und spielt danach mit 20 fps, wie die Bewegungsstudie im Bestiarium.
 - Glockenturm als Laternenhof: Module unter scenes/hub/modules (Boden, Zifferblatt, Wandsegmente mit Tor, Fenstern und Nische, Eckpfeiler, Gitter, Laterne, Wasserspeier, Brunnen, Kutsche). `python tools/build_court.py` baut daraus scenes/hub/clock_tower.tscn neu. Gitter und Requisiten blenden auf 35 % aus, wenn Elias dahinter steht.
+- Kampfräume der Altstadt: `RoomLayout` (scripts/rooms/room_layout.gd) baut jeden Raum aus einem Grundriss-Polygon mit den Hof-Modulen. Kanten mit Boden darunter werden Wände, liegt ein Door-Marker darauf, wird das Segment zum Tor. Alle übrigen Kanten werden Gitter. Abgründe sind `AbyssPit`-Knoten (Kollisionsebene 6, Wert 32): Sie sperren Elias auch im Dash und laufende Gegner. Weggeschleuderte Gegner fliegen darüber und stürzen ab, Bosse nicht. Vier Formen: Domplatz (Kreuz), Eingestürzte Gasse (Abgrund mit Brücke), Einsturzmarkt (Ring um ein Loch), Friedhofsgasse (L-Form). Die Sonderräume nutzen eine gemeinsame Halle. Raum, Requisiten und Figuren werden zusammen y-sortiert, die Kamera bekommt beim Raumwechsel die neuen Grenzen.
 - Die Sprite-Sheets werden als VRAM-komprimierte Texturen (BPTC) importiert, die Hof-Bilder verlustfrei.
 - Screenshots aus dem laufenden Spiel: `<godot> --path . res://tools/capture.tscn` (mit Fenster) schreibt nach art_preview_ingame/.
 
@@ -163,7 +164,7 @@ F1 öffnet die Entwicklungswerkzeuge. Gib 18800217 ein und wähle „Mit diesem 
 
 ## Aufbau
 
-RunManager verwaltet den aktuellen Knoten und die Belohnungen. MapGenerator erzeugt aus getrennten RNG-Strömen die Verbindungen, Raumlayouts, Belohnungen und Spawnfolgen. Die drei Layouts unter scenes/rooms/old_town/ enthalten Marker für Spielerstart, Türen, Gegner, Lampe und Hindernisse. Zur Laufzeit werden die Wände, Angriffsbereiche und Gegner hinzugefügt. Die Spielfigur bleibt beim Austausch der Rauminstanz bestehen.
+RunManager verwaltet den aktuellen Knoten und die Belohnungen. MapGenerator erzeugt aus getrennten RNG-Strömen die Verbindungen, Raumlayouts, Belohnungen und Spawnfolgen. Die Layouts unter scenes/rooms/old_town/ enthalten Grundriss, Abgründe, Requisiten und Marker für Spielerstart, Türen, Gegner und Lampe. Zur Laufzeit werden die Wände, Angriffsbereiche und Gegner hinzugefügt. Die Spielfigur bleibt beim Austausch der Rauminstanz bestehen.
 
 Starte tests/generation/old_town.tscn mit F6 für den Kartentest. Er vergleicht 100 Seeds und prüft einen kompletten Lauf mit simulierten Kills und Türinteraktionen. Erwartet wird PASS in der Ausgabe. QUELLTEXT_3.md enthält die vollständigen Dateien dieser Phase.
 

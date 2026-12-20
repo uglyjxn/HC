@@ -3,6 +3,8 @@ extends "res://scripts/rooms/arena.gd"
 
 signal completed
 signal station_requested
+# Neuer Raum geladen: Kamera bekommt neue Grenzen.
+signal layout_changed
 var boss: Revenant
 var stock: Array[String] = []
 var service_result := ""
@@ -15,12 +17,14 @@ const SPECIAL := {
 	"event": preload("res://scenes/rooms/old_town/event.tscn")
 }
 var catalog: Dictionary[String,EnemyData] = {}
+# Reihenfolge wie MapGenerator.NAMES.
 const LAYOUTS := [
-	preload("res://scenes/rooms/old_town/alley.tscn"),
 	preload("res://scenes/rooms/old_town/court.tscn"),
-	preload("res://scenes/rooms/old_town/market.tscn")
+	preload("res://scenes/rooms/old_town/alley.tscn"),
+	preload("res://scenes/rooms/old_town/market.tscn"),
+	preload("res://scenes/rooms/old_town/churchyard.tscn")
 ]
-var layout: Node2D
+var layout: RoomLayout
 var doors: Array[TownDoor] = []
 var enemies: Array[Revenant] = []
 var warnings: Array[Line2D] = []
@@ -34,6 +38,16 @@ func _ready() -> void:
 		if file.ends_with(".tres"):
 			catalog[file.get_basename()] = load("res://data/enemies/"+file)
 	RunManager.begin()
+	# Raum, Requisiten und Figuren werden gemeinsam nach Fußpunkt sortiert.
+	y_sort_enabled = true
+	var sky := CanvasLayer.new()
+	sky.layer = -1
+	var night := ColorRect.new()
+	night.color = Color("0c0b18")
+	night.set_anchors_preset(Control.PRESET_FULL_RECT)
+	night.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sky.add_child(night)
+	add_child(sky)
 	hero = PLAYER.instantiate()
 	$Entities.add_child(hero)
 	GameState.apply_to(hero)
@@ -58,12 +72,11 @@ func enter() -> void:
 	layout = scene.instantiate()
 	add_child(layout)
 	move_child(layout,0)
-	var edge: float = layout.get_node("Edge").position.x
-	var bounds: Array[Rect2] = [Rect2(0,0,1280,80),Rect2(0,650,1280,70),Rect2(0,80,edge,570),Rect2(1280-edge,80,edge,570)]
-	for marker: Node in layout.get_children():
-		if marker.name.begins_with("Block"):
-			bounds.append(Rect2(marker.position - Vector2(68,28),Vector2(136,56)))
-	build_walls(layout,bounds)
+	paths = layout.navigation()
+	world_bounds = layout.camera_bounds()
+	for node: Node in get_tree().get_nodes_in_group(&"court_occluder"):
+		if layout.is_ancestor_of(node):
+			node.viewer = hero
 	hero.position = layout.get_node("PlayerStart").position
 	hero.push = Vector2.ZERO
 	hero.ammo = hero.max_ammo
@@ -93,6 +106,7 @@ func enter() -> void:
 	else:
 		lamp.visible = not RunManager.current.kind in ["mini","boss"]
 		announce(0.8)
+	layout_changed.emit()
 
 func announce(seconds: float) -> void:
 	delay = seconds
@@ -102,6 +116,7 @@ func announce(seconds: float) -> void:
 		ring.default_color = Color("ef8169")
 		ring.width = 3
 		ring.closed = true
+		ring.z_index = -2
 		for i: int in 24:
 			ring.add_point(Vector2.from_angle(i * TAU / 24) * 25)
 		layout.add_child(ring)
@@ -144,6 +159,7 @@ func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Rev
 	enemy.position = at
 	enemy.target = hero
 	enemy.paths = paths
+	enemy.collision_mask |= AbyssPit.LAYER
 	$Entities.add_child(enemy)
 	enemy.build = build
 	enemy.health.setup(roundi(data.life*build.multiplier("enemy_hp")),data.armor,data.elite)
@@ -252,3 +268,7 @@ func _physics_process(dt: float) -> void:
 			spawn_wave()
 	elif lamp.visible:
 		lamp.tick(dt,hero)
+
+# Der alte Arena-Boden entfällt, den Raum zeichnet RoomLayout.
+func _draw() -> void:
+	pass

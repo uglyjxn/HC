@@ -220,14 +220,15 @@ func _physics_process(dt: float) -> void:
 
 # Geisterreiter fegen quer durch den Raum, side ist die Laufrichtung.
 func ride(amount: int, side: int) -> void:
+	var box: Rect2 = build.town.layout.area()
 	for i: int in 4:
 		var rider := Polygon2D.new()
 		rider.polygon = PackedVector2Array([Vector2(60*side,0),Vector2(-90*side,-34),Vector2(-40*side,0),Vector2(-90*side,34)])
 		rider.color = Color("b9d4ff77")
-		rider.position = Vector2(0 if side > 0 else 1280,150+i*140)
+		rider.position = Vector2(box.position.x if side > 0 else box.end.x,box.position.y+box.size.y*(0.2+i*0.2))
 		build.town.layout.add_child(rider)
 		var tween := rider.create_tween()
-		tween.tween_property(rider,"position:x",1280.0 if side > 0 else 0.0,0.35)
+		tween.tween_property(rider,"position:x",box.end.x if side > 0 else box.position.x,0.35)
 		tween.tween_callback(rider.queue_free)
 	for foe: Revenant in build.town.enemies.duplicate():
 		foe.receive(roundi(amount*build.hero.stats.power),Vector2(360*side,0))

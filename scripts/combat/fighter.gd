@@ -47,6 +47,10 @@ func stagger(_duration: float) -> void:
 func travel(motion: Vector2, delta: float) -> void:
 	flash = maxf(0, flash - delta)
 	velocity = motion * maxf(0.2, 1.0 - 0.12 * status.count(&"frost") * potency(&"frost")) + push
+	var enemy := collision_layer == 4
+	if enemy:
+		# Weggeschleuderte Gegner fliegen über Abgründe, laufende halten an der Kante.
+		collision_mask = (collision_mask & ~AbyssPit.LAYER) if push.length() > 220 else (collision_mask | AbyssPit.LAYER)
 	move_and_slide()
 	# Nur die senkrechte Komponente des Rückstoßes zählt.
 	if collision_layer == 4 and push.length() > 220:
@@ -57,3 +61,10 @@ func travel(motion: Vector2, delta: float) -> void:
 				receive(15 + (roundi(build.stat("slam")) if build else 0), Vector2.ZERO, true)
 				break
 	push = push.move_toward(Vector2.ZERO, 1650 * delta)
+	if enemy and health.current > 0 and AbyssPit.swallows(self):
+		fall()
+
+# Sturz in einen Abgrund: sofort besiegt, unabhängig von Rüstung.
+func fall() -> void:
+	health.immune = 0
+	health.hurt(health.current + health.armor + 1, 0.0)

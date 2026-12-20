@@ -23,6 +23,10 @@ func die() -> void:
 	cancel_preview()
 	queue_free()
 
+func fall() -> void:
+	if data.second.is_empty():
+		super.fall()
+
 func stagger(duration: float) -> void:
 	if not data.second.is_empty():
 		push *= 0.1
@@ -72,7 +76,8 @@ func pursuit() -> Vector2:
 	var blocked := false
 	for offset: int in [-15,0,15]:
 		var shift := facing.orthogonal() * offset
-		var ray := PhysicsRayQueryParameters2D.create(global_position + shift, target.global_position + shift, 1)
+		# Abgründe zählen für den Weg als Hindernis, nicht für die Sicht.
+		var ray := PhysicsRayQueryParameters2D.create(global_position + shift, target.global_position + shift, 1 | AbyssPit.LAYER)
 		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 			blocked = true
 			break

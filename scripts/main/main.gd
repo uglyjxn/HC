@@ -46,6 +46,13 @@ func _ready() -> void:
 	EventBus.impact.connect(impact)
 	add_child(view)
 	view.setup($Room.hero, $Room.world_bounds)
+	if $Room is OldTown:
+		$Room.layout_changed.connect(reframe)
+
+# Beim Raumwechsel neue Grenzen übernehmen und die Kamera auf Elias setzen.
+func reframe() -> void:
+	view.bounds = $Room.world_bounds
+	view.snap()
 
 func project_world(offset: Vector2) -> void:
 	# Nur die Welt wird projiziert. Menüs bleiben pixelgenau.

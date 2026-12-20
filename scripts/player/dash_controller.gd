@@ -34,5 +34,6 @@ func update(actor: Fighter, movement: Vector2, dt: float) -> Vector2:
 		window = 0.34
 		actor.push = Vector2.ZERO
 		actor.health.immune = maxf(actor.health.immune, remaining)
-	actor.collision_mask = 1 if remaining > 0 else 5
+	# Abgründe sperren auch im Dash.
+	actor.collision_mask = (1 if remaining > 0 else 5) | AbyssPit.LAYER
 	return direction * 850 if remaining > 0 else movement * actor.stats.speed
