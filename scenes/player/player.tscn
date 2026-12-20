@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://scripts/player/player_input.gd" id="Controls"]
 [ext_resource type="Script" path="res://scripts/player/dash_controller.gd" id="Dash"]
 [ext_resource type="Script" path="res://scripts/player/attack_controller.gd" id="Attack"]
+[ext_resource type="SpriteFrames" path="res://assets/elias/elias.tres" id="Frames"]
+[ext_resource type="Script" path="res://scripts/visuals/hunter_sprite.gd" id="Sprite"]
 [sub_resource type="CircleShape2D" id="body"]
 radius = 16.0
 [node name="Player" type="CharacterBody2D"]
@@ -34,6 +36,11 @@ script = ExtResource("Hurtbox")
 [node name="Visual" type="Node2D" parent="."]
 
 script = ExtResource("Visual")
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("Frames")
+animation = &"idle_S"
+offset = Vector2(0, -41)
+script = ExtResource("Sprite")
 [node name="Controls" type="Node" parent="."]
 
 script = ExtResource("Controls")

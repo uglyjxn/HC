@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/components/status_effect_component.gd" id="Status"]
 [ext_resource type="Script" path="res://scripts/components/hurtbox_component.gd" id="Hurtbox"]
 [ext_resource type="Script" path="res://scripts/visuals/fighter_visual.gd" id="Visual"]
+[ext_resource type="Script" path="res://scripts/visuals/enemy_sprite.gd" id="Sprite"]
 [sub_resource type="CircleShape2D" id="body"]
 radius = 16.0
 [node name="Revenant" type="CharacterBody2D"]
@@ -31,3 +32,6 @@ script = ExtResource("Hurtbox")
 [node name="Visual" type="Node2D" parent="."]
 
 script = ExtResource("Visual")
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -41)
+script = ExtResource("Sprite")

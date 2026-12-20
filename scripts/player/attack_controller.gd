@@ -1,6 +1,9 @@
 class_name AttackController
 extends Node
 
+# Nur für die Darstellung: meldet jeden ausgelösten Schlag mit Combo-Stufe.
+signal struck(index: int)
+
 @export var weapon: WeaponData
 var combo := 0
 var timeout := 0.0
@@ -48,6 +51,7 @@ func strike(actor: Fighter, index: int) -> void:
 			actor.build.executor.special()
 		else:
 			cooldown /= actor.build.multiplier("haste") + 0.1 * actor.status.count(&"rage") * actor.potency(&"rage")
+	struck.emit(index)
 	if index == 3 and weapon.returning:
 		var spear := ReturningSpear.new()
 		actor.get_parent().add_child(spear)

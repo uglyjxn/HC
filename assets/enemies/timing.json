@@ -1,0 +1,369 @@
+{
+ "pivot": [
+  128,
+  169
+ ],
+ "fps": 20,
+ "models": {
+  "dead": {
+   "head": 67,
+   "clips": {
+    "idle": {
+     "frames": 16,
+     "strike": 0,
+     "warning": 0.62
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "warning": 0.62
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "warning": 0.62
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "warning": 0.62
+    },
+    "bite": {
+     "frames": 23,
+     "strike": 12,
+     "warning": 0.62
+    }
+   }
+  },
+  "wisp": {
+   "head": 76,
+   "clips": {
+    "idle": {
+     "frames": 16,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "shot": {
+     "frames": 39,
+     "strike": 16,
+     "warning": 0.8
+    }
+   }
+  },
+  "guard": {
+   "head": 99,
+   "clips": {
+    "idle": {
+     "frames": 16,
+     "strike": 0,
+     "warning": 1
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "warning": 1
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "warning": 1
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "warning": 1
+    },
+    "smash": {
+     "frames": 31,
+     "strike": 20,
+     "warning": 1
+    }
+   }
+  },
+  "nightmare": {
+   "head": 112,
+   "clips": {
+    "idle": {
+     "frames": 16,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "summon": {
+     "frames": 39,
+     "strike": 16,
+     "warning": 0.8
+    },
+    "shot": {
+     "frames": 39,
+     "strike": 16,
+     "warning": 0.8
+    }
+   }
+  },
+  "dog": {
+   "head": 122,
+   "clips": {
+    "idle": {
+     "frames": 16,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "warning": 0.8
+    },
+    "charge": {
+     "frames": 32,
+     "strike": 16,
+     "warning": 0.8
+    },
+    "bite": {
+     "frames": 39,
+     "strike": 16,
+     "warning": 0.8
+    },
+    "leap": {
+     "frames": 39,
+     "strike": 16,
+     "warning": 0.8
+    },
+    "howl": {
+     "frames": 39,
+     "strike": 16,
+     "warning": 0.8
+    }
+   }
+  },
+  "count": {
+   "head": 131,
+   "clips": {
+    "idle": {
+     "frames": 16,
+     "strike": 0,
+     "warning": 0.86
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "warning": 0.86
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "warning": 0.86
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "warning": 0.86
+    },
+    "blink": {
+     "frames": 40,
+     "strike": 17,
+     "warning": 0.86
+    },
+    "claws": {
+     "frames": 41,
+     "strike": 17,
+     "warning": 0.86
+    },
+    "fan": {
+     "frames": 40,
+     "strike": 17,
+     "warning": 0.86
+    },
+    "swarm": {
+     "frames": 40,
+     "strike": 17,
+     "warning": 0.86
+    },
+    "summon": {
+     "frames": 40,
+     "strike": 17,
+     "warning": 0.86
+    },
+    "spiral": {
+     "frames": 50,
+     "strike": 17,
+     "warning": 0.86
+    },
+    "blasts": {
+     "frames": 40,
+     "strike": 17,
+     "warning": 0.86
+    },
+    "shot": {
+     "frames": 40,
+     "strike": 17,
+     "warning": 0.86
+    }
+   }
+  },
+  "dead_elite": {
+   "head": 70,
+   "clips": {
+    "idle": {
+     "frames": 16,
+     "strike": 0,
+     "warning": 0.558
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "warning": 0.558
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "warning": 0.558
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "warning": 0.558
+    },
+    "bite": {
+     "frames": 22,
+     "strike": 11,
+     "warning": 0.558
+    }
+   }
+  },
+  "wisp_elite": {
+   "head": 76,
+   "clips": {
+    "idle": {
+     "frames": 16,
+     "strike": 0,
+     "warning": 0.72
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "warning": 0.72
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "warning": 0.72
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "warning": 0.72
+    },
+    "shot": {
+     "frames": 37,
+     "strike": 14,
+     "warning": 0.72
+    }
+   }
+  },
+  "guard_elite": {
+   "head": 108,
+   "clips": {
+    "idle": {
+     "frames": 16,
+     "strike": 0,
+     "warning": 0.9
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "warning": 0.9
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "warning": 0.9
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "warning": 0.9
+    },
+    "smash": {
+     "frames": 29,
+     "strike": 18,
+     "warning": 0.9
+    }
+   }
+  },
+  "nightmare_elite": {
+   "head": 112,
+   "clips": {
+    "idle": {
+     "frames": 16,
+     "strike": 0,
+     "warning": 0.72
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "warning": 0.72
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "warning": 0.72
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "warning": 0.72
+    },
+    "summon": {
+     "frames": 37,
+     "strike": 14,
+     "warning": 0.72
+    },
+    "shot": {
+     "frames": 37,
+     "strike": 14,
+     "warning": 0.72
+    }
+   }
+  }
+ }
+}

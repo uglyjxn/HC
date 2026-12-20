@@ -1,0 +1,124 @@
+{
+  "pivot": [
+    128,
+    169
+  ],
+  "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "projection": 0.65,
+  "clips": {
+    "idle": {
+      "start": 1,
+      "length": 12,
+      "fps": 12,
+      "loop": true,
+      "event": null
+    },
+    "run": {
+      "start": 13,
+      "length": 16,
+      "fps": 24,
+      "loop": true,
+      "event": null
+    },
+    "slash": {
+      "start": 29,
+      "length": 12,
+      "fps": 24,
+      "loop": false,
+      "event": [
+        5,
+        7
+      ]
+    },
+    "reverse": {
+      "start": 41,
+      "length": 12,
+      "fps": 24,
+      "loop": false,
+      "event": [
+        5,
+        7
+      ]
+    },
+    "finish": {
+      "start": 53,
+      "length": 16,
+      "fps": 24,
+      "loop": false,
+      "event": [
+        7,
+        9
+      ]
+    },
+    "dash": {
+      "start": 69,
+      "length": 8,
+      "fps": 50,
+      "loop": false,
+      "event": null
+    },
+    "dash_attack": {
+      "start": 77,
+      "length": 9,
+      "fps": 31,
+      "loop": false,
+      "event": [
+        0,
+        3
+      ]
+    },
+    "special": {
+      "start": 86,
+      "length": 24,
+      "fps": 25,
+      "loop": false,
+      "event": [
+        6,
+        12
+      ]
+    },
+    "cast": {
+      "start": 110,
+      "length": 12,
+      "fps": 30,
+      "loop": false,
+      "event": [
+        0,
+        0
+      ]
+    },
+    "ultimate": {
+      "start": 122,
+      "length": 16,
+      "fps": 24,
+      "loop": false,
+      "event": [
+        0,
+        0
+      ]
+    },
+    "hit": {
+      "start": 138,
+      "length": 8,
+      "fps": 30,
+      "loop": false,
+      "event": null
+    },
+    "death": {
+      "start": 146,
+      "length": 16,
+      "fps": 20,
+      "loop": false,
+      "event": null
+    }
+  }
+}

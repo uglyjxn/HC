@@ -1,0 +1,161 @@
+class_name EnemySprite
+extends AnimatedSprite2D
+
+# Gegnerdarstellung nach der Bewegungsstudie (art_preview/G12/bestiary, „Bewegung“).
+# Ausholen: die Bilder bis zum Trefferbild werden über die echte Warnzeit gestreckt.
+# Danach laufen die Bilder mit 20 fps. Sprung und Schattensprung verschieben nur das Bild.
+const TIMING := "res://assets/enemies/timing.json"
+const FPS := 20.0
+const MODELS := {
+	"Wiedergänger": "dead",
+	"Irrlicht": "wisp",
+	"Grabwächter": "guard",
+	"Alb": "nightmare",
+	"Kirchengrimm": "dog",
+	"Graf Severin von Rabenau": "count",
+}
+const BY_PATTERN := {"bite": "dead", "shot": "wisp", "smash": "guard", "summon": "nightmare", "charge": "dog", "blink": "count"}
+const BASIC: Array[String] = ["idle","walk","hit","death"]
+
+static var timing: Dictionary = {}
+static var shader: Shader = preload("res://scripts/visuals/flash.gdshader")
+
+var actor: Revenant
+var model := ""
+var clips: Dictionary = {}
+var head := 100.0
+var clip := "idle"
+var clock := 0.0
+var last_state := -1
+var last_flash := 0.0
+var last_position := Vector2.ZERO
+var travel := 0.0
+var hurt := 0.0
+# Fortschritt der Warnzeit 0..1, für die Telegraph-Anzeige.
+var telegraph := 0.0
+
+static func load_timing() -> Dictionary:
+	if timing.is_empty():
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(TIMING))
+		timing = data if data is Dictionary else {"models": {}}
+	return timing
+
+static func model_for(data: EnemyData) -> String:
+	var base: String = MODELS.get(data.title, "")
+	if base == "" and not data.patterns.is_empty():
+		base = BY_PATTERN.get(data.patterns[0], "dead")
+	if base == "":
+		base = "dead"
+	if data.elite and load_timing().models.has(base + "_elite"):
+		return base + "_elite"
+	return base
+
+func _ready() -> void:
+	actor = get_parent() as Revenant
+	model = model_for(actor.data)
+	var entry: Dictionary = load_timing().models.get(model, {})
+	clips = entry.get("clips", {})
+	head = float(entry.get("head", 100))
+	sprite_frames = load("res://assets/enemies/%s.tres" % model)
+	scale = Vector2(HunterSprite.SIZE, HunterSprite.SIZE / WorldView.PROJECTION)
+	offset = Vector2(0, -41)
+	material = ShaderMaterial.new()
+	material.shader = shader
+	(actor.get_node("Health") as HealthComponent).died.connect(leave_corpse)
+	last_position = actor.global_position
+	animation = &"idle"
+
+func head_height() -> float:
+	return head * HunterSprite.SIZE
+
+func attack_clip() -> String:
+	var kind := actor.pattern.kind
+	if clips.has(kind):
+		return kind
+	for key: String in clips:
+		if not key in BASIC:
+			return key
+	return "idle"
+
+func pose(key: String, index: int) -> void:
+	if clip != key:
+		clip = key
+		animation = StringName(key)
+	var count: int = clips[key].frames if clips.has(key) else sprite_frames.get_frame_count(animation)
+	frame = clampi(index, 0, count - 1)
+
+func _process(delta: float) -> void:
+	if actor == null or sprite_frames == null:
+		return
+	var moved := actor.global_position - last_position
+	last_position = actor.global_position
+	travel = lerpf(travel, moved.length() / maxf(delta, 0.0001), 0.3)
+	var state := actor.state
+	if state != last_state:
+		last_state = state
+		clock = 0.0
+	clock += delta
+	if actor.flash > last_flash + 0.001 and state != Revenant.State.TELEGRAPH and state != Revenant.State.ATTACK:
+		hurt = 0.3
+	last_flash = actor.flash
+	hurt = maxf(0, hurt - delta)
+	position = Vector2.ZERO
+	var alpha := 1.0
+	telegraph = 0.0
+	match state:
+		Revenant.State.TELEGRAPH, Revenant.State.ATTACK:
+			var key := attack_clip()
+			var info: Dictionary = clips.get(key, {"frames": 1, "strike": 0})
+			var strike: int = info.strike
+			# u ist wie in studio.js die Zeit relativ zum Auslösen (negativ während des Ausholens).
+			var u := clock
+			if state == Revenant.State.TELEGRAPH:
+				var total := maxf(0.01, actor.data.warning)
+				telegraph = clampf(1.0 - actor.timer / total, 0.0, 1.0)
+				u = -maxf(0.0, actor.timer)
+				pose(key, mini(strike - 1, floori(strike * telegraph)))
+				flip_h = actor.facing.x < 0
+				var points := actor.pattern.points
+				if not points.is_empty():
+					var goal := points[0] - actor.position
+					if key == "leap":
+						position = goal * clampf(1.0 + u / 0.4, 0.0, 1.0)
+					elif key == "blink" and u > -0.09:
+						position = goal
+			else:
+				pose(key, strike + floori(clock * FPS))
+			if key == "blink":
+				alpha = minf(1.0, absf(u + 0.09) * 10.0)
+		Revenant.State.STUNNED:
+			pose("hit", floori(clock * FPS))
+		_:
+			if hurt > 0:
+				pose("hit", floori((0.3 - hurt) * FPS))
+			elif travel > 12:
+				flip_h = actor.facing.x < 0
+				pose("walk", floori(clock * FPS) % int(clips.walk.frames))
+			else:
+				pose("idle", floori(clock * FPS) % int(clips.idle.frames))
+	(material as ShaderMaterial).set_shader_parameter("flash", 1.0 if actor.flash > 0 else 0.0)
+	modulate.a = alpha
+
+# Der Gegner verschwindet sofort aus der Logik. Die Todesanimation läuft als eigenes Bild weiter.
+func leave_corpse() -> void:
+	var parent := actor.get_parent()
+	if parent == null or not clips.has("death"):
+		return
+	var corpse := AnimatedSprite2D.new()
+	corpse.sprite_frames = sprite_frames
+	corpse.animation = &"death"
+	corpse.scale = scale
+	corpse.offset = offset
+	corpse.flip_h = flip_h
+	corpse.position = actor.position + position
+	corpse.speed_scale = 1.0
+	parent.add_child.call_deferred(corpse)
+	corpse.ready.connect(func() -> void:
+		corpse.play(&"death")
+		var fade := corpse.create_tween()
+		fade.tween_interval(0.5)
+		fade.tween_property(corpse, "modulate:a", 0.0, 0.2)
+		fade.tween_callback(corpse.queue_free))

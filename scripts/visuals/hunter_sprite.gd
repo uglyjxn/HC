@@ -1,0 +1,127 @@
+class_name HunterSprite
+extends AnimatedSprite2D
+
+# Elias mit Jägerhut. Wählt Clip und Richtung aus dem Zustand des Jägers.
+# Die Spiellogik bleibt unberührt: Treffer und Schaden kommen weiter aus AttackController.
+const DIRECTIONS: Array[String] = ["S","SE","E","NE","N","NW","W","SW"]
+const TIMING := "res://assets/elias/timing.json"
+# Gesamtgröße der Figur auf dem Bildschirm (Elias ist so etwa 100 px hoch).
+const SIZE := 1.1
+# Höhe vom Fußpunkt bis zur Hutkrempe im 256er-Bild (169 - 79).
+const HEAD := 90.0
+const COMBO: Array[String] = ["slash","reverse","finish","special","dash_attack"]
+const UNINTERRUPTIBLE: Array[String] = ["special","ultimate","death"]
+
+var actor: Hunter
+var clips: Dictionary = {}
+var action := ""
+var direction := 0
+var last_position := Vector2.ZERO
+var last_flash := 0.0
+var last_windup := 0.0
+var last_dash := 0.0
+var travel := 0.0
+
+static var shader: Shader = preload("res://scripts/visuals/flash.gdshader")
+
+func _ready() -> void:
+	actor = get_parent() as Hunter
+	scale = Vector2(SIZE, SIZE / WorldView.PROJECTION)
+	offset = Vector2(0, -41)
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(TIMING))
+	clips = data.clips if data is Dictionary else {}
+	material = ShaderMaterial.new()
+	material.shader = shader
+	(actor.get_node("Attack") as AttackController).struck.connect(on_struck)
+	actor.cast_fired.connect(perform.bind("cast"))
+	actor.ultimate_called.connect(perform.bind("ultimate"))
+	animation_finished.connect(on_finished)
+	last_position = actor.global_position
+	show_clip("idle")
+	play()
+
+# Bildschirmhöhe über dem Fußpunkt, für Balken und Texte.
+func head_height() -> float:
+	return HEAD * SIZE
+
+func heading(vector: Vector2) -> int:
+	if vector.length() < 0.01:
+		return direction
+	return (roundi(atan2(vector.x, vector.y) * 8 / TAU) + 8) % 8
+
+func clip_name(clip: String) -> StringName:
+	return StringName(clip + "_" + DIRECTIONS[direction])
+
+func show_clip(clip: String) -> void:
+	var next := clip_name(clip)
+	if animation == next:
+		return
+	var keep := animation.begins_with(clip + "_")
+	var index := frame
+	var progress := frame_progress
+	play(next)
+	if keep:
+		set_frame_and_progress(index, progress)
+
+# Einmal-Animation. start überspringt das Ausholen, duration staucht den Rest bei Bedarf.
+func perform(clip: String, start := 0, duration := 0.0) -> void:
+	if not clips.has(clip) or action == "death":
+		return
+	if action in UNINTERRUPTIBLE and action != clip and clip != "death" and is_playing():
+		return
+	action = clip
+	direction = heading(actor.facing)
+	var info: Dictionary = clips[clip]
+	var remaining := float(info.length - start)
+	speed_scale = 1.0
+	if duration > 0:
+		speed_scale = maxf(1.0, remaining / info.fps / duration)
+	play(clip_name(clip))
+	set_frame_and_progress(start, 0.0)
+
+func on_struck(index: int) -> void:
+	if index == 3:
+		return
+	var clip := COMBO[index]
+	var info: Dictionary = clips[clip]
+	# Der Hitbox-Zeitpunkt liegt beim Auslösen. Das Ausholen wird daher übersprungen,
+	# damit das Trefferbild aus timing.json fast sofort erscheint.
+	var hit: int = info.event[0] if info.event is Array else 0
+	var attack := actor.get_node("Attack") as AttackController
+	perform(clip, maxi(0, hit - 1), maxf(0.12, attack.cooldown))
+
+func on_finished() -> void:
+	if action != "death":
+		action = ""
+		speed_scale = 1.0
+
+func _process(delta: float) -> void:
+	if actor == null:
+		return
+	var moved := actor.global_position - last_position
+	last_position = actor.global_position
+	travel = lerpf(travel, moved.length() / maxf(delta, 0.0001), 0.35)
+	if actor.health.current <= 0:
+		if action != "death":
+			perform("death")
+	else:
+		var attack := actor.get_node("Attack") as AttackController
+		var dash := actor.get_node("Dash") as DashController
+		if attack.windup > last_windup + 0.001:
+			perform("special", 0, attack.windup + attack.weapon.recovery[3])
+		elif dash.remaining > last_dash + 0.001:
+			perform("dash", 0, dash.remaining)
+		elif actor.flash > last_flash + 0.001 and action == "":
+			perform("hit")
+		last_windup = attack.windup
+		last_dash = dash.remaining
+		if action == "":
+			if travel > 25:
+				direction = heading(moved if moved.length() > 0.5 else actor.facing)
+				show_clip("run")
+			else:
+				direction = heading(actor.facing)
+				show_clip("idle")
+	last_flash = actor.flash
+	(material as ShaderMaterial).set_shader_parameter("flash", 1.0 if actor.flash > 0 else 0.0)
+	modulate.a = 0.5 if actor.health.immune > 0 and actor.health.current > 0 else 1.0

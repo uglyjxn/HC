@@ -1,6 +1,10 @@
 class_name Hunter
 extends Fighter
 
+# Nur für die Darstellung.
+signal cast_fired
+signal ultimate_called
+
 @onready var controls: PlayerInput = $Controls
 @onready var dash: DashController = $Dash
 @onready var attack: AttackController = $Attack
@@ -22,10 +26,14 @@ func _physics_process(delta: float) -> void:
 	travel(dash.update(self, movement, delta), delta)
 	attack.update(self, dash, delta)
 	if build and Input.is_action_just_pressed("ultimate"):
+		var ready := build.charge >= 100
 		build.call_power()
+		if ready:
+			ultimate_called.emit()
 	if Input.is_action_just_pressed("cast") and (ammo > 0 or infinite_cast):
 		if not infinite_cast:
 			ammo -= 1
 		var bolt := SilverBolt.new()
 		get_parent().add_child(bolt)
 		bolt.launch(self, not infinite_cast)
+		cast_fired.emit()
