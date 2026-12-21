@@ -69,6 +69,7 @@ func offer() -> void:
 		var panel := preload("res://district/seal.gd").new()
 		panel.position = anchor
 		panel.patron=item.patron
+		panel.icon=item.icon
 		var tone:=panel.tone(item.patron.split(" + ")[0]).to_html(false)
 		page.add_child(panel)
 		text(item.patron if item.patron else "Fundstück",anchor+Vector2(12,136),Vector2(344,42),18,tone)

@@ -27,7 +27,9 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 	if not health.hurt(amount, 0.6 if hero else 0.0, armor_scale):
 		return
 	if build:
-		build.charge = minf(100,build.charge + dealt * (1.0 if hero else 0.2))
+		build.gain(dealt * (1.0 if hero else 0.2))
+		if hero:
+			build.executor.wounded()
 	flash = 0.09
 	var strong:=slam or impulse.length()>400 or health.current<=0
 	var tint:=Color("ff404d") if hero else (Color("ffc44c") if health.armor>0 or strong else Color("69efe2"))
@@ -63,6 +65,10 @@ func travel(motion: Vector2, delta: float) -> void:
 			if hit.get_collider() is StaticBody2D and -push.dot(hit.get_normal()) > 220:
 				push = Vector2.ZERO
 				receive(15 + (roundi(build.stat("slam")) if build else 0), Vector2.ZERO, true)
+				if build:
+					build.executor.fire("slam",self)
+					if health.current <= 0:
+						build.hurled()
 				break
 	push = push.move_toward(Vector2.ZERO, 1650 * delta)
 	if enemy and health.current > 0 and AbyssPit.swallows(self):
@@ -72,3 +78,5 @@ func travel(motion: Vector2, delta: float) -> void:
 func fall() -> void:
 	health.immune = 0
 	health.hurt(health.current + health.armor + 1, 0.0)
+	if build:
+		build.hurled()

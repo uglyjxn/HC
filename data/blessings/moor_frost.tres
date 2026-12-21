@@ -15,5 +15,5 @@ title = "Moorfrost"
 patron = "Perchta + Veles"
 slot = "Duo"
 description = "Gift verursacht an frostigen Gegnern +{a} % Schaden."
-requires = PackedStringArray("Frostklinge|Eisige Stille|Winteratem","Schlangenzahn|Totenhauch|Natternbiss|Sumpflicht")
+requires = PackedStringArray("Frostklinge|Eisige Stille|Winteratem|Spinnstube","Schlangenzahn|Totenhauch|Natternbiss|Sumpflicht")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

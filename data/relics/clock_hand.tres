@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/relics/clock_hand.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "clock"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "dash"
+amount = -1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Zeiger der Domuhr"
+patron = ""
+slot = "Relikt"
+description = "Alle 13 s stehen Gegner für 1,3 s still, Bosse werden nur langsamer. −1 Dash."
+requires = PackedStringArray()
+icon = ExtResource("3")
+effects = Array[ExtResource("2")]([SubResource("effect0"),SubResource("effect1")])

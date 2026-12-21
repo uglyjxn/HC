@@ -96,7 +96,10 @@ func paint()->void:
 		if row==8:break
 		var hue:=Seal.tone(entry.item.patron.split(" + ")[0])
 		plate(23,99+row*48,52,43,hue)
-		Seal.glyph(face,entry.item.patron.split(" + ")[0],Vector2(49,120+row*48),1,hue)
+		if entry.item.icon:
+			face.draw_texture_rect(entry.item.icon,Rect2(32,103+row*48,34,34),false)
+		else:
+			Seal.glyph(face,entry.item.patron.split(" + ")[0],Vector2(49,120+row*48),1,hue)
 		if Rect2(23,99+row*48,52,43).has_point(get_viewport().get_mouse_position()):
 			plate(80,99+row*48,300,43,hue)
 			label(95,126+row*48,270,entry.item.title+"  ·  "+str(entry.level),15)

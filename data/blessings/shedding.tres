@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "wounded"
+operation = "shed"
+amount = 5
+duration = 4
+radius = 170
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Häutung"
+patron = "Veles"
+slot = "Passiv"
+description = "Unter 30 % Leben: 1 s unverwundbar, nahe Gegner erhalten fünf Stapel Gift für {d} s (Stärke {f} %). Einmal pro Raum."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -23,5 +23,5 @@ title = "Ewige Fehde"
 patron = "Perun + Veles"
 slot = "Duo"
 description = "+{a} % Blitzschaden gegen Vergiftete. Kettenblitze tragen Gift weiter."
-requires = PackedStringArray("Donnerstahl|Himmelszorn|Gewitterruf|Donnerkeil|Wetterleuchten","Schlangenzahn|Totenhauch|Natternbiss|Sumpflicht")
+requires = PackedStringArray("Donnerstahl|Himmelszorn|Gewitterruf|Donnerkeil|Wetterleuchten|Kugelblitz|Gewitterfront","Schlangenzahn|Totenhauch|Natternbiss|Sumpflicht")
 effects = Array[ExtResource("2")]([SubResource("effect0"),SubResource("effect1")])

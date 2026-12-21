@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "kill"
+operation = "grave_storm"
+amount = 30
+duration = 0
+radius = 110
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Schlachtgewitter"
+patron = "Perun + Morrígan"
+slot = "Duo"
+description = "Stirbt ein geschwächter Gegner, schlägt an seiner Stelle ein Blitz mit {a} Schaden ein."
+requires = PackedStringArray("Donnerstahl|Himmelszorn|Gewitterruf|Donnerkeil|Wetterleuchten|Kugelblitz|Gewitterfront","Schwarze Schwingen|Krähenschnabel|Unheilsruf")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

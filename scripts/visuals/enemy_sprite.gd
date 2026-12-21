@@ -129,7 +129,7 @@ func _process(delta: float) -> void:
 	if state != last_state:
 		last_state = state
 		clock = 0.0
-	clock += delta
+	clock += delta * (actor.build.executor.pace(actor) if actor.build else 1.0)
 	if actor.flash > last_flash + 0.001 and state != Revenant.State.TELEGRAPH and state != Revenant.State.ATTACK:
 		hurt = 0.3
 	last_flash = actor.flash

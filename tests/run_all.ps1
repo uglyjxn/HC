@@ -13,6 +13,7 @@ $tests = @(
 	"res://tests/combat/feedback.tscn",
 	"res://tests/generation/old_town.tscn",
 	"res://tests/builds/builds.tscn",
+	"res://tests/builds/finds.tscn",
 	"res://tests/meta/profile.tscn",
 	"res://tests/content/encounters.tscn"
 )

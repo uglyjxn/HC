@@ -4,6 +4,9 @@ extends Area2D
 var struck: Array[int] = []
 var life := 0.13
 var kind := "attack"
+# Combo-Stufe und kritischer Wurf des auslösenden Angriffs.
+var step := -1
+var critical := false
 var power: int
 var force: float
 var source: Fighter
@@ -44,8 +47,11 @@ func contact(area: Area2D) -> void:
 		return
 	struck.append(target.get_instance_id())
 	var impulse := global_position.direction_to(target.global_position) * force
-	if source is Hunter and source.build:
-		source.build.strike(target,power,impulse,kind)
+	if kind == "echo":
+		# Schattenschwestern lösen keine weiteren Segen aus.
+		target.receive(power,Vector2.ZERO,false,true)
+	elif source is Hunter and source.build:
+		source.build.strike(target,power,impulse,kind,step,critical)
 	else:
 		target.receive(roundi(power*source.weakness()),impulse)
 

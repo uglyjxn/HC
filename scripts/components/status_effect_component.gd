@@ -45,6 +45,9 @@ func _physics_process(delta: float) -> void:
 		if amount > 0:
 			fighter.receive(roundi(amount),Vector2.ZERO,false,true)
 	for kind: StringName in stacks:
+		# Seelengeleit: Raserei läuft nicht ab, solange ein vergifteter Gegner lebt.
+		if kind == &"rage" and get_parent().build and get_parent().build.executor.escorted():
+			continue
 		var times: Dictionary = stacks[kind]
 		for token: int in times.keys():
 			times[token] -= delta

@@ -7,6 +7,8 @@ var remaining: float
 var returning := false
 var hits: Array[int] = []
 var weapon: WeaponData
+# Unter 1 wirft eine Schattenschwester: nur anteiliger Schaden, keine Segen.
+var share := 1.0
 
 func launch(actor: Fighter, data: WeaponData) -> void:
 	hero = actor as Hunter
@@ -39,8 +41,10 @@ func _physics_process(dt: float) -> void:
 			continue
 		hits.append(child.get_instance_id())
 		var amount := hero.stats.roll(weapon.damage[3])
-		if hero.build:
-			hero.build.strike(child,amount,direction*weapon.push[3],"special")
+		if share < 1:
+			child.receive(roundi(amount*share),Vector2.ZERO,false,true)
+		elif hero.build:
+			hero.build.strike(child,amount,direction*weapon.push[3],"special",3,hero.stats.critical)
 		else:
 			child.receive(amount,direction*weapon.push[3])
 	position = end

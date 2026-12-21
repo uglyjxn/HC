@@ -86,6 +86,7 @@ func enter() -> void:
 	hero.attack.windup = 0
 	hero.attack.buffer = 0
 	hero.attack.combo = 0
+	build.room_entered()
 	var exits := RunManager.current.exits
 	for i: int in exits.size():
 		var door := TownDoor.new()
@@ -126,6 +127,10 @@ func enemy_models() -> Array[String]:
 			for id: String in found:
 				if id not in models:
 					models.append(id)
+	# Hirte der Toten ruft auch in fremden Räumen Wiedergänger.
+	var risen := EnemySprite.model_for(catalog["revenant"])
+	if build.find("undead") and risen not in models:
+		models.append(risen)
 	return models
 
 func _exit_tree() -> void:
@@ -244,8 +249,12 @@ func finish_room(extra := "") -> void:
 		door.queue_redraw()
 	if not doors.is_empty():
 		var offer := extra if extra else RunManager.current.bonus
+		var offers: Array[String] = []
 		if offer:
-			build.offer(offer)
+			offers.append(offer)
+		if build.letter_opened():
+			offers.append("Siegel")
+		build.offer_all(offers)
 	else:
 		completed.emit()
 

@@ -9,16 +9,47 @@ var chain_from: Fighter
 var volleys: Array[Dictionary] = []
 # Angekündigte Blitzeinschläge.
 var strikes: Array[Dictionary] = []
+const Ink := preload("res://district/ink.gd")
+const Seal := preload("res://district/seal.gd")
+# Kugelblitze, Eisfäden und das Ende laufender Dashs.
+var orbs: Array[Dictionary] = []
+var threads: Array[Dictionary] = []
+var sparks: Array[Dictionary] = []
+# Schattenschwestern der Dreigestalt.
+var sisters: Array[AnimatedSprite2D] = []
+var sister_time := 0.0
+var sister_share := 0.0
+# Zwischen den Jahren bremst, der Zeiger der Domuhr hält an.
+var slow_time := 0.0
+var slow_rate := 1.0
+var stasis := 0.0
+var clock := 0.0
+var fight_time := 0.0
+var shed_used := false
 
 func reset_room() -> void:
 	fields.clear()
 	volleys.clear()
 	strikes.clear()
+	for orb: Dictionary in orbs:
+		if is_instance_valid(orb.node):
+			orb.node.queue_free()
+	orbs.clear()
+	threads.clear()
+	sparks.clear()
+	dismiss_sisters()
+	slow_time = 0
+	stasis = 0
+	clock = 0
+	fight_time = 0
+	shed_used = false
 
 func fire(trigger: String, target: Fighter) -> void:
 	if trigger == "dash":
 		dash_origin = build.hero.position
 	for entry: BuildManager.Entry in build.active:
+		if entry.spent:
+			continue
 		for rule: EffectRule in entry.item.effects:
 			if rule.trigger != trigger or trigger == "stat":
 				continue
@@ -34,8 +65,8 @@ func special() -> void:
 
 func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 	var amount := roundi(rule.amount*scale)
-	# Nur „extend" skaliert die Dauer, sonst wirkt die Seltenheit über BuildManager.potency().
-	var seconds := rule.duration * (scale if rule.operation == "extend" else 1.0)
+	# Nur TIMED skaliert die Dauer, sonst wirkt die Seltenheit über BuildManager.potency().
+	var seconds := rule.duration * (scale if rule.operation in BuildManager.TIMED else 1.0)
 	var hero := build.hero
 	match rule.operation:
 		"rage":
@@ -59,8 +90,7 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 			pulse(target.position,rule.radius,amount)
 		"heal", "heal_third":
 			if rule.operation == "heal" or build.kills % 3 == 0:
-				if hero.health.current > 0:
-					hero.health.current = mini(hero.health.maximum,hero.health.current+roundi(amount*build.multiplier("healing")*(0.75 if "cold" in GameState.bells else 1.0)))
+				build.heal(amount)
 		"field_frost", "field_poison", "field_burn":
 			var kind := rule.operation.trim_prefix("field_")
 			show_area(target.position,rule.radius,seconds,Color("79dcff44") if kind == "frost" else (Color("95cb6255") if kind == "poison" else Color("ff784653")))
@@ -89,7 +119,50 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 				pulse(target.position,rule.radius,amount)
 		"toll":
 			if target.status.count(&"poison"):
-				build.charge = minf(100,build.charge+amount)
+				build.gain(amount)
+		"field_orb":
+			var node := sigil("Perun",34)
+			node.position = target.position
+			build.town.layout.add_child(node)
+			orbs.append({"node":node,"at":target.position,"radius":rule.radius,"amount":amount,"left":seconds,"next":0.5})
+		"thread":
+			var tip := dash_origin + hero.dash.direction * 136
+			streak(dash_origin,tip,Color("c9f1ff"),seconds)
+			threads.append({"from":dash_origin,"to":tip,"left":seconds,"amount":int(rule.amount),"caught":[]})
+		"sparks":
+			sparks.append({"left":hero.dash.remaining,"radius":rule.radius,"amount":int(rule.amount),"seconds":seconds})
+		"shed":
+			if not shed_used:
+				shed_used = true
+				hero.health.immune = maxf(hero.health.immune,1.0)
+				flare(hero.position,"Veles",rule.radius)
+				inflict_area(hero.position,rule.radius,"poison",int(rule.amount),seconds)
+		"lament":
+			var stacks := target.status.count(&"weak")
+			if stacks:
+				for foe: Revenant in nearest(target,2,INF):
+					streak(target.position,foe.position,Color("ce92ff"),0.25)
+					inflict(foe,"weak",stacks,seconds)
+		"grave_storm":
+			if target.status.count(&"weak"):
+				flare(target.position,"Perun",rule.radius)
+				lightning_area(target.position,rule.radius,amount)
+		"finale_burn":
+			if build.combo_step == 2:
+				inflict(target,"burn",int(rule.amount),seconds)
+		"burn_area":
+			flare(target.position,"Brigid",rule.radius)
+			inflict_area(target.position,rule.radius,"burn",int(rule.amount),seconds)
+		"slow_time":
+			slow_time = seconds
+			slow_rate = 1.0-rule.amount*0.01
+		"sisters":
+			call_sisters(seconds,amount*0.01)
+		"undead":
+			for i: int in int(rule.amount):
+				var ghoul := Ghoul.new()
+				build.town.get_node("Entities").add_child(ghoul)
+				ghoul.rise(build.town,Vector2(52*(1 if i % 2 == 0 else -1),0),seconds)
 
 func inflict(target: Fighter, kind: String, amount: int, duration: float) -> void:
 	if target.health.current <= 0:
@@ -114,6 +187,8 @@ func inflict(target: Fighter, kind: String, amount: int, duration: float) -> voi
 			if ready:
 				target.status.stack(key,1,0.8,1)
 				pulse(target.position,rule.radius,roundi(rule.amount*entry.factor()))
+	if kind == "frost" and build.stat("freeze") > 0 and target.status.count(&"frost") >= 5 and target.health.current > 0:
+		freeze(target as Revenant)
 
 func inflict_area(at: Vector2, radius: float, kind: String, amount: int, duration: float) -> void:
 	for foe: Revenant in build.town.enemies.duplicate():
@@ -154,12 +229,7 @@ func chain(origin: Fighter, amount: int, radius: float) -> void:
 		if not next:
 			break
 		visited.append(next)
-		var line := Line2D.new()
-		line.points = PackedVector2Array([start,next.position])
-		line.width = 3
-		line.default_color = Color("98ddff")
-		build.town.layout.add_child(line)
-		line.create_tween().tween_callback(line.queue_free).set_delay(0.18)
+		streak(start,next.position,Color("98ddff"),0.18)
 		start = next.position
 		lightning(next,roundi(amount * (build.multiplier("frost_chain") if next.status.count(&"frost") else 1.0)))
 		chain_from = previous
@@ -187,7 +257,183 @@ func killed(foe: Revenant) -> void:
 	build.kills += 1
 	fire("kill",foe)
 
+func streak(from: Vector2, to: Vector2, tint: Color, seconds: float) -> void:
+	var line := Line2D.new()
+	line.points = PackedVector2Array([from,to])
+	line.width = 3
+	line.default_color = tint
+	build.town.layout.add_child(line)
+	line.create_tween().tween_callback(line.queue_free).set_delay(seconds)
+
+# Pinselring in der Farbe des Gottes.
+func flare(at: Vector2, patron: String, radius: float) -> void:
+	var fx = Ink.spawn(build.town.layout,at,"ring",Seal.tone(patron),radius,0.4)
+	fx.patron = patron
+
+# Schwebendes Götterzeichen, aufrecht trotz gestauchter Welt.
+func sigil(patron: String, radius: float) -> Node2D:
+	var node := Node2D.new()
+	var tone := Seal.tone(patron)
+	node.scale.y = 1.0/WorldView.PROJECTION
+	node.z_index = 3
+	node.draw.connect(func() -> void:
+		for i: int in 6:
+			node.draw_circle(Vector2.ZERO,radius*(1.0-i*0.14),Color(tone,0.1))
+		node.draw_arc(Vector2.ZERO,radius,0,TAU,40,tone,2,true)
+		Seal.glyph(node,patron,Vector2.ZERO,1.5,Color.WHITE))
+	return node
+
+func nearest(origin: Fighter, limit: int, radius: float) -> Array[Revenant]:
+	var found: Array[Revenant] = []
+	for foe: Revenant in build.town.enemies:
+		if foe != origin and foe.health.current > 0 and origin.position.distance_to(foe.position) <= radius:
+			found.append(foe)
+	found.sort_custom(func(a: Revenant, b: Revenant) -> bool:
+		return origin.position.distance_squared_to(a.position) < origin.position.distance_squared_to(b.position))
+	return found.slice(0,limit)
+
+# Gewitterfront: der achte Waffentreffer.
+func front(target: Fighter, amount: int) -> void:
+	flare(target.position,"Perun",70)
+	lightning(target,amount)
+
+# Splitter der Domrose.
+func shards(target: Fighter, amount: int) -> void:
+	for foe: Revenant in nearest(target,2,260):
+		streak(target.position,foe.position,Color("e27f9c"),0.18)
+		foe.receive(roundi(amount*build.hero.stats.power),Vector2.ZERO,false,true)
+
+# Kerzenweihe: ein steckender Silberkeil brennt.
+func candle(at: Vector2) -> void:
+	var entry := build.find("candle")
+	if entry:
+		var rule := entry.item.effects[0]
+		show_area(at,rule.radius,0.22,Color("ff784653"))
+		inflict_area(at,rule.radius,"burn",int(rule.amount),rule.duration)
+
+# Starre: fünf Stapel Frost werden zu Eis.
+func freeze(foe: Revenant) -> void:
+	foe.status.stacks.erase(&"frost")
+	flare(foe.position,"Perchta",70)
+	if not foe.data.second.is_empty():
+		foe.receive(roundi(build.stat("freeze")*build.hero.stats.power),Vector2.ZERO,false,true)
+		return
+	foe.stagger(1.0)
+	foe.modulate = Color("8fdcff")
+	foe.create_tween().tween_property(foe,"modulate",Color.WHITE,0.2).set_delay(0.8)
+
+func wounded() -> void:
+	var health := build.hero.health
+	if not shed_used and health.current > 0 and health.current < health.maximum*0.3:
+		fire("wounded",build.hero)
+
+func escorted() -> bool:
+	if build.stat("escort") <= 0:
+		return false
+	for foe: Revenant in build.town.enemies:
+		if foe.status.count(&"poison"):
+			return true
+	return false
+
+# Tempo der Gegner und ihrer Geschosse. Bosse stehen nie ganz still.
+func pace(foe: Revenant = null) -> float:
+	var value := slow_rate if slow_time > 0 else 1.0
+	if stasis > 0:
+		return minf(value,0.5) if foe and not foe.data.second.is_empty() else 0.0
+	return value
+
+func dismiss_sisters() -> void:
+	for sister: AnimatedSprite2D in sisters:
+		if is_instance_valid(sister):
+			sister.queue_free()
+	sisters.clear()
+	sister_time = 0
+
+func call_sisters(seconds: float, share: float) -> void:
+	dismiss_sisters()
+	sister_time = seconds
+	sister_share = share
+	var original := build.hero.get_node("Sprite") as AnimatedSprite2D
+	for i: int in 2:
+		var sister := AnimatedSprite2D.new()
+		sister.sprite_frames = original.sprite_frames
+		sister.scale = original.scale
+		sister.offset = original.offset
+		sister.modulate = Color(0.55,0.35,0.85,0.7)
+		build.town.get_node("Entities").add_child(sister)
+		sisters.append(sister)
+	follow_sisters()
+
+func follow_sisters() -> void:
+	var original := build.hero.get_node("Sprite") as AnimatedSprite2D
+	for i: int in sisters.size():
+		sisters[i].position = build.hero.position + build.hero.facing.orthogonal()*(58 if i == 0 else -58)
+		sisters[i].animation = original.animation
+		sisters[i].frame = original.frame
+
+# Die Schwestern wiederholen den Waffenangriff an ihrem Platz.
+func echo(weapon: WeaponData, index: int, power: int) -> void:
+	for sister: AnimatedSprite2D in sisters:
+		if index == 3 and weapon.returning:
+			var spear := ReturningSpear.new()
+			build.hero.get_parent().add_child(spear)
+			spear.launch(build.hero,weapon)
+			spear.position = sister.position
+			spear.share = sister_share
+			continue
+		var box := HitboxComponent.create(build.hero,build.hero.facing,weapon.reach[index],weapon.arc[index],roundi(power*sister_share),weapon.push[index])
+		box.kind = "echo"
+		box.position = sister.position
+
 func _physics_process(dt: float) -> void:
+	slow_time = maxf(0,slow_time-dt)
+	stasis = maxf(0,stasis-dt)
+	if fight_time > 0 or not build.town.enemies.is_empty():
+		fight_time += dt
+	if build.stat("clock") > 0 and not build.town.enemies.is_empty():
+		clock += dt
+		if clock >= 13:
+			clock = 0
+			stasis = 1.3
+			Ink.spawn(build.town.layout,build.hero.position,"ring",Seal.tone(""),300,0.6)
+	if sister_time > 0:
+		sister_time -= dt
+		follow_sisters()
+		if sister_time <= 0:
+			dismiss_sisters()
+	for orb: Dictionary in orbs.duplicate():
+		orb.left -= dt
+		orb.next -= dt
+		var goal: Revenant
+		for foe: Revenant in build.town.enemies:
+			if goal == null or foe.position.distance_to(orb.at) < goal.position.distance_to(orb.at):
+				goal = foe
+		if goal:
+			orb.at = orb.at.move_toward(goal.position,120*dt)
+			orb.node.position = orb.at
+		if orb.next <= 0:
+			orb.next += 0.5
+			lightning_area(orb.at,orb.radius,orb.amount)
+		if orb.left <= 0:
+			orb.node.queue_free()
+			orbs.erase(orb)
+	for thread: Dictionary in threads.duplicate():
+		thread.left -= dt
+		if thread.left <= 0:
+			threads.erase(thread)
+			continue
+		for foe: Revenant in build.town.enemies.duplicate():
+			if foe.get_instance_id() in thread.caught or Geometry2D.get_closest_point_to_segment(foe.position,thread.from,thread.to).distance_to(foe.position) > 26:
+				continue
+			thread.caught.append(foe.get_instance_id())
+			foe.stagger(0.35)
+			inflict(foe,"frost",thread.amount,3)
+	for spark: Dictionary in sparks.duplicate():
+		spark.left -= dt
+		if spark.left <= 0:
+			sparks.erase(spark)
+			flare(build.hero.position,"Brigid",spark.radius)
+			inflict_area(build.hero.position,spark.radius,"burn",spark.amount,spark.seconds)
 	for field: Dictionary in fields.duplicate():
 		field.left -= dt
 		field.next -= dt

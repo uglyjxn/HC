@@ -2,6 +2,7 @@ extends Node2D
 const NAMES:=["Wodan","Perun","Morrígan","Perchta","Veles","Brigid"]
 const TONES:=["53efd8","ffdb68","ce92ff","98dfff","b1ed65","ff8244"]
 var patron:=""
+var icon:Texture2D
 var sweep:=0.0
 func _process(dt:float)->void:
 	sweep=fmod(sweep+dt*.3,TAU)
@@ -69,5 +70,6 @@ func _draw()->void:
 			var a:=sweep+i*PI*.5
 			draw_arc(p,52,a,a+.93,20,Color(hue,.56),1,true)
 			preload("res://district/brass.gd").point(self,p+Vector2.from_angle(a)*52,2.4,hue)
-		glyph(self,ids[j],p,2,hue)
+		if icon:draw_texture_rect(icon,Rect2(p-Vector2(39,39),Vector2(78,78)),false)
+		else:glyph(self,ids[j],p,2,hue)
 	draw_line(Vector2(50,247),Vector2(318,247),Color(col,.44),1)

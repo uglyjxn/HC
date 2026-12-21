@@ -15,5 +15,5 @@ title = "Tauwasser"
 patron = "Perchta + Brigid"
 slot = "Duo"
 description = "Frost und Brennen lösen eine Dampfwelle für {a} Schaden aus."
-requires = PackedStringArray("Frostklinge|Eisige Stille|Winteratem","Glutkreis")
+requires = PackedStringArray("Frostklinge|Eisige Stille|Winteratem|Spinnstube","Glutkreis|Dritte Flamme|Kerzenweihe|Funkenschlag")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -49,6 +49,7 @@ func line(value: String, size := 18) -> void:
 	list.add_child(label)
 
 func option(id: String, title: String, price := 0, enabled := true) -> void:
+	price = ceili(price*town.build.multiplier("market"))
 	var button := Button.new()
 	var sold := id in town.stock
 	button.text = title + ("   ·   Ausverkauft" if sold else ("   /   %d Gold" % price if price else ""))
@@ -81,7 +82,8 @@ func refresh() -> void:
 	match RunManager.current.kind:
 		"shop":
 			line("Marta, Nachtapothekerin   ·   Jede Ware einmal pro Besuch.")
-			option("tonic","Nachtelixier   +35 LP",25,hp.current < hp.maximum)
+			var free := town.build.stat("sampler") > 0
+			option("tonic","Nachtelixier   +35 LP" + ("   ·   Gratis" if free else ""),0 if free else 25,hp.current < hp.maximum)
 			option("power","Silberschliff   +15 % Schaden",45)
 			option("blessing","Segen auswählen",55)
 			option("relic","Relikt auswählen",75,available_relics() >= 3)
@@ -126,7 +128,7 @@ func choose(id: String) -> void:
 	last = ""
 	match id:
 		"tonic","rest":
-			var amount := 35 if id == "tonic" else ceili(hp.maximum*0.5)
+			var amount := 35 if id == "tonic" else ceili(hp.maximum*0.5*town.build.multiplier("mending"))
 			var before := hp.current
 			hp.current = mini(hp.maximum,hp.current+amount)
 			last = "+%d LP" % (hp.current-before)

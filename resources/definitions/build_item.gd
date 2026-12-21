@@ -7,4 +7,6 @@ extends Resource
 @export_multiline var description: String
 # Jeder Eintrag muss erfüllt sein. "|" trennt Alternativen: Segenstitel oder Patron.
 @export var requires: PackedStringArray
+# Bild im Siegel, nur für Relikte.
+@export var icon: Texture2D
 @export var effects: Array[EffectRule] = []

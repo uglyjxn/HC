@@ -15,5 +15,5 @@ title = "Scheiterhaufen"
 patron = "Morrígan + Brigid"
 slot = "Duo"
 description = "Brennende und geschwächte Gegner explodieren beim Tod für {a} Schaden."
-requires = PackedStringArray("Schwarze Schwingen|Krähenschnabel|Unheilsruf","Glutkreis|Elmsfeuer")
+requires = PackedStringArray("Schwarze Schwingen|Krähenschnabel|Unheilsruf","Glutkreis|Elmsfeuer|Dritte Flamme|Kerzenweihe|Funkenschlag")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

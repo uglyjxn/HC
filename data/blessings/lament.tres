@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "kill"
+operation = "lament"
+amount = 1
+duration = 4
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Klagelied"
+patron = "Morrígan"
+slot = "Passiv"
+description = "Stirbt ein geschwächter Gegner, springt seine Schwäche für {d} s (Stärke {f} %) auf die zwei nächsten über."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0")])

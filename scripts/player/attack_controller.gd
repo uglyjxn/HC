@@ -56,6 +56,13 @@ func strike(actor: Fighter, index: int) -> void:
 		var spear := ReturningSpear.new()
 		actor.get_parent().add_child(spear)
 		spear.launch(actor,weapon)
+		if actor.build:
+			actor.build.executor.echo(weapon,index,0)
 		return
-	var box := HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], actor.stats.roll(weapon.damage[index]), weapon.push[index])
+	var power := actor.stats.roll(weapon.damage[index])
+	var box := HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], power, weapon.push[index])
 	box.kind = "special" if index == 3 else "attack"
+	box.step = index
+	box.critical = actor.stats.critical
+	if actor.build:
+		actor.build.executor.echo(weapon,index,power)

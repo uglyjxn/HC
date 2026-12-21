@@ -32,21 +32,26 @@ func stagger(duration: float) -> void:
 		push *= 0.1
 		return
 	cancel_preview()
+	# Ein kurzer Treffer verkürzt keine längere Betäubung.
+	timer = maxf(timer,duration) if state == State.STUNNED else duration
 	state = State.STUNNED
-	timer = duration
 
 func _physics_process(dt: float) -> void:
 	if not is_instance_valid(target) or target.health.current <= 0:
 		return
 	pattern.update_phase(self)
-	timer -= dt
+	var pace := build.executor.pace(self) if build else 1.0
+	if pace == 0:
+		travel(Vector2.ZERO,dt)
+		return
+	timer -= dt*pace
 	var motion := Vector2.ZERO
 	match state:
 		State.IDLE, State.STUNNED:
 			if timer <= 0:
 				state = State.CHASE
 		State.ATTACK:
-			motion = pattern.advance(self,dt)
+			motion = pattern.advance(self,dt*pace)
 			if timer <= 0:
 				state = State.CHASE
 		State.CHASE:
@@ -61,15 +66,22 @@ func _physics_process(dt: float) -> void:
 			else:
 				motion = pursuit() * stats.speed
 		State.TELEGRAPH:
+			# Totenstille: geschwächte, frostige Gegner holen langsamer aus.
+			if build and build.stat("hush") > 0 and status.count(&"weak") and status.count(&"frost"):
+				timer += dt*pace*(1.0-1.0/build.multiplier("hush"))
 			if timer <= 0:
 				state = State.ATTACK
 				timer = 0.54 if data.reach < 200 else 1.15
 				pattern.execute(self)
 	if state == State.ATTACK and data.second.is_empty() and data.reach > 200 and position.distance_to(target.position) < 225:
 		motion = -facing*stats.speed
-	travel(motion,dt)
+	travel(motion*pace,dt)
 
 func pursuit() -> Vector2:
+	return steer(self,target.global_position,paths,facing)
+
+# Weg zum Ziel, auch für verbündete Wiedergänger.
+static func steer(body: Node2D, to: Vector2, paths: AStarGrid2D, facing: Vector2) -> Vector2:
 	# Freie Sicht erlaubt direkte Verfolgung ohne Rasterbewegung.
 	if paths == null:
 		return facing
@@ -77,14 +89,14 @@ func pursuit() -> Vector2:
 	for offset: int in [-15,0,15]:
 		var shift := facing.orthogonal() * offset
 		# Abgründe zählen für den Weg als Hindernis, nicht für die Sicht.
-		var ray := PhysicsRayQueryParameters2D.create(global_position + shift, target.global_position + shift, 1 | AbyssPit.LAYER)
-		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+		var ray := PhysicsRayQueryParameters2D.create(body.global_position + shift, to + shift, 1 | AbyssPit.LAYER)
+		if not body.get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 			blocked = true
 			break
 	if not blocked:
 		return facing
-	var start := Vector2i((global_position / paths.cell_size).round())
-	var goal := Vector2i((target.global_position / paths.cell_size).round())
+	var start := Vector2i((body.global_position / paths.cell_size).round())
+	var goal := Vector2i((to / paths.cell_size).round())
 	if paths.is_point_solid(start):
 		for neighbor: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
 			if not paths.is_point_solid(start + neighbor):
@@ -94,6 +106,6 @@ func pursuit() -> Vector2:
 		return facing
 	var route := paths.get_point_path(start, goal, true)
 	for point: Vector2 in route:
-		if global_position.distance_to(point) > 12:
-			return global_position.direction_to(point)
+		if body.global_position.distance_to(point) > 12:
+			return body.global_position.direction_to(point)
 	return facing

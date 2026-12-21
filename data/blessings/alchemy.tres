@@ -15,5 +15,5 @@ title = "Alchemistenbrand"
 patron = "Brigid + Veles"
 slot = "Duo"
 description = "Gift und Brennen lösen eine Explosion für {a} Schaden aus."
-requires = PackedStringArray("Schlangenzahn|Totenhauch|Natternbiss|Sumpflicht","Glutkreis")
+requires = PackedStringArray("Schlangenzahn|Totenhauch|Natternbiss|Sumpflicht","Glutkreis|Dritte Flamme|Kerzenweihe|Funkenschlag")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

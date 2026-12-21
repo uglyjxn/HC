@@ -15,5 +15,5 @@ title = "Gewitterfrost"
 patron = "Perun + Perchta"
 slot = "Duo"
 description = "Kettenblitze bevorzugen frostige Ziele und treffen sie für +{a} %."
-requires = PackedStringArray("Donnerstahl","Frostklinge|Eisige Stille|Winteratem")
+requires = PackedStringArray("Donnerstahl","Frostklinge|Eisige Stille|Winteratem|Spinnstube")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

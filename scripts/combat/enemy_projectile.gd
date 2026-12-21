@@ -30,6 +30,8 @@ func contact(area: Area2D) -> void:
 	queue_free()
 
 func _physics_process(dt: float) -> void:
+	if town:
+		dt *= town.build.executor.pace()
 	position += direction*315*dt
 	distance -= 315*dt
 	if distance <= 0 or (town and RunManager.cleared):

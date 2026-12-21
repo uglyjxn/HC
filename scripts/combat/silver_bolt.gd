@@ -8,6 +8,9 @@ var target: Fighter
 var direction: Vector2
 var remaining := 1.1
 var refundable: bool
+# Speerrune: bereits durchschlagene Ziele.
+var pierced: Array[RID] = []
+var burn := 0.0
 
 func launch(actor: Hunter, spent: bool) -> void:
 	shooter = actor
@@ -31,6 +34,7 @@ func _physics_process(delta: float) -> void:
 			var query := PhysicsRayQueryParameters2D.create(global_position, end, 17)
 			query.collide_with_areas = true
 			query.hit_from_inside = true
+			query.exclude = pierced
 			var hit := get_world_2d().direct_space_state.intersect_ray(query)
 			if hit.is_empty():
 				global_position = end
@@ -38,15 +42,20 @@ func _physics_process(delta: float) -> void:
 					drop()
 			elif hit.collider is HurtboxComponent:
 				target = hit.collider.get_parent() as Fighter
-				global_position = target.global_position
+				var through := shooter.build != null and pierced.size() < roundi(shooter.build.stat("pierce"))
+				global_position = hit.position if through else target.global_position
 				if shooter.build:
 					var id:=preload("res://district/seal.gd").for_slot(shooter,"Cast")
 					if id!="":
 						var spark=preload("res://district/ink.gd").spawn(get_parent(),position,"hit",preload("res://district/seal.gd").tone(id),56,.33)
 						spark.patron=id
-					shooter.build.strike(target,shooter.stats.roll(25), direction * 90,"cast")
+					var amount := shooter.stats.roll(25)
+					shooter.build.strike(target,amount, direction * 90,"cast",-1,shooter.stats.critical)
 				else:
 					target.receive(shooter.stats.roll(25), direction * 90)
+				if through:
+					pierced.append(hit.rid)
+					return
 				target.status.add(&"mark", get_instance_id(), 5)
 				state = State.EMBEDDED
 			else:
@@ -55,6 +64,10 @@ func _physics_process(delta: float) -> void:
 		State.EMBEDDED:
 			if is_instance_valid(target) and target.status.active(&"mark", get_instance_id()):
 				global_position = target.global_position - direction * 12 - Vector2(0,20)
+				burn -= delta
+				if burn <= 0 and shooter.build:
+					burn = 0.65
+					shooter.build.executor.candle(target.position)
 			else:
 				global_position += Vector2(0,20)
 				drop()

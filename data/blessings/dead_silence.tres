@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "hush"
+amount = 40
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Totenstille"
+patron = "Morrígan + Perchta"
+slot = "Duo"
+description = "Gegner mit Schwäche und Frost holen {a} % langsamer aus."
+requires = PackedStringArray("Schwarze Schwingen|Krähenschnabel|Unheilsruf","Frostklinge|Eisige Stille|Winteratem|Spinnstube")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

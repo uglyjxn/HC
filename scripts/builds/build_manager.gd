@@ -10,21 +10,32 @@ const SCALE := [1.0,1.25,1.55,2.0]
 const STATUS_OPS: Dictionary[String,String] = {
 	"rage":"rage", "frost":"frost", "poison":"poison", "vulnerable":"vulnerable", "burn":"burn",
 	"weak":"weak", "weaken":"weak", "field_frost":"frost", "field_poison":"poison", "field_burn":"burn",
-	"poison_area":"poison", "spread_poison":"poison", "frost_burst":"frost"
+	"poison_area":"poison", "spread_poison":"poison", "frost_burst":"frost",
+	"thread":"frost", "shed":"poison", "lament":"weak", "finale_burn":"burn", "candle":"burn",
+	"sparks":"burn", "burn_area":"burn"
 }
+# Bei diesen Operationen skaliert die Seltenheit die Dauer.
+const TIMED: Array[String] = ["extend","slow_time","undead"]
+# Bis zu diesem Abstand gilt ein Gegner als nah.
+const NEAR := 170.0
 
 class Entry:
 	var item: BuildItem
 	var tier := 0
 	var level := 1
+	# Verbrauchbare Relikte zählen mit und verlieren am Ende ihre Wirkung.
+	var used := 0
+	var spent := false
 
 	func factor() -> float:
 		return SCALE[tier] * (1.0 + (level-1)*0.25)
 
 	func info() -> String:
+		if spent:
+			return "Aufgebraucht."
 		var first := item.effects[0]
 		var second := item.effects.back() as EffectRule
-		var seconds := first.duration * (factor() if first.operation == "extend" else 1.0)
+		var seconds := first.duration * (factor() if first.operation in TIMED else 1.0)
 		return item.description.replace("{a}",str(roundi(first.amount*factor()))).replace("{b}",str(roundi(second.amount*factor()))).replace("{d}",str(snappedf(seconds,0.01))).replace("{f}",str(roundi(factor()*100)))
 
 	func label() -> String:
@@ -40,6 +51,10 @@ var town: OldTown
 var executor: EffectExecutor
 var charge := 0.0
 var kills := 0
+var hits := 0
+# Combo-Stufe des laufenden Treffers, 2 ist der Schlusshieb.
+var combo_step := -1
+var queue: Array[String] = []
 var stats: Dictionary[String,float] = {}
 var potencies: Dictionary[String,float] = {}
 
@@ -115,8 +130,17 @@ func offer(kind: String) -> void:
 		priority.erase(pick)
 		var roll := RNG.builds.randi_range(1,100)
 		var tier := 0 if roll <= 60 - 3*GameState.level("lore") else (1 if roll <= 87 else (2 if roll <= 97 else 3))
-		choices.append(make_entry(pick,0 if kind == "Relikt" else tier))
+		var entry := make_entry(pick,0 if kind == "Relikt" else tier)
+		if kind == "Siegel":
+			entry.tier = maxi(entry.tier,2)
+		choices.append(entry)
 	offer_ready.emit()
+
+# Mehrere Auswahlen nacheinander, die nächste folgt auf equip().
+func offer_all(kinds: Array[String]) -> void:
+	queue = kinds
+	if not queue.is_empty():
+		offer(queue.pop_front())
 
 func equip(entry: Entry, confirmed := false) -> bool:
 	if not eligible(entry.item):
@@ -133,6 +157,8 @@ func equip(entry: Entry, confirmed := false) -> bool:
 	choices.clear()
 	rebuild()
 	changed.emit()
+	if not queue.is_empty():
+		offer(queue.pop_front())
 	return true
 
 func rebuild() -> void:
@@ -142,6 +168,8 @@ func rebuild() -> void:
 	stats.clear()
 	potencies.clear()
 	for entry: Entry in active:
+		if entry.spent:
+			continue
 		for rule: EffectRule in entry.item.effects:
 			if rule.trigger == "stat":
 				stats[rule.operation] = stat(rule.operation) + rule.amount*entry.factor()
@@ -154,7 +182,7 @@ func rebuild() -> void:
 	hero.max_ammo = 3 + roundi(stat("ammo"))
 	hero.ammo += hero.max_ammo-old_ammo
 	hero.dash.maximum = 2 + GameState.level("shadow") + roundi(stat("dash"))
-	hero.dash.charges += hero.dash.maximum-old_dash
+	hero.dash.charges = clampi(hero.dash.charges+hero.dash.maximum-old_dash,0,hero.dash.maximum)
 	hero.stats.speed = 260 * multiplier("speed")
 	RunManager.gold_bonus = stat("gold")
 	for door: TownDoor in town.doors:
@@ -169,7 +197,8 @@ func potency(kind: StringName) -> float:
 func multiplier(key: String) -> float:
 	return 1.0 + stat(key)*0.01
 
-func strike(target: Fighter, amount: int, impulse: Vector2, kind: String) -> void:
+func strike(target: Fighter, amount: int, impulse: Vector2, kind: String, step := -1, critical := false) -> void:
+	combo_step = step
 	var scale := multiplier("direct")
 	if kind == "special":
 		scale *= multiplier("special")
@@ -180,10 +209,23 @@ func strike(target: Fighter, amount: int, impulse: Vector2, kind: String) -> voi
 		scale *= multiplier("weak_power")
 		if hero.status.count(&"rage"):
 			scale *= multiplier("rage_weak")
+	if target.health.current == target.health.maximum and target.health.armor == target.health.max_armor:
+		scale *= multiplier("first_blood")
+	scale *= multiplier("near" if hero.position.distance_to(target.position) <= NEAR else "far")
+	scale *= multiplier("opening" if executor.fight_time < 15 else "late")
+	scale *= 1.0 + stat("hoard")*0.01*mini(5,floori(RunManager.gold/50.0))
+	if critical:
+		scale *= multiplier("crit_power")
 	target.receive(roundi(amount*scale), impulse)
 	var health := target.health
 	if not health.elite and health.current > 0 and health.current < health.maximum*stat("execute")*0.01:
 		target.receive(health.current+health.armor,Vector2.ZERO,false,true)
+	if stat("front") > 0 and kind in ["attack","special"]:
+		hits += 1
+		if hits % 8 == 0:
+			executor.front(target,roundi(stat("front")))
+	if critical and stat("shards") > 0:
+		executor.shards(target,roundi(stat("shards")))
 	executor.fire(kind,target)
 
 func call_power() -> void:
@@ -192,3 +234,46 @@ func call_power() -> void:
 	charge = 0
 	executor.pulse(hero.position,230,45,300)
 	executor.fire("ultimate",hero)
+
+# Aktiver Eintrag mit dieser Operation oder null.
+func find(operation: String) -> Entry:
+	for entry: Entry in active:
+		if entry.spent:
+			continue
+		for rule: EffectRule in entry.item.effects:
+			if rule.operation == operation:
+				return entry
+	return null
+
+func gain(amount: float) -> void:
+	charge = minf(100,charge+amount*multiplier("charge"))
+
+func heal(amount: float) -> void:
+	if hero.health.current > 0:
+		var scale := multiplier("healing")*multiplier("mending")*(0.75 if "cold" in GameState.bells else 1.0)
+		hero.health.current = mini(hero.health.maximum,hero.health.current+roundi(amount*scale))
+
+# Radkreuz: Gegner starb durch Wand oder Abgrund.
+func hurled() -> void:
+	charge = minf(100,charge+stat("wheel"))
+
+# Winteräpfel: beim Betreten eines Raums unter halbem Leben.
+func room_entered() -> void:
+	var entry := find("apples")
+	if entry and hero.health.current > 0 and hero.health.current*2 < hero.health.maximum:
+		heal(25)
+		use(entry,3)
+
+# Versiegelter Brief: true, sobald das Siegel nach dem dritten Kampfraum bricht.
+func letter_opened() -> bool:
+	var entry := find("letter")
+	if entry == null or RunManager.current.peaceful():
+		return false
+	use(entry,3)
+	return entry.spent
+
+func use(entry: Entry, limit: int) -> void:
+	entry.used += 1
+	entry.spent = entry.used >= limit
+	if entry.spent:
+		rebuild()

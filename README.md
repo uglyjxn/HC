@@ -41,7 +41,7 @@ Neue Blätter in assets/turns, assets/elias und assets/enemies im Import-Dock au
 
 F1 öffnet in der Altstadt die Entwicklungswerkzeuge. „+100 Gold“ und „Shop“ ermöglichen einen schnellen Handelstest. „Kirchengrimm“ und „Domtor“ springen direkt in die jeweilige Arena. Debug-Sprünge umgehen Zwischenräume. Siege und Erinnerungen zählen bei einem über den Hub gestarteten Lauf auch mit Debug-Hilfen. Zum Testen ohne dauerhafte Änderung am Profil starte scenes/main/old_town.tscn separat mit F6.
 
-Die sechs Testszenen können einzeln per F6 gestartet werden. Erfolgreiche Tests melden PASS in der Ausgabe. tests/content/encounters.tscn prüft die neuen Gegner, Angriffsmuster, Stationspreise und beide Bossphasen. tests/generation/old_town.tscn vergleicht 100 Seeds und spielt einen Pfad mit simulierten Kills. Die vollständigen Projektdateien dieses Stands stehen in QUELLTEXT_6.md.
+Die sieben Testszenen können einzeln per F6 gestartet werden. Erfolgreiche Tests melden PASS in der Ausgabe. tests/content/encounters.tscn prüft die neuen Gegner, Angriffsmuster, Stationspreise und beide Bossphasen. tests/generation/old_town.tscn vergleicht 100 Seeds und spielt einen Pfad mit simulierten Kills. Die vollständigen Projektdateien dieses Stands stehen in QUELLTEXT_6.md.
 
 ## Grafik-Einbau
 
@@ -101,29 +101,43 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Wodan | [Sturmböe](data/blessings/gust.tres) | Special |
 | Wodan | [Jagdhorn](data/blessings/horn.tres) | Cast |
 | Wodan | [Geisterheer](data/blessings/ghost_host.tres) | Ultimate |
+| Wodan | [Einauge](data/blessings/one_eye.tres) | Passiv |
+| Wodan | [Speerrune](data/blessings/spear_rune.tres) | Cast |
 | Perun | [Donnerstahl](data/blessings/thunder.tres) | Attack |
 | Perun | [Himmelszorn](data/blessings/sky.tres) | Special |
 | Perun | [Gewitterruf](data/blessings/tempest.tres) | Ultimate |
 | Perun | [Donnerkeil](data/blessings/thunderbolt.tres) | Cast |
 | Perun | [Wetterleuchten](data/blessings/sheet_lightning.tres) | Dash |
 | Perun | [Gespaltene Eiche](data/blessings/oak.tres) | Passiv |
+| Perun | [Kugelblitz](data/blessings/ball_lightning.tres) | Special |
+| Perun | [Gewitterfront](data/blessings/storm_front.tres) | Passiv |
 | Morrígan | [Rabenmal](data/blessings/raven.tres) | Cast |
 | Morrígan | [Schwarze Schwingen](data/blessings/wings.tres) | Dash |
 | Morrígan | [Aaslächeln](data/blessings/carrion.tres) | Passiv |
 | Morrígan | [Krähenschnabel](data/blessings/beak.tres) | Attack |
 | Morrígan | [Unheilsruf](data/blessings/doom_call.tres) | Special |
 | Morrígan | [Totenvogel](data/blessings/death_bird.tres) | Passiv |
+| Morrígan | [Klagelied](data/blessings/lament.tres) | Passiv |
+| Morrígan | [Dreigestalt](data/blessings/sisters.tres) | Ultimate |
 | Perchta | [Frostklinge](data/blessings/frost.tres) | Attack |
 | Perchta | [Winteratem](data/blessings/winter.tres) | Special |
 | Perchta | [Eisige Stille](data/blessings/ice.tres) | Cast |
+| Perchta | [Zwischen den Jahren](data/blessings/between_years.tres) | Ultimate |
+| Perchta | [Starre](data/blessings/rigor.tres) | Passiv |
+| Perchta | [Spinnstube](data/blessings/spinning_room.tres) | Dash |
 | Veles | [Schlangenzahn](data/blessings/fang.tres) | Attack |
 | Veles | [Totenhauch](data/blessings/miasma.tres) | Dash |
 | Veles | [Tiefe Wurzeln](data/blessings/roots.tres) | Passiv |
 | Veles | [Natternbiss](data/blessings/adder.tres) | Special |
 | Veles | [Sumpflicht](data/blessings/marsh_light.tres) | Cast |
+| Veles | [Häutung](data/blessings/shedding.tres) | Passiv |
+| Veles | [Hirte der Toten](data/blessings/shepherd.tres) | Ultimate |
 | Brigid | [Glutkreis](data/blessings/embers.tres) | Special |
 | Brigid | [Herdfeuer](data/blessings/hearth.tres) | Passiv |
 | Brigid | [Sonnenbrand](data/blessings/sun.tres) | Ultimate |
+| Brigid | [Kerzenweihe](data/blessings/candle_rite.tres) | Cast |
+| Brigid | [Funkenschlag](data/blessings/spark_strike.tres) | Dash |
+| Brigid | [Dritte Flamme](data/blessings/third_flame.tres) | Attack |
 | Perun + Perchta | [Gewitterfrost](data/blessings/sleet.tres) | Duo |
 | Brigid + Veles | [Alchemistenbrand](data/blessings/alchemy.tres) | Duo |
 | Wodan + Morrígan | [Wilde Krähenjagd](data/blessings/hunt.tres) | Duo |
@@ -135,6 +149,10 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Perchta + Veles | [Moorfrost](data/blessings/moor_frost.tres) | Duo |
 | Morrígan + Veles | [Seelenzoll](data/blessings/soul_toll.tres) | Duo |
 | Perun + Brigid | [Elmsfeuer](data/blessings/elmo_fire.tres) | Duo |
+| Perun + Morrígan | [Schlachtgewitter](data/blessings/battle_storm.tres) | Duo |
+| Morrígan + Perchta | [Totenstille](data/blessings/dead_silence.tres) | Duo |
+| Wodan + Brigid | [Schmiedesturm](data/blessings/forge_storm.tres) | Duo |
+| Wodan + Veles | [Seelengeleit](data/blessings/soul_escort.tres) | Duo |
 | Fundstück | [Gesprungene Taschenuhr](data/relics/watch.tres) | Relikt |
 | Fundstück | [Schwarzer Rosenkranz](data/relics/rosary.tres) | Relikt |
 | Fundstück | [Phiole des Alchemisten](data/relics/vial.tres) | Relikt |
@@ -143,14 +161,26 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Fundstück | [Verfluchter Dukat](data/relics/ducat.tres) | Relikt |
 | Fundstück | [Bleiernes Herz](data/relics/heart.tres) | Relikt |
 | Fundstück | [Knochenpfeife](data/relics/whistle.tres) | Relikt |
+| Fundstück | [Kerzenstummel](data/relics/candle_stub.tres) | Relikt |
+| Fundstück | [Schloss der Opfertruhe](data/relics/chest_lock.tres) | Relikt |
+| Fundstück | [Zeiger der Domuhr](data/relics/clock_hand.tres) | Relikt |
+| Fundstück | [Laterne des Nachtwächters](data/relics/lantern.tres) | Relikt |
+| Fundstück | [Splitter der Domrose](data/relics/rose_shard.tres) | Relikt |
+| Fundstück | [Martas Probierset](data/relics/sampler.tres) | Relikt |
+| Fundstück | [Versiegelter Brief](data/relics/sealed_letter.tres) | Relikt |
+| Fundstück | [Schädel des Küsters](data/relics/sexton_skull.tres) | Relikt |
+| Fundstück | [Radkreuz](data/relics/wheel_cross.tres) | Relikt |
+| Fundstück | [Winteräpfel](data/relics/winter_apples.tres) | Relikt |
 
 ## Aufbau und Tests
 
 BuildItem und EffectRule sind Custom Resources. Neue .tres-Dateien in data/blessings oder data/relics werden nach Dateinamen sortiert geladen. Bestehende Operationen können über Trigger, Stärke, Dauer, Radius und Statusbedingungen kombiniert werden. Neue Operationen brauchen eine Implementierung. Die Ressourcen bleiben unverändert, Stufen und Seltenheiten gehören zur laufenden Partie.
 
-Gewöhnlich, Selten, Episch und Legendär multiplizieren den Effektwert mit 1, 1,25, 1,55 und 2. Bei Statuseffekten steigt die Stärke, die Dauer bleibt gleich. Es zählt der stärkste aktive Segen, der den Status setzt. Nur Wilde Jagd skaliert die Dauer. Jede zusätzliche Stufe erhöht den skalierten Grundwert um 25 Prozent. Relikte haben feste Werte. Alle Werte bleiben vorläufig.
+Gewöhnlich, Selten, Episch und Legendär multiplizieren den Effektwert mit 1, 1,25, 1,55 und 2. Bei Statuseffekten steigt die Stärke, die Dauer bleibt gleich. Es zählt der stärkste aktive Segen, der den Status setzt. Wilde Jagd, Zwischen den Jahren und Hirte der Toten skalieren stattdessen die Dauer (Liste TIMED in build_manager.gd). Jede zusätzliche Stufe erhöht den skalierten Grundwert um 25 Prozent. Relikte haben feste Werte. Alle Werte bleiben vorläufig.
 
-Starte tests/builds/builds.tscn mit F6 für die Build-Tests. QUELLTEXT_4.md enthält alle vollständigen Projektdateien für diesen Stand.
+Relikte können im Feld icon ein eigenes Bild tragen (assets/relics), sonst erscheint das allgemeine Zeichen.
+
+Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.tscn prüft die Wirkung der 28 Funde vom 21.12.2026. QUELLTEXT_4.md enthält alle vollständigen Projektdateien für diesen Stand.
 
 ## Phase 3 · Gassen der Altstadt
 
