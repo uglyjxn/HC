@@ -11,6 +11,7 @@ $log = Join-Path $root "check.log"
 $tests = @(
 	"res://tests/combat/duel.tscn",
 	"res://tests/combat/feedback.tscn",
+	"res://tests/combat/lane.tscn",
 	"res://tests/generation/old_town.tscn",
 	"res://tests/builds/builds.tscn",
 	"res://tests/builds/finds.tscn",
