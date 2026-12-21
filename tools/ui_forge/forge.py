@@ -5,7 +5,7 @@ import sys, os, random, math
 from paint import *
 from frame import *
 import icons as IC
-from art import draw_art
+from art2 import draw_art
 
 GOLD = dict(base='#c79a3e', light='#f3d27a', shade='#6e4a16', deep='#3e2a0c', glint='#fff3b0')
 INK = '#0b0708'
