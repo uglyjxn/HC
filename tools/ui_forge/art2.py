@@ -311,6 +311,36 @@ def chisel(c, pts, tones, bevel):
     pt.setAlphaf(.55); c.drawPath(plateau, pt)
 
 
+def shade(c, pts, tones):
+    """Gemalte Schattierung: Verlauf, harter Kernschatten mit Schraffur, Reflexlicht, Lichtkante."""
+    path = poly(pts)
+    li, ml, md, dk = tones
+    b = path.getBounds(); S = max(b.width(), b.height())
+    cx, cy = b.centerX(), b.centerY()
+    fill(c, path, ml, shader=lin(cx + LIGHT[0] * S * .6, cy + LIGHT[1] * S * .6, cx - LIGHT[0] * S * .6, cy - LIGHT[1] * S * .6,
+                                 [li, ml, ml, md], [0, .3, .55, 1]))
+    c.save(); c.clipPath(path, doAntiAlias=True)
+    k = S * .2
+    core = op(path, tr(path, LIGHT[0] * k, LIGHT[1] * k), '-')
+    fill(c, core, dk, alpha=.62)
+    hatch = skia.Paint(AntiAlias=True, Color=C(dk), Style=skia.Paint.kStroke_Style, StrokeWidth=max(.4, S * .012))
+    hatch.setAlphaf(.55)
+    c.save(); c.clipPath(core, doAntiAlias=True)
+    step = max(1.6, S * .055)
+    t = b.left() - b.height()
+    while t < b.right():
+        c.drawLine(t, b.bottom(), t + b.height(), b.top(), hatch); t += step
+    c.restore()
+    refl = op(core, tr(path, LIGHT[0] * S * .05, LIGHT[1] * S * .05), '-')
+    fill(c, refl, md, alpha=.8)
+    pt = skia.Paint(AntiAlias=True, Color=C('#000000'), Style=skia.Paint.kStroke_Style, StrokeWidth=S * .12)
+    pt.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, S * .05)); pt.setAlphaf(.35)
+    c.drawPath(path, pt)
+    rim = op(path, tr(path, -LIGHT[0] * S * .045, -LIGHT[1] * S * .045), '-')
+    fill(c, rim, li, alpha=.95)
+    c.restore()
+
+
 def glint(c, x, y, r):
     fill(c, svg('M%f %f L%f %f L%f %f L%f %f Z M%f %f L%f %f L%f %f L%f %f Z' % (
         x, y - r, x + r * .22, y, x, y + r, x - r * .22, y, x - r, y, x, y - r * .22, x + r, y, x, y + r * .22)), '#ffffff', alpha=.95)
@@ -329,8 +359,7 @@ def draw_art(c, name, x, y, size, tint='#ffffff', glow_col=None, outline=1.0):
     bevel = max(1.0, size * .07)
     for pts, tones in shapes:
         miter_ink(c, poly(pts), max(.9, size * .03))
-        b = poly(pts).getBounds()
-        chisel(c, pts, tones, max(.6, min(bevel, min(b.width(), b.height()) * .16)))
+        shade(c, pts, tones)
     for ln in lines:
         pt = skia.Paint(AntiAlias=True, Color=C(INK), Style=skia.Paint.kStroke_Style, StrokeWidth=max(.6, size * .022), StrokeJoin=skia.Paint.kMiter_Join)
         pt.setAlphaf(.8)
