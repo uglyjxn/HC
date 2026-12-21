@@ -318,7 +318,7 @@ def shade(c, pts, tones):
     b = path.getBounds(); S = max(b.width(), b.height())
     cx, cy = b.centerX(), b.centerY()
     fill(c, path, ml, shader=lin(cx + LIGHT[0] * S * .6, cy + LIGHT[1] * S * .6, cx - LIGHT[0] * S * .6, cy - LIGHT[1] * S * .6,
-                                 [li, ml, ml, md], [0, .3, .55, 1]))
+                                 [mix(li, ml, .6), ml, ml, md], [0, .35, .6, 1]))
     c.save(); c.clipPath(path, doAntiAlias=True)
     k = S * .2
     core = op(path, tr(path, LIGHT[0] * k, LIGHT[1] * k), '-')
@@ -336,8 +336,9 @@ def shade(c, pts, tones):
     pt = skia.Paint(AntiAlias=True, Color=C('#000000'), Style=skia.Paint.kStroke_Style, StrokeWidth=S * .12)
     pt.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, S * .05)); pt.setAlphaf(.35)
     c.drawPath(path, pt)
-    rim = op(path, tr(path, -LIGHT[0] * S * .045, -LIGHT[1] * S * .045), '-')
-    fill(c, rim, li, alpha=.95)
+    rim = op(path, tr(path, -LIGHT[0] * S * .03, -LIGHT[1] * S * .03), '-')
+    fill(c, rim, li, alpha=.4)
+    noise(c, path, .22, freq=.6, seed=9, mode=skia.BlendMode.kMultiply)
     c.restore()
 
 
@@ -364,7 +365,5 @@ def draw_art(c, name, x, y, size, tint='#ffffff', glow_col=None, outline=1.0):
         pt = skia.Paint(AntiAlias=True, Color=C(INK), Style=skia.Paint.kStroke_Style, StrokeWidth=max(.6, size * .022), StrokeJoin=skia.Paint.kMiter_Join)
         pt.setAlphaf(.8)
         c.save(); c.clipPath(sil, doAntiAlias=True); c.drawPath(poly(T(ln), close=False), pt); c.restore()
-    for gx, gy, gr in glints:
-        (px, py), = T([(gx, gy)])
-        glint(c, px, py, gr * k * 1.6)
+
     return sil
