@@ -8,4 +8,5 @@ reach = PackedFloat32Array(155,182,214,415,222)
 arc = PackedFloat32Array(36,30,26,0,45)
 recovery = PackedFloat32Array(0.29,0.32,0.5,0.82,0.32)
 push = PackedFloat32Array(95,125,490,240,395)
+width = PackedFloat32Array(72,72,80,0,88)
 returning = true

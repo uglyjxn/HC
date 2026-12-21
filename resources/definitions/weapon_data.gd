@@ -9,3 +9,8 @@ extends Resource
 @export var arc: PackedFloat32Array
 @export var recovery: PackedFloat32Array
 @export var push: PackedFloat32Array
+# Breite der Stoßbahn je Angriff. 0 = Kegel aus arc.
+@export var width: PackedFloat32Array
+
+func lane(index: int) -> float:
+	return width[index] if index < width.size() else 0.0

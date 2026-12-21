@@ -37,7 +37,7 @@ func _physics_process(dt: float) -> void:
 	for child: Node in get_parent().get_children():
 		if not child is Revenant or child.get_instance_id() in hits or child.health.current <= 0:
 			continue
-		if Geometry2D.get_closest_point_to_segment(child.position,position,end).distance_to(child.position) > 24:
+		if Geometry2D.get_closest_point_to_segment(child.position,position,end).distance_to(child.position) > 34:
 			continue
 		hits.append(child.get_instance_id())
 		var amount := hero.stats.roll(weapon.damage[3])

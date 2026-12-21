@@ -12,7 +12,8 @@ var force: float
 var source: Fighter
 var warning := false
 
-static func create(actor: Fighter, direction: Vector2, radius: float, degrees: float, damage: int, strength: float, preview := false) -> HitboxComponent:
+# lane > 0: gerade Stoßbahn dieser Breite statt Kegel, beginnt leicht hinter dem Angreifer.
+static func create(actor: Fighter, direction: Vector2, radius: float, degrees: float, damage: int, strength: float, preview := false, lane := 0.0) -> HitboxComponent:
 	var box := HitboxComponent.new()
 	box.source = actor
 	box.warning = preview
@@ -22,10 +23,18 @@ static func create(actor: Fighter, direction: Vector2, radius: float, degrees: f
 	box.collision_mask = 0 if preview else (16 if actor.collision_layer == 2 else 8)
 	var polygon := CollisionPolygon2D.new()
 	var points := PackedVector2Array()
-	if degrees < 360:
+	if lane > 0:
+		var half := lane * 0.5
+		points.append(Vector2(-18, -half))
+		points.append(Vector2(radius - half, -half))
+		for i: int in 9:
+			points.append(Vector2(radius - half, 0) + Vector2.from_angle(PI * (i / 8.0 - 0.5)) * half)
+		points.append(Vector2(-18, half))
+	elif degrees < 360:
 		points.append(Vector2.ZERO)
-	for i: int in (33 if degrees < 360 else 32):
-		points.append(Vector2.from_angle(deg_to_rad(degrees * (i / 32.0 - 0.5))) * radius)
+	if lane <= 0:
+		for i: int in (33 if degrees < 360 else 32):
+			points.append(Vector2.from_angle(deg_to_rad(degrees * (i / 32.0 - 0.5))) * radius)
 	polygon.polygon = points
 	polygon.disabled = preview
 	box.add_child(polygon)

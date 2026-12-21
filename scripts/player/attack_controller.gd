@@ -60,7 +60,7 @@ func strike(actor: Fighter, index: int) -> void:
 			actor.build.executor.echo(weapon,index,0)
 		return
 	var power := actor.stats.roll(weapon.damage[index])
-	var box := HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], power, weapon.push[index])
+	var box := HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], power, weapon.push[index], false, weapon.lane(index))
 	box.kind = "special" if index == 3 else "attack"
 	box.step = index
 	box.critical = actor.stats.critical
