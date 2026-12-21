@@ -40,6 +40,10 @@ func _physics_process(delta: float) -> void:
 				target = hit.collider.get_parent() as Fighter
 				global_position = target.global_position
 				if shooter.build:
+					var id:=preload("res://district/seal.gd").for_slot(shooter,"Cast")
+					if id!="":
+						var spark=preload("res://district/ink.gd").spawn(get_parent(),position,"hit",preload("res://district/seal.gd").tone(id),56,.33)
+						spark.patron=id
 					shooter.build.strike(target,shooter.stats.roll(25), direction * 90,"cast")
 				else:
 					target.receive(shooter.stats.roll(25), direction * 90)
@@ -63,4 +67,9 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	if state == State.GROUND:
 		draw_circle(Vector2.ZERO, 16, Color("fada82"), false, 2)
-	draw_colored_polygon(PackedVector2Array([Vector2(-12,-5),Vector2(14,0),Vector2(-12,5)]), Color("fff3bb"))
+	if state==State.FLYING:
+		draw_line(Vector2(-57,0),Vector2.ZERO,Color("67e7ff66"),7)
+		draw_line(Vector2(-35,0),Vector2.ZERO,Color("afffff"),2)
+	draw_colored_polygon(PackedVector2Array([Vector2(-15,-6),Vector2(16,0),Vector2(-15,6),Vector2(-9,0)]),Color("85dbef"))
+	draw_line(Vector2(-12,-4),Vector2(15,0),Color.WHITE,3)
+	draw_circle(Vector2(-10,0),3,Color("ffbc50"))

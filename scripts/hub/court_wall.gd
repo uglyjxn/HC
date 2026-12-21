@@ -41,6 +41,17 @@ func edge_space() -> Transform2D:
 func _draw() -> void:
 	draw_set_transform_matrix(edge_space())
 	var half := length*0.5
+	var id: String = get_parent().get_parent().get_meta("district","")
+	if id in ["graveyard","churchyard"] and kind != Kind.GATE:
+		for j in ceili(length/19):
+			var x := -half+j*19
+			draw_rect(Rect2(x,-219,6,219),Color("121423"))
+			draw_line(Vector2(x,-216),Vector2(x,-7),Color("638b88"),2)
+			draw_colored_polygon(PackedVector2Array([Vector2(x+3,-247),Vector2(x-6,-211),Vector2(x+12,-211)]),Color("9d896a"))
+		for y in [-190,-160,-35]:
+			draw_rect(Rect2(-half,y,length,10),Color("141723"))
+			draw_rect(Rect2(-half,y,length,2),Color("788982"))
+		return
 	draw_texture_rect_region(ART, Rect2(-half-1, -HEIGHT, length+2, HEIGHT), Rect2(TILE*int(kind), 0, TILE, TILE))
 	draw_rect(Rect2(-half, -HEIGHT-8, length, 10), Color("181428"))
 	draw_rect(Rect2(-half, -HEIGHT-10, length, 3), Color("b9ccdc"))

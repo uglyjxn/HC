@@ -99,14 +99,21 @@ func finish_run(victory: bool) -> void:
 	if $Room is OldTown:
 		var first := victory and GameState.wins == 0
 		RunManager.finish(victory)
-		var heading := "03:00   ·   Das Domtor ist frei." if victory else ("Die Nacht ist abgelaufen." if RunManager.expired else "Die Uhr schlägt wieder zwei.")
-		var note := "Glockenschläge freigeschaltet" if first else "Gold und Funde vergehen."
-		$Result/Caption.text = "%s\n\n+%d Erinnerungen   ·   Gesamt %d\n%s\n%s\nEnter oder A   ·   Zum Glockenturm" % [heading,RunManager.payout(),GameState.memories,note,SaveManager.warning]
+		$Result/Caption.hide()
+		hud.hide()
+		chart.hide()
+		station.hide()
+		builds.hide()
+		var result := preload("res://ui/night_result.gd").new()
+		$Result.add_child(result)
+		result.present(victory,first,$Room.build)
 	$Result.show()
 	menu.hide()
 	sync_pause.call_deferred()
 
 func _input(event: InputEvent) -> void:
+	if $Result.visible:
+		return
 	if builds and builds.visible:
 		if builds.viewing and (event.is_action_pressed("toggle_build") or event.is_action_pressed("ui_cancel")):
 			builds.close()

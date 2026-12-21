@@ -1,12 +1,24 @@
 extends Node2D
+var art: Texture2D
 
 func _process(_delta: float) -> void:
+	var hero := (get_parent().get_parent() as OldTown).hero
+	if is_instance_valid(hero):
+		var v := hero.global_position-global_position
+		modulate.a = move_toward(modulate.a,0.28 if v.y<0 and v.y> -415 and absf(v.x)<135 else 1.0, _delta*4)
 	if RunManager.cleared:
 		hide()
 
 func _draw() -> void:
 	var kind := RunManager.current.kind
 	var tint := Color("71e4c8") if kind == "rest" else Color("f6ce88")
+	if kind in ["shop","event","rest","treasure"]:
+		draw_set_transform(Vector2.ZERO,0,Vector2(1,1.0/WorldView.PROJECTION))
+		art = load("res://district/"+kind+".png")
+		draw_texture_rect(art,Rect2(-144,-252,288,274),false)
+		draw_rect(Rect2(131,-63,174,31),Color("0d0c19dc"))
+		draw_string(ThemeDB.fallback_font,Vector2(131,-42),"E / A   ·   Benutzen",HORIZONTAL_ALIGNMENT_CENTER,174,16,tint)
+		return
 	draw_circle(Vector2.ZERO,110,Color("d4b67016"))
 	draw_circle(Vector2.ZERO,110,tint,false,2)
 	draw_rect(Rect2(-48,-35,96,55),Color("373148"))

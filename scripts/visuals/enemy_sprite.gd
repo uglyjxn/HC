@@ -25,6 +25,7 @@ var model := ""
 var clips: Dictionary = {}
 var head := 100.0
 var clip := "idle"
+var direction := 0
 var clock := 0.0
 var last_state := -1
 var last_flash := 0.0
@@ -63,7 +64,7 @@ func _ready() -> void:
 	material.shader = shader
 	(actor.get_node("Health") as HealthComponent).died.connect(leave_corpse)
 	last_position = actor.global_position
-	animation = &"idle"
+	animation = &"idle_S"
 
 func head_height() -> float:
 	return head * HunterSprite.SIZE
@@ -78,9 +79,13 @@ func attack_clip() -> String:
 	return "idle"
 
 func pose(key: String, index: int) -> void:
-	if clip != key:
+	var facing := actor.facing
+	if facing.length_squared() > 0.001:
+		direction = posmod(roundi(atan2(facing.x,facing.y)*8/TAU),8)
+	var next := StringName(key+"_"+HunterSprite.DIRECTIONS[direction])
+	if animation != next:
 		clip = key
-		animation = StringName(key)
+		animation = next
 	var count: int = clips[key].frames if clips.has(key) else sprite_frames.get_frame_count(animation)
 	frame = clampi(index, 0, count - 1)
 
@@ -114,7 +119,6 @@ func _process(delta: float) -> void:
 				telegraph = clampf(1.0 - actor.timer / total, 0.0, 1.0)
 				u = -maxf(0.0, actor.timer)
 				pose(key, mini(strike - 1, floori(strike * telegraph)))
-				flip_h = actor.facing.x < 0
 				var points := actor.pattern.points
 				if not points.is_empty():
 					var goal := points[0] - actor.position
@@ -132,7 +136,6 @@ func _process(delta: float) -> void:
 			if hurt > 0:
 				pose("hit", floori((0.3 - hurt) * FPS))
 			elif travel > 12:
-				flip_h = actor.facing.x < 0
 				pose("walk", floori(clock * FPS) % int(clips.walk.frames))
 			else:
 				pose("idle", floori(clock * FPS) % int(clips.idle.frames))
@@ -146,7 +149,7 @@ func leave_corpse() -> void:
 		return
 	var corpse := AnimatedSprite2D.new()
 	corpse.sprite_frames = sprite_frames
-	corpse.animation = &"death"
+	corpse.animation = StringName("death_"+HunterSprite.DIRECTIONS[direction])
 	corpse.scale = scale
 	corpse.offset = offset
 	corpse.flip_h = flip_h
@@ -154,7 +157,7 @@ func leave_corpse() -> void:
 	corpse.speed_scale = 1.0
 	parent.add_child.call_deferred(corpse)
 	corpse.ready.connect(func() -> void:
-		corpse.play(&"death")
+		corpse.play(corpse.animation)
 		var fade := corpse.create_tween()
 		fade.tween_interval(0.5)
 		fade.tween_property(corpse, "modulate:a", 0.0, 0.2)

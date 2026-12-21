@@ -29,6 +29,10 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 	if build:
 		build.charge = minf(100,build.charge + dealt * (1.0 if hero else 0.2))
 	flash = 0.09
+	var strong:=slam or impulse.length()>400 or health.current<=0
+	var tint:=Color("ff404d") if hero else (Color("ffc44c") if health.armor>0 or strong else Color("69efe2"))
+	preload("res://district/ink.gd").spawn(get_parent(),position+Vector2(0,-46),"hit",tint,93 if strong else 54,.42 if strong else .26,impulse.angle())
+	if slam:preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffae52"),92,.35)
 	if secondary:
 		return
 	EventBus.impact.emit(global_position, amount, slam or impulse.length() > 400, hero)

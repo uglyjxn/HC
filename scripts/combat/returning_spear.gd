@@ -50,5 +50,9 @@ func _physics_process(dt: float) -> void:
 		hits.clear()
 
 func _draw() -> void:
-	draw_line(Vector2(-38,0),Vector2(12,0),Color("f5cd89"),4)
-	draw_colored_polygon(PackedVector2Array([Vector2(5,-7),Vector2(26,0),Vector2(5,7)]),Color("ccfff5"))
+	draw_line(Vector2(-67,0),Vector2(21,0),Color("100e1a"),7,true)
+	draw_line(Vector2(-67,0),Vector2(21,0),Color("915039"),4,true)
+	for x in [-65,-36,8,17]:
+		draw_line(Vector2(x,-4),Vector2(x,4),Color("ffda83"),4)
+	draw_colored_polygon(PackedVector2Array([Vector2(14,0),Vector2(26,-8),Vector2(51,0),Vector2(26,8)]),Color("83dfde"))
+	draw_colored_polygon(PackedVector2Array([Vector2(14,0),Vector2(26,-8),Vector2(51,0)]),Color.WHITE)

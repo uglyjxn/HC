@@ -45,8 +45,7 @@ func _draw() -> void:
 				draw_line(Vector2.ZERO,front*hero.attack.weapon.reach[3],Color("7ef6d4"),2)
 			else:
 				draw_circle(Vector2.ZERO, 154, Color("7ef6d4"), false, 2)
-		if hero.dash.remaining > 0:
-			draw_line(Vector2.ZERO, -hero.dash.direction * 55, Color("59eacd70"), 18)
+
 
 # Gezeichnet in Bildschirmpixeln, damit Schrift und Balken nicht gestaucht werden.
 func draw_overlay() -> void:
@@ -55,6 +54,9 @@ func draw_overlay() -> void:
 	var color := tint()
 	if actor.flash > 0:
 		color = Color.WHITE
+	if actor.build and actor.build.town:
+		if actor is Revenant and not actor.data.second.is_empty():return
+		if actor is Hunter:return
 	if actor is Revenant:
 		var data: EnemyData = actor.data
 		if data.title != "Wiedergänger" or data.elite:

@@ -2,6 +2,7 @@ class_name StationMenu
 extends CanvasLayer
 
 signal changed
+var art:=preload("res://ui/engraving.gd").new()
 var town: OldTown
 var list := VBoxContainer.new()
 var actions: Dictionary = {}
@@ -13,10 +14,11 @@ func setup(room: OldTown) -> void:
 	hide()
 	var veil := ColorRect.new()
 	veil.size = Vector2(1280,720)
-	veil.color = Color("0d1120ed")
+	veil.color = Color("080c17ad")
 	add_child(veil)
-	list.position = Vector2(258,92)
-	list.custom_minimum_size.x = 764
+	add_child(art)
+	list.position = Vector2(530,125)
+	list.custom_minimum_size.x = 608
 	list.add_theme_constant_override("separation",12)
 	add_child(list)
 	room.station_requested.connect(open)
@@ -30,6 +32,8 @@ func open() -> void:
 	if RunManager.cleared:
 		return
 	last = ""
+	art.kind=RunManager.current.kind
+	list.position.y=117 if art.kind=="shop" else 190
 	show()
 	refresh()
 	changed.emit()
@@ -37,6 +41,8 @@ func open() -> void:
 func line(value: String, size := 18) -> void:
 	var label := Label.new()
 	label.text = value
+	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x=608
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size",size)
 	label.add_theme_color_override("font_color",Color("f4d293"))
@@ -49,6 +55,14 @@ func option(id: String, title: String, price := 0, enabled := true) -> void:
 	button.disabled = sold or price > RunManager.gold or not enabled
 	button.custom_minimum_size.y = 48
 	button.add_theme_font_size_override("font_size",18)
+	for state in ["normal","disabled","focus","pressed","hover"]:
+		var panel:=StyleBoxFlat.new()
+		panel.set_border_width_all(1)
+		panel.border_width_left=4
+		panel.border_color=Color("4a4b53") if state=="disabled" else Color("c29a62")
+		panel.bg_color=Color("473528") if state in ["focus","pressed","hover"] else Color("1b2230")
+		button.add_theme_stylebox_override(state,panel)
+	button.add_theme_color_override("font_disabled_color",Color("95959d"))
 	list.add_child(button)
 	if not button.disabled:
 		if actions.is_empty():

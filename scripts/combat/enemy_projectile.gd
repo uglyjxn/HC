@@ -36,6 +36,10 @@ func _physics_process(dt: float) -> void:
 		queue_free()
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO,11,Color("ff334978"))
+	draw_set_transform(Vector2.ZERO,direction.angle())
+	draw_colored_polygon(PackedVector2Array([Vector2(-54,0),Vector2(-6,-8),Vector2(8,0),Vector2(-6,8)]),Color("ee174599"))
+	draw_line(Vector2(-28,0),Vector2.ZERO,Color("ff882d"),3)
+	draw_circle(Vector2.ZERO,15,Color("ff334958"))
+	draw_circle(Vector2.ZERO,10,Color("370f2b"))
 	draw_circle(Vector2.ZERO,7,Color("ff5465"))
 	draw_circle(Vector2.ZERO,3,Color("fff0b0"))

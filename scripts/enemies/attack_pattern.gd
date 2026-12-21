@@ -22,6 +22,7 @@ func clear() -> void:
 func update_phase(actor: Revenant) -> void:
 	if phase == 1 and not actor.data.second.is_empty() and actor.health.current*2 <= actor.health.maximum:
 		phase = 2
+		preload("res://district/ink.gd").spawn(actor.get_parent(),actor.position,"ring",Color("ef285e"),185,.66)
 		index = 0
 
 func next(actor: Revenant) -> String:
@@ -48,6 +49,18 @@ func ray(actor: Revenant, direction: Vector2, width := 5.0) -> void:
 	actor.get_parent().add_child(line)
 	line.points = PackedVector2Array([actor.position,actor.position+direction*(370 if kind == "charge" else 670)])
 	line.width = width
+	line.width_curve=Curve.new()
+	line.width_curve.add_point(Vector2(0,1))
+	line.width_curve.add_point(Vector2(.85,.85))
+	line.width_curve.add_point(Vector2(1,.02))
+	for i in 4:
+		var chevron:=Line2D.new()
+		line.add_child(chevron)
+		chevron.position=line.points[0].lerp(line.points[1],.18+i*.22)
+		chevron.rotation=direction.angle()
+		chevron.points=PackedVector2Array([Vector2(-9,-7),Vector2.ZERO,Vector2(-9,7)])
+		chevron.width=2.2
+		chevron.default_color=Color("ff907d")
 	line.default_color = Color("ff465a98")
 	warnings.append(line)
 

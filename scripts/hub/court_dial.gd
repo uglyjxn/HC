@@ -28,3 +28,12 @@ func _draw() -> void:
 			draw_colored_polygon(ray, Color("44363291"))
 			draw_polyline(outline, Color("c19c60"), 1)
 	draw_set_transform(Vector2.ZERO)
+
+	for tip:Vector2 in [Vector2(0,-184),Vector2(117,-68)]:
+		var side:=tip.normalized().orthogonal()*9
+		draw_line(-tip*.16,tip,Color("141522"),14,true)
+		draw_line(-tip*.16,tip,Color("edc174"),6,true)
+		draw_colored_polygon(PackedVector2Array([tip,tip*.7+side,tip*.51,tip*.7-side]),Color("ffe2a0"))
+	draw_circle(Vector2.ZERO,18,Color("161629"))
+	draw_circle(Vector2.ZERO,13,Color("d89f58"))
+	draw_circle(Vector2.ZERO,8,Color("87e4da"))

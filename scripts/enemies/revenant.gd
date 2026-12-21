@@ -90,6 +90,8 @@ func pursuit() -> Vector2:
 			if not paths.is_point_solid(start + neighbor):
 				start += neighbor
 				break
+	if not paths.is_in_boundsv(start) or not paths.is_in_boundsv(goal):
+		return facing
 	var route := paths.get_point_path(start, goal, true)
 	for point: Vector2 in route:
 		if global_position.distance_to(point) > 12:

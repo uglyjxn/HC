@@ -23,6 +23,10 @@ func _draw() -> void:
 		uvs.append(uv(point))
 	draw_colored_polygon(outline, Color.WHITE, uvs, ART)
 	draw_colored_polygon(outline, tint)
+	if get_parent().get_parent().has_meta("district"): return
+	if get_parent().get_parent().has_meta("dom"):
+		draw_texture(preload("res://art/paving.png"), Vector2.ZERO)
+		return
 	# Eingelegte Messinglinien, auf die Bodenfläche beschnitten.
 	for turn: int in 2:
 		for offset: float in [-124, -119, 119, 124]:

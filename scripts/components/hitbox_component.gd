@@ -26,20 +26,14 @@ static func create(actor: Fighter, direction: Vector2, radius: float, degrees: f
 	polygon.polygon = points
 	polygon.disabled = preview
 	box.add_child(polygon)
-	var art := Polygon2D.new()
-	art.polygon = points
-	art.color = Color("ff384668") if preview else (Color("65ffe68a") if actor.collision_layer == 2 else Color("ff4141ca"))
-	box.add_child(art)
-	var line := Line2D.new()
-	line.points = points
-	line.closed = true
-	line.width = 2
-	line.default_color = Color("ffe6a5") if actor.collision_layer == 2 else Color("ff6262")
-	box.add_child(line)
+	box.size_fx=radius
+	box.angle_fx=deg_to_rad(degrees)
 	actor.get_parent().add_child(box)
 	box.global_position = actor.global_position
 	box.rotation = direction.angle()
 	box.area_entered.connect(box.contact)
+	if not preview:
+		box.swing()
 	return box
 
 func contact(area: Area2D) -> void:
@@ -61,3 +55,63 @@ func _physics_process(delta: float) -> void:
 	life -= delta
 	if life <= 0:
 		queue_free()
+var size_fx:=0.0
+var angle_fx:=0.0
+
+func swing()->void:
+	paint.call_deferred()
+
+func paint()->void:
+	if not is_instance_valid(source) or not is_inside_tree():return
+	var player:=source as Hunter
+	var thrust:bool=player!=null and player.attack.weapon.returning
+	var full:=angle_fx>=TAU-.01
+	var strong:=force>=400 or full
+	var color:=Color("ff3855")
+	if player:color=Color("ffbf43") if strong else Color("57e9ec")
+	var mode:="ring" if full else ("thrust" if thrust else "cut")
+	var fx=preload("res://district/ink.gd").spawn(get_parent(),position,mode,color,size_fx,.36 if strong else .24,rotation)
+	if player:
+		var seal:=preload("res://district/seal.gd")
+		fx.patron=seal.for_slot(player,"Special" if kind=="special" else "Attack")
+		if fx.patron!="":fx.ink=seal.tone(fx.patron)
+	fx.span=angle_fx
+	if not player and source is Revenant and source.pattern.kind=="blasts":
+		fx.weight=.55
+		fx.modulate.a=.8
+	fx.weight*=1.5 if strong else 1.0
+	fx.reverse=player!=null and player.attack.combo==2
+
+func _process(_dt:float)->void:
+	if warning:queue_redraw()
+
+func _draw()->void:
+	if not warning or not is_instance_valid(source):return
+	var enemy:=source as Revenant
+	var progress:=clampf(1-enemy.timer/maxf(.01,enemy.data.warning),0,1)
+	if enemy.pattern.kind=="blasts" and not enemy.pattern.points.is_empty():
+		var center:Vector2=enemy.pattern.points.back()
+		var local_center:Vector2=(center-position).rotated(-rotation)
+		draw_circle(Vector2.ZERO,size_fx,Color(1,.02,.08,.105+progress*.07))
+		if position==center:
+			draw_arc(Vector2.ZERO,20+progress*41,0,TAU,64,Color("ffe2aa"),2,true)
+			return
+		var a:=local_center.angle()+PI
+		var end:=1.48
+		draw_arc(Vector2.ZERO,size_fx,a-end,a+end,48,Color("420919"),7,true)
+		draw_arc(Vector2.ZERO,size_fx,a-end,a+end,48,Color("ff414f"),3,true)
+		draw_arc(Vector2.ZERO,size_fx*(.32+.68*progress),a-end,a+end,48,Color("ffdcb2"),2,true)
+		return
+	var half:=angle_fx*.5
+	var pts:=PackedVector2Array()
+	if angle_fx<TAU-.01:pts.append(Vector2.ZERO)
+	for i in (65 if angle_fx<TAU-.01 else 64):pts.append(Vector2.from_angle(half*(i/32.0-1))*size_fx)
+	draw_colored_polygon(pts,Color(1,.03,.095,.16+progress*.21))
+	draw_arc(Vector2.ZERO,size_fx,-half,half,64,Color("510e25"),6,true)
+	draw_arc(Vector2.ZERO,size_fx,-half,half,64,Color("ff4a56"),3,true)
+	draw_arc(Vector2.ZERO,size_fx*(.15+.85*progress),-half,half,64,Color("ffe2aa"),2,true)
+	for j in [-1,1]:
+		if angle_fx<TAU-.01:draw_line(Vector2.ZERO,Vector2.from_angle(half*j)*size_fx,Color("ff665a"),2)
+	for i in 12:
+		var d:=Vector2.from_angle(half*((i+.5)/6-1))
+		draw_line(d*(size_fx-9),d*(size_fx-3),Color("ffad78"),2)

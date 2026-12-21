@@ -15,11 +15,13 @@ const UNINTERRUPTIBLE: Array[String] = ["special","ultimate","death"]
 var actor: Hunter
 var clips: Dictionary = {}
 var action := ""
+var still_time := 0.0
 var direction := 0
 var last_position := Vector2.ZERO
 var last_flash := 0.0
 var last_windup := 0.0
 var last_dash := 0.0
+var echo_at:=Vector2.ZERO
 var travel := 0.0
 
 static var shader: Shader = preload("res://scripts/visuals/flash.gdshader")
@@ -35,6 +37,11 @@ func _ready() -> void:
 	(actor.get_node("Attack") as AttackController).struck.connect(on_struck)
 	actor.cast_fired.connect(perform.bind("cast"))
 	actor.ultimate_called.connect(perform.bind("ultimate"))
+	actor.ultimate_called.connect(func()->void:
+		var power=preload("res://district/ink.gd").spawn(actor.get_parent(),actor.position,"ring",Color("ffcb58"),310,.65)
+		power.patron=preload("res://district/seal.gd").for_slot(actor,"Ultimate")
+		if power.patron!="":power.ink=preload("res://district/seal.gd").tone(power.patron)
+	)
 	animation_finished.connect(on_finished)
 	last_position = actor.global_position
 	show_clip("idle")
@@ -50,13 +57,18 @@ func heading(vector: Vector2) -> int:
 	return (roundi(atan2(vector.x, vector.y) * 8 / TAU) + 8) % 8
 
 func clip_name(clip: String) -> StringName:
-	return StringName(clip + "_" + DIRECTIONS[direction])
+	var attack := actor.get_node("Attack") as AttackController
+	var prefix := "lance_" if attack.weapon and attack.weapon.returning else ""
+	return StringName(prefix + clip + "_" + DIRECTIONS[direction])
 
 func show_clip(clip: String) -> void:
 	var next := clip_name(clip)
 	if animation == next:
 		return
 	var keep := animation.begins_with(clip + "_")
+	if clip in ["run","left","right","back"]:
+		for gait in ["run","left","right","back"]:
+			if String(animation).contains(gait+"_"):keep=true
 	var index := frame
 	var progress := frame_progress
 	play(next)
@@ -71,6 +83,7 @@ func perform(clip: String, start := 0, duration := 0.0, toward := Vector2.ZERO) 
 	if action in UNINTERRUPTIBLE and action != clip and clip != "death" and is_playing():
 		return
 	action = clip
+	still_time = 0.0
 	direction = heading(toward if toward.length() > 0 else actor.facing)
 	var info: Dictionary = clips[clip]
 	var remaining := float(info.length - start)
@@ -119,10 +132,22 @@ func _process(delta: float) -> void:
 		if action == "":
 			if travel > 25:
 				direction = heading(actor.facing)
+				still_time = 0.0
+				# Immer derselbe Laufclip: Die Laufrichtung (WASD) darf die Haltung nicht drehen.
 				show_clip("run")
 			else:
+				still_time += delta
 				direction = heading(actor.facing)
-				show_clip("idle")
+				var focus := not attack.weapon.returning and fmod(still_time,7.0)>5.29
+				show_clip("focus" if focus else "idle")
+	if actor.dash.remaining>0 and last_position.distance_to(echo_at)>25:
+			echo_at=last_position
+			var echo=preload("res://district/ink.gd").spawn(actor.get_parent(),actor.position,"echo",Color("49edec"),0,.21)
+			var id:=preload("res://district/seal.gd").for_slot(actor,"Dash")
+			if id!="":echo.ink=preload("res://district/seal.gd").tone(id)
+			echo.ghost=sprite_frames.get_frame_texture(animation,frame)
+			echo.ghost_scale=scale
+			echo.z_index=0
 	last_flash = actor.flash
 	(material as ShaderMaterial).set_shader_parameter("flash", 1.0 if actor.flash > 0 else 0.0)
 	modulate.a = 0.5 if actor.health.immune > 0 and actor.health.current > 0 else 1.0

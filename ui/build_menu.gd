@@ -21,7 +21,7 @@ func clear(title: String) -> void:
 		page.remove_child(child)
 		child.queue_free()
 	var bg := ColorRect.new()
-	bg.color = Color("0d1120f7")
+	bg.color = Color("090e19e6")
 	bg.size = Vector2(1280,720)
 	page.add_child(bg)
 	text(title,Vector2(70,50),Vector2(1140,60),32,"f4d293")
@@ -60,25 +60,31 @@ func close() -> void:
 func offer() -> void:
 	viewing = false
 	pending = null
-	clear("Wähle ein Relikt" if build.choices[0].item.slot == "Relikt" else "Die alten Mächte   /   Wähle einen Segen")
+	clear("Wähle ein Relikt" if build.choices[0].item.slot == "Relikt" else "Wähle einen Segen")
 	var colors := ["d2d7de","81cbff","d3a2ff","ffc564"]
 	for i: int in build.choices.size():
 		var entry := build.choices[i]
 		var item := entry.item
 		var anchor := Vector2(68 + i*388,155)
-		var panel := ColorRect.new()
+		var panel := preload("res://district/seal.gd").new()
 		panel.position = anchor
-		panel.size = Vector2(368,390)
-		panel.color = Color("1c2537")
+		panel.patron=item.patron
+		var tone:=panel.tone(item.patron.split(" + ")[0]).to_html(false)
 		page.add_child(panel)
-		text(item.patron if item.patron else "Fundstück",anchor+Vector2(12,28),Vector2(344,42),18,"87e4d1")
-		text(item.title,anchor+Vector2(12,83),Vector2(344,72),23,"fff1d2")
-		text(entry.label(),anchor+Vector2(12,161),Vector2(344,50),17,colors[entry.tier])
-		text(entry.info(),anchor+Vector2(30,218),Vector2(308,114),18,"e2e8ef")
+		text(item.patron if item.patron else "Fundstück",anchor+Vector2(12,136),Vector2(344,42),18,tone)
+		text(item.title,anchor+Vector2(12,167),Vector2(344,72),23,"fff1d2")
+		text(entry.label(),anchor+Vector2(12,219),Vector2(344,50),17,colors[entry.tier])
+		text(entry.info(),anchor+Vector2(30,263),Vector2(308,114),18,"e2e8ef")
 		var old := build.conflict(item)
 		if old:
-			text("Ersetzt " + old.item.title,anchor+Vector2(12,334),Vector2(344,48),16,"ffab91")
-		var btn := button("Verbessern" if build.owned(item) else "Wählen",anchor+Vector2(0,406),Vector2(368,56),choose.bind(entry))
+			text("Ersetzt " + old.item.title,anchor+Vector2(12,372),Vector2(344,48),16,"ffab91")
+		var btn := button("Verbessern" if build.owned(item) else "Wählen",anchor+Vector2(0,432),Vector2(368,56),choose.bind(entry))
+		for state in ["normal","hover","focus","pressed"]:
+			var skin:=StyleBoxFlat.new()
+			skin.bg_color=Color(tone).darkened(.81 if state=="normal" else .52)
+			skin.border_color=Color(tone)
+			skin.set_border_width_all(1 if state=="normal" else 3)
+			btn.add_theme_stylebox_override(state,skin)
 		if i == 0:
 			btn.grab_focus()
 
