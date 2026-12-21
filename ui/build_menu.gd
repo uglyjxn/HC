@@ -1,6 +1,8 @@
 class_name BuildMenu
 extends CanvasLayer
 
+const Seal := preload("res://district/seal.gd")
+
 signal visibility_updated
 var build: BuildManager
 var page := Control.new()
@@ -36,6 +38,7 @@ func text(value: String, at: Vector2, dimensions: Vector2, size: int, tint: Stri
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size",size)
+	label.add_theme_font_override("font",UiStyle.font("titel" if size >= 23 else "fett"))
 	label.add_theme_color_override("font_color",Color(tint))
 	page.add_child(label)
 	return label
@@ -46,8 +49,18 @@ func button(title: String, at: Vector2, dimensions: Vector2, action: Callable) -
 	btn.position = at
 	btn.size = dimensions
 	btn.add_theme_font_size_override("font_size",19)
+	btn.add_theme_font_override("font",UiStyle.font("menu"))
 	btn.pressed.connect(action)
 	page.add_child(btn)
+	return btn
+
+func skin(btn: Button, tone: Color) -> Button:
+	for state in ["normal","hover","focus","pressed"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = tone.darkened(.81 if state == "normal" else .52)
+		box.border_color = tone
+		box.set_border_width_all(1 if state == "normal" else 3)
+		btn.add_theme_stylebox_override(state,box)
 	return btn
 
 func close() -> void:
@@ -78,13 +91,7 @@ func offer() -> void:
 		var old := build.conflict(item)
 		if old:
 			text("Ersetzt " + old.item.title,anchor+Vector2(12,372),Vector2(344,48),16,"ffab91")
-		var btn := button("Verbessern" if build.owned(item) else "Wählen",anchor+Vector2(0,432),Vector2(368,56),choose.bind(entry))
-		for state in ["normal","hover","focus","pressed"]:
-			var skin:=StyleBoxFlat.new()
-			skin.bg_color=Color(tone).darkened(.81 if state=="normal" else .52)
-			skin.border_color=Color(tone)
-			skin.set_border_width_all(1 if state=="normal" else 3)
-			btn.add_theme_stylebox_override(state,skin)
+		var btn := skin(button("Verbessern" if build.owned(item) else "Wählen",anchor+Vector2(0,432),Vector2(368,56),choose.bind(entry)),Color(tone))
 		if i == 0:
 			btn.grab_focus()
 
@@ -94,15 +101,26 @@ func choose(entry: BuildManager.Entry) -> void:
 		build.equip(entry)
 		return
 	pending = entry
-	clear("Segen im Slot %s ersetzen?" % entry.item.slot)
+	clear("Segen im Slot %s ersetzen?" % BuildManager.SLOT_NAMES.get(entry.item.slot,entry.item.slot))
+	var colors := ["d2d7de","81cbff","d3a2ff","ffc564"]
 	for i: int in 2:
 		var candidate: BuildManager.Entry = [old,entry][i]
-		var x := 100 + 560*i
-		text("Bisher" if i == 0 else "Neu",Vector2(x,180),Vector2(520,50),19,"81d9c6")
-		text(candidate.item.title,Vector2(x,230),Vector2(520,70),26,"f5d894")
-		text(candidate.label()+"\n\n"+candidate.info(),Vector2(x,310),Vector2(520,185),20,"dce2f3")
-	button("Zurück",Vector2(200,535),Vector2(320,56),back).grab_focus()
-	button("Ersetzen",Vector2(760,535),Vector2(320,56),confirm)
+		var anchor := Vector2(178 + 556*i,130)
+		var card := preload("res://district/seal.gd").new()
+		card.position = anchor
+		card.patron = candidate.item.patron
+		page.add_child(card)
+		var tone := Seal.tone(candidate.item.patron.split(" + ")[0]).to_html(false)
+		text("Bisher" if i == 0 else "Neu",anchor+Vector2(12,14),Vector2(344,34),17,"ffab91" if i == 0 else "b9f5c4")
+		text(candidate.item.patron if candidate.item.patron else "Fundstück",anchor+Vector2(12,136),Vector2(344,42),18,tone)
+		text(candidate.item.title,anchor+Vector2(12,167),Vector2(344,72),23,"fff1d2")
+		text(candidate.label(),anchor+Vector2(12,219),Vector2(344,50),17,colors[candidate.tier])
+		text(candidate.info(),anchor+Vector2(30,263),Vector2(308,140),18,"e2e8ef")
+	var arrow := text("»",Vector2(560,300),Vector2(160,80),54,"dfa963")
+	arrow.add_theme_font_override("font",UiStyle.font("titel"))
+	var gold := UiStyle.Brass.GOLD
+	skin(button("Zurück",Vector2(260,590),Vector2(320,56),back),gold).grab_focus()
+	skin(button("Ersetzen",Vector2(700,590),Vector2(320,56),confirm),Seal.tone(entry.item.patron.split(" + ")[0]))
 
 func back() -> void:
 	if debug_choice:
@@ -116,19 +134,43 @@ func confirm() -> void:
 func overview() -> void:
 	viewing = true
 	clear("Elias Dorn   /   Segen und Relikte")
+	UiStyle.panel(page,"inventar",Rect2(84,118,1112,480))
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(104,132)
-	scroll.size = Vector2(1072,455)
+	scroll.position = Vector2(110,140)
+	scroll.size = Vector2(1060,436)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(scroll)
 	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation",6)
 	scroll.add_child(list)
 	if build.active.is_empty():
-		text("Noch keine Funde in dieser Nacht.",Vector2(100,300),Vector2(1080,80),23,"dce2f3")
+		text("Noch keine Funde in dieser Nacht.",Vector2(100,320),Vector2(1080,80),23,"dce2f3")
 	for entry: BuildManager.Entry in build.active:
-		var row := Label.new()
-		row.custom_minimum_size = Vector2(1030,82)
-		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.text = "%s   /   %s   ·   %s\n%s" % [entry.item.title,entry.item.patron,entry.label(),entry.info()]
-		row.add_theme_font_size_override("font_size",18)
-		list.add_child(row)
-	button("Zurück   ·   B",Vector2(470,615),Vector2(340,55),close).grab_focus()
+		list.add_child(OverviewRow.new(entry))
+	skin(button("Zurück   ·   B",Vector2(470,622),Vector2(340,55),close),UiStyle.Brass.GOLD).grab_focus()
+
+class OverviewRow extends Control:
+	var entry: BuildManager.Entry
+	func _init(e: BuildManager.Entry) -> void:
+		entry = e
+		custom_minimum_size = Vector2(1036,84)
+		var ids := entry.item.patron.split(" + ")
+		var tone := Seal.tone(ids[0])
+		UiStyle.label(self,entry.item.title,"titel",24,Color("fff1d2"),Vector2(96,4),560)
+		var who := entry.item.patron if entry.item.patron else "Fundstück"
+		UiStyle.label(self,"%s   ·   %s" % [who,entry.label()],"menu",15,tone,Vector2(660,12),360,HORIZONTAL_ALIGNMENT_RIGHT)
+		var info := UiStyle.label(self,entry.info(),"text",16,Color("dce2f3"),Vector2(96,40),920)
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	func _draw() -> void:
+		var ids := entry.item.patron.split(" + ")
+		var tone := Seal.tone(ids[0])
+		draw_rect(Rect2(0,0,size.x,size.y),Color("0d121e"))
+		draw_rect(Rect2(0,0,size.x,size.y),Color(tone,.07))
+		draw_rect(Rect2(0,size.y-1,size.x,1),Color(tone,.35))
+		draw_rect(Rect2(0,0,3,size.y),Color(tone,.8))
+		for j in ids.size():
+			var c := Vector2(44 + j*12 - (ids.size()-1)*6,42)
+			var col := Seal.tone(ids[j])
+			draw_circle(c,24 - j*4,Color("090d17"))
+			draw_arc(c,24 - j*4,0,TAU,40,Color(col,.8),1.5,true)
+			Seal.glyph(self,ids[j] if entry.item.patron else "",c,1.1 - j*.25,col)

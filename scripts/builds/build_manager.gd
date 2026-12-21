@@ -6,6 +6,7 @@ signal offer_ready
 
 const TIERS := ["Gewöhnlich","Selten","Episch","Legendär"]
 const SCALE := [1.0,1.25,1.55,2.0]
+const SLOT_NAMES := {"Attack":"Angriff","Special":"Spezial","Cast":"Silberkeil","Dash":"Dash","Ultimate":"Anrufung"}
 # Welche Operation welchen Status setzt. Die Seltenheit verstärkt den Status, nicht seine Dauer.
 const STATUS_OPS: Dictionary[String,String] = {
 	"rage":"rage", "frost":"frost", "poison":"poison", "vulnerable":"vulnerable", "burn":"burn",
@@ -25,12 +26,17 @@ class Entry:
 		var first := item.effects[0]
 		var second := item.effects.back() as EffectRule
 		var seconds := first.duration * (factor() if first.operation == "extend" else 1.0)
-		return item.description.replace("{a}",str(roundi(first.amount*factor()))).replace("{b}",str(roundi(second.amount*factor()))).replace("{d}",str(snappedf(seconds,0.01))).replace("{f}",str(roundi(factor()*100)))
+		return item.description.replace("{a}",str(roundi(first.amount*factor()))).replace("{b}",str(roundi(second.amount*factor()))).replace("{d}",seconds_text(seconds)).replace("{f}",str(roundi(factor()*100)))
+
+	static func seconds_text(seconds: float) -> String:
+		if absf(seconds - roundf(seconds)) < 0.05:
+			return str(roundi(seconds))
+		return String.num(snappedf(seconds,0.1),1).replace(".",",")
 
 	func label() -> String:
 		if item.slot == "Relikt":
 			return "Relikt"
-		return "%s · %s · St. %d" % [item.slot, TIERS[tier], level]
+		return "%s · %s · St. %d" % [SLOT_NAMES.get(item.slot,item.slot), TIERS[tier], level]
 
 var catalog: Array[BuildItem] = []
 var active: Array[Entry] = []
