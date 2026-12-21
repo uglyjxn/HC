@@ -5,6 +5,7 @@ import sys, os, random, math
 from paint import *
 from frame import *
 import icons as IC
+from art import draw_art
 
 GOLD = dict(base='#c79a3e', light='#f3d27a', shade='#6e4a16', deep='#3e2a0c', glint='#fff3b0')
 INK = '#0b0708'
@@ -50,7 +51,7 @@ def slot(fn, god=None, symbol=None, size=60, empty_icon=None):
         fill(c, op(inner, tr(inner, 5, 5), '-'), '#ffffff', alpha=0.22)
         noise(c, inner, 0.18, freq=0.09, seed=7)
         c.restore()
-        painted_icon(c, symbol or IC.GOD_ICON[god](), cx, cy, size * 0.5, mix(col, '#ffffff', 0.82), mix(col, '#ffffff', 0.3), '#ffffff', glow_col=mix(col, '#ffffff', 0.4))
+        draw_art(c, god, cx, cy, size * 0.6, col, glow_col=mix(col, '#ffffff', 0.3), outline=.8)
     else:
         fill(c, inner, '#141113', shader=rad(cx, cy - 4, r, ['#221c22', '#100c0f']))
         noise(c, inner, 0.10, freq=0.08)
@@ -314,7 +315,7 @@ def hp_fill(fn, w=204, h=14, colors=('#d03a34', '#a52624', '#7a1816'), tip='#ff2
     save(s, fn)
 
 # ---------- Kugeln über Türen ----------
-def orb(fn, color, symbol, elite=False, W=96):
+def orb(fn, color, art, elite=False, W=96):
     H = W * 1.5; s, c = surface(W + 40, H + 40); ox = 20; oy = 20
     cx = ox + W / 2; R = W * 0.36; cy = oy + H * 0.47
     glow(c, circle(cx, cy, R * 1.25), color, R * .5, 0.55)
@@ -332,7 +333,7 @@ def orb(fn, color, symbol, elite=False, W=96):
     fill(c, op(g, tr(g, -R * .18, -R * .18), '-'), '#000000', alpha=.35)
     fill(c, tr(oval(-R * .26, -R * .12, R * .52, R * .24), cx - R * .42, cy - R * .5, rot=-35), '#ffffff', alpha=.85)
     fill(c, circle(cx - R * .1, cy - R * .62, R * .06), '#ffffff', alpha=.7)
-    painted_icon(c, symbol, cx, cy + R * .05, R * 1.05, mix(color, '#ffffff', .85), mix(color, '#ffffff', .35), '#ffffff', glow_col='#ffffff')
+    draw_art(c, art, cx, cy + R * .05, R * 1.4, color, glow_col=mix(color, '#ffffff', .5))
     # Deckel mit Ring
     cap = svg('M%f %f L%f %f L%f %f L%f %f Z' % (cx - R * .62, cy - R * .92, cx - R * .38, cy - R * 1.22, cx + R * .38, cy - R * 1.22, cx + R * .62, cy - R * .92))
     ring = op(circle(cx, cy - R * 1.42, R * .2), circle(cx, cy - R * 1.42, R * .1), '-')
@@ -351,14 +352,14 @@ def orb(fn, color, symbol, elite=False, W=96):
     save(s, fn)
 
 # ---------- Kleinteile ----------
-def medal(fn, symbol, color='#6a5878', size=42):
+def medal(fn, art, color='#6a5878', size=42):
     pad = 10; W = size + 2 * pad; s, c = surface(W, W); cx = cy = W / 2; r = size / 2
     o = circle(cx, cy, r + 1.5); fill(c, o, INK)
     ringp = op(circle(cx, cy, r), circle(cx, cy, r - 3.5), '-')
     cel(c, ringp, GOLD['base'], GOLD['shade'], GOLD['light'], d=(1.5, 1.5), tex=.2)
     inner = circle(cx, cy, r - 4.5)
     fill(c, inner, color, shader=rad(cx - 3, cy - 4, r, [mix(color, '#ffffff', .35), color, mix(color, '#000000', .6)]))
-    painted_icon(c, symbol, cx, cy, size * .55, '#efe8f4', '#9a8aa8', '#ffffff')
+    draw_art(c, art, cx, cy, size * .72, color, outline=.8)
     save(s, fn)
 
 def coin_icon(fn, size=22):
@@ -428,8 +429,7 @@ def boss_bar(fn, w=500, h=8):
 def emblem(fn, god, size=230):
     W = size + 80; s, c = surface(W, W); cx = cy = W / 2; col = GODS[god]
     glow(c, circle(cx, cy, size * .42), col, size * .2, .55)
-    p = IC.GOD_ICON[god]()
-    painted_icon(c, p, cx, cy, size * .8, mix(col, '#ffffff', .25), mix(col, '#000000', .35), mix(col, '#ffffff', .75), outline=size * .035, glow_col=col)
+    draw_art(c, god, cx, cy, size * .8, col, glow_col=col)
     save(s, fn)
 
 ORBS = {
@@ -442,20 +442,20 @@ def main(out):
     os.makedirs(out, exist_ok=True); J = lambda n: os.path.join(out, n)
     for g in GODS:
         slot(J('slot_%s.png' % g.lower()), g)
-        orb(J('orb_segen_%s.png' % g.lower()), GODS[g], IC.GOD_ICON[g]())
+        orb(J('orb_segen_%s.png' % g.lower()), GODS[g], g)
         emblem(J('emblem_%s.png' % g.lower()), g)
     for k, f in {'angriff': IC.l_sabre, 'special': IC.l_burst, 'ultimate': IC.l_bell, 'silberkeil': IC.l_wedge, 'dash': IC.l_dash, 'anrufung': IC.l_bell}.items():
         slot(J('slot_leer_%s.png' % k), empty_icon=f())
     slot(J('slot_leer.png'))
     rarity_stripe(J('slot_seltenheit.png'))
     for k, (col, f) in ORBS.items():
-        orb(J('orb_%s.png' % k), col, f(), elite=k in ('elite', 'boss'))
+        orb(J('orb_%s.png' % k), col, k, elite=k in ('elite', 'boss'))
     hp_frame(J('hp_rahmen.png')); hp_fill(J('hp_fuellung.png'))
     hp_fill(J('ruestung_fuellung.png'), h=6, colors=('#ffffff', '#d8e2ec', '#9aaabb'), tip='#ffffff')
     for k, (f, col) in {'ducat': (IC.coin_mark, '#7a5a2a'), 'gloves': (IC.glove, '#5a4a3a'), 'heart': (IC.heart, '#6a2a30'),
                         'mirror': (IC.mirror, '#4a5a6a'), 'rosary': (IC.beads, '#3a3040'), 'vial': (IC.potion, '#3a5a4a'),
                         'watch': (IC.watch, '#6a5878'), 'whistle': (IC.whistle, '#5a5040')}.items():
-        medal(J('relikt_%s.png' % k), f(), col)
+        medal(J('relikt_%s.png' % k), k, col)
     coin_icon(J('waehrung_gold.png')); currency_icon(J('waehrung_erinnerung.png'), IC.bell(), '#3a8fc8')
     gem(J('silberkeil.png')); token(J('atemzug.png')); keycap(J('taste.png'))
     banner(J('banner.png')); boss_bar(J('bossleiste.png'))
