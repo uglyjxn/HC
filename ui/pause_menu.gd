@@ -64,7 +64,7 @@ func show_controls() -> void:
 	page = UiStyle.root(self)
 	UiStyle.veil(page)
 	var rect := Rect2(390, 92, 500, 540)
-	UiStyle.panel(page, "einstellungen", rect)
+	UiStyle.panel(page, "steuerung", rect)
 	UiStyle.title(page, "Steuerung", 32, Vector2(rect.position.x, rect.position.y + 38), rect.size.x)
 	for i: int in CONTROLS.size():
 		var y := rect.position.y + 104 + i * 34

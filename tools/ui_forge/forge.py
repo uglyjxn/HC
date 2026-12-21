@@ -5,7 +5,7 @@ import sys, os, random, math
 from paint import *
 import icons as IC
 
-GOLD = dict(base='#c79a3e', light='#f3d27a', shade='#6e4a16', deep='#3e2a0c')
+GOLD = dict(base='#c79a3e', light='#f3d27a', shade='#6e4a16', deep='#3e2a0c', glint='#fff3b0')
 INK = '#0b0708'
 GODS = {'Perun': '#e8b93a', 'Brigid': '#e2622a', 'Morrigan': '#b0263e', 'Perchta': '#9fd8ee', 'Veles': '#4f9a52', 'Wodan': '#7d9cc4'}
 
@@ -67,21 +67,22 @@ def rarity_stripe(fn, size=60):
     save(s, fn)
 
 # ---------- Ranken, Glocke, Schlüssel ----------
-def leaf(c, x, y, ang, L=17, wdt=7, seed=0):
+RED_LEAF = ('#c8241f', '#8e1212', '#ff7a62', '#4a0606')
+def leaf(c, x, y, ang, L=17, wdt=7, seed=0, col=RED_LEAF):
     p = svg('M0 0 C%f %f %f %f %f 0 C%f %f %f %f 0 0 Z' % (L * .3, -wdt, L * .75, -wdt, L, L * .75, wdt, L * .3, wdt))
     p = tr(p, x, y, rot=ang, cx=0, cy=0)
     m = skia.Matrix(); m.setRotate(ang); m.postTranslate(x, y)
     ink(c, p, 2.4, INK)
-    fill(c, p, '#c8241f')
+    fill(c, p, col[0])
     lower = svg('M0 0 L%f 0 L%f %f L0 %f Z' % (L, L, wdt + 2, wdt + 2)); lower.transform(m)
-    fill(c, op(p, lower, '&'), '#8e1212')
+    fill(c, op(p, lower, '&'), col[1])
     upper = svg('M%f %f C%f %f %f %f %f %f' % (L * .2, -1.2, L * .4, -wdt * .7, L * .7, -wdt * .7, L * .9, -1)); upper.transform(m)
-    pt = skia.Paint(AntiAlias=True, Color=C('#ff7a62'), Style=skia.Paint.kStroke_Style, StrokeWidth=1.3, StrokeCap=skia.Paint.kRound_Cap)
+    pt = skia.Paint(AntiAlias=True, Color=C(col[2]), Style=skia.Paint.kStroke_Style, StrokeWidth=1.3, StrokeCap=skia.Paint.kRound_Cap)
     pt.setAlphaf(.75); c.drawPath(upper, pt)
     vein = svg('M1 0 L%f 0' % (L * .85)); vein.transform(m)
-    pt = skia.Paint(AntiAlias=True, Color=C('#4a0606'), Style=skia.Paint.kStroke_Style, StrokeWidth=1.1); c.drawPath(vein, pt)
+    pt = skia.Paint(AntiAlias=True, Color=C(col[3]), Style=skia.Paint.kStroke_Style, StrokeWidth=1.1); c.drawPath(vein, pt)
 
-def vine(c, x, y, length=200, flip=False, n=None, seed=1):
+def vine(c, x, y, length=200, flip=False, n=None, seed=1, col=RED_LEAF):
     rnd = random.Random(seed); sgn = -1 if flip else 1
     stem = svg('M%f %f C%f %f %f %f %f %f' % (x, y, x + 6 * sgn, y + length * .35, x - 4 * sgn, y + length * .7, x + 3 * sgn, y + length))
     ink(c, stem, 4.2, INK); line_p = skia.Paint(AntiAlias=True, Color=C('#5a1a0c'), Style=skia.Paint.kStroke_Style, StrokeWidth=2)
@@ -92,7 +93,7 @@ def vine(c, x, y, length=200, flip=False, n=None, seed=1):
         xx = x + math.sin(t * 5) * 3 * sgn
         ang = (90 + side * (55 + rnd.uniform(-12, 12))) if True else 0
         L = 18 - t * 8 + rnd.uniform(-3, 3)
-        leaf(c, xx, yy, ang + (0 if side > 0 else 0), L=L, wdt=L * .42)
+        leaf(c, xx, yy, ang, L=L, wdt=L * .42, col=col)
 
 def bell_shape(c, x, y, size, metal=('#e0b84a', '#8a6416', '#fff0a8')):
     p = icon_at(IC.bell(), x, y, size)
@@ -104,8 +105,94 @@ def key_shape(c, x, y, size, rot=0):
     ink(c, p, size * 0.07, INK)
     cel(c, p, GOLD['base'], GOLD['shade'], GOLD['light'], d=(size * .05, size * .05), tex=0.15)
 
+
+def chain(c, x, y0, y1, col='#8a8f96'):
+    y = y0
+    while y < y1:
+        o = oval(x - 3, y, 6, 9); ring = op(o, oval(x - 1.4, y + 2, 2.8, 5), '-')
+        ink(c, ring, 1.6, INK); fill(c, ring, col); y += 7
+
+def hanging(c, x, y, length, symbol, size, metal, col='#8a8f96'):
+    chain(c, x, y, y + length, col)
+    p = icon_at(symbol, x, y + length + size * .45, size)
+    ink(c, p, size * .07, INK); cel(c, p, metal['base'], metal['shade'], metal['light'], d=(size * .05, size * .05), tex=.15)
+
+def metal_icon(c, symbol, x, y, size, metal, rot=0):
+    p = tr(icon_at(symbol, x, y, size), rot=rot, cx=x, cy=y)
+    ink(c, p, size * .07, INK); cel(c, p, metal['base'], metal['shade'], metal['light'], d=(size * .05, size * .05), tex=.15)
+
+def lantern(c, x, y, size, glow_col='#ffcf7a'):
+    body = rect(x - size * .28, y, size * .56, size * .7); cap = poly([(x - size * .38, y), (x, y - size * .3), (x + size * .38, y)])
+    base = rect(x - size * .34, y + size * .7, size * .68, size * .1)
+    glow(c, circle(x, y + size * .35, size * .5), glow_col, size * .3, .6)
+    for p in (body, cap, base): ink(c, p, size * .07, INK)
+    fill(c, body, glow_col, shader=rad(x, y + size * .35, size * .4, ['#fff6d0', glow_col, '#a85a10']))
+    line(c, [(x, y), (x, y + size * .7)], size * .05, INK); line(c, [(x - size * .28, y + size * .35), (x + size * .28, y + size * .35)], size * .05, INK)
+    cel(c, cap, '#3a3438', '#1a1618', '#6a6068', d=(0, size * .04)); cel(c, base, '#3a3438', '#1a1618', '#6a6068', d=(0, size * .03))
+
+def clock_face(c, x, y, r, metal):
+    o = circle(x, y, r); ink(c, o, r * .14, INK); cel(c, o, metal['base'], metal['shade'], metal['light'], d=(r * .08, r * .08))
+    face = circle(x, y, r * .74); fill(c, face, '#ece4d0'); ink(c, face, r * .05, INK)
+    for i in range(12):
+        a = i * math.pi / 6; line(c, [(x + math.cos(a) * r * .58, y + math.sin(a) * r * .58), (x + math.cos(a) * r * .68, y + math.sin(a) * r * .68)], r * .06, INK)
+    line(c, [(x, y), (x, y - r * .5)], r * .08, INK); line(c, [(x, y), (x + r * .32, y + r * .14)], r * .08, INK)
+
+GREEN_LEAF = ('#4f8a3a', '#2c5a22', '#9ad07a', '#14300c')
+VIOLET_LEAF = ('#7a4ab0', '#4a2a78', '#c09ae8', '#1e0e36')
+BLUE_LEAF = ('#4a7ab0', '#2a4a78', '#9ac0e8', '#0e1e36')
+SILVER = dict(base='#a9b0b8', light='#eef2f6', shade='#5a6068', deep='#2e3238', glint='#ffffff')
+BRONZE = dict(base='#a8743a', light='#e8b878', shade='#5a3a16', deep='#2e1c08', glint='#ffe0b0')
+IRON = dict(base='#6c6a70', light='#a8a6ae', shade='#38363c', deep='#1a181c', glint='#d8d6de')
+COPPER = dict(base='#b8663a', light='#f0a878', shade='#6a3016', deep='#341406', glint='#ffd0b0')
+
+def decor_pause(c, X, Y, w, h, seed):
+    vine(c, X + 10, Y + 2, length=min(150, h * .34), seed=seed)
+    vine(c, X + w - 10, Y + 2, length=min(110, h * .26), flip=True, seed=seed + 5)
+    bell_shape(c, X - 18, Y + 14, 52)
+    key_shape(c, X + w + 18, Y + 4, 52, rot=-30)
+
+def decor_segen(c, X, Y, w, h, seed):
+    for x in (X + 40, X + w - 40):
+        chain(c, x, Y + 20, Y + 62, '#c9a54a'); lantern(c, x, Y + 68, 46)
+    metal_icon(c, IC.crown(), X + w / 2, Y - 26, 46, GOLD)
+
+def decor_inventar(c, X, Y, w, h, seed):
+    vine(c, X + 12, Y + 2, length=min(170, h * .3), seed=seed, col=GREEN_LEAF)
+    vine(c, X + w - 12, Y + 2, length=min(120, h * .22), flip=True, seed=seed + 3, col=GREEN_LEAF)
+    hanging(c, X - 14, Y + 14, 26, IC.watch(), 56, BRONZE, '#c09050')
+    metal_icon(c, IC.bag(), X + w + 10, Y - 14, 66, BRONZE, rot=12)
+
+def decor_talente(c, X, Y, w, h, seed):
+    clock_face(c, X + w / 2, Y - 14, 30, SILVER)
+    for x in (X + 40, X + w - 40):
+        chain(c, x, Y + 20, Y + 90, '#9aa0a8')
+        weight = svg('M%f %f H%f L%f %f H%f Z' % (x - 7, Y + 92, x + 7, x + 9, Y + 132, x - 9)); ink(c, weight, 3, INK)
+        cel(c, weight, SILVER['base'], SILVER['shade'], SILVER['light'], d=(2, 2))
+    vine(c, X + w - 14, Y + 2, length=min(90, h * .18), flip=True, seed=seed + 7, col=BLUE_LEAF)
+
+def decor_einstellungen(c, X, Y, w, h, seed):
+    metal_icon(c, IC.key(), X + w + 16, Y + 2, 60, IRON, rot=-30)
+    metal_icon(c, IC.key(), X - 16, Y + 2, 60, GOLD, rot=60)
+    vine(c, X + 12, Y + 2, length=min(80, h * .16), seed=seed, col=GREEN_LEAF)
+
+def decor_station(c, X, Y, w, h, seed):
+    vine(c, X + 10, Y + 2, length=min(130, h * .26), seed=seed, col=VIOLET_LEAF)
+    metal_icon(c, IC.candle(), X - 14, Y - 12, 60, dict(base='#efe6cf', light='#ffffff', shade='#a89c80'))
+    glow(c, circle(X - 14, Y - 36, 10), '#ffcf7a', 10, .9)
+    metal_icon(c, IC.potion(), X + w + 12, Y - 8, 60, COPPER, rot=10)
+
+STYLES = {
+    'pause': dict(metal=GOLD, strip=('#d9d2bf', '#a39a86', '#ffffff'), marks='ticks', decor=decor_pause),
+    'segen': dict(metal=GOLD, strip=('#3a2a30', '#1e1418', '#6a4a50'), marks='diamonds', decor=decor_segen),
+    'inventar': dict(metal=BRONZE, strip=('#6b4a2e', '#3a2614', '#9a7a52'), marks='rivets', decor=decor_inventar),
+    'talente': dict(metal=SILVER, strip=('#dfe4ea', '#9aa2ac', '#ffffff'), marks='dial', decor=decor_talente),
+    'einstellungen': dict(metal=IRON, strip=('#4a484e', '#2a282c', '#7a787e'), marks='rivets', decor=decor_einstellungen),
+    'station': dict(metal=COPPER, strip=('#d9c8a8', '#a08a66', '#ffffff'), marks='zigzag', decor=decor_station),
+}
+
 # ---------- Tafel mit Rahmen ----------
-def panel(fn, w, h, decor=True, seed=2):
+def panel(fn, w, h, decor=True, seed=2, style='pause'):
+    ST = STYLES[style]; MET = ST['metal']
     m = 70  # Rand für Zierwerk
     s, c = surface(w + 2 * m, h + 2 * m); X = m; Y = m
     rnd = random.Random(seed)
@@ -122,11 +209,11 @@ def panel(fn, w, h, decor=True, seed=2):
         sx = X - 4 if side == 0 else X + w - 6
         bar = rect(sx, Y + 26, 10, h - 34)
         ink(c, bar, 5, INK)
-        cel(c, bar, GOLD['base'], GOLD['shade'] if side else GOLD['light'], GOLD['light'] if side else GOLD['shade'], d=(3, 0), tex=0.2)
-        line(c, [(sx + (8 if side == 0 else 2), Y + 30), (sx + (8 if side == 0 else 2), Y + h - 10)], 1.4, GOLD['deep'], alpha=.8)
+        cel(c, bar, MET['base'], MET['shade'] if side else MET['light'], MET['light'] if side else MET['shade'], d=(3, 0), tex=0.2)
+        line(c, [(sx + (8 if side == 0 else 2), Y + 30), (sx + (8 if side == 0 else 2), Y + h - 10)], 1.4, MET['deep'], alpha=.8)
     # unten
     bot = poly([(X - 8, Y + h + 2), (X + 4, Y + h - 10), (X + w - 4, Y + h - 10), (X + w + 8, Y + h + 2)])
-    ink(c, bot, 5, INK); cel(c, bot, '#d9d2bf', '#9a9180', '#ffffff', d=(0, 3), tex=0.2)
+    ink(c, bot, 5, INK); cel(c, bot, ST['strip'][0], ST['strip'][1], ST['strip'][2], d=(0, 3), tex=0.2)
     # oben: Goldleiste mit eingerollten Enden
     top = svg('M%f %f H%f C%f %f %f %f %f %f C%f %f %f %f %f %f H%f C%f %f %f %f %f %f C%f %f %f %f %f %f Z' % (
         X + 2, Y - 4, X + w - 2,
@@ -138,21 +225,29 @@ def panel(fn, w, h, decor=True, seed=2):
     topbar = rect(X - 8, Y - 6, w + 16, 16)
     t = union(top, topbar)
     ink(c, t, 6, INK)
-    cel(c, t, GOLD['base'], GOLD['shade'], GOLD['light'], d=(0, 3.5), tex=0.2)
-    line(c, [(X + 4, Y - 1), (X + w - 4, Y - 1)], 1.6, '#fff3b0', alpha=.8)
-    # Knochenstreifen mit Strichen
+    cel(c, t, MET['base'], MET['shade'], MET['light'], d=(0, 3.5), tex=0.2)
+    line(c, [(X + 4, Y - 1), (X + w - 4, Y - 1)], 1.6, MET['glint'], alpha=.8)
+    # Zierstreifen unter der Leiste
     strip = rect(X + 2, Y + 10, w - 4, 11)
-    ink(c, strip, 4, INK); cel(c, strip, '#d9d2bf', '#a39a86', '#ffffff', d=(0, 2.5), tex=0.25)
+    ink(c, strip, 4, INK); cel(c, strip, ST['strip'][0], ST['strip'][1], ST['strip'][2], d=(0, 2.5), tex=0.25)
     xx = X + 18
     while xx < X + w - 18:
-        for k in (0, 5):
-            line(c, [(xx + k, Y + 12.5), (xx + k + rnd.uniform(-.6, .6), Y + 18.5)], 2.1, INK)
-        xx += rnd.choice([26, 30, 34])
+        mark = ST['marks']
+        if mark == 'ticks':
+            for k in (0, 5):
+                line(c, [(xx + k, Y + 12.5), (xx + k + rnd.uniform(-.6, .6), Y + 18.5)], 2.1, INK)
+            xx += rnd.choice([26, 30, 34])
+        elif mark == 'diamonds':
+            d = diamond(xx, Y + 15.5, 4); ink(c, d, 1.6, INK); fill(c, d, MET['light']); xx += 28
+        elif mark == 'rivets':
+            r = circle(xx, Y + 15.5, 2.6); ink(c, r, 1.4, INK); fill(c, r, MET['light']); xx += 22
+        elif mark == 'dial':
+            big = (int((xx - X) / 14) % 5) == 0
+            line(c, [(xx, Y + 11.5), (xx, Y + (19.5 if big else 15.5))], 2.0 if big else 1.3, INK); xx += 14
+        else:
+            line(c, [(xx - 6, Y + 18.5), (xx, Y + 12.5), (xx + 6, Y + 18.5)], 1.8, INK); xx += 24
     if decor:
-        vine(c, X + 10, Y + 2, length=min(150, h * .34), seed=seed)
-        vine(c, X + w - 10, Y + 2, length=min(110, h * .26), flip=True, seed=seed + 5)
-        bell_shape(c, X - 18, Y + 14, 52)
-        key_shape(c, X + w + 18, Y + 4, 52, rot=-30)
+        ST['decor'](c, X, Y, w, h, seed)
     save(s, fn)
 
 # ---------- Lebensbalken ----------
@@ -327,9 +422,8 @@ def main(out):
     coin_icon(J('waehrung_gold.png')); currency_icon(J('waehrung_erinnerung.png'), IC.bell(), '#3a8fc8')
     gem(J('silberkeil.png')); token(J('atemzug.png')); keycap(J('taste.png'))
     banner(J('banner.png')); boss_bar(J('bossleiste.png'))
-    for name, (w, h) in {'tafel_pause': (364, 440), 'tafel_segen': (800, 500), 'tafel_inventar': (1120, 590), 'tafel_talente': (900, 520), 'tafel_einstellungen': (600, 580)}.items():
-        panel(J(name + '.png'), w, h)
-    panel(J('tafel_9slice.png'), 400, 400)
+    for name, (w, h) in {'pause': (364, 440), 'segen': (800, 500), 'inventar': (1120, 588), 'talente': (900, 540), 'einstellungen': (600, 580), 'station': (600, 580), 'steuerung': (500, 540)}.items():
+        panel(J('tafel_' + name + '.png'), w, h, style=name if name != 'steuerung' else 'einstellungen', seed=len(name))
 
 if __name__ == '__main__':
     main(sys.argv[1] if len(sys.argv) > 1 else 'out')

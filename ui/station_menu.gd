@@ -13,7 +13,7 @@ func setup(room: OldTown) -> void:
 	hide()
 	var page := UiStyle.root(self)
 	UiStyle.veil(page, 0.78)
-	UiStyle.panel(page, "einstellungen", Rect2(340,70,600,580))
+	UiStyle.panel(page, "station", Rect2(340,70,600,580))
 	list.position = Vector2(370,100)
 	list.custom_minimum_size.x = 540
 	list.add_theme_constant_override("separation",6)
