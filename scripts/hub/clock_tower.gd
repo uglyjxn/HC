@@ -114,13 +114,14 @@ func _ready() -> void:
 func place_buttons() -> void:
 	for i: int in buttons.size():
 		var pos:=view.to_screen(markers[i].position)-Vector2(104,0)
-		var body:=Rect2(view.to_screen(hero.position)-Vector2(42,112),Vector2(84,123))
+		var body:=Rect2(view.to_screen(hero.position)-Vector2(42,112)*WorldView.ZOOM,Vector2(84,123)*WorldView.ZOOM)
 		if Rect2(pos,Vector2(208,39)).intersects(body):pos.y=body.position.y-47
 		buttons[i].position=pos
 
 func refresh() -> void:
 	for i: int in buttons.size():
-		buttons[i].visible = not panel.visible
+		# Schild nur an der Station in Reichweite, die Tasten 1 bis 4 gehen immer.
+		buttons[i].visible = not panel.visible and i == nearest
 		buttons[i].text = ("E / A   ·   " if i == nearest else "") + STATIONS[i]
 		buttons[i].modulate = MINT if i == nearest else Color.WHITE
 	overlay.queue_redraw()
@@ -253,9 +254,6 @@ func ring(key: String) -> void:
 	open(2)
 	list.get_child(2+GameState.modifiers.keys().find(key)).grab_focus()
 
-func caption(at: Vector2, value: String, size: int, tint: Color) -> void:
-	overlay.draw_string(ThemeDB.fallback_font,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,tint)
-
 # Hintergrund hinter dem Hof: Dächer der Domstadt mit leichter Parallaxe.
 func draw_backdrop() -> void:
 	var cam := WorldView.project(view.focus)
@@ -306,11 +304,11 @@ func draw_overlay()->void:
 	if panel.visible:
 		overlay.draw_rect(Rect2(0,0,1280,720),Color("040916aa"))
 		return
-	for rect in [Rect2(23,18,383,59),Rect2(861,18,396,59),Rect2(135,632,1010,73)]:
-		overlay.draw_rect(rect,Color("09101cef"))
-		overlay.draw_rect(rect,Color("997041"),false,1)
-		Brass.frame(overlay,rect,1.1)
-	caption(Vector2(51,55),"DER STILLE GLOCKENTURM",23,GOLD)
-	caption(Vector2(893,54),"%d Erinnerungen   ·   Siege %d   ·   Nächte %d"%[GameState.memories,GameState.wins,GameState.runs],16,MINT)
-	overlay.draw_string(ThemeDB.fallback_font,Vector2(150,662),"%s     /     %d LP     /     %d Dash     /     %d Extraleben     /     %d Glockenschläge"%[hero.attack.weapon.title,hero.health.maximum,hero.dash.maximum,hero.health.lives,GameState.points()],HORIZONTAL_ALIGNMENT_CENTER,980,17,GOLD)
-	overlay.draw_string(ThemeDB.fallback_font,Vector2(150,689),SaveManager.warning if SaveManager.warning else "WASD   Bewegen      E   Benutzen      1   Talente      2   Waffen      3   Glockenschläge      4   Nacht beginnen",HORIZONTAL_ALIGNMENT_CENTER,980,15,MINT)
+	for i: int in 24:
+		overlay.draw_rect(Rect2(0,720-i*2,1280,2),Color(.02,.03,.06,.6*(1.0-i/24.0)))
+	hint(36,"%d Erinnerungen"%GameState.memories,16,MINT,HORIZONTAL_ALIGNMENT_RIGHT)
+	hint(704,SaveManager.warning if SaveManager.warning else "WASD   Bewegen      E   Benutzen      1 bis 4   Stationen",14,GOLD,HORIZONTAL_ALIGNMENT_CENTER)
+
+func hint(y: float, value: String, size: int, tint: Color, align: HorizontalAlignment) -> void:
+	overlay.draw_string_outline(ThemeDB.fallback_font,Vector2(28,y),value,align,1224,size,5,Color(0,0,0,.8))
+	overlay.draw_string(ThemeDB.fallback_font,Vector2(28,y),value,align,1224,size,tint)

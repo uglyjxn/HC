@@ -54,6 +54,12 @@ func label(x:float,y:float,w:float,title:String,size:=15,col:=PAPER,kind:="fett"
 	face.draw_string(font,Vector2(x,y+1),title,HORIZONTAL_ALIGNMENT_CENTER,w,size,Color(0,0,0,.8))
 	face.draw_string(font,Vector2(x,y),title,HORIZONTAL_ALIGNMENT_CENTER,w,size,col)
 
+# Text ohne Tafel, mit dunklem Umriss für hellen Boden. Rechtsbündig endet er bei x+300.
+func note(x:float,y:float,value:String,size:=15,col:=PAPER,align:=HORIZONTAL_ALIGNMENT_LEFT)->void:
+	var font:=UiStyle.font("fett")
+	face.draw_string_outline(font,Vector2(x,y),value,align,300,size,5,Color(0,0,0,.8))
+	face.draw_string(font,Vector2(x,y),value,align,300,size,col)
+
 func plate(x:float,y:float,w:float,h:float,col:=GOLD)->void:
 	var path:=PackedVector2Array()
 	for p in [Vector2(11,0),Vector2(w-11,0),Vector2(w,11),Vector2(w,h-11),Vector2(w-11,h),Vector2(11,h),Vector2(0,h-11),Vector2(0,11),Vector2(11,0)]:
@@ -76,47 +82,27 @@ func paint()->void:
 	var stop:=RunManager.current
 	var hp:=player.health
 	var build:=town.build
-	plate(23,20,266,61)
-	label(36,46,240,stop.title(),21,PAPER,"titel")
-	var info:="Erkundung" if RunManager.cleared else ("Station   ·   E" if stop.peaceful() else "Welle %d / %d   ·   %d Gegner"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size(),town.enemies.size()])
-	label(36,66,240,info,14,GOLD)
-	if not RunManager.cleared and not stop.peaceful():
-		plate(1027,89,230,34)
-		label(1038,111,208,"Lohn   ·   "+stop.prize(),14,GOLD)
-	plate(1027,20,230,61)
-	label(1040,44,204,"ALTSTADT   ·   %02d / %02d"%[stop.depth+1,RunManager.rows.size()],15)
-	label(1040,66,204,"%d Gold    ·    +%d Erinnerung"%[RunManager.gold,RunManager.payout()],14,GOLD)
+	# Schlankes HUD: Werte ohne Tafeln an den Bildrändern, die Mitte bleibt frei.
+	for i in 40:
+		face.draw_rect(Rect2(0,720-i*2,1280,2),Color(.02,.03,.06,.55*(1.0-i/40.0)))
+	var info:="Erkundung" if RunManager.cleared else ("Station   ·   E" if stop.peaceful() else "Welle %d / %d"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size()])
+	note(28,36,info,16,GOLD)
+	note(952,36,"%d Gold"%RunManager.gold,16,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
 	if is_instance_valid(town.boss):
 		var b:=town.boss
 		plate(384,19,512,66,Color("d69373"))
 		label(398,46,484,b.data.title+"    ·    "+("II" if b.pattern.phase==2 else "I")+"    ·    "+str(b.health.current)+" LP",19,PAPER,"titel")
 		bar(411,55,458,10,float(b.health.current)/b.health.maximum,Color("c53e57"))
 		if b.health.armor>0:bar(411,72,458,4,float(b.health.armor)/b.health.max_armor,GOLD)
-	plate(26,610,356,83)
-	var p:=Vector2(69,651)
-	face.draw_arc(p,30,0,TAU,56,GOLD,1.5,true)
-	for i in 12:
-		var d:=Vector2.from_angle(TAU*i/12)
-		face.draw_line(p+d*24,p+d*28,GOLD,1.5)
-	# Die Uhr zeigt die Restzeit der Nacht, wenn die Glocke „kurze Nacht“ läutet.
-	var timed:="short" in GameState.bells
-	var left:=clampf(RunManager.remaining/480.0,0,1) if timed else 1.0
-	var a:=-PI*.5+TAU*(1.0-left)
-	if timed:
-		face.draw_arc(p,21,-PI*.5,a,48,Color("d83e49",.55),5,true)
-	face.draw_line(p,p+Vector2.from_angle(a)*19,PAPER,2,true)
-	face.draw_line(p,p+Vector2(13,-6),GOLD,3,true)
-	face.draw_circle(p,3,GOLD)
 	var ratio:=float(hp.current)/hp.maximum
 	var low:=ratio<=.3 and hp.current>0
-	label(110,635,246,"ELIAS   %d / %d"%[hp.current,hp.maximum]+("   ·   Leben +%d"%hp.lives if hp.lives>0 else ""),16,Color("ff8a80") if low else PAPER)
+	note(28,672,"%d / %d"%[hp.current,hp.maximum]+("   ·   Leben +%d"%hp.lives if hp.lives>0 else ""),17,Color("ff8a80") if low else PAPER)
 	var red:=Color("d83e49").lerp(Color("ff5a4a"),.5+.5*sin(pulse*7)) if low else Color("d83e49")
-	bar(114,646,238,12,ratio,red,lag)
-	if timed:
+	bar(28,682,230,13,ratio,red,lag)
+	# Die Restzeit der Nacht läuft nur, wenn die Glocke „kurze Nacht“ läutet.
+	if "short" in GameState.bells:
 		var rest:=int(RunManager.remaining)
-		label(108,683,250,"Restzeit   %d:%02d"%[rest/60,rest%60],15,Color("ff8a80") if rest<60 else GOLD)
-	else:
-		label(108,682,250,"Silberlanze" if player.attack.weapon.returning else "Jägersäbel",14,GOLD)
+		note(28,60,"Restzeit   %d:%02d"%[rest/60,rest%60],15,Color("ff8a80") if rest<60 else PAPER)
 	if low:
 		var k:=.22+.12*sin(pulse*7)
 		for i in 10:
@@ -126,19 +112,18 @@ func paint()->void:
 			face.draw_rect(Rect2(0,720-w,1280,w),c)
 			face.draw_rect(Rect2(0,0,w,720),c)
 			face.draw_rect(Rect2(1280-w,0,w,720),c)
-	plate(396,642,242,51)
+	var mark:=282.0
 	for i in 2:
 		var n:=player.dash.maximum if i==0 else player.max_ammo
 		var amount:=player.dash.charges if i==0 else player.ammo
-		var x:=414+i*108
-		label(x,662,99,"Dash" if i==0 else "Silberkeile",13)
 		for j in n:
-			var v:=Vector2(x+50+(j-(n-1)*.5)*18,678)
+			var v:=Vector2(mark,688)
 			var col:Color=(JADE if i==0 else GOLD) if j<amount else Color("524553")
 			face.draw_polyline(PackedVector2Array([v+Vector2(-6,4),v+Vector2(0,-4),v+Vector2(6,4)]),col,3,true)
-	plate(1015,628,240,65)
-	label(1026,654,218,"F    ·    Anrufung   %d %%"%int(build.charge),16,GOLD)
-	bar(1042,666,186,8,build.charge/100,JADE)
+			mark+=18
+		mark+=16
+	note(952,678,"F   Anrufung   %d %%"%int(build.charge),14,PAPER,HORIZONTAL_ALIGNMENT_RIGHT)
+	bar(1112,688,140,7,build.charge/100,JADE)
 	var row:=0
 	var hover:=-1
 	for entry in build.active:
@@ -184,6 +169,8 @@ func paint()->void:
 func watch_room()->void:
 	var stop:=RunManager.current
 	if stop==null:return
+	# Unter der Bossleiste bleibt Platz für das Banner.
+	banner.top=96.0 if is_instance_valid(town.boss) else 14.0
 	if stop!=last_stop:
 		last_stop=stop
 		last_wave=-1

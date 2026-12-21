@@ -5,6 +5,8 @@ extends Node
 # Die Welt wird in Y auf PROJECTION gestaucht. Das Artwork ist für 0,65 gerendert (asin(0,65) ≈ 40,5°).
 # Menüs und HUD liegen auf CanvasLayern und bleiben davon unberührt.
 const PROJECTION := 0.65
+# Bildausschnitt: kleiner als 1 zeigt mehr vom Raum. HUD und Menüs skalieren nicht mit.
+const ZOOM := 0.75
 # Kritisch gedämpfte Annäherung: je größer, desto straffer folgt die Kamera.
 const STIFFNESS := 6.0
 
@@ -55,8 +57,8 @@ func screen_size() -> Vector2:
 
 func origin() -> Vector2:
 	var screen := screen_size()
-	var area := Rect2(project(bounds.position), bounds.size*Vector2(1,PROJECTION))
-	var center := project(focus)
+	var area := Rect2(project(bounds.position)*ZOOM, bounds.size*Vector2(1,PROJECTION)*ZOOM)
+	var center := project(focus)*ZOOM
 	var result := Vector2.ZERO
 	for axis: int in 2:
 		if area.size[axis] <= screen[axis]:
@@ -68,7 +70,7 @@ func origin() -> Vector2:
 	return result
 
 func current() -> Transform2D:
-	return Transform2D(Vector2.RIGHT, Vector2(0,PROJECTION), origin() + shake)
+	return Transform2D(Vector2(ZOOM,0), Vector2(0,PROJECTION*ZOOM), origin() + shake)
 
 func apply() -> void:
 	if is_inside_tree():
