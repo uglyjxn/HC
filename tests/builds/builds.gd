@@ -36,8 +36,24 @@ func _ready() -> void:
 		var unique := {}
 		for entry: BuildManager.Entry in build.choices:
 			assert(entry.item.slot not in ["Relikt","Duo"])
+			# Ohne Quelle kein Segen, der einen Status nur verändert.
+			assert(entry.item not in [items.carrion,items.lament,items.wild_hunt,items.rigor,items.roots,items.oak])
 			unique[entry.item] = true
 		assert(unique.size() == 3)
+		assert(build.choices.filter(func(e: BuildManager.Entry) -> bool: return build.about_status(e.item)).size() <= 2)
+	for i: int in 60:
+		build.offer("Relikt")
+		assert(build.choices.all(func(e: BuildManager.Entry) -> bool: return e.item != items.vial))
+	for pair: Array in [["carrion","beak"],["lament","doom_call"],["wild_hunt","horn"],["rigor","winter"],["roots","adder"],["vial","miasma"],["oak","sky"]]:
+		assert(not build.useful(items[pair[0]]))
+		build.active.append(build.make_entry(items[pair[1]]))
+		assert(build.useful(items[pair[0]]))
+		build.active.clear()
+	# Häutung und Klagelied allein sind keine verlässliche Quelle.
+	build.active.append(build.make_entry(items.shedding))
+	build.active.append(build.make_entry(items.lament))
+	assert(not build.useful(items.roots) and not build.useful(items.carrion))
+	build.active.clear()
 	give("fang")
 	assert(not build.eligible(items.alchemy))
 	give("embers")

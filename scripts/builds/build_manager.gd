@@ -15,6 +15,16 @@ const STATUS_OPS: Dictionary[String,String] = {
 	"thread":"frost", "shed":"poison", "lament":"weak", "finale_burn":"burn", "candle":"burn",
 	"sparks":"burn", "burn_area":"burn"
 }
+# Operationen, die ohne passende Quelle nichts bewirken. Duos regeln das über requires.
+const NEEDS: Dictionary[String,String] = {
+	"weak_power":"weak", "lament":"weak", "extend":"rage", "freeze":"frost",
+	"poison_cap":"poison", "poison_extra":"poison", "armor_break":"lightning"
+}
+const LIGHTNING_OPS: Array[String] = ["chain","bolt","storm","bolt_area","bolt_delayed","field_orb","front"]
+# Setzen einen Status nur weiter oder höchstens einmal pro Raum, zählen also nicht als Quelle.
+const WEAK_SOURCES: Array[String] = ["lament","spread_poison","shed"]
+# So viele Karten einer Auswahl dürfen sich um Statuseffekte drehen.
+const MAX_STATUS_CARDS := 2
 # Bei diesen Operationen skaliert die Seltenheit die Dauer.
 const TIMED: Array[String] = ["extend","slow_time","undead"]
 # Bis zu diesem Abstand gilt ein Gegner als nah.
@@ -103,6 +113,35 @@ func eligible(item: BuildItem) -> bool:
 			return false
 	return item.slot != "Relikt" or not owned(item)
 
+# Kann der aktuelle Build diesen Status (oder Blitze) zuverlässig auslösen?
+func applies(kind: String) -> bool:
+	for entry: Entry in active:
+		# Ein Duo ohne seine Partner liefert nichts mehr.
+		if entry.item.slot == "Duo" and not eligible(entry.item):
+			continue
+		for rule: EffectRule in entry.item.effects:
+			if kind == "lightning" and rule.operation in LIGHTNING_OPS:
+				return true
+			if STATUS_OPS.get(rule.operation,"") == kind and rule.operation not in WEAK_SOURCES:
+				return true
+	return false
+
+# Nur anbieten, was mit dem aktuellen Build auch etwas bewirkt.
+func useful(item: BuildItem) -> bool:
+	for rule: EffectRule in item.effects:
+		if NEEDS.has(rule.operation) and not applies(NEEDS[rule.operation]):
+			return false
+	return true
+
+# Setzt oder verändert der Fund einen Statuseffekt? Das tut jedes Duo.
+func about_status(item: BuildItem) -> bool:
+	if item.slot == "Duo":
+		return true
+	for rule: EffectRule in item.effects:
+		if STATUS_OPS.has(rule.operation) or NEEDS.has(rule.operation):
+			return true
+	return false
+
 func make_entry(item: BuildItem, tier := 0) -> Entry:
 	var entry := Entry.new()
 	entry.item = item
@@ -117,7 +156,7 @@ func offer(kind: String) -> void:
 	var pool: Array[BuildItem] = []
 	var priority: Array[BuildItem] = []
 	for item: BuildItem in catalog:
-		if (item.slot == "Relikt") != (kind == "Relikt") or not eligible(item):
+		if (item.slot == "Relikt") != (kind == "Relikt") or not eligible(item) or not useful(item):
 			continue
 		pool.append(item)
 		if (kind == "Stufe" and owned(item)) or (item.slot == "Duo" and not owned(item)):
@@ -129,11 +168,20 @@ func offer(kind: String) -> void:
 			push_error("Mindestens drei verfügbare Segen erforderlich.")
 		return
 	choices.clear()
+	var status_cards := 0
 	for i: int in 3:
+		if status_cards >= MAX_STATUS_CARDS:
+			# Verbesserungen eigener Segen in der „Stufe“-Auswahl bleiben erlaubt.
+			var fits := func(item: BuildItem) -> bool:
+				return not about_status(item) or (kind == "Stufe" and owned(item) != null)
+			priority = priority.filter(fits)
+			pool = pool.filter(fits)
 		var candidates := priority if not priority.is_empty() else pool
 		var pick := candidates[RNG.builds.randi_range(0,candidates.size()-1)]
 		pool.erase(pick)
 		priority.erase(pick)
+		if about_status(pick):
+			status_cards += 1
 		var roll := RNG.builds.randi_range(1,100)
 		var tier := 0 if roll <= 60 - 3*GameState.level("lore") else (1 if roll <= 87 else (2 if roll <= 97 else 3))
 		var entry := make_entry(pick,0 if kind == "Relikt" else tier)
