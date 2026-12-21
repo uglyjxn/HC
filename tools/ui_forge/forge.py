@@ -3,6 +3,7 @@ Aufruf: python3 forge.py OUTDIR
 """
 import sys, os, random, math
 from paint import *
+from frame import *
 import icons as IC
 
 GOLD = dict(base='#c79a3e', light='#f3d27a', shade='#6e4a16', deep='#3e2a0c', glint='#fff3b0')
@@ -73,7 +74,7 @@ def leaf(c, x, y, ang, L=17, wdt=7, seed=0, col=RED_LEAF):
     p = tr(p, x, y, rot=ang, cx=0, cy=0)
     m = skia.Matrix(); m.setRotate(ang); m.postTranslate(x, y)
     ink(c, p, 2.4, INK)
-    fill(c, p, col[0])
+    fill(c, p, col[0], shader=lin(x - L * .3, y - wdt, x + L * .6, y + wdt, [col[2], col[0], col[1]], [0, .45, 1]))
     lower = svg('M0 0 L%f 0 L%f %f L0 %f Z' % (L, L, wdt + 2, wdt + 2)); lower.transform(m)
     fill(c, op(p, lower, '&'), col[1])
     upper = svg('M%f %f C%f %f %f %f %f %f' % (L * .2, -1.2, L * .4, -wdt * .7, L * .7, -wdt * .7, L * .9, -1)); upper.transform(m)
@@ -97,29 +98,39 @@ def vine(c, x, y, length=200, flip=False, n=None, seed=1, col=RED_LEAF):
 
 def bell_shape(c, x, y, size, metal=('#e0b84a', '#8a6416', '#fff0a8')):
     p = icon_at(IC.bell(), x, y, size)
-    ink(c, p, size * 0.08, INK)
-    cel(c, p, metal[0], metal[1], metal[2], d=(size * .07, size * .05), tex=0.15)
+    shiny(c, p, GOLD, size)
+    engrave_path(c, svg('M%f %f H%f' % (x - size * .3, y + size * .12, x + size * .3)), GOLD, .9)
+    engrave_path(c, svg('M%f %f H%f' % (x - size * .33, y + size * .2, x + size * .33)), GOLD, .9)
 
 def key_shape(c, x, y, size, rot=0):
     p = tr(icon_at(IC.key(), x, y, size), rot=rot, cx=x, cy=y)
-    ink(c, p, size * 0.07, INK)
-    cel(c, p, GOLD['base'], GOLD['shade'], GOLD['light'], d=(size * .05, size * .05), tex=0.15)
+    shiny(c, p, GOLD, size)
 
 
 def chain(c, x, y0, y1, col='#8a8f96'):
     y = y0
     while y < y1:
         o = oval(x - 3, y, 6, 9); ring = op(o, oval(x - 1.4, y + 2, 2.8, 5), '-')
-        ink(c, ring, 1.6, INK); fill(c, ring, col); y += 7
+        ink(c, ring, 1.6, INK); fill(c, ring, col); fill(c, oval(x - 2.4, y + 1, 1.4, 3), '#ffffff', alpha=.6); y += 7
 
 def hanging(c, x, y, length, symbol, size, metal, col='#8a8f96'):
     chain(c, x, y, y + length, col)
-    p = icon_at(symbol, x, y + length + size * .45, size)
-    ink(c, p, size * .07, INK); cel(c, p, metal['base'], metal['shade'], metal['light'], d=(size * .05, size * .05), tex=.15)
+    shiny(c, icon_at(symbol, x, y + length + size * .45, size), metal, size)
+
+def shiny(c, p, metal, size):
+    """Metallobjekt: Schlagschatten, Kontur, Glanzverlauf, harte Schattenkante, Lichtpunkt."""
+    metal = dict(metal); metal.setdefault('deep', metal['shade']); metal.setdefault('glint', '#ffffff')
+    fill(c, tr(p, size * .04, size * .06), '#000000', alpha=.55, blur=size * .05)
+    ink(c, p, size * .075, INK)
+    b = p.getBounds()
+    fill(c, p, metal['base'], shader=lin(b.left(), b.top(), b.right(), b.bottom(), [metal['light'], metal['base'], metal['shade'], metal['base'], metal['deep']], [0, .3, .55, .75, 1]))
+    sh = op(p, tr(p, -size * .06, -size * .05), '-'); fill(c, sh, metal['deep'], alpha=.7)
+    li = op(p, tr(p, size * .03, size * .035), '-'); fill(c, li, metal['glint'], alpha=.8)
+    noise(c, p, .2, freq=.4, seed=5)
 
 def metal_icon(c, symbol, x, y, size, metal, rot=0):
     p = tr(icon_at(symbol, x, y, size), rot=rot, cx=x, cy=y)
-    ink(c, p, size * .07, INK); cel(c, p, metal['base'], metal['shade'], metal['light'], d=(size * .05, size * .05), tex=.15)
+    shiny(c, p, metal, size)
 
 def lantern(c, x, y, size, glow_col='#ffcf7a'):
     body = rect(x - size * .28, y, size * .56, size * .7); cap = poly([(x - size * .38, y), (x, y - size * .3), (x + size * .38, y)])
@@ -154,7 +165,6 @@ def decor_pause(c, X, Y, w, h, seed):
 def decor_segen(c, X, Y, w, h, seed):
     for x in (X + 40, X + w - 40):
         chain(c, x, Y + 20, Y + 62, '#c9a54a'); lantern(c, x, Y + 68, 46)
-    metal_icon(c, IC.crown(), X + w / 2, Y - 26, 46, GOLD)
 
 def decor_inventar(c, X, Y, w, h, seed):
     vine(c, X + 12, Y + 2, length=min(170, h * .3), seed=seed, col=GREEN_LEAF)
@@ -182,12 +192,12 @@ def decor_station(c, X, Y, w, h, seed):
     metal_icon(c, IC.potion(), X + w + 12, Y - 8, 60, COPPER, rot=10)
 
 STYLES = {
-    'pause': dict(metal=GOLD, strip=('#d9d2bf', '#a39a86', '#ffffff'), marks='ticks', decor=decor_pause),
-    'segen': dict(metal=GOLD, strip=('#3a2a30', '#1e1418', '#6a4a50'), marks='diamonds', decor=decor_segen),
-    'inventar': dict(metal=BRONZE, strip=('#6b4a2e', '#3a2614', '#9a7a52'), marks='rivets', decor=decor_inventar),
-    'talente': dict(metal=SILVER, strip=('#dfe4ea', '#9aa2ac', '#ffffff'), marks='dial', decor=decor_talente),
-    'einstellungen': dict(metal=IRON, strip=('#4a484e', '#2a282c', '#7a787e'), marks='rivets', decor=decor_einstellungen),
-    'station': dict(metal=COPPER, strip=('#d9c8a8', '#a08a66', '#ffffff'), marks='zigzag', decor=decor_station),
+    'pause': dict(gem='#c0141c', body=['#343134', '#2a282a', '#211f21'], metal=GOLD, strip=('#d9d2bf', '#a39a86', '#ffffff'), marks='ticks', decor=decor_pause),
+    'segen': dict(gem='#5fb0ff', body=['#2e2a33', '#27232b', '#1e1b22'], damask='#e8d8ff', metal=GOLD, strip=('#3a2a30', '#1e1418', '#6a4a50'), marks='diamonds', decor=decor_segen),
+    'inventar': dict(gem='#4f9a52', body=['#302a25', '#28231f', '#1f1b18'], damask='#ffe0b0', metal=BRONZE, strip=('#6b4a2e', '#3a2614', '#9a7a52'), marks='rivets', decor=decor_inventar),
+    'talente': dict(cartouche=False, gem='#9fd8ee', body=['#2a2d33', '#23262b', '#1b1d21'], damask='#d0e8ff', metal=SILVER, strip=('#dfe4ea', '#9aa2ac', '#ffffff'), marks='dial', decor=decor_talente),
+    'einstellungen': dict(gem='#e8b93a', body=['#2c2b2d', '#252426', '#1d1c1e'], metal=IRON, strip=('#4a484e', '#2a282c', '#7a787e'), marks='rivets', decor=decor_einstellungen),
+    'station': dict(gem='#9b6bd8', body=['#322a2a', '#2a2323', '#201b1b'], damask='#ffd0b0', metal=COPPER, strip=('#d9c8a8', '#a08a66', '#ffffff'), marks='zigzag', decor=decor_station),
 }
 
 # ---------- Tafel mit Rahmen ----------
@@ -196,56 +206,83 @@ def panel(fn, w, h, decor=True, seed=2, style='pause'):
     m = 70  # Rand für Zierwerk
     s, c = surface(w + 2 * m, h + 2 * m); X = m; Y = m
     rnd = random.Random(seed)
-    # Fläche
+    # Schlagschatten der ganzen Tafel
+    fill(c, rect(X - 4, Y + 4, w + 8, h + 6), '#000000', alpha=.6, blur=10)
+    # Fläche: Verlauf, Damast, Körnung, Innenschatten, Zierlinie
     body = rect(X + 4, Y + 18, w - 8, h - 22)
-    fill(c, body, '#2b2a2c', shader=lin(0, Y, 0, Y + h, ['#323033', '#29282a', '#232224']))
+    fill(c, body, '#2b2a2c', shader=lin(0, Y, 0, Y + h, ST['body']))
+    damask(c, body, X, Y + 18, w, h, tint=ST.get('damask', '#ffffff'), alpha=.03)
     noise(c, body, 0.10, freq=0.012, seed=seed, octaves=4)
-    noise(c, body, 0.07, freq=0.12, seed=seed + 1)
+    noise(c, body, 0.08, freq=0.3, seed=seed + 1)
     c.save(); c.clipPath(body, doAntiAlias=True)
-    fill(c, body, '#000000', shader=rad(X + w / 2, Y + h / 2, max(w, h) * .75, ['#00000000', '#00000000', '#00000070'], [0, .6, 1]))
+    fill(c, body, '#000000', shader=rad(X + w / 2, Y + h * .45, max(w, h) * .75, ['#00000000', '#00000000', '#00000080'], [0, .55, 1]))
     c.restore()
-    # Seiten
+    inner_shadow(c, body, 9, .8)
+    inner_border(c, X + 4, Y + 22, w - 8, h - 30, MET, inset=10)
+    # Seitenleisten mit Gravur und Nieten
     for side in (0, 1):
-        sx = X - 4 if side == 0 else X + w - 6
-        bar = rect(sx, Y + 26, 10, h - 34)
-        ink(c, bar, 5, INK)
-        cel(c, bar, MET['base'], MET['shade'] if side else MET['light'], MET['light'] if side else MET['shade'], d=(3, 0), tex=0.2)
-        line(c, [(sx + (8 if side == 0 else 2), Y + 30), (sx + (8 if side == 0 else 2), Y + h - 10)], 1.4, MET['deep'], alpha=.8)
-    # unten
-    bot = poly([(X - 8, Y + h + 2), (X + 4, Y + h - 10), (X + w - 4, Y + h - 10), (X + w + 8, Y + h + 2)])
-    ink(c, bot, 5, INK); cel(c, bot, ST['strip'][0], ST['strip'][1], ST['strip'][2], d=(0, 3), tex=0.2)
-    # oben: Goldleiste mit eingerollten Enden
-    top = svg('M%f %f H%f C%f %f %f %f %f %f C%f %f %f %f %f %f H%f C%f %f %f %f %f %f C%f %f %f %f %f %f Z' % (
-        X + 2, Y - 4, X + w - 2,
-        X + w + 14, Y - 6, X + w + 22, Y - 18, X + w + 14, Y - 26,
-        X + w + 8, Y - 32, X + w - 2, Y - 26, X + w + 2, Y - 18,
-        X - 2,
-        X + 2, Y - 26, X - 8, Y - 32, X - 14, Y - 26,
-        X - 22, Y - 18, X - 14, Y - 6, X + 2, Y - 4))
-    topbar = rect(X - 8, Y - 6, w + 16, 16)
-    t = union(top, topbar)
-    ink(c, t, 6, INK)
-    cel(c, t, MET['base'], MET['shade'], MET['light'], d=(0, 3.5), tex=0.2)
-    line(c, [(X + 4, Y - 1), (X + w - 4, Y - 1)], 1.6, MET['glint'], alpha=.8)
+        sx = X - 7 if side == 0 else X + w - 7
+        bar = rect(sx, Y + 18, 14, h - 22)
+        fill(c, tr(bar, 2, 2), '#000000', alpha=.5, blur=3)
+        ink(c, bar, 4.5, INK)
+        metal_fill(c, bar, MET, False, seed + side)
+        groove(c, [(sx + 3.5, Y + 24), (sx + 3.5, Y + h - 10)], MET, .8)
+        groove(c, [(sx + 10.5, Y + 24), (sx + 10.5, Y + h - 10)], MET, .8)
+        c.save(); c.clipPath(rect(sx + 4.5, Y + 30, 5, h - 50), doAntiAlias=True)
+        scrolls(c, Y + 30, Y + h - 20, sx + 7, 2.2, MET, period=22, vertical=True)
+        c.restore()
+        yy = Y + 60
+        while yy < Y + h - 40:
+            rivet(c, sx + 7, yy, 2.4, MET); yy += 90
+    # untere Leiste
+    bot = poly([(X - 12, Y + h + 4), (X + 2, Y + h - 10), (X + w - 2, Y + h - 10), (X + w + 12, Y + h + 4)])
+    fill(c, tr(bot, 0, 3), '#000000', alpha=.5, blur=3)
+    ink(c, bot, 4.5, INK); metal_fill(c, bot, MET, True, seed + 5)
+    groove(c, [(X + 6, Y + h - 5), (X + w - 6, Y + h - 5)], MET, .8)
+    c.save(); c.clipPath(bot, doAntiAlias=True)
+    scrolls(c, X + 20, X + w - 20, Y + h - 1, 2.0, MET, period=26)
+    c.restore()
+    # Eckbeschläge unten
+    corner(c, X - 4, Y + h - 2, MET, 1, -1, 30)
+    corner(c, X + w + 4, Y + h - 2, MET, -1, -1, 30)
+    # obere Leiste: dicker Balken mit Gravur, Endstücke
+    top = rect(X - 14, Y - 14, w + 28, 26)
+    fill(c, tr(top, 0, 4), '#000000', alpha=.6, blur=5)
+    ink(c, top, 5, INK)
+    metal_fill(c, top, MET, True, seed + 9)
+    groove(c, [(X - 10, Y - 9), (X + w + 10, Y - 9)], MET, .9)
+    groove(c, [(X - 10, Y + 7), (X + w + 10, Y + 7)], MET, .9)
+    c.save(); c.clipPath(rect(X - 10, Y - 8, w + 20, 14), doAntiAlias=True)
+    scrolls(c, X - 4, X + w + 4, Y - 1, 4.0, MET, period=34)
+    c.restore()
+    line(c, [(X - 10, Y - 12.5), (X + w + 10, Y - 12.5)], 1.2, MET['glint'], alpha=.9)
+    for sx in (X - 4, X + w + 4):
+        rivet(c, sx, Y - 1, 3, MET)
+    finial(c, X - 16, Y - 1, MET, flip=True)
+    finial(c, X + w + 16, Y - 1, MET)
     # Zierstreifen unter der Leiste
-    strip = rect(X + 2, Y + 10, w - 4, 11)
-    ink(c, strip, 4, INK); cel(c, strip, ST['strip'][0], ST['strip'][1], ST['strip'][2], d=(0, 2.5), tex=0.25)
+    strip = rect(X + 2, Y + 12, w - 4, 10)
+    ink(c, strip, 3.6, INK)
+    fill(c, strip, ST['strip'][0], shader=lin(0, Y + 12, 0, Y + 22, [ST['strip'][2], ST['strip'][0], ST['strip'][0], ST['strip'][1]], [0, .25, .6, 1]))
+    noise(c, strip, .25, freq=.3, seed=seed + 4)
     xx = X + 18
+    mark = ST['marks']
     while xx < X + w - 18:
-        mark = ST['marks']
         if mark == 'ticks':
             for k in (0, 5):
-                line(c, [(xx + k, Y + 12.5), (xx + k + rnd.uniform(-.6, .6), Y + 18.5)], 2.1, INK)
+                line(c, [(xx + k, Y + 14), (xx + k + rnd.uniform(-.6, .6), Y + 20)], 1.9, INK)
             xx += rnd.choice([26, 30, 34])
         elif mark == 'diamonds':
-            d = diamond(xx, Y + 15.5, 4); ink(c, d, 1.6, INK); fill(c, d, MET['light']); xx += 28
+            d = diamond(xx, Y + 17, 3.6); ink(c, d, 1.4, INK); fill(c, d, MET['light']); fill(c, diamond(xx - .8, Y + 16.2, 1.2), '#ffffff', alpha=.8); xx += 24
         elif mark == 'rivets':
-            r = circle(xx, Y + 15.5, 2.6); ink(c, r, 1.4, INK); fill(c, r, MET['light']); xx += 22
+            rivet(c, xx, Y + 17, 2.2, MET); xx += 20
         elif mark == 'dial':
-            big = (int((xx - X) / 14) % 5) == 0
-            line(c, [(xx, Y + 11.5), (xx, Y + (19.5 if big else 15.5))], 2.0 if big else 1.3, INK); xx += 14
+            big = (int((xx - X) / 12) % 5) == 0
+            line(c, [(xx, Y + 13), (xx, Y + (21 if big else 17))], 1.8 if big else 1.1, INK); xx += 12
         else:
-            line(c, [(xx - 6, Y + 18.5), (xx, Y + 12.5), (xx + 6, Y + 18.5)], 1.8, INK); xx += 24
+            line(c, [(xx - 6, Y + 20), (xx, Y + 14), (xx + 6, Y + 20)], 1.6, INK); xx += 22
+    if ST.get('cartouche', True):
+        cartouche(c, X + w / 2, Y - 1, MET, ST.get('gem', '#c0141c'))
     if decor:
         ST['decor'](c, X, Y, w, h, seed)
     save(s, fn)
