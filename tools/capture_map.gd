@@ -33,9 +33,8 @@ func _ready() -> void:
 	var line := PackedVector2Array()
 	for i: int in 3:
 		var to: MapGenerator.Stop = from.exits.back()
-		var path := MapGround.way(from,to)
-		for k: int in range(8 if i == 0 else 0,path.size(),2):
-			line.append(path[k] + Vector2(7+sin(k*1.7)*1.5,5))
+		for k: int in range(3 if i == 0 else 0,11):
+			line.append(MapGround.at(from).lerp(MapGround.at(to),k/11.0) + Vector2(7+sin(k*1.7)*1.5,5))
 		from = to
 	RunManager.chalk.append(line)
 	RunManager.marked.append(from)

@@ -188,7 +188,7 @@ Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.
 
 ## Altstadt testen
 
-1. Drücke Tab oder View für die pausierte Karte. Der Stadtplan führt vom Start unten bis zum Dom oben, Mausrad oder linkes Ziehen scrollt. Das Porträt von Elias markiert deinen Standort, Türkis den besuchten Weg. Straßen, die du nicht mehr erreichst, sind abgedunkelt. Ein Linksklick kreuzt ein Ziel an, das Kreuz erscheint dann auch an der passenden Tür. Rechts ziehen zeichnet mit Kreide, C wischt sie weg. Fahre über die Legende, um eine Raumart hervorzuheben. Wo die letzte Nacht endete, liegt ein Echo mit 15 Erinnerungen.
+1. Drücke Tab oder View für die pausierte Karte. Der Stadtplan führt vom Start unten bis zum Dom oben, Mausrad oder linkes Ziehen scrollt. Das Porträt von Elias markiert deinen Standort, Türkis den besuchten Weg. Wege, die du nicht mehr erreichst, sind abgedunkelt. Ein Linksklick kreuzt ein Ziel an, das Kreuz erscheint dann auch an der passenden Tür. Rechts ziehen zeichnet mit Kreide, C wischt sie weg. Fahre über die Legende, um eine Raumart hervorzuheben. Wo die letzte Nacht endete, liegt ein Echo mit 15 Erinnerungen.
 2. Besiege zwei Wellen pro Station. Orange Ringe kündigen die Spawnpunkte an. Weiche dem roten Kreis der Gaslaterne aus. Ihr Intervall verkürzt sich während des Kampfes.
 3. Der Lohn für den aktuellen Raum wird einmalig nach der letzten Welle gutgeschrieben. Türen im Norden zeigen den Lohn des **nächsten** Raums. Gehe nach der Freigabe zur gewünschten Tür und drücke E oder A am Gamepad.
 4. Leben, Boni, Gold und Dash-Ladungen bleiben beim Wechsel erhalten. Silberkeile kommen zurück. Gold hat bis zur Shop-Phase noch keinen Verwendungszweck.
