@@ -3,7 +3,7 @@ extends Node
 func signature(value: int) -> String:
 	RNG.reset(value)
 	var rows := MapGenerator.generate()
-	assert(rows.size() >= 9 and rows.size() <= 13)
+	assert(rows.size() == 13)
 	var result := ""
 	var kinds := {}
 	for row: Array in rows:
@@ -16,14 +16,18 @@ func signature(value: int) -> String:
 					if node in parent.exits:
 						reachable = true
 				assert(reachable)
-			kinds[node.kind] = true
+			kinds[node.kind] = kinds.get(node.kind,0)+1
 			assert(node.waves.size() == node.roster.size())
 			assert(node.peaceful() == node.waves.is_empty())
 			result += str(node.kind,node.event_id,node.layout,node.reward,node.waves,node.roster)
 			for next: MapGenerator.Stop in node.exits:
 				assert(next.depth == node.depth+1)
 				result += str(next.lane)
-	assert(kinds.size() == 9)
+				assert(node.kind != next.kind or not node.kind in MapGenerator.UNIQUE)
+				for other: MapGenerator.Stop in row:
+					for end: MapGenerator.Stop in other.exits:
+						assert(other.lane <= node.lane or end.lane >= next.lane)
+	assert(kinds.size() == 9 and kinds.mini == 1 and kinds.shop >= 2 and kinds.event >= 4)
 	return result
 
 func frames(n: int) -> void:

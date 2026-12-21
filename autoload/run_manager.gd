@@ -12,12 +12,19 @@ var gold_bonus := 0.0
 var receipt := ""
 var cleared := false
 var pending_seed := -1
+# Kreide auf der Karte: freie Striche und markierte Ziele. Gilt für eine Nacht.
+var chalk: Array[PackedVector2Array] = []
+var marked: Array[MapGenerator.Stop] = []
+const ECHO_MEMORIES := 15
 
 func begin() -> void:
 	run_seed = pending_seed if pending_seed >= 0 else RNG.seeds.randi()
 	pending_seed = -1
 	RNG.reset(run_seed)
 	rows = MapGenerator.generate()
+	chalk.clear()
+	marked.clear()
+	place_echo()
 	base_memories = 0
 	remaining = 480.0
 	expired = false
@@ -36,6 +43,20 @@ func begin() -> void:
 	gold_bonus = 0.0
 	receipt = ""
 
+# Wo Elias zuletzt fiel, wartet sein Echo. Rührt keinen Run-Zufall an.
+func place_echo() -> void:
+	for depth: int in range(mini(GameState.echo,rows.size()-2),0,-1):
+		var spots: Array = rows[depth].filter(func(n: MapGenerator.Stop) -> bool: return n.kind in ["fight","elite","curse"])
+		if not spots.is_empty():
+			spots[run_seed % spots.size()].echo = true
+			return
+
+func toggle_mark(stop: MapGenerator.Stop) -> void:
+	if stop in marked:
+		marked.erase(stop)
+	else:
+		marked.append(stop)
+
 func advance(destination: MapGenerator.Stop) -> bool:
 	if not cleared or destination not in current.exits:
 		return false
@@ -53,6 +74,11 @@ func claim(hero: Hunter) -> void:
 	cleared = true
 	base_memories += 5
 	receipt = current.base_prize()
+	if current.echo:
+		current.echo = false
+		base_memories += ECHO_MEMORIES
+		GameState.echo = 0
+		receipt += " · Echo +%d Erinnerungen" % ECHO_MEMORIES
 	var factor := current.factor()
 	match current.reward:
 		0:
@@ -72,11 +98,16 @@ func finish(victory: bool) -> void:
 	settled = true
 	if victory:
 		base_memories += 25
+		GameState.echo = 0
+	elif current and current.depth > 0:
+		GameState.echo = current.depth
 	GameState.settle(payout(),victory)
 
 func leave() -> void:
 	current = null
 	rows.clear()
+	chalk.clear()
+	marked.clear()
 	gold = 0
 	gold_bonus = 0
 	base_memories = 0

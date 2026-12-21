@@ -17,13 +17,13 @@ Ein 2D-Action-Roguelike in Godot 4.8 und GDScript. Im Februar 1880 steht die Uhr
 
 ## Phase 6 · Die Altstadt
 
-Ein Run hat 8–12 Stationen plus Endkampf. Die erste Begegnung gibt Gold. Nach der letzten Welle zeigen die Türen den nächsten Raum und seine Prämie an. In friedlichen Räumen gehst du zur goldenen oder grünen Markierung in der Mitte und drückst E oder A. Mit der Entscheidung oder dem Verlassen des Shops öffnen sich die Türen.
+Ein Run hat zwölf Stationen plus Endkampf. Die erste Begegnung gibt Gold. Nach der letzten Welle zeigen die Türen den nächsten Raum und seine Prämie an. In friedlichen Räumen gehst du zur goldenen oder grünen Markierung in der Mitte und drückst E oder A. Mit der Entscheidung oder dem Verlassen des Shops öffnen sich die Türen.
 
 | Station | Ablauf |
 |---|---|
 | Kampf | Zwei Wellen mit Wiedergängern, Irrlichtern, Grabwächtern und Alben im wachsenden Gegnerpool |
 | Elite | Verstärkter Gegner pro Welle, Goldrand und Rüstung, doppelte Grundprämie |
-| Kirchengrimm | Pflichtkampf in der Mitte, Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
+| Kirchengrimm | Steht einmal pro Nacht hinter dem Fluss auf der Karte und lässt sich umgehen, Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
 | Nachtmarkt | Nachtelixier für 25 Gold, Silberschliff für 45, Segen für 55, Relikt für 75. Jede Ware höchstens einmal. Zum Abschließen „Weiterziehen“ wählen. |
 | Begegnung | Blutpfand oder Münzerin mit freiwilligem Tausch von Leben gegen Segen oder Gold |
 | Zuflucht | 50 % der maximalen LP heilen oder eine Auswahl mit bevorzugten Segensverbesserungen |
@@ -31,7 +31,7 @@ Ein Run hat 8–12 Stationen plus Endkampf. Die erste Begegnung gibt Gold. Nach 
 | Fluch | Zusätzliche Gegnerwelle, doppelte Grundprämie und Reliktauswahl |
 | Domtor | Graf Severin von Rabenau mit Teleport, dreifachen Klauenhieben und Projektilfächern. Ab 50 % LP kommen Schwarm, Beschwörungen, Projektilspiralen und Bodenexplosionen hinzu. |
 
-Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Der Glockenschlag „Unruhige Gräber“ fügt Kampfräumen eine Vorwelle hinzu. „Zorn der Alten“ verkürzt die Warnzeiten der beiden Bosse. Vor dem Domtor gibt es eine Wahl zwischen Zuflucht und Nachtmarkt.
+Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Der Glockenschlag „Unruhige Gräber“ fügt Kampfräumen eine Vorwelle hinzu. „Zorn der Alten“ verkürzt die Warnzeiten der beiden Bosse. Vor dem Domtor liegt immer eine Zuflucht.
 
 ## Neue Figurenblätter
 
@@ -188,13 +188,13 @@ Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.
 
 ## Altstadt testen
 
-1. Drücke Tab oder View für die pausierte Karte. Ein Doppelring markiert deinen Standort. Türkis zeigt den besuchten Weg, Gold die nächsten Ziele. Der Seed steht rechts oben.
+1. Drücke Tab oder View für die pausierte Karte. Der Stadtplan führt vom Start unten bis zum Dom oben, Mausrad oder linkes Ziehen scrollt. Das Porträt von Elias markiert deinen Standort, Türkis den besuchten Weg. Straßen, die du nicht mehr erreichst, sind abgedunkelt. Ein Linksklick kreuzt ein Ziel an, das Kreuz erscheint dann auch an der passenden Tür. Rechts ziehen zeichnet mit Kreide, C wischt sie weg. Fahre über die Legende, um eine Raumart hervorzuheben. Wo die letzte Nacht endete, liegt ein Echo mit 15 Erinnerungen.
 2. Besiege zwei Wellen pro Station. Orange Ringe kündigen die Spawnpunkte an. Weiche dem roten Kreis der Gaslaterne aus. Ihr Intervall verkürzt sich während des Kampfes.
 3. Der Lohn für den aktuellen Raum wird einmalig nach der letzten Welle gutgeschrieben. Türen im Norden zeigen den Lohn des **nächsten** Raums. Gehe nach der Freigabe zur gewünschten Tür und drücke E oder A am Gamepad.
 4. Leben, Boni, Gold und Dash-Ladungen bleiben beim Wechsel erhalten. Silberkeile kommen zurück. Gold hat bis zur Shop-Phase noch keinen Verwendungszweck.
 5. Am Domtor endet der Testlauf nach drei Wellen. Der eigentliche Boss folgt in Phase 6. Enter oder A startet nach Tod oder Abschluss eine neue Nacht.
 
-F1 öffnet die Entwicklungswerkzeuge. Gib 18800217 ein und wähle „Mit diesem Seed neu starten“ für einen Weg mit neun regulären Räumen und dem Domtor. „Raum abschließen“ vergibt die Belohnung und schaltet die Ausgänge frei. F5 startet regulär mit einem neuen Seed.
+F1 öffnet die Entwicklungswerkzeuge. Gib 18800217 ein und wähle „Mit diesem Seed neu starten“ für eine wiederholbare Karte. „Raum abschließen“ vergibt die Belohnung und schaltet die Ausgänge frei. F5 startet regulär mit einem neuen Seed.
 
 ## Aufbau
 

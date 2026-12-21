@@ -2,6 +2,16 @@ class_name MapGenerator
 extends RefCounted
 
 const NAMES := ["Domplatz", "Eingestürzte Gasse", "Einsturzmarkt", "Friedhofsgasse"]
+const LANES := 5
+const LAST := 12
+const WALKS := 6
+# Der Fluss liegt zwischen dieser und der nächsten Reihe.
+const RIVER := 6
+const FIXED := {0:"fight",1:"fight",RIVER:"treasure",LAST-1:"rest",LAST:"boss"}
+const WEIGHTS := {"fight":42.0,"event":24.0,"elite":15.0,"shop":9.0,"curse":6.0,"rest":7.0}
+const MINIMUM := {"shop":2,"elite":3,"event":4,"curse":1}
+# Diese Räume folgen nie direkt auf ihresgleichen.
+const UNIQUE := ["shop","rest","elite","treasure","curse"]
 const REWARDS := ["+40 Gold", "+15 Max-LP", "+10 % Schaden"]
 
 class Stop:
@@ -16,6 +26,9 @@ class Stop:
 	var waves: Array[PackedInt32Array] = []
 	var exits: Array[Stop] = []
 	var visited := false
+	# Versatz auf der Karte (−1 bis 1) und Echo der letzten Nacht.
+	var jitter := Vector2.ZERO
+	var echo := false
 
 	func title() -> String:
 		return {"elite":"Elite","mini":"Kirchengrimm","boss":"Domtor","shop":"Nachtmarkt","event":"Begegnung","rest":"Zuflucht","treasure":"Schatz","curse":"Fluch"}.get(kind,NAMES[layout])
@@ -40,68 +53,139 @@ class Stop:
 
 static func generate() -> Array[Array]:
 	var rows: Array[Array] = []
-	var length := RNG.map.randi_range(8,12)
-	for depth: int in range(length + 1):
-		var row: Array[Stop] = []
-		var width := RNG.map.randi_range(2,3)
-		if depth in [0,length,length >> 1]:
-			width = 1
-		elif depth == length-1:
-			width = 2
-		elif depth in [2,3]:
-			width = 3
+	var starts := [0,1,2,3,4]
+	while starts.size() > 3:
+		starts.remove_at(RNG.map.randi_range(0,starts.size()-1))
+	for depth: int in LAST + 1:
+		rows.append([])
+	var start := stop_at(rows,0,2)
+	# Sechs Spaziergänge vom Domplatz zum Domtor ergeben das Wegenetz.
+	for walk: int in WALKS:
+		var from := start
+		for depth: int in range(1,LAST + 1):
+			var lane := 2
+			if depth == 1:
+				lane = starts[walk % starts.size()]
+			elif depth < LAST:
+				lane = next_lane(rows[depth-1],from)
+			var to := stop_at(rows,depth,lane)
+			if to not in from.exits:
+				from.exits.append(to)
+			from = to
+	var all: Array[Stop] = []
+	for row: Array in rows:
+		row.sort_custom(func(a: Stop, b: Stop) -> bool: return a.lane < b.lane)
+		for node: Stop in row:
+			# Links auf der Karte ist auch im Raum die linke Tür.
+			node.exits.sort_custom(func(a: Stop, b: Stop) -> bool: return a.lane < b.lane)
+			all.append(node)
+	assign_kinds(rows,all)
+	for row: Array in rows:
 		var first := RNG.rewards.randi_range(0,2)
 		var offset := RNG.map.randi_range(0,NAMES.size()-1)
-		for lane: int in width:
-			var node := Stop.new()
-			node.depth = depth
-			node.lane = lane
-			node.layout = (offset + lane) % NAMES.size()
-			if depth == 0:
-				node.layout = 0
-			elif depth >= length - 1:
-				node.layout = 2 if depth == length else 1 + lane % 2
-			if depth < length:
-				node.bonus = "Relikt" if depth in [2,6] else ("Stufe" if depth == 4 else "Segen")
-			node.reward = (first + lane) % 3
-			for wave: int in (3 if depth == length else 2):
-				var slots := PackedInt32Array([0,1,2,3])
-				var group := PackedInt32Array()
-				var count := mini(4, 2 + wave + floori(depth / 4.0))
-				for i: int in count:
-					var pick := RNG.encounters.randi_range(0, slots.size()-1)
-					group.append(slots[pick])
-					slots.remove_at(pick)
-				node.waves.append(group)
-			configure(node,length)
-			row.append(node)
-		if depth > 0:
-			var previous: Array = rows.back()
-			# Überlappende Intervalle verbinden alle Spuren ohne Sackgassen.
-			for parent: Stop in previous:
-				for child: Stop in row:
-					if parent.lane * width <= (child.lane+1) * previous.size() and child.lane * previous.size() <= (parent.lane+1) * width:
-						parent.exits.append(child)
-		rows.append(row)
+		for i: int in row.size():
+			var node: Stop = row[i]
+			node.layout = 0 if node.depth == 0 else (offset + i) % NAMES.size()
+			node.reward = (first + i) % 3
+			fill(node)
 	return rows
 
-static func configure(node: Stop, length: int) -> void:
+static func stop_at(rows: Array[Array], depth: int, lane: int) -> Stop:
+	for node: Stop in rows[depth]:
+		if node.lane == lane:
+			return node
+	var node := Stop.new()
+	node.depth = depth
+	node.lane = lane
+	node.jitter = Vector2(RNG.map.randf_range(-1,1),RNG.map.randf_range(-1,1))
+	rows[depth].append(node)
+	return node
+
+# Geradeaus oder eine Spalte zur Seite, nie über einen bestehenden Weg.
+static func next_lane(row: Array, from: Stop) -> int:
+	var options: Array[int] = []
+	for lane: int in range(maxi(0,from.lane-1),mini(LANES-1,from.lane+1)+1):
+		var crossed := false
+		if lane != from.lane:
+			for other: Stop in row:
+				if other.lane == lane and other.exits.any(func(n: Stop) -> bool: return n.lane == from.lane):
+					crossed = true
+		if not crossed:
+			options.append(lane)
+	return options[RNG.map.randi_range(0,options.size()-1)]
+
+static func neighbours(all: Array[Stop], node: Stop) -> Array[Stop]:
+	var found := node.exits.duplicate()
+	for other: Stop in all:
+		if node in other.exits:
+			found.append(other)
+	return found
+
+static func allowed(all: Array[Stop], node: Stop, kind: String) -> bool:
+	if node.depth < 4 and kind in ["elite","rest","curse"]:
+		return false
+	if kind == "rest" and node.depth >= LAST-2:
+		return false
+	if kind in UNIQUE:
+		for other: Stop in neighbours(all,node):
+			if other.kind == kind:
+				return false
+	return true
+
+static func assign_kinds(rows: Array[Array], all: Array[Stop]) -> void:
+	var open: Array[Stop] = []
+	for node: Stop in all:
+		node.kind = FIXED.get(node.depth,"")
+		if node.kind == "":
+			open.append(node)
+	for node: Stop in open:
+		var siblings := {}
+		for parent: Stop in rows[node.depth-1]:
+			if node in parent.exits:
+				for other: Stop in parent.exits:
+					siblings[other.kind] = true
+		var total := 0.0
+		var odds := {}
+		for kind: String in WEIGHTS:
+			if allowed(all,node,kind):
+				# Zwei gleiche Türen nebeneinander sind keine Wahl.
+				odds[kind] = WEIGHTS[kind] * (0.15 if siblings.has(kind) else 1.0)
+				total += odds[kind]
+		var roll := RNG.map.randf() * total
+		node.kind = "fight"
+		for kind: String in odds:
+			roll -= odds[kind]
+			if roll < 0:
+				node.kind = kind
+				break
+	for kind: String in MINIMUM:
+		var have := all.filter(func(n: Stop) -> bool: return n.kind == kind).size()
+		while have < MINIMUM[kind]:
+			var spots := open.filter(func(n: Stop) -> bool: return n.kind == "fight" and allowed(all,n,kind))
+			if spots.is_empty():
+				break
+			spots[RNG.map.randi_range(0,spots.size()-1)].kind = kind
+			have += 1
+	# Genau ein Elite-Raum hinter dem Fluss wird zum Kirchengrimm.
+	var lairs := open.filter(func(n: Stop) -> bool: return n.kind == "elite" and n.depth > RIVER)
+	if lairs.is_empty():
+		lairs = open.filter(func(n: Stop) -> bool: return n.kind == "fight" and n.depth > RIVER)
+	if lairs.is_empty():
+		lairs = open.filter(func(n: Stop) -> bool: return n.depth > RIVER)
+	lairs[RNG.map.randi_range(0,lairs.size()-1)].kind = "mini"
+
+static func fill(node: Stop) -> void:
 	var depth := node.depth
-	var lane := node.lane
-	if depth == length:
-		node.kind = "boss"
-	elif depth == (length >> 1):
-		node.kind = "mini"
-	elif depth == length-1:
-		node.kind = ["rest","shop"][lane]
-	elif depth == 1 and lane == 1:
-		node.kind = "event"
-	elif depth == 2:
-		node.kind = ["fight","shop","elite"][lane]
-	elif depth == 3:
-		node.kind = ["fight","treasure","curse"][lane]
-	elif depth > 3 and lane > 0:
-		node.kind = ["elite","event","curse","treasure","shop"][RNG.map.randi_range(0,4)]
+	if depth < LAST:
+		node.bonus = "Relikt" if node.kind == "elite" else ("Stufe" if depth == 5 else "Segen")
+	for wave: int in (3 if depth == LAST else 2):
+		var slots := PackedInt32Array([0,1,2,3])
+		var group := PackedInt32Array()
+		for i: int in mini(4,2 + wave + floori(depth / 4.0)):
+			var pick := RNG.encounters.randi_range(0,slots.size()-1)
+			group.append(slots[pick])
+			slots.remove_at(pick)
+		node.waves.append(group)
 	node.event_id = RNG.map.randi_range(0,1)
 	if depth == 0:
 		node.reward = 0

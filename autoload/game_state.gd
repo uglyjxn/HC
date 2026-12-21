@@ -9,6 +9,8 @@ var memories := 0
 var runs := 0
 var wins := 0
 var best := 0
+# Raumtiefe der letzten Niederlage, 0 = kein Echo.
+var echo := 0
 var loaded := false
 
 func _ready() -> void:
@@ -30,6 +32,8 @@ func load_profile() -> void:
 	runs = int(data.get("runs",0))
 	wins = int(data.get("wins",0))
 	best = int(data.get("best",0))
+	var trace: Variant = data.get("echo",0)
+	echo = clampi(int(trace),0,MapGenerator.LAST) if typeof(trace) in [TYPE_INT,TYPE_FLOAT] else 0
 	weapon = data.get("weapon","sabre")
 	ranks.clear()
 	bells.clear()
@@ -45,7 +49,7 @@ func load_profile() -> void:
 func persist() -> void:
 	if loaded:
 		SaveManager.save({"version":1,"memories":memories,"runs":runs,"wins":wins,
-			"best":best,"weapon":weapon,"talents":ranks,"bells":bells})
+			"best":best,"weapon":weapon,"talents":ranks,"bells":bells,"echo":echo})
 
 func level(key: String) -> int:
 	return ranks.get(key,0)

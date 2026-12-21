@@ -166,6 +166,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if chart and chart.visible:
+		if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+			chart.hide()
+			sync_pause()
+			get_viewport().set_input_as_handled()
 		return
 	if OS.is_debug_build() and event.is_action_pressed("debug_toggle") and not $Result.visible:
 		menu.visible = not menu.visible
