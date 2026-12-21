@@ -11,14 +11,13 @@ func setup(room: OldTown) -> void:
 	town = room
 	layer = 5
 	hide()
-	var veil := ColorRect.new()
-	veil.size = Vector2(1280,720)
-	veil.color = Color("0d1120ed")
-	add_child(veil)
-	list.position = Vector2(258,92)
-	list.custom_minimum_size.x = 764
-	list.add_theme_constant_override("separation",12)
-	add_child(list)
+	var page := UiStyle.root(self)
+	UiStyle.veil(page, 0.78)
+	UiStyle.panel(page, "einstellungen", Rect2(340,70,600,580))
+	list.position = Vector2(370,100)
+	list.custom_minimum_size.x = 540
+	list.add_theme_constant_override("separation",6)
+	page.add_child(list)
 	room.station_requested.connect(open)
 	room.build.changed.connect(resume)
 
@@ -35,11 +34,15 @@ func open() -> void:
 	changed.emit()
 
 func line(value: String, size := 18) -> void:
-	var label := Label.new()
-	label.text = value
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size",size)
-	label.add_theme_color_override("font_color",Color("f4d293"))
+	var label: Label
+	if size >= 28:
+		label = UiStyle.title(null, value, 30, Vector2.ZERO, 0)
+		label.custom_minimum_size.y = 56
+	else:
+		label = UiStyle.label(null, value, "kursiv", 17, UiStyle.SOFT if size < 18 else UiStyle.GOLD)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = 540
 	list.add_child(label)
 
 func option(id: String, title: String, price := 0, enabled := true) -> void:
@@ -47,8 +50,11 @@ func option(id: String, title: String, price := 0, enabled := true) -> void:
 	var sold := id in town.stock
 	button.text = title + ("   ·   Ausverkauft" if sold else ("   /   %d Gold" % price if price else ""))
 	button.disabled = sold or price > RunManager.gold or not enabled
-	button.custom_minimum_size.y = 48
-	button.add_theme_font_size_override("font_size",18)
+	button.custom_minimum_size.y = 42
+	button.add_theme_font_size_override("font_size",21)
+	button.mouse_entered.connect(func() -> void:
+		if not button.disabled:
+			button.grab_focus())
 	list.add_child(button)
 	if not button.disabled:
 		if actions.is_empty():

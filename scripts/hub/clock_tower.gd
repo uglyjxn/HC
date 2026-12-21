@@ -6,7 +6,7 @@ const STATIONS := ["Talente","Waffen","Glockenschläge","Nacht beginnen"]
 @onready var markers: Array[Marker2D] = [$Clock,$Rack,$Bells,$Gate]
 @onready var hero: Hunter = $World/Hunter
 var buttons: Array[Button] = []
-var panel := PanelContainer.new()
+var panel := Control.new()
 var list := VBoxContainer.new()
 var nearest := 3
 var screen := -1
@@ -29,19 +29,27 @@ func _ready() -> void:
 		button.position = markers[i].position - Vector2(122,0)
 		button.size = Vector2(244,46)
 		button.focus_mode = Control.FOCUS_NONE
-		button.add_theme_font_size_override("font_size",18)
+		button.theme = UiStyle.theme()
+		button.add_theme_font_size_override("font_size",21)
+		button.add_theme_color_override("font_outline_color",Color(0,0,0,0.9))
+		button.add_theme_constant_override("outline_size",6)
 		button.pressed.connect(open.bind(i))
 		$Interface.add_child(button)
 		buttons.append(button)
-	panel.position = Vector2(250,55)
-	panel.custom_minimum_size = Vector2(780,610)
+	panel.size = Vector2(1280,720)
+	panel.theme = UiStyle.theme()
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	$Interface.add_child(panel)
-	var margin := MarginContainer.new()
-	for side: String in ["left","right","top","bottom"]:
-		margin.add_theme_constant_override("margin_"+side,24)
-	panel.add_child(margin)
-	margin.add_child(list)
-	list.add_theme_constant_override("separation",8)
+	UiStyle.veil(panel,0.7)
+	UiStyle.panel(panel,"talente",Rect2(190,90,900,540))
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(220,128)
+	scroll.size = Vector2(840,494)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	scroll.add_child(list)
+	list.custom_minimum_size.x = 820
+	list.add_theme_constant_override("separation",2)
 	panel.hide()
 	add_child(view)
 	view.lookahead = 60
@@ -111,18 +119,27 @@ func close() -> void:
 	refresh()
 
 func line(value: String, size := 18) -> void:
-	var label := Label.new()
-	label.text = value
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size",size)
-	label.add_theme_color_override("font_color",GOLD)
+	var label: Label
+	if size >= 24:
+		label = UiStyle.title(null,value,30,Vector2.ZERO,0)
+		label.custom_minimum_size.y = 58
+	else:
+		label = UiStyle.label(null,value,"kursiv",17,UiStyle.SOFT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.custom_minimum_size.y = 30
 	list.add_child(label)
 
 func action(value: String, handler: Callable, disabled := false) -> Button:
 	var button := Button.new()
 	button.text = value
 	button.disabled = disabled
-	button.custom_minimum_size.y = 42
+	button.custom_minimum_size.y = 38
+	button.add_theme_font_size_override("font_size",19)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT if list.get_child_count() > 2 and not value.begins_with("Zurück") else HORIZONTAL_ALIGNMENT_CENTER
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.mouse_entered.connect(func() -> void:
+		if not button.disabled:
+			button.grab_focus())
 	button.pressed.connect(handler)
 	list.add_child(button)
 	return button
@@ -136,7 +153,8 @@ func open(index: int, focus := 0) -> void:
 		list.remove_child(node)
 		node.queue_free()
 	panel.show()
-	line(STATIONS[index].to_upper()+"     /     %d Erinnerungen" % GameState.memories,24)
+	line(STATIONS[index],24)
+	line("%d Erinnerungen" % GameState.memories)
 	match index:
 		0:
 			line("Echos der Vergangenheit   ·   Wirkung je Stufe")
@@ -182,7 +200,7 @@ func reset_talents() -> void:
 	reset_pending = not reset_pending
 	open(0)
 	if reset_pending:
-		list.get_child(2+GameState.talents.size()).grab_focus()
+		list.get_child(3+GameState.talents.size()).grab_focus()
 
 func select(id: String) -> void:
 	GameState.select_weapon(id)
@@ -192,10 +210,12 @@ func select(id: String) -> void:
 func ring(key: String) -> void:
 	GameState.toggle(key)
 	open(2)
-	list.get_child(2+GameState.modifiers.keys().find(key)).grab_focus()
+	list.get_child(3+GameState.modifiers.keys().find(key)).grab_focus()
 
 func caption(at: Vector2, value: String, size: int, tint: Color) -> void:
-	overlay.draw_string(ThemeDB.fallback_font,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,tint)
+	var font := UiStyle.font("titel",4) if size >= 24 else UiStyle.font("menu_fett")
+	overlay.draw_string(font,at+Vector2(0,2),value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(0,0,0,0.8))
+	overlay.draw_string(font,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,size,tint)
 
 # Hintergrund hinter dem Hof: Dächer der Domstadt mit leichter Parallaxe.
 func draw_backdrop() -> void:

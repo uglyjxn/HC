@@ -7,6 +7,8 @@ var menu: CanvasLayer
 var station: StationMenu
 var builds: BuildMenu
 var chart: CanvasLayer
+var pause_menu: PauseMenu
+var shake_scale := 1.0
 # Hitstop läuft über Zeitlupe statt Pause, damit keine Eingaben verloren gehen.
 const HITSTOP_SCALE := 0.02
 var stop := 0.0
@@ -34,6 +36,14 @@ func _ready() -> void:
 		builds.setup($Room.build)
 		builds.visibility_updated.connect(sync_pause)
 	menu.setup(self, $Room)
+	pause_menu = PauseMenu.new()
+	add_child(pause_menu)
+	pause_menu.changed.connect(sync_pause)
+	pause_menu.changed.connect(read_settings)
+	pause_menu.give_up.connect(finish_run.bind(false))
+	pause_menu.quit.connect(quit_run)
+	read_settings()
+	SettingsMenu.apply()
 	if $Room is OldTown:
 		chart = CanvasLayer.new()
 		chart.layer = 3
@@ -48,6 +58,11 @@ func _ready() -> void:
 	view.setup($Room.hero, $Room.world_bounds)
 	if $Room is OldTown:
 		$Room.layout_changed.connect(reframe)
+
+func read_settings() -> void:
+	hitstop_enabled = SettingsMenu.value("hitstop")
+	shake_scale = float(SettingsMenu.value("shake"))
+	shake_enabled = shake_scale > 0
 
 # Beim Raumwechsel neue Grenzen übernehmen und die Kamera auf Elias setzen.
 func reframe() -> void:
@@ -64,12 +79,12 @@ func impact(_at: Vector2, _amount: int, heavy: bool, _friendly: bool) -> void:
 		stop = maxf(stop, 0.065 if heavy else 0.035)
 		Engine.time_scale = HITSTOP_SCALE
 	if shake_enabled:
-		shake = maxf(shake, 7 if heavy else 3)
+		shake = maxf(shake, (7 if heavy else 3) * shake_scale)
 
 func sync_pause() -> void:
 	if not is_inside_tree():
 		return
-	get_tree().paused = (station != null and station.visible) or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible
+	get_tree().paused = (station != null and station.visible) or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible or (pause_menu != null and pause_menu.visible)
 
 func _process(_delta: float) -> void:
 	# Echtzeit messen, weil delta während der Zeitlupe mitskaliert wird.
@@ -106,6 +121,15 @@ func finish_run(victory: bool) -> void:
 	menu.hide()
 	sync_pause.call_deferred()
 
+# Beenden aus dem Pausemenü: die Nacht zählt als verloren, danach zum Glockenturm.
+func quit_run() -> void:
+	if $Room is OldTown:
+		RunManager.finish(false)
+		get_tree().paused = false
+		get_tree().change_scene_to_file.call_deferred("res://scenes/hub/clock_tower.tscn")
+	else:
+		get_tree().quit()
+
 func _input(event: InputEvent) -> void:
 	if builds and builds.visible:
 		if builds.viewing and (event.is_action_pressed("toggle_build") or event.is_action_pressed("ui_cancel")):
@@ -116,6 +140,13 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if station and station.visible:
+		return
+	if pause_menu.visible:
+		return
+	if event.is_action_pressed("pause") and not $Result.visible and not (chart and chart.visible) and not menu.visible:
+		pause_menu.can_give_up = $Room is OldTown
+		pause_menu.open()
+		get_viewport().set_input_as_handled()
 		return
 	if builds and event.is_action_pressed("toggle_build") and not chart.visible and not menu.visible and not $Result.visible:
 		builds.overview()
