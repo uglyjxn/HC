@@ -62,5 +62,21 @@ func _ready() -> void:
 	foe.stagger(0.1)
 	await frames(385)
 	assert(foe.position.distance_to(hero.position) < 100)
+	# Blickrichtung kommt nur von Maus/Stick: WASD darf weder facing noch den Laufclip ändern.
+	foe.stagger(30)
+	hero.position = Vector2(460,365)
+	hero.facing = Vector2.RIGHT
+	await frames(40)
+	# Jeden Clipwechsel mitschreiben: Headless laufen viele Bilder pro Physik-Schritt, kurze Dreher fielen sonst nicht auf.
+	var sprite: AnimatedSprite2D = hero.get_node("Sprite")
+	var seen: Array[String] = []
+	sprite.animation_changed.connect(func() -> void: seen.append(String(sprite.animation)))
+	for key: String in ["move_left","move_right","move_up","move_down"]:
+		Input.action_press(key)
+		await frames(12)
+		assert(hero.facing == Vector2.RIGHT and sprite.animation == &"run_E")
+		Input.action_release(key)
+	for clip: String in seen:
+		assert(clip in ["run_E","idle_E","focus_E"], "WASD dreht die Figur: " + clip)
 	print("PASS: navigation bolt mark timeout pickup wall slam hitstop shake F1")
 	get_tree().quit()
