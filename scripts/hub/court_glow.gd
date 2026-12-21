@@ -25,10 +25,18 @@ static func shared_texture() -> GradientTexture2D:
 		falloff.height = 256
 	return falloff
 
+# Ein Material für alle Lichter. Es bleibt über Raumwechsel hinweg bestehen: Sonst verwirft Godot
+# den Shader mit dem letzten Licht und übersetzt ihn im nächsten Raum neu (fast 1 s Standbild).
+static var additive: CanvasItemMaterial
+
+static func shared_material() -> CanvasItemMaterial:
+	if additive == null:
+		additive = CanvasItemMaterial.new()
+		additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return additive
+
 func _ready() -> void:
 	texture = shared_texture()
 	modulate = tint
 	scale = Vector2(1.0, 1.0/WorldView.PROJECTION if upright else 1.0) * radius / 128.0
-	var blend := CanvasItemMaterial.new()
-	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	material = blend
+	material = shared_material()

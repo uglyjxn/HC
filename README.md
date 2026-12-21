@@ -33,6 +33,10 @@ Ein Run hat 8–12 Stationen plus Endkampf. Die erste Begegnung gibt Gold. Nach 
 
 Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Der Glockenschlag „Unruhige Gräber“ fügt Kampfräumen eine Vorwelle hinzu. „Zorn der Alten“ verkürzt die Warnzeiten der beiden Bosse. Vor dem Domtor gibt es eine Wahl zwischen Zuflucht und Nachtmarkt.
 
+## Neue Figurenblätter
+
+Neue Blätter in assets/turns, assets/elias und assets/enemies im Import-Dock auf „VRAM Compressed“ mit „High Quality“ stellen. Breite und Höhe müssen durch 4 teilbar sein. Verlustfrei importierte Blätter laden 10- bis 30-mal langsamer und brauchen viermal so viel Grafikspeicher.
+
 ## Schnelltests
 
 F1 öffnet in der Altstadt die Entwicklungswerkzeuge. „+100 Gold“ und „Shop“ ermöglichen einen schnellen Handelstest. „Kirchengrimm“ und „Domtor“ springen direkt in die jeweilige Arena. Debug-Sprünge umgehen Zwischenräume. Siege und Erinnerungen zählen bei einem über den Hub gestarteten Lauf auch mit Debug-Hilfen. Zum Testen ohne dauerhafte Änderung am Profil starte scenes/main/old_town.tscn separat mit F6.

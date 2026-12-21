@@ -18,6 +18,11 @@ const BY_PATTERN := {"bite": "dead", "shot": "wisp", "smash": "guard", "summon":
 const BASIC: Array[String] = ["idle","walk","hit","death"]
 
 static var timing: Dictionary = {}
+# Vorgeladene SpriteFrames des aktuellen Raums (Modellname -> SpriteFrames). Solange sie hier
+# liegen, gibt Godot die Bilder zwischen zwei Wellen nicht frei.
+static var ready_frames: Dictionary[String,SpriteFrames] = {}
+# Modelle, die gerade im Hintergrund laden.
+static var pending: Array[String] = []
 static var shader: Shader = preload("res://scripts/visuals/flash.gdshader")
 
 var actor: Revenant
@@ -51,13 +56,38 @@ static func model_for(data: EnemyData) -> String:
 		return base + "_elite"
 	return base
 
+static func frames_path(id: String) -> String:
+	return "res://assets/enemies/%s.tres" % id
+
+# Behält nur die genannten Modelle und lädt fehlende im Hintergrund.
+static func prepare(models: Array[String]) -> void:
+	for id: String in pending.duplicate():
+		if id not in models:
+			# Abholen, sonst hält der ResourceLoader die Bilder weiter fest.
+			ResourceLoader.load_threaded_get(frames_path(id))
+			pending.erase(id)
+	for id: String in ready_frames.keys():
+		if id not in models:
+			ready_frames.erase(id)
+	for id: String in models:
+		if id not in ready_frames and id not in pending and ResourceLoader.load_threaded_request(frames_path(id)) == OK:
+			pending.append(id)
+
+static func frames_for(id: String) -> SpriteFrames:
+	if id in pending:
+		pending.erase(id)
+		ready_frames[id] = ResourceLoader.load_threaded_get(frames_path(id)) as SpriteFrames
+	if ready_frames.get(id) == null:
+		ready_frames[id] = load(frames_path(id)) as SpriteFrames
+	return ready_frames[id]
+
 func _ready() -> void:
 	actor = get_parent() as Revenant
 	model = model_for(actor.data)
 	var entry: Dictionary = load_timing().models.get(model, {})
 	clips = entry.get("clips", {})
 	head = float(entry.get("head", 100))
-	sprite_frames = load("res://assets/enemies/%s.tres" % model)
+	sprite_frames = frames_for(model)
 	scale = Vector2(HunterSprite.SIZE, HunterSprite.SIZE / WorldView.PROJECTION)
 	offset = Vector2(0, -41)
 	material = ShaderMaterial.new()

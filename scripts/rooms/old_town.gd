@@ -68,6 +68,7 @@ func enter() -> void:
 	boss = null
 	stock.clear()
 	service_result = ""
+	EnemySprite.prepare(enemy_models())
 	var scene: PackedScene = SPECIAL.get(RunManager.current.kind,LAYOUTS[RunManager.current.layout])
 	layout = scene.instantiate()
 	add_child(layout)
@@ -107,6 +108,28 @@ func enter() -> void:
 		lamp.visible = not RunManager.current.kind in ["mini","boss"]
 		announce(0.8)
 	layout_changed.emit()
+
+# Alle Gegnermodelle, die in diesem Raum auftreten können.
+func enemy_models() -> Array[String]:
+	var models: Array[String] = []
+	var stop := RunManager.current
+	for types: PackedStringArray in stop.roster:
+		for i: int in types.size():
+			var data := catalog[types[i]]
+			if stop.kind == "elite" and i == 0:
+				data = data.duplicate() as EnemyData
+				data.elite = true
+			var found: Array[String] = [EnemySprite.model_for(data)]
+			# Alb und Graf Severin beschwören Wiedergänger.
+			if "summon" in data.patterns or "summon" in data.second:
+				found.append(EnemySprite.model_for(catalog["revenant"]))
+			for id: String in found:
+				if id not in models:
+					models.append(id)
+	return models
+
+func _exit_tree() -> void:
+	EnemySprite.prepare([] as Array[String])
 
 func announce(seconds: float) -> void:
 	delay = seconds

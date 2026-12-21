@@ -29,8 +29,7 @@ static func spawn(parent:Node,at:Vector2,kind:String,color:Color,size:float,seco
 		pool.fx=fx
 		pool.position=at
 		pool.z_index=-1
-		pool.material=CanvasItemMaterial.new()
-		pool.material.blend_mode=CanvasItemMaterial.BLEND_MODE_ADD
+		pool.material=CourtGlow.shared_material()
 		parent.add_child(pool)
 	return fx
 

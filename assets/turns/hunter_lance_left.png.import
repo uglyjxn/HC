@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvvxqaoe5yq0n"
-path="res://.godot/imported/hunter_lance_left.png-a38211995441d94dad14fd80bb6a758d.ctex"
+path.bptc="res://.godot/imported/hunter_lance_left.png-a38211995441d94dad14fd80bb6a758d.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/turns/hunter_lance_left.png"
-dest_files=["res://.godot/imported/hunter_lance_left.png-a38211995441d94dad14fd80bb6a758d.ctex"]
+dest_files=["res://.godot/imported/hunter_lance_left.png-a38211995441d94dad14fd80bb6a758d.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
