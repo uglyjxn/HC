@@ -11,8 +11,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import catacombs
 import models
 
+CATALOG = {**models.CATALOG, **catacombs.CATALOG}
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -27,11 +29,11 @@ def save(img, path):
 
 
 def build(key):
-	make, scale, half, top, bottom, yaw = models.CATALOG[key]
+	make, scale, half, top, bottom, yaw = CATALOG[key]
 	im = make().image(scale, half, top, bottom, yaw)
 	name = key.split('/')[-1]
 	scene = ROOT / f'scenes/hub/modules/{name}.tscn'
-	if key.startswith('assets/hub/') and scene.exists():
+	if key.startswith(('assets/hub/', 'assets/crypt/')) and scene.exists():
 		# Knapp beschneiden, waagerecht um den Fußpunkt zentriert. Höhe und Fuß stehen in der Szene.
 		solid = im[..., 3] > 60
 		ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]
@@ -54,7 +56,7 @@ def build(key):
 
 
 if __name__ == '__main__':
-	wanted = [k for k in models.CATALOG if not sys.argv[1:] or k.split('/')[-1] in sys.argv[1:]]
+	wanted = [k for k in CATALOG if not sys.argv[1:] or k.split('/')[-1] in sys.argv[1:]]
 	with Pool(3) as pool:
 		for done in pool.imap_unordered(build, wanted, 1):
 			print(done, flush=True)

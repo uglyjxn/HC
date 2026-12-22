@@ -4,6 +4,7 @@ python build.py <modell> [...]      Blätter und .tres nach assets/foes
 python build.py --data              timing.json zusammenführen, data/enemies/*.tres der neuen Gegner schreiben
 """
 import json, sys, time
+from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -43,12 +44,20 @@ def quant(img):
 		return img
 
 
-def build(model):
+def frame(job):
 	import book
-	from forge import render, DENSITY
+	from forge import render
+	model, pose, yaw, half, top, bottom = job
+	a, P = book.build(model)
+	return render(a.fig, P, pose, yaw, half, top, bottom)
+
+
+def build(model, pool=None):
+	import book
+	from forge import DENSITY
 	t0 = time.time()
 	a, P = book.build(model)
-	half, top, bottom = (190 if model == 'dog' else 150), 190, 90
+	half, top, bottom = {'dog': 190, 'glockengiesser': 200}.get(model, 150), (240 if model == 'glockengiesser' else 190), (120 if model == 'glockengiesser' else 90)
 	OUT.mkdir(exist_ok=True)
 	specs = {c: (n, 0) for c, n in catalog.BASIC.items()}
 	specs.update(catalog.clips(model))
@@ -57,18 +66,18 @@ def build(model):
 		plan = schedule(clip, frames, strike)
 		play = {'idle': a.idle, 'walk': a.walk, 'hit': a.hit, 'death': a.die}.get(clip) or (lambda t: a.attack(clip, t))
 		tiles, box = [], [10 ** 6, 10 ** 6, 0, 0]
-		for d in range(8):
-			for t, _ in plan:
-				im = render(a.fig, P, a.out(play(t)), d * 45, half, top, bottom)
-				al = im[..., 3] > 14
-				im[..., 3][~al] = 0
-				ys, xs = np.where(al.any(1))[0], np.where(al.any(0))[0]
-				if len(ys):
-					box = [min(box[0], xs[0]), min(box[1], ys[0]), max(box[2], xs[-1] + 1), max(box[3], ys[-1] + 1)]
-					if clip == 'idle' and d == 0:
-						solid = np.where((im[..., 3] > 200).any(1))[0]
-						head = max(head, top * DENSITY - solid[0])
-				tiles.append(im)
+		jobs = [(model, a.out(play(t)), d * 45, half, top, bottom) for d in range(8) for t, _ in plan]
+		for n, im in enumerate(pool.imap(frame, jobs, 4) if pool else map(frame, jobs)):
+			d = n // len(plan)
+			al = im[..., 3] > 14
+			im[..., 3][~al] = 0
+			ys, xs = np.where(al.any(1))[0], np.where(al.any(0))[0]
+			if len(ys):
+				box = [min(box[0], xs[0]), min(box[1], ys[0]), max(box[2], xs[-1] + 1), max(box[3], ys[-1] + 1)]
+				if clip == 'idle' and d == 0:
+					solid = np.where((im[..., 3] > 200).any(1))[0]
+					head = max(head, top * DENSITY - solid[0])
+			tiles.append(im)
 		H, W = tiles[0].shape[:2]
 		if box[0] == 0 or box[1] == 0 or box[2] == W or box[3] == H:
 			print('ACHTUNG angeschnitten', model, clip, box, (W, H))
@@ -146,4 +155,5 @@ if __name__ == '__main__':
 		data()
 	else:
 		for m in sys.argv[1:]:
-			build(m)
+			with Pool(4) as pool:
+				build(m, pool)

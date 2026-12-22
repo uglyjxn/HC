@@ -8,10 +8,11 @@ OLD = {
 	'guard': {'smash': (31, 20)}, 'guard_elite': {'smash': (29, 18)},
 	'nightmare': {'summon': (39, 16), 'shot': (39, 16)}, 'nightmare_elite': {'summon': (37, 14), 'shot': (37, 14)},
 	'dog': {'charge': (32, 16), 'bite': (39, 16), 'leap': (39, 16), 'howl': (39, 16)},
+	'glockengiesser': {'smash': (42, 20), 'toll': (52, 20), 'pour': (40, 18), 'charge': (40, 18)},
 	'count': {'blink': (40, 17), 'claws': (41, 17), 'fan': (40, 17), 'summon': (40, 17), 'spiral': (50, 17)},
 }
 # Muster, die sich einen Clip teilen
-ALIAS = {'count': {'swarm': 'summon', 'blasts': 'summon', 'shot': 'fan'}}
+ALIAS = {'count': {'swarm': 'summon', 'blasts': 'summon', 'shot': 'fan'}, 'glockengiesser': {'bells': 'toll', 'summon': 'toll'}}
 
 # id: Titel, Leben, Tempo, Schaden, Reichweite, Warnzeit, Rüstung, Farbe, Muster
 NEW = {
