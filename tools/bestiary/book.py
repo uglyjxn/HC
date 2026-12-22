@@ -1,6 +1,7 @@
 """Verzeichnis aller Figuren."""
 import functools
 import models_old as old
+import models_new as new
 
 MODELS = {
 	'dead': lambda: old.revenant(), 'dead_elite': lambda: old.revenant(True),
@@ -9,7 +10,10 @@ MODELS = {
 	'nightmare': lambda: old.nightmare(), 'nightmare_elite': lambda: old.nightmare(True),
 	'dog': lambda: old.dog(), 'count': lambda: old.count(),
 }
+NEW = ['aufhocker', 'nachtkrapp', 'roggenmuhme', 'feuermann', 'wasserspeier', 'kopfloser', 'basilisk', 'lehmgolem', 'weisse_frau', 'rattenkoenig', 'bilwis', 'nachzehrer', 'habergeiss', 'pestmaid', 'werwolf']
+MODELS.update({n: getattr(new, n) for n in NEW})
 FRAME = {'guard': (105, 165, 75), 'guard_elite': (105, 165, 75), 'nightmare': (80, 150, 40), 'nightmare_elite': (80, 150, 40), 'dog': (110, 150, 65), 'count': (100, 160, 50)}
+FRAME.update({n: (100, 150, 60) for n in NEW})
 
 
 @functools.lru_cache(None)

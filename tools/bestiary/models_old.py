@@ -396,7 +396,7 @@ def dog(elite=False):
 
 def count(elite=False):
 	"""Graf Severin von Rabenau: weißes Haar, blutroter Umhang mit hohem Zackenkragen, goldene Klauen."""
-	f = Figure(7.3)
+	f = Figure(7.8)
 	f.height = 21
 	P = Palette(rim='ff4a6a', dissolve='ff4060')
 	red = P.mat('red', '20040f 5c0820 a01030 dc2440 ff6058 ffb498', .5, .5, 1.2)
@@ -431,7 +431,7 @@ def count(elite=False):
 	# Umhang außen rot, innen schwarz
 	f.cloth(red, ['chest'], cape(16.2, 3.0, 7.4, 15.6, 1.7, 3.6, 2.2, 5, .6), 70, 24, sway(1.0, 1.2, .1), cutout=tatter(8, .22, 4), inner=black)
 	# Zackenkragen
-	collar = lambda u, q: (math.sin((u - .5) * 4.2) * (1.6 + 2.5 * q), .45 + math.cos((u - .5) * 4.2) * (1.3 + 1.5 * q), 15.4 + q * (4.2 + 2.2 * abs(2 * u - 1)))
+	collar = lambda u, q: (math.sin((u - .5) * 4.2) * (1.7 + 3.2 * q), .45 + math.cos((u - .5) * 4.2) * (1.4 + 1.9 * q), 15.4 + q * (5.0 + 2.6 * abs(2 * u - 1)))
 	f.cloth(red, 'chest', collar, 60, 9, cutout=lambda u: .70 + .30 * abs(((u * 6) % 2) - 1), inner=black)
 	# Kopf
 	z = 16.4
@@ -447,7 +447,7 @@ def count(elite=False):
 	f.add(hair, 'head', hs, .2, .14)
 	f.add(gold, 'head', [spike((math.sin(a) * 1.35, -math.cos(a) * 1.4 + .05, z + 3.0), (math.sin(a) * 1.6, -math.cos(a) * 1.7, z + 4.5 - abs(a) * .5), .27) for a in (-1.5, -.75, 0, .75, 1.5)] + [tube([(math.sin(a) * 1.4, -math.cos(a) * 1.45 + .05, z + 3.0) for a in np.linspace(-1.8, 1.8, 9)], .17)], .05, .11)
 	f.add(eye, 'head', [ball((0, -1.55, z + 3.15), (.24, .2, .3))], 0, .08)
-	f.zoom(['head'], (0, 0, 16.4), 1.3)
+	f.zoom(['head'], (0, 0, 16.4), 1.14)
 	stance = dict(hip=V(0, 0, -.1), chest=V(-3, 0, 10), head=V(-10, 0, -10), hl=V(1.6, -1.6, 3.4), hr=V(-.4, -.5, .4), rl=V(-120, 0, 0), rr=V(-8, 0, 0), fl=V(.3, -1.1, 0), fr=V(-.3, .9, 0), el=V(1, .5, -.5), er=V(-1, .6, 0))
 	up = dict(hip=V(0, .6, -.5), spine=V(-10, 0, -14), chest=V(-8, 0, -34), head=V(4, 0, 40), hr=V(-1.4, .8, 6.8), hl=V(-1.0, -.6, 0), rr=V(-150, 0, 0), vel=V(0, -.6, 0))
 	dn = dict(hip=V(0, -2.4, -1.4), spine=V(16, 0, 16), chest=V(12, 0, 30), head=V(-16, 0, -38), hr=V(3.4, -3.6, .6), hl=V(1.4, 2.8, -1.2), rr=V(30, 0, 0), rl=V(40, 0, 0), fl=V(0, -2.2, 0), fr=V(0, 1.2, 0), fpr=V(30, 0, 0), vel=V(0, 3.0, 0))
