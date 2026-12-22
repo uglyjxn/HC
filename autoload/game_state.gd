@@ -4,7 +4,8 @@ extends Node
 const WEAPONS: Dictionary[String,String] = {
 	"sabre":"res://data/weapons/hunter_sabre.tres",
 	"spear":"res://data/weapons/silver_spear.tres",
-	"gun":"res://data/weapons/double_gun.tres"
+	"gun":"res://data/weapons/double_gun.tres",
+	"door":"res://data/weapons/cathedral_door.tres"
 }
 var talents: Dictionary[String,MetaOption] = {}
 var modifiers: Dictionary[String,MetaOption] = {}

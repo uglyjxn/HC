@@ -5,7 +5,8 @@ const MINT := Color("77e1cc")
 const WEAPON_LINES := {
 	"sabre":"Jägersäbel   ·   Breite Hiebe und Rundumschlag",
 	"spear":"Silberlanze   ·   Lange Stiche und Rückwurf",
-	"gun":"Bockbüchse   ·   Zwei Läufe Silberschrot, gezielte Vollkugel"
+	"gun":"Bockbüchse   ·   Zwei Läufe Silberschrot, gezielte Vollkugel",
+	"door":"Domtür   ·   Schwere Stöße, gefangener Schaden kommt zurück"
 }
 const STATIONS := ["Talente","Waffen","Glockenschläge","Nacht beginnen"]
 @onready var markers: Array[Marker2D] = [$Clock,$Rack,$Bells,$Gate]
