@@ -88,6 +88,7 @@ Die Welt wird über `WorldView` (scripts/main/world_view.gd) mit `PROJECTION = 0
 ## Ton und Musik
 
 - autoload/sound.gd macht allen Ton. Der Knoten beobachtet das Spiel über Signale und Zustände, nur effect_executor.gd ruft ihn direkt. Neues Geräusch: Datei nach assets/sound (Varianten als name_1, name_2), Pegel in `LEVEL`. Neue Gegnerangriffe bekommen ihren Klang in `ATTACKS`, neue Waffen in `SWINGS`.
+- Die Klänge hat Jan aus je vier Fassungen gewählt (tools/sound/choice.json). J ist die berechnete aus effects.py und music.py, A, B und C kommen aus choices.py und music_choices.py. `python tools/sound/install.py` setzt die Auswahl ins Spiel. Wer effects.py oder music.py ohne Namen startet, überschreibt sie. Quellen der Aufnahmen: assets/sound/LICENSES.txt (gehört ins fertige Spiel).
 - Geräusche: `python tools/sound/effects.py [name]` berechnet sie (numpy, scipy, soundfile).
 - Musik: `python tools/sound/music.py [court|night|severin|stings]` komponiert und rendert sie mit fluidsynth und dem Soundfont MuseScore General (S. Christian Collins, Frank Wen u. a., MIT-Lizenz). Jedes Stück hat zwei gleich lange Spuren: a läuft immer, b kommt im Hof, im Kampf und mit Severins Akten dazu.
 - Regler für Gesamt, Musik und Geräusche stehen in den Einstellungen. tests/audio/sound.tscn prüft den Ton, tools/capture_sound.tscn spielt eine Runde zum Aufnehmen vor.
