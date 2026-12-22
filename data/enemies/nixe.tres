@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Nixe"
-life = 70
+life = 160
 speed = 84.0
 damage = 14
 reach = 440.0

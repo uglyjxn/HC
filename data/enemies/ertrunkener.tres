@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Ertrunkener"
-life = 140
+life = 260
 speed = 58.0
 damage = 18
 reach = 150.0

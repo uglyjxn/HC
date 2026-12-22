@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Rotbauchunke"
-life = 80
+life = 170
 speed = 100.0
 damage = 16
 reach = 300.0

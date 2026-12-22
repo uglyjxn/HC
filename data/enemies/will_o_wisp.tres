@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Irrlicht"
-life = 30
+life = 48
 speed = 117.0
 damage = 10
 reach = 415.0

@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Grabwächter"
-life = 90
+life = 115
 speed = 66.0
 damage = 23
 reach = 129.0

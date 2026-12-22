@@ -40,7 +40,7 @@ func _ready() -> void:
 	Input.action_press("special")
 	await frames(21)
 	Input.action_release("special")
-	assert(foe.health.current == 5)
+	assert(foe.health.current == 28)
 	await frames(50)
 	foe.position = hero.position + Vector2(85,0)
 	Input.action_press("dash")

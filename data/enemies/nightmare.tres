@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Alb"
-life = 65
+life = 98
 speed = 97.0
 damage = 11
 reach = 460.0

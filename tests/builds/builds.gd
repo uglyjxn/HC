@@ -99,7 +99,7 @@ func _ready() -> void:
 	give("wild_hunt")
 	await frames(55)
 	var foe := room.foe
-	assert(foe.health.maximum == 50)
+	assert(foe.health.maximum == 75)
 	foe.health.setup(1000)
 	foe.stagger(8)
 	var fx := build.executor

@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Wasserross"
-life = 130
+life = 240
 speed = 112.0
 damage = 20
 reach = 380.0

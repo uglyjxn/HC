@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Nachzehrer"
-life = 120
+life = 195
 speed = 62.0
 damage = 20
 reach = 105.0
