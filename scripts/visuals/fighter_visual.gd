@@ -60,6 +60,20 @@ func _draw() -> void:
 			var glow := Color(line,0.22+0.25*ready)
 			draw_polygon([rim[0],rim[1],rim[3],rim[2]],[glow,Color(line,0),Color(line,0),glow])
 
+		var door := hero.attack.door
+		if hero.attack.weapon.door and door.bracing >= 0:
+			# Der Stoßkegel wächst mit der Ladung und wird heller, je mehr Schaden gesammelt ist.
+			var ready := door.focus()
+			var rage := float(door.stored)/CathedralDoor.STORE
+			var line := Color("d79a5b").lerp(Color("ffd24a"),float(ready >= 1.0))
+			var reach := lerpf(CathedralDoor.TAP_REACH,hero.attack.weapon.reach[3],ready)
+			var half := deg_to_rad(hero.attack.weapon.arc[3])*0.5
+			var cone := PackedVector2Array([Vector2.ZERO])
+			for i: int in 25:
+				cone.append(front.rotated(lerpf(-half,half,i/24.0))*reach)
+			draw_colored_polygon(cone,Color(line,0.1+0.1*ready+0.16*rage))
+			draw_arc(Vector2.ZERO,reach,front.angle()-half,front.angle()+half,32,Color(line,0.9),2.5,true)
+			draw_arc(Vector2.ZERO,reach*maxf(0.2,ready),front.angle()-half,front.angle()+half,32,Color(line,0.45),2,true)
 
 # Gezeichnet in Bildschirmpixeln, damit Schrift und Balken nicht gestaucht werden.
 func draw_overlay() -> void:
@@ -72,6 +86,7 @@ func draw_overlay() -> void:
 		if actor is Revenant and not actor.data.second.is_empty():return
 		if actor is Hunter:
 			shells(top)
+			retribution(top)
 			return
 	if actor is Revenant:
 		var data: EnemyData = actor.data
@@ -109,6 +124,23 @@ func shells(top: float) -> void:
 		elif gun.reload > 0:
 			var part := 1.0-clampf(gun.reload/DoubleGun.RELOAD,0,1)
 			overlay.draw_rect(Rect2(box.position+Vector2(0,15*(1-part)),Vector2(8,15*part)),Color("8a8fa8"))
+
+# Domtür beim Laden: Die Rose glüht, über dem Hut füllt sich der Speicher.
+func retribution(top: float) -> void:
+	var attack := (actor as Hunter).attack
+	if not attack.weapon.door or attack.door.bracing < 0:
+		return
+	var rage := float(attack.door.stored)/CathedralDoor.STORE
+	var rose := DoorBlast.rose(actor)*Vector2(1,WorldView.PROJECTION)
+	var pulse := 0.85+0.15*sin(attack.door.bracing*14)
+	for i: int in 5:
+		overlay.draw_circle(rose,(15+17*rage-i*(3+3*rage))*pulse,Color(1,0.66-0.2*rage,0.2,0.04+0.07*rage))
+	var frame := Rect2(-31,top-10,62,9)
+	overlay.draw_rect(frame.grow(1),Color("0c0d13"))
+	overlay.draw_rect(frame,Color("8a6236"),false,1)
+	if rage > 0:
+		overlay.draw_rect(Rect2(frame.position+Vector2(2,2),Vector2(58*rage,5)),Color("ffb63c").lerp(Color("ff4a32"),rage))
+		overlay.draw_string(ThemeDB.fallback_font,Vector2(-60,top-15),"+%d" % attack.door.stored,HORIZONTAL_ALIGNMENT_CENTER,120,17,Color("ffe3a0"))
 
 func bar(y: float, ratio: float, color: Color) -> void:
 	overlay.draw_rect(Rect2(-23,y,46,5),Color("0c0d13"))

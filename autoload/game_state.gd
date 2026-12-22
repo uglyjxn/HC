@@ -4,7 +4,8 @@ extends Node
 const WEAPONS: Dictionary[String,String] = {
 	"sabre":"res://data/weapons/hunter_sabre.tres",
 	"spear":"res://data/weapons/silver_spear.tres",
-	"gun":"res://data/weapons/double_gun.tres"
+	"gun":"res://data/weapons/double_gun.tres",
+	"door":"res://data/weapons/cathedral_door.tres"
 }
 var talents: Dictionary[String,MetaOption] = {}
 var modifiers: Dictionary[String,MetaOption] = {}
@@ -65,6 +66,14 @@ static func counts(saved: Variant, limit: int) -> Dictionary[String,int]:
 			if key is String and typeof(saved[key]) in [TYPE_INT,TYPE_FLOAT]:
 				result[key] = clampi(int(saved[key]),0,limit)
 	return result
+
+# Neues Spiel: alter Stand wird beiseitegelegt, alles beginnt bei null.
+func start_over() -> bool:
+	if not SaveManager.archive():
+		return false
+	load_profile()
+	persist()
+	return true
 
 func persist() -> void:
 	if loaded:

@@ -26,6 +26,7 @@ var primed:=false
 
 func setup(actor:Hunter)->void:
 	player=actor
+	face.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(face)
 	face.draw.connect(paint)
 	EventBus.impact.connect(func(at:Vector2,amount:int,heavy:bool,friendly:bool)->void:

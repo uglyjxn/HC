@@ -154,6 +154,7 @@ class OverviewRow extends Control:
 	var entry: BuildManager.Entry
 	func _init(e: BuildManager.Entry) -> void:
 		entry = e
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		custom_minimum_size = Vector2(1036,84)
 		var ids := entry.item.patron.split(" + ")
 		var tone := Seal.tone(ids[0])

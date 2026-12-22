@@ -16,6 +16,10 @@ func potency(kind: StringName) -> float:
 func weakness() -> float:
 	return 1.0 - minf(0.8, 0.15 * status.count(&"weak") * potency(&"weak"))
 
+# Schildwaffen fangen hier einen Teil des Treffers ab, bevor Rüstung und Leben zählen.
+func guard(amount: int) -> int:
+	return amount
+
 func receive(base: int, impulse: Vector2, slam := false, secondary := false, armor_scale := 1.0) -> void:
 	var hero := collision_layer == 2
 	var amount := roundi(base * (1.0 + 0.15 * status.count(&"mark") + 0.15 * status.count(&"vulnerable") * potency(&"vulnerable")))
@@ -23,6 +27,8 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 		amount = roundi(amount*(1.0+0.1*GameState.level("silver")))
 	if hero and build:
 		amount = roundi(amount * build.multiplier("incoming"))
+	if health.immune <= 0 and not health.invincible:
+		amount = guard(amount)
 	var dealt := mini(amount, health.current + health.armor)
 	if not health.hurt(amount, 0.6 if hero else 0.0, armor_scale):
 		return

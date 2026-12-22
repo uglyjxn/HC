@@ -18,6 +18,14 @@ func _ready() -> void:
 	health.setup(100)
 	health.died.connect(EventBus.finished.emit)
 
+# Domtür: Beim Laden trifft nur ein Teil, auch der Rückstoß wird gedämpft.
+func guard(amount: int) -> int:
+	return attack.door.absorb(amount) if attack.weapon.door else amount
+
+func receive(base: int, impulse: Vector2, slam := false, secondary := false, armor_scale := 1.0) -> void:
+	var braced := attack.weapon.door and attack.door.bracing >= 0
+	super(base,impulse*(CathedralDoor.LEAK if braced else 1.0),slam,secondary,armor_scale)
+
 func _physics_process(delta: float) -> void:
 	if health.current <= 0:
 		return

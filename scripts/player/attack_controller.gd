@@ -12,10 +12,17 @@ var buffer := 0.0
 var special_buffer := 0.0
 var windup := 0.0
 var gun := DoubleGun.new(self)
+var door := CathedralDoor.new(self)
 
-# Zielen bremst, alles andere nicht.
+# Zielen und Laden bremsen, alles andere nicht.
 func pace() -> float:
+	if weapon.door:
+		return door.pace()
 	return gun.pace() if weapon.gun else 1.0
+
+# Angriffstempo aus Segen und Wut.
+func tempo(actor: Fighter) -> float:
+	return actor.build.multiplier("haste") + 0.1*actor.status.count(&"rage")*actor.potency(&"rage") if actor.build else 1.0
 
 func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	timeout -= dt
@@ -31,6 +38,9 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 		special_buffer = 0.15
 	if weapon.gun:
 		gun.update(actor,dash,dt)
+		return
+	if weapon.door:
+		door.update(actor,dash,dt)
 		return
 	if windup > 0:
 		windup -= dt
@@ -58,7 +68,7 @@ func strike(actor: Fighter, index: int) -> void:
 		if index == 3:
 			actor.build.executor.special()
 		else:
-			cooldown /= actor.build.multiplier("haste") + 0.1 * actor.status.count(&"rage") * actor.potency(&"rage")
+			cooldown /= tempo(actor)
 	struck.emit(index)
 	if index == 3 and weapon.returning:
 		var spear := ReturningSpear.new()
