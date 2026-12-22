@@ -54,9 +54,10 @@ func _ready() -> void:
 		"rest":[["glass",339,194],["watch",916,398]],
 		"shop":[["letters",352,354],["wreck",1085,433]]
 	}
+	# Kleinkram am Boden bleibt gedämpft, damit er nicht wie Beute wirkt.
 	for item:Array in traces[key]:
 		var ratio := .53 if item[0]=="watch" else .85
-		sprite("district/"+str(item[0]),Vector2(item[1],item[2]),Vector2(208,150)*ratio,2)
+		sprite("district/"+str(item[0]),Vector2(item[1],item[2]),Vector2(208,150)*ratio,2).modulate=Color("a2a6c0")
 	var rug := key if key in ["shop","event","treasure","rest","graveyard","cathedral_gate"] else ""
 	if RunManager.current.kind in ["elite","curse"]:rug=RunManager.current.kind
 	if rug!="":
@@ -123,10 +124,6 @@ func _draw() -> void:
 				draw_arc(p,29,0,TAU,16,tint,1,true)
 				draw_line(p-Vector2(14,0),p+Vector2(14,0),tint,2)
 				draw_line(p-Vector2(0,14),p+Vector2(0,14),tint,2)
-	for n in layout.get_children():
-		if n is CourtBlock:
-			var s := (n as CourtBlock).size
-			draw_rect(Rect2(n.position-Vector2(s.x/2,s.y)+Vector2(26,41),s),Color("08091496"))
 	for i in layout.outline.size():
 		var a := layout.outline[i]
 		var b := layout.outline[(i+1)%layout.outline.size()]

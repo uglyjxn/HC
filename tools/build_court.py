@@ -23,14 +23,11 @@ module("Wall_Corner", "court_pillar", "Node2D", {})
 module("Fence", "court_fence", "StaticBody2D", {})
 module("Dial", "court_dial", "Node2D", {})
 module("Floor", "court_floor", "Node2D", {})
-module("Lamp", "court_prop", "StaticBody2D", {"art": 'ExtResource("2")', "height": 184.0, "radius": 22.0, "plinth": 4, "lantern": "true"}, "res://assets/hub/lamp.tres")
-module("Gargoyle", "court_prop", "StaticBody2D", {"art": 'ExtResource("2")', "height": 180.0, "radius": 42.0, "plinth": 4}, "res://assets/hub/gargoyle.tres")
-module("Carriage", "court_prop", "StaticBody2D", {"art": 'ExtResource("2")', "height": 216.0, "radius": 88.0, "plinth": 0}, "res://assets/hub/carriage.tres")
-module("Fountain", "court_prop", "StaticBody2D", {"art": 'ExtResource("2")', "height": 228.0, "radius": 84.0, "plinth": 8}, "res://assets/hub/fountain.tres")
+# Lamp, Gargoyle, Carriage und Fountain pflegt tools/props/build.py (Bild, Höhe, Fuß).
 
 # Grundriss Laternenhof (court.js layouts[0]), Weltkoordinaten, Mittelpunkt im Zifferblatt.
 poly = [(-1160,-170),(-440,-890),(-160,-890),(0,-730),(160,-890),(440,-890),(1160,-170),(1160,210),(860,510),(650,510),(270,890),(-270,890),(-650,510),(-860,510),(-1160,210)]
-props = [(-565,-150,"Carriage",216),(522,-121,"Fountain",228),(-348,-471,"Lamp",184),(348,-471,"Lamp",184),(365,236,"Gargoyle",179),(-365,236,"Gargoyle",179),(0,-575,"Gargoyle",160),(-746,80,"Lamp",170),(746,80,"Lamp",170),(221,628,"Lamp",178),(-221,628,"Lamp",178)]
+props = [(-565,-150,"Carriage"),(522,-121,"Fountain"),(-348,-471,"Lamp"),(348,-471,"Lamp"),(365,236,"Gargoyle"),(-365,236,"Gargoyle"),(0,-575,"Gargoyle"),(-746,80,"Lamp"),(746,80,"Lamp"),(221,628,"Lamp"),(-221,628,"Lamp")]
 kinds = {0: "Wall_Gate", 1: "Wall_Window", 2: "Wall_Niche"}
 
 def v(x, y):
@@ -72,9 +69,9 @@ for k in range(len(poly)):
 		counts["Wall_Corner"] = counts.get("Wall_Corner", 0) + 1
 		nodes += [f'[node name="Wall_Corner{counts["Wall_Corner"]}" parent="Walls" instance=ExtResource("{ids["Wall_Corner"]}")]', f'position = {v(x, y)}', '']
 nodes += ['[node name="World" type="Node2D" parent="."]', 'y_sort_enabled = true', '']
-for x, y, kind, h in props:
+for x, y, kind in props:
 	counts[kind] = counts.get(kind, 0) + 1
-	nodes += [f'[node name="{kind}{counts[kind]}" parent="World" instance=ExtResource("{ids[kind]}")]', f'position = {v(x, y)}', f'height = {h:.1f}', '']
+	nodes += [f'[node name="{kind}{counts[kind]}" parent="World" instance=ExtResource("{ids[kind]}")]', f'position = {v(x, y)}', '']
 nodes += ['[node name="Hunter" parent="World" instance=ExtResource("2")]', 'position = Vector2(0, -260)', '']
 # Stationen: Uhr im Zifferblatt, Waffen am Westtor, Glocken unter dem Nordwasserspeier, Aufbruch am Osttor.
 for name, (x, y) in {"Clock": (0, 0), "Rack": (-725, -455), "Bells": (0, -470), "Gate": (725, -455)}.items():

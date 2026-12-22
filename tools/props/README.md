@@ -1,0 +1,10 @@
+# Requisiten
+
+Alle Requisiten entstehen mit der Figurenschmiede der Gegner (`tools/bestiary/forge.py`), also mit derselben Tusche, denselben Farbstufen und demselben Licht.
+
+- `kit.py`: Materialien und Bauteile (Mauer, Laterne, Kerze, Rad, Schnee …)
+- `models.py`: die 25 Requisiten und `CATALOG` mit Maßstab und Bildausschnitt
+- `build.py`: rendert die PNG-Dateien an ihren Platz und trägt Höhe und Fuß in `scenes/hub/modules/` ein
+
+Neu rendern: `python tools/props/build.py market carriage` (ohne Namen alle, rund eine Minute).
+Im Spiel ansehen: `<godot> --path . res://tools/capture_props.tscn`, Bilder in `art_preview_ingame/props/`.

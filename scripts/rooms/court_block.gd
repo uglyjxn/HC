@@ -50,7 +50,7 @@ func _draw() -> void:
 		return
 	if get_parent().has_meta("dom"):
 		var img: Texture2D = preload("res://art/tomb.png") if position.y < 800 else preload("res://art/brazier.png")
-		draw_texture(img,Vector2(-126,-220))
+		draw_texture_rect(img,Rect2(-126,-220,252,252),false)
 		return
 	var w := size.x
 	var depth := size.y*q

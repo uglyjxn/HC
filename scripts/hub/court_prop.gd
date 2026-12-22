@@ -2,10 +2,12 @@ class_name CourtProp
 extends StaticBody2D
 
 # Aufrechtes Requisit mit Fußpunkt im Ursprung, Kollision am Fuß und Bodenschatten.
-# Die Bilder in props.png sind für 0,65 gerendert. Höhe in Bildschirmpixeln wie in court.js.
+# Die Bilder rendert tools/props für 0,65. Höhe in Bildschirmpixeln wie in court.js.
 @export var art: Texture2D
 @export var height := 184.0
 @export var radius := 22.0
+# Bildschirmpixel vom Fußpunkt bis zur Unterkante des Bilds.
+@export var foot := 12.0
 # 0 = kein Sockel, sonst Eckenzahl der Sockelplatte.
 @export var plinth := 4
 @export var lantern := false
@@ -35,7 +37,7 @@ func _ready() -> void:
 	var k := height / art.get_height()
 	sprite.texture = art
 	sprite.scale = Vector2(k, k / WorldView.PROJECTION)
-	sprite.offset = Vector2(0, -art.get_height()*0.5 + 12.0/k)
+	sprite.offset = Vector2(0, -art.get_height()*0.5 + foot/k)
 	add_child(sprite)
 	if lantern:
 		var flame := CourtGlow.new()

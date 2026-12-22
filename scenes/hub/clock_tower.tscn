@@ -167,47 +167,36 @@ y_sort_enabled = true
 
 [node name="Carriage1" parent="World" instance=ExtResource("m9")]
 position = Vector2(-565, -150)
-height = 216.0
 
 [node name="Fountain1" parent="World" instance=ExtResource("m10")]
 position = Vector2(522, -121)
-height = 228.0
 
 [node name="Lamp1" parent="World" instance=ExtResource("m7")]
 position = Vector2(-348, -471)
-height = 184.0
 
 [node name="Lamp2" parent="World" instance=ExtResource("m7")]
 position = Vector2(348, -471)
-height = 184.0
 
 [node name="Gargoyle1" parent="World" instance=ExtResource("m8")]
 position = Vector2(365, 236)
-height = 179.0
 
 [node name="Gargoyle2" parent="World" instance=ExtResource("m8")]
 position = Vector2(-365, 236)
-height = 179.0
 
 [node name="Gargoyle3" parent="World" instance=ExtResource("m8")]
 position = Vector2(0, -575)
-height = 160.0
 
 [node name="Lamp3" parent="World" instance=ExtResource("m7")]
 position = Vector2(-746, 80)
-height = 170.0
 
 [node name="Lamp4" parent="World" instance=ExtResource("m7")]
 position = Vector2(746, 80)
-height = 170.0
 
 [node name="Lamp5" parent="World" instance=ExtResource("m7")]
 position = Vector2(221, 628)
-height = 178.0
 
 [node name="Lamp6" parent="World" instance=ExtResource("m7")]
 position = Vector2(-221, 628)
-height = 178.0
 
 [node name="Hunter" parent="World" instance=ExtResource("2")]
 position = Vector2(0, -260)
