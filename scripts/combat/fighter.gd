@@ -36,6 +36,8 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 		build.gain(dealt * (1.0 if hero else 0.2))
 		if hero:
 			build.executor.wounded()
+			if not secondary:
+				build.powers.hurt()
 	flash = 0.09
 	var strong:=slam or impulse.length()>400 or health.current<=0
 	var tint:=Color("ff404d") if hero else (Color("ffc44c") if health.armor>0 or strong else Color("69efe2"))

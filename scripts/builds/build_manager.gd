@@ -20,13 +20,15 @@ const NEEDS: Dictionary[String,String] = {
 	"weak_power":"weak", "lament":"weak", "extend":"rage", "freeze":"frost",
 	"poison_cap":"poison", "poison_extra":"poison", "armor_break":"lightning"
 }
-const LIGHTNING_OPS: Array[String] = ["chain","bolt","storm","bolt_area","bolt_delayed","field_orb","front"]
+const LIGHTNING_OPS: Array[String] = ["chain","bolt","storm","bolt_area","bolt_delayed","field_orb","front","field_axes","blink","rumble"]
 # Setzen einen Status nur weiter oder höchstens einmal pro Raum, zählen also nicht als Quelle.
 const WEAK_SOURCES: Array[String] = ["lament","spread_poison","shed"]
 # So viele Karten einer Auswahl dürfen sich um Statuseffekte drehen.
 const MAX_STATUS_CARDS := 2
 # Bei diesen Operationen skaliert die Seltenheit die Dauer.
-const TIMED: Array[String] = ["extend","slow_time","undead"]
+const TIMED: Array[String] = ["extend","slow_time","undead","hairbreadth"]
+# Duos, die ohne Statuseffekte auskommen.
+const DIRECT_DUOS: Array[String] = ["thunder_ride","twins","meteors","bowling"]
 # Bis zu diesem Abstand gilt ein Gegner als nah.
 const NEAR := 170.0
 
@@ -65,6 +67,7 @@ var choices: Array[Entry] = []
 var hero: Hunter
 var town: OldTown
 var executor: EffectExecutor
+var powers := WildPowers.new()
 var charge := 0.0
 var kills := 0
 var hits := 0
@@ -89,6 +92,9 @@ func setup(room: OldTown) -> void:
 	executor = EffectExecutor.new()
 	add_child(executor)
 	executor.build = self
+	executor.powers = powers
+	add_child(powers)
+	powers.setup(self)
 
 func owned(item: BuildItem) -> Entry:
 	for entry: Entry in active:
@@ -135,10 +141,10 @@ func useful(item: BuildItem) -> bool:
 			return false
 	return true
 
-# Setzt oder verändert der Fund einen Statuseffekt? Das tut jedes Duo.
+# Setzt oder verändert der Fund einen Statuseffekt? Das tun fast alle Duos.
 func about_status(item: BuildItem) -> bool:
 	if item.slot == "Duo":
-		return true
+		return item.effects[0].operation not in DIRECT_DUOS
 	for rule: EffectRule in item.effects:
 		if STATUS_OPS.has(rule.operation) or NEEDS.has(rule.operation):
 			return true
@@ -179,7 +185,11 @@ func offer(kind: String) -> void:
 		return
 	choices.clear()
 	var status_cards := 0
+	var new_duos := 0
 	for i: int in 3:
+		if new_duos > 0:
+			# Ein neues Duo hat Vorrang, aber nicht auf allen drei Karten.
+			priority = priority.filter(func(item: BuildItem) -> bool: return item.slot != "Duo" or owned(item) != null)
 		if status_cards >= MAX_STATUS_CARDS:
 			# Verbesserungen eigener Segen in der „Stufe“-Auswahl bleiben erlaubt.
 			var fits := func(item: BuildItem) -> bool:
@@ -190,6 +200,8 @@ func offer(kind: String) -> void:
 		var pick := candidates[RNG.builds.randi_range(0,candidates.size()-1)]
 		pool.erase(pick)
 		priority.erase(pick)
+		if pick.slot == "Duo" and not owned(pick):
+			new_duos += 1
 		if about_status(pick):
 			status_cards += 1
 		var roll := RNG.builds.randi_range(1,100)
@@ -288,7 +300,9 @@ func strike(target: Fighter, amount: int, impulse: Vector2, kind: String, step :
 	scale *= 1.0 + stat("hoard")*0.01*mini(5,floori(RunManager.gold/50.0))
 	if critical:
 		scale *= multiplier("crit_power")
-	target.receive(roundi(amount*scale), impulse)
+	scale *= powers.weigh(target,kind)
+	target.receive(roundi(amount*scale), powers.shove(target,impulse,kind))
+	powers.landed(target,kind,step)
 	var health := target.health
 	if not health.elite and health.current > 0 and health.current < health.maximum*stat("execute")*0.01:
 		target.receive(health.current+health.armor,Vector2.ZERO,false,true)

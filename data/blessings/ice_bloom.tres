@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "special"
+operation = "ice_bloom"
+amount = 14
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Eisblüte"
+patron = "Perchta"
+slot = "Special"
+description = "Aus jedem getroffenen Gegner schießen sechs Eiszapfen, die andere für je {a} Schaden treffen."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0")])

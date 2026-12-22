@@ -26,8 +26,10 @@ var stasis := 0.0
 var clock := 0.0
 var fight_time := 0.0
 var shed_used := false
+var powers: WildPowers
 
 func reset_room() -> void:
+	powers.reset_room()
 	fields.clear()
 	volleys.clear()
 	strikes.clear()
@@ -47,6 +49,7 @@ func reset_room() -> void:
 func fire(trigger: String, target: Fighter) -> void:
 	if trigger == "dash":
 		dash_origin = build.hero.position
+		powers.dashed()
 	for entry: BuildManager.Entry in build.active:
 		if entry.spent:
 			continue
@@ -58,6 +61,7 @@ func fire(trigger: String, target: Fighter) -> void:
 			apply(rule,target,entry.factor())
 
 func special() -> void:
+	powers.special()
 	for entry: BuildManager.Entry in build.active:
 		for rule: EffectRule in entry.item.effects:
 			if rule.trigger == "special" and rule.operation.begins_with("field_"):
@@ -163,6 +167,8 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 				var ghoul := Ghoul.new()
 				build.town.get_node("Entities").add_child(ghoul)
 				ghoul.rise(build.town,Vector2(52*(1 if i % 2 == 0 else -1),0),seconds)
+		_:
+			powers.apply(rule,target,amount,seconds)
 
 func inflict(target: Fighter, kind: String, amount: int, duration: float) -> void:
 	if target.health.current <= 0:

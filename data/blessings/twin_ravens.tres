@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "twins"
+amount = 50
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Hugin und Munin"
+patron = "Wodan + Morrígan"
+slot = "Duo"
+description = "Mit jedem Silberkeil fliegen zwei weitere schräg mit. Sie machen {a} % Schaden und lösen Cast-Segen aus."
+requires = PackedStringArray("Rückruf|Jagdhorn|Speerrune|Acht Hufe|Sturmlauf","Morrígan")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

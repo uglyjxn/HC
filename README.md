@@ -127,7 +127,7 @@ Die bisherigen Raumprämien bleiben bestehen. Gold verfällt am Run-Ende und wir
 4. Verursache oder erleide Schaden. Bei 100 Prozent löst F oder Y die Anrufung aus. F1 bietet „Anrufung aufladen“.
 5. Mit F1 kannst du über die Auswahlliste gezielt Inhalte geben. Teste Schlangenzahn und Glutkreis, danach Alchemistenbrand. Vergifte ein Ziel mit Linksklick und aktiviere im Nahbereich den Rundumschlag. Der Gegner muss den direkten Treffer überleben. Nutze dafür die Rüstungsoption. Als Alternative teste Frostklinge und Donnerstahl nacheinander für den Slotvergleich.
 
-Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel einen Gift- und einen Brandsegen für Alchemistenbrand. Die Bedingungen stehen im Feld requires der Ressource, „|“ trennt Alternativen. Nach dem Erwerb bleiben sie auch bei einem späteren Slotwechsel erhalten. Die zugehörigen Kampfbedingungen gelten weiterhin. Berechtigte neue Duos werden bei der Auswahl bevorzugt. Segen und Relikte, die einen Status nur verstärken oder verbrauchen, erscheinen erst, wenn ein aktiver Segen diesen Status setzt (Liste NEEDS in build_manager.gd, für die Gespaltene Eiche gilt das mit Blitzen). Höchstens zwei der drei Karten drehen sich um Statuseffekte, nur Verbesserungen in der fünften Station und der Zuflucht sind davon ausgenommen. Weitere Angebote hängen von Seed und bisherigen Entscheidungen ab.
+Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel einen Gift- und einen Brandsegen für Alchemistenbrand. Die Bedingungen stehen im Feld requires der Ressource, „|“ trennt Alternativen. Nach dem Erwerb bleiben sie auch bei einem späteren Slotwechsel erhalten. Die zugehörigen Kampfbedingungen gelten weiterhin. Berechtigte neue Duos werden bei der Auswahl bevorzugt, aber höchstens eines je Angebot. Segen und Relikte, die einen Status nur verstärken oder verbrauchen, erscheinen erst, wenn ein aktiver Segen diesen Status setzt (Liste NEEDS in build_manager.gd, für die Gespaltene Eiche gilt das mit Blitzen). Höchstens zwei der drei Karten drehen sich um Statuseffekte, nur Verbesserungen in der fünften Station und der Zuflucht sind davon ausgenommen. Weitere Angebote hängen von Seed und bisherigen Entscheidungen ab.
 
 ## Inhalte
 
@@ -141,6 +141,9 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Wodan | [Geisterheer](data/blessings/ghost_host.tres) | Ultimate |
 | Wodan | [Einauge](data/blessings/one_eye.tres) | Passiv |
 | Wodan | [Speerrune](data/blessings/spear_rune.tres) | Cast |
+| Wodan | [Acht Hufe](data/blessings/eight_hooves.tres) | Passiv |
+| Wodan | [Sturmlauf](data/blessings/stampede.tres) | Dash |
+| Wodan | [Rückruf](data/blessings/recall.tres) | Cast |
 | Perun | [Donnerstahl](data/blessings/thunder.tres) | Attack |
 | Perun | [Himmelszorn](data/blessings/sky.tres) | Special |
 | Perun | [Gewitterruf](data/blessings/tempest.tres) | Ultimate |
@@ -149,6 +152,9 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Perun | [Gespaltene Eiche](data/blessings/oak.tres) | Passiv |
 | Perun | [Kugelblitz](data/blessings/ball_lightning.tres) | Special |
 | Perun | [Gewitterfront](data/blessings/storm_front.tres) | Passiv |
+| Perun | [Blitzschritt](data/blessings/blink.tres) | Dash |
+| Perun | [Kreisende Äxte](data/blessings/circling_axes.tres) | Special |
+| Perun | [Donnergrollen](data/blessings/rumble.tres) | Attack |
 | Morrígan | [Rabenmal](data/blessings/raven.tres) | Cast |
 | Morrígan | [Schwarze Schwingen](data/blessings/wings.tres) | Dash |
 | Morrígan | [Aaslächeln](data/blessings/carrion.tres) | Passiv |
@@ -157,12 +163,19 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Morrígan | [Totenvogel](data/blessings/death_bird.tres) | Passiv |
 | Morrígan | [Klagelied](data/blessings/lament.tres) | Passiv |
 | Morrígan | [Dreigestalt](data/blessings/sisters.tres) | Ultimate |
+| Morrígan | [Blutklinge](data/blessings/blood_edge.tres) | Attack |
+| Morrígan | [Kriegstrommel](data/blessings/war_drum.tres) | Passiv |
+| Morrígan | [Krähenschwarm](data/blessings/murder.tres) | Passiv |
 | Perchta | [Frostklinge](data/blessings/frost.tres) | Attack |
 | Perchta | [Winteratem](data/blessings/winter.tres) | Special |
 | Perchta | [Eisige Stille](data/blessings/ice.tres) | Cast |
 | Perchta | [Zwischen den Jahren](data/blessings/between_years.tres) | Ultimate |
 | Perchta | [Starre](data/blessings/rigor.tres) | Passiv |
 | Perchta | [Spinnstube](data/blessings/spinning_room.tres) | Dash |
+| Perchta | [Glatteis](data/blessings/black_ice.tres) | Dash |
+| Perchta | [Zurückgedreht](data/blessings/rewind.tres) | Ultimate |
+| Perchta | [Eisblüte](data/blessings/ice_bloom.tres) | Special |
+| Perchta | [Um Haaresbreite](data/blessings/hairbreadth.tres) | Passiv |
 | Veles | [Schlangenzahn](data/blessings/fang.tres) | Attack |
 | Veles | [Totenhauch](data/blessings/miasma.tres) | Dash |
 | Veles | [Tiefe Wurzeln](data/blessings/roots.tres) | Passiv |
@@ -170,12 +183,18 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Veles | [Sumpflicht](data/blessings/marsh_light.tres) | Cast |
 | Veles | [Häutung](data/blessings/shedding.tres) | Passiv |
 | Veles | [Hirte der Toten](data/blessings/shepherd.tres) | Ultimate |
+| Veles | [Schlingen](data/blessings/serpent_grasp.tres) | Special |
+| Veles | [Bärenhaut](data/blessings/bear_skin.tres) | Ultimate |
+| Veles | [Hinterhalt](data/blessings/ambush.tres) | Passiv |
 | Brigid | [Glutkreis](data/blessings/embers.tres) | Special |
 | Brigid | [Herdfeuer](data/blessings/hearth.tres) | Passiv |
 | Brigid | [Sonnenbrand](data/blessings/sun.tres) | Ultimate |
 | Brigid | [Kerzenweihe](data/blessings/candle_rite.tres) | Cast |
 | Brigid | [Funkenschlag](data/blessings/spark_strike.tres) | Dash |
 | Brigid | [Dritte Flamme](data/blessings/third_flame.tres) | Attack |
+| Brigid | [Glutkeil](data/blessings/ember_wedge.tres) | Cast |
+| Brigid | [Überhitzt](data/blessings/white_heat.tres) | Attack |
+| Brigid | [Feuerrad](data/blessings/fire_wheel.tres) | Special |
 | Perun + Perchta | [Gewitterfrost](data/blessings/sleet.tres) | Duo |
 | Brigid + Veles | [Alchemistenbrand](data/blessings/alchemy.tres) | Duo |
 | Wodan + Morrígan | [Wilde Krähenjagd](data/blessings/hunt.tres) | Duo |
@@ -191,6 +210,10 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Morrígan + Perchta | [Totenstille](data/blessings/dead_silence.tres) | Duo |
 | Wodan + Brigid | [Schmiedesturm](data/blessings/forge_storm.tres) | Duo |
 | Wodan + Veles | [Seelengeleit](data/blessings/soul_escort.tres) | Duo |
+| Wodan + Perun | [Donnerritt](data/blessings/thunder_ride.tres) | Duo |
+| Wodan + Morrígan | [Hugin und Munin](data/blessings/twin_ravens.tres) | Duo |
+| Perun + Brigid | [Himmelsschmiede](data/blessings/sky_forge.tres) | Duo |
+| Wodan + Veles | [Kegelbahn](data/blessings/skittles.tres) | Duo |
 | Fundstück | [Gesprungene Taschenuhr](data/relics/watch.tres) | Relikt |
 | Fundstück | [Schwarzer Rosenkranz](data/relics/rosary.tres) | Relikt |
 | Fundstück | [Phiole des Alchemisten](data/relics/vial.tres) | Relikt |
@@ -209,6 +232,10 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Fundstück | [Schädel des Küsters](data/relics/sexton_skull.tres) | Relikt |
 | Fundstück | [Radkreuz](data/relics/wheel_cross.tres) | Relikt |
 | Fundstück | [Winteräpfel](data/relics/winter_apples.tres) | Relikt |
+| Fundstück | [Sprungfeder](data/relics/spring.tres) | Relikt |
+| Fundstück | [Gläsernes Herz](data/relics/glass_heart.tres) | Relikt |
+| Fundstück | [Stimmgabel](data/relics/tuning_fork.tres) | Relikt |
+| Fundstück | [Metronom](data/relics/metronome.tres) | Relikt |
 
 ## Aufbau und Tests
 
@@ -216,9 +243,11 @@ BuildItem und EffectRule sind Custom Resources. Neue .tres-Dateien in data/bless
 
 Gewöhnlich, Selten, Episch und Legendär multiplizieren den Effektwert mit 1, 1,25, 1,55 und 2. Bei Statuseffekten steigt die Stärke, die Dauer bleibt gleich. Es zählt der stärkste aktive Segen, der den Status setzt. Wilde Jagd, Zwischen den Jahren und Hirte der Toten skalieren stattdessen die Dauer (Liste TIMED in build_manager.gd). Jede zusätzliche Stufe erhöht den skalierten Grundwert um 25 Prozent. Relikte haben feste Werte. Alle Werte bleiben vorläufig.
 
+Funde, die das Spielgefühl ändern (Tempo, Wucht, Geschosse, eigene Körper auf dem Platz), rechnet scripts/effects/wild_powers.gd. Gezeichnet werden sie in power_body.gd und power_aura.gd. EffectExecutor gibt unbekannte Operationen dorthin weiter. Der Auslöser dodge feuert, wenn ein Dash einen Treffer vermeidet, höchstens einmal je Dash.
+
 Relikte können im Feld icon ein eigenes Bild tragen (assets/relics), sonst erscheint das allgemeine Zeichen.
 
-Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.tscn prüft die Wirkung der 28 Funde vom 21.12.2026. QUELLTEXT_4.md enthält alle vollständigen Projektdateien für diesen Stand.
+Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.tscn prüft die Wirkung der 28 Funde vom 21.12.2026, tests/builds/powers.tscn die 27 vom 22.12.2026. QUELLTEXT_4.md enthält alle vollständigen Projektdateien für diesen Stand.
 
 ## Phase 3 · Gassen der Altstadt
 
