@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode unshaded;
 uniform sampler2D screen : hint_screen_texture, filter_linear;
 uniform vec2 origin;
+uniform float zoom = 1.0;
 uniform bool moon = true;
 uniform bool mist = true;
 float hash(vec2 p){
@@ -15,7 +16,7 @@ float noise(vec2 p){
 }
 void fragment(){
  vec2 uv=SCREEN_UV;
- vec2 p=uv/SCREEN_PIXEL_SIZE-origin;
+ vec2 p=(uv/SCREEN_PIXEL_SIZE-origin)/zoom;
  vec3 col=textureLod(screen,uv,0.).rgb;
  float t=TIME;
  float l=max(max(col.r,col.g),col.b);
