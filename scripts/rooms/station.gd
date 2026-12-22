@@ -23,7 +23,7 @@ func _draw() -> void:
 			draw_texture_rect(art,Rect2(-width*0.5,22-height,width,height),false)
 			tint = entry.tint
 		else:
-			art = load(("res://assets/crypt/" if RunManager.area() > 0 else "res://district/")+kind+".png")
+			art = load(["res://district/","res://assets/crypt/","res://assets/siele/"][RunManager.area()]+kind+".png")
 			draw_texture_rect(art,Rect2(-144,-252,288,274),false)
 		draw_rect(Rect2(131,-63,174,31),Color("0d0c19dc"))
 		draw_string(ThemeDB.fallback_font,Vector2(131,-42),"E / A   ·   "+("Ansprechen" if kind == "event" else "Benutzen"),HORIZONTAL_ALIGNMENT_CENTER,174,16,tint)

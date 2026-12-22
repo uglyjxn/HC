@@ -181,7 +181,7 @@ func watch_room()->void:
 	banner.top=96.0 if is_instance_valid(town.boss) else 14.0
 	if stop!=last_stop:
 		last_stop=stop
-		if stop.area>last_area:banner.announce(RunManager.region().name,"Unter dem Dom, wo die Stadt ihre Toten stapelt")
+		if stop.area>last_area:banner.announce(RunManager.region().name,["","Unter dem Dom, wo die Stadt ihre Toten stapelt","Unter den Toten, wo die Stadt ihr Wasser lässt"][stop.area])
 		last_area=stop.area
 		last_wave=-1
 		was_cleared=RunManager.cleared
@@ -203,7 +203,7 @@ func watch_room()->void:
 	elif town.boss.pattern.phase!=last_act:
 		last_act=town.boss.pattern.phase
 		if town.feud:banner.announce(SeverinFeud.ACTS[last_act-1][0],SeverinFeud.ACTS[last_act-1][1])
-		elif town.boss.data.fury.size()==2:banner.announce(town.boss.data.fury[0],town.boss.data.fury[1])
+		elif town.boss.data.fury.size()>=last_act*2-2:banner.announce(town.boss.data.fury[last_act*2-4],town.boss.data.fury[last_act*2-3])
 	var now:Dictionary={}
 	for entry in town.build.active:
 		now[entry.item.title]=entry.level

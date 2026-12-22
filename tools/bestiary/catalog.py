@@ -9,6 +9,8 @@ OLD = {
 	'nightmare': {'summon': (39, 16), 'shot': (39, 16)}, 'nightmare_elite': {'summon': (37, 14), 'shot': (37, 14)},
 	'dog': {'charge': (32, 16), 'bite': (39, 16), 'leap': (39, 16), 'howl': (39, 16)},
 	'glockengiesser': {'smash': (42, 20), 'toll': (52, 20), 'pour': (40, 18), 'charge': (40, 18)},
+	'hakenmann': {'hook': (48, 18), 'claws': (43, 18), 'smash': (38, 18)},
+	'wassermann': {'pour': (44, 20), 'cups': (42, 20), 'flood': (50, 20), 'smash': (40, 20)},
 	'count': {'blink': (40, 17), 'claws': (41, 17), 'fan': (40, 17), 'summon': (40, 17), 'spiral': (50, 17)},
 }
 # Muster, die sich einen Clip teilen
@@ -31,6 +33,17 @@ NEW = {
 	'habergeiss': ('Habergeiß', 65, 104, 17, 360, .80, 0, 'ffd070', ['charge']),
 	'pestmaid': ('Pestmaid', 75, 78, 8, 400, 1.05, 0, 'a4f03c', ['spiral']),
 	'werwolf': ('Werwolf', 105, 126, 15, 300, .70, 0, 'a4c0ff', ['claws', 'leap']),
+	'ertrunkener': ('Ertrunkener', 140, 58, 18, 150, .85, 0, '58f0d0', ['claws']),
+	'unke': ('Rotbauchunke', 80, 100, 16, 300, .80, 0, 'ff8828', ['leap', 'leap', 'croak']),
+	'tatzelwurm': ('Tatzelwurm', 75, 118, 14, 320, .75, 0, 'ffdc38', ['charge', 'claws']),
+	'nixe': ('Nixe', 70, 84, 14, 440, .95, 0, 'ff9cd0', ['shot', 'shot', 'song']),
+	'wasserross': ('Wasserross', 130, 112, 20, 380, .90, 0, 'c0fff0', ['charge', 'stomp']),
+	'kettenkrebs': ('Kettenkrebs', 220, 50, 24, 150, 1.00, 70, 'ffb090', ['smash', 'claws']),
+}
+# Weitere Felder von EnemyData, wo sie vom Üblichen abweichen.
+MORE = {
+	'unke': {'swims': 'true'}, 'tatzelwurm': {'swims': 'true'}, 'nixe': {'swims': 'true'}, 'wasserross': {'swims': 'true'},
+	'kettenkrebs': {'firm': 'true', 'shell': 0.6},
 }
 
 
@@ -40,5 +53,5 @@ def clips(model):
 		return OLD[model]
 	_, _, _, _, reach, warn, _, _, patterns = NEW[model]
 	strike = round(warn * 20)
-	after = {'spiral': 35, 'claws': 25}.get
+	after = {'spiral': 35, 'song': 35, 'claws': 25}.get
 	return {p: (strike + after(p, 23 if reach >= 200 else 14), strike) for p in patterns}

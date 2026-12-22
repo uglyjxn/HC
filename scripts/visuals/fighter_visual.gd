@@ -77,6 +77,9 @@ func _draw() -> void:
 
 # Gezeichnet in Bildschirmpixeln, damit Schrift und Balken nicht gestaucht werden.
 func draw_overlay() -> void:
+	# Während Godot auf nachgeladene Bilder wartet, zeichnet es schon, bevor die Figur fertig ist.
+	if actor.status == null:
+		return
 	overlay.draw_set_transform(Vector2.ZERO, 0, Vector2(1, 1/WorldView.PROJECTION))
 	var top := -head() - 8
 	var color := tint()

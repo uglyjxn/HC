@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/hook_pattern.gd" id="2"]
+[resource]
+script = ExtResource("1")
+title = "Der Hakenmann"
+life = 1500
+speed = 104.0
+damage = 24
+reach = 420.0
+warning = 0.9
+armor = 160
+elite = true
+tint = Color(0.956,0.784,0.313,1)
+patterns = PackedStringArray("hook","claws","hook","smash")
+second = PackedStringArray("tide","hook","claws","hook","smash")
+brain = ExtResource("2")
+line = "Er fischt, was am Rand steht"
+fury = PackedStringArray("Er schlägt auf das Schleusenrohr","Jetzt kommt das Wasser zu dir")

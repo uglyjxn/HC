@@ -14,6 +14,13 @@ var paths: AStarGrid2D
 var target: Hunter
 var pattern := AttackPattern.new()
 var minion := false
+# Gestrandet oder festgehakt: So lange zählt jeder Treffer doppelt.
+var stranded := 0.0
+# Schwimmt gerade in der gefluteten Rinne (nur für die Darstellung).
+var submerged := false
+const CHAIN := 1.5
+# Drehung eines Gepanzerten in Bogenmaß je Sekunde. Wer schnell ist, kommt in seinen Rücken.
+const PLOD := 2.2
 # So lange ist ein großer Boss zwischen zwei Akten unverwundbar.
 const TURN := 1.7
 
@@ -35,8 +42,8 @@ func die() -> void:
 # Aktwechsel: Severin löst sich auf, steht wieder in der Mitte des Tors und schiebt Elias zurück.
 func turn(act: int) -> void:
 	act_changed.emit(act)
-	if build and data.barks.size() > 1:
-		build.town.bark.emit(data.barks[1])
+	if build and data.barks.size() > act:
+		build.town.bark.emit(data.barks[act-1])
 	if data.third.is_empty():
 		return
 	cancel_preview()
@@ -52,6 +59,44 @@ func turn(act: int) -> void:
 	preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffc861"),260,.9)
 	if position.distance_to(target.position) < 230:
 		target.push = position.direction_to(target.position)*620
+
+# Die Flut ist weg, er liegt auf dem Trockenen.
+func strand(seconds: float) -> void:
+	cancel_preview()
+	state = State.STUNNED
+	timer = seconds
+	stranded = seconds
+	preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffe28a"),70,.4)
+
+func receive(base: int, impulse: Vector2, slam := false, secondary := false, armor_scale := 1.0) -> void:
+	if stranded > 0:
+		base *= 2
+	if data.shell > 0 and impulse != Vector2.ZERO:
+		base = roundi(base*(CHAIN if impulse.dot(facing) > 0 else 1.0-data.shell))
+	super.receive(base,impulse,slam,secondary,armor_scale)
+
+# Rinne, solange die Flut ruft und er darin zu Hause ist.
+func water() -> SluiceChannel:
+	if not data.swims or build == null or build.town.layout.channel == null or not build.town.layout.channel.calling():
+		return null
+	return build.town.layout.channel
+
+# Beim Grollen hinein, danach mit der Strömung auf Elias' Höhe. Zuschlagen kann er auch von dort.
+func swim(channel: SluiceChannel) -> Vector2:
+	var berth := channel.middle(position.x)
+	if not channel.holds(position):
+		if absf(position.y-berth.y) < channel.width*0.5:
+			# Unter dem Steg hindurch.
+			return Vector2(signf(target.position.x-position.x),0)*stats.speed
+		var heading := position.direction_to(berth)
+		return steer(self,berth,paths,heading)*stats.speed*1.35
+	if not channel.flooding():
+		return Vector2.ZERO
+	var ahead := target.position.x-position.x
+	if absf(ahead) < 24:
+		return Vector2.ZERO
+	var next := channel.middle(position.x+signf(ahead)*40)
+	return position.direction_to(next)*stats.speed*1.7
 
 func fall() -> void:
 	if data.second.is_empty():
@@ -70,6 +115,9 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(target) or target.health.current <= 0:
 		return
 	pattern.update_phase(self)
+	stranded = maxf(0,stranded-dt)
+	var channel := water()
+	submerged = channel != null and channel.flooding() and channel.holds(position)
 	var pace := build.executor.pace(self) if build else 1.0
 	if pace == 0:
 		travel(Vector2.ZERO,dt)
@@ -85,16 +133,22 @@ func _physics_process(dt: float) -> void:
 			if timer <= 0:
 				state = State.CHASE
 		State.CHASE:
-			facing = global_position.direction_to(target.global_position)
+			var toward := global_position.direction_to(target.global_position)
+			facing = facing.rotated(clampf(facing.angle_to(toward),-PLOD*dt,PLOD*dt)) if data.shell > 0 else toward
 			var distance := position.distance_to(target.position)
 			var ray := PhysicsRayQueryParameters2D.create(position,target.position,1)
 			var visible_target := get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
-			if distance < pattern.range_for(self) and visible_target:
+			if channel and not submerged:
+				motion = swim(channel)
+			elif submerged and distance >= pattern.range_for(self) and pattern.range_for(self) < 200:
+				# Aus der Rinne reicht kein Biss.
+				pattern.index += 1
+			elif distance < pattern.range_for(self) and visible_target:
 				state = State.TELEGRAPH
 				timer = data.warning
 				pattern.prepare(self)
 			else:
-				motion = pursuit() * stats.speed
+				motion = swim(channel) if channel else pursuit() * stats.speed
 		State.TELEGRAPH:
 			# Totenstille: geschwächte, frostige Gegner holen langsamer aus.
 			if build and build.stat("hush") > 0 and status.count(&"weak") and status.count(&"frost"):

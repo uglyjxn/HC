@@ -4,7 +4,7 @@ func signature(value: int, area := 0) -> String:
 	RNG.reset(value)
 	var rows := MapGenerator.generate(area)
 	var region := MapGenerator.AREAS[area]
-	assert(rows.size() == [13,10][area])
+	assert(rows.size() == [13,10,10][area])
 	var result := ""
 	var kinds := {}
 	for row: Array in rows:
@@ -85,7 +85,8 @@ func frames(n: int) -> void:
 func _ready() -> void:
 	for i: int in 100:
 		assert(signature(i) == signature(i))
-		assert(signature(i,1) == signature(i,1))
+		for depth: int in [1,2]:
+			assert(signature(i,depth) == signature(i,depth))
 	assert(signature(5) != signature(6))
 	check_layouts()
 	RunManager.pending_seed = 18800217
@@ -106,7 +107,7 @@ func _ready() -> void:
 	var gold := 0
 	var hp := 100
 	var power := 1.0
-	# Eine ganze Nacht: durch das Domtor und die Katakomben bis zur Gussgrube.
+	# Eine ganze Nacht: durch das Domtor, die Katakomben und die Gussgrube bis ins Strudelbecken.
 	for depth: int in MapGenerator.offset(MapGenerator.AREAS.size()):
 		var node := RunManager.current
 		assert(RunManager.reached() == depth and room.hero == hero and hero.ammo == hero.max_ammo)

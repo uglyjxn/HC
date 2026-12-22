@@ -76,7 +76,7 @@ func area() -> int:
 func region() -> Dictionary:
 	return MapGenerator.AREAS[area()]
 
-# Wie viele Räume tief Elias in dieser Nacht ist, über beide Gebiete gezählt.
+# Wie viele Räume tief Elias in dieser Nacht ist, über alle Gebiete gezählt.
 func reached() -> int:
 	return MapGenerator.offset(current.area)+current.depth
 
@@ -88,10 +88,14 @@ func below() -> MapGenerator.Stop:
 		place_echo(deeper)
 	return deeper[0][0]
 
+# Elias hat in dieser Nacht schon eine Flut erlebt (Hinweis nur beim ersten Mal).
+var soaked := false
+
 func final_boss() -> bool:
 	return current.kind == "boss" and current.area == MapGenerator.AREAS.size()-1
 
 func clear_omens() -> void:
+	soaked = false
 	ride = false
 	ambush = false
 	foresight = false

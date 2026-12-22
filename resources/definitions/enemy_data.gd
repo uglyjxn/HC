@@ -10,6 +10,12 @@ extends Resource
 @export var armor := 0
 @export var elite := false
 @export var title := "Wiedergänger"
+# Schwimmer der Siele: Bei Flut kämpfen sie in der Rinne, bei Ebbe stranden sie.
+@export var swims := false
+# Die Flut bewegt ihn nicht.
+@export var firm := false
+# Panzer: Anteil, den er von vorn abfängt. Von hinten trifft jeder Hieb die Kette und zählt mehr.
+@export var shell := 0.0
 @export var tint := Color("f25d60")
 @export var patterns := PackedStringArray(["bite"])
 @export var second := PackedStringArray()
@@ -20,5 +26,5 @@ extends Resource
 # Unterzeile des Banners, wenn der Boss erscheint, und Titel samt Unterzeile seines zweiten Akts.
 @export var line := "Der Herr der dreizehnten Stunde"
 @export var fury := PackedStringArray()
-# Sätze im Kampf: Auftritt, zweiter Akt, Tod. Leer = er schweigt.
+# Sätze im Kampf: Auftritt, je einer pro weiterem Akt, Tod. Leer = er schweigt.
 @export var barks := PackedStringArray()

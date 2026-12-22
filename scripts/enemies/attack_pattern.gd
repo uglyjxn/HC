@@ -19,6 +19,8 @@ const TOLL_STEP := 0.42
 const TOLL_FUSE := 0.85
 const TOLL_SIZE := 84.0
 const SWEEP := 3.6
+const SONG := 1.6
+const PULL := 165.0
 
 # Angriffsfolgen der Akte und die Lebensanteile, bei denen der nächste beginnt.
 static func acts(data: EnemyData) -> Array[PackedStringArray]:
@@ -62,7 +64,8 @@ func next(actor: Revenant) -> String:
 func range_for(actor: Revenant) -> float:
 	match next(actor):
 		"bite","claws": return minf(110,actor.data.reach-18)
-		"howl": return 175
+		"howl","croak": return 175
+		"stomp": return 140
 	return actor.data.reach-18
 
 func area(actor: Revenant, at: Vector2, size: float, angle := 360.0) -> void:
@@ -131,7 +134,9 @@ func prepare(actor: Revenant) -> void:
 			for i: int in 5:
 				area(actor,aim+Vector2.from_angle(i*TAU/5)*103,78)
 			area(actor,aim,65)
-		"howl": area(actor,actor.position,210)
+		"howl","croak": area(actor,actor.position,210)
+		"stomp": area(actor,actor.position,165)
+		"song": ray(actor,actor.facing,26)
 		"smash": area(actor,actor.position,actor.data.reach)
 		"claws": area(actor,actor.position,150,155)
 		_: area(actor,actor.position,actor.data.reach,145 if actor.data.elite else 105)
@@ -181,6 +186,9 @@ func execute(actor: Revenant) -> void:
 			strike_at(actor,actor.target.position if points.is_empty() else points[0],TOLL_SIZE)
 			remaining = 7
 			actor.timer = TOLL_STEP*7+TOLL_FUSE
+		"song":
+			remaining = 4
+			actor.timer = SONG
 		"claws":
 			strike(actor)
 			timer = 0.32
@@ -206,6 +214,20 @@ func mark_step(actor: Revenant) -> void:
 	points.clear()
 	area(actor,actor.target.position,86)
 	(warnings.back() as HitboxComponent).fuse = WALTZ_STEP
+
+# Das Lied der Nixe zieht Elias zur Rinne, ohne Rinne zu ihr. Gehen ist stärker als das Lied.
+func lure(actor: Revenant) -> void:
+	var hero := actor.target
+	if hero.position.distance_to(actor.position) > actor.data.reach+120 or hero.dash.remaining > 0:
+		return
+	var channel: SluiceChannel = actor.build.town.layout.channel if actor.build else null
+	var goal := channel.middle(hero.position.x) if channel else actor.position
+	if hero.position.distance_to(goal) > 20 and hero.push.length() < PULL+40:
+		hero.push = hero.position.direction_to(goal)*PULL
+
+# Die Flut hat ihn in der Rinne erwischt. Nur große Gegner überstehen das.
+func washed(_actor: Revenant) -> void:
+	pass
 
 # Uhrzeiger um Severin. Als Vorschau zeigen sie nur, wo sie stehen und wohin sie laufen.
 func clock(actor: Revenant, preview: bool) -> void:
@@ -259,8 +281,13 @@ func advance(actor: Revenant, dt: float) -> Vector2:
 			timer = 0
 			return Vector2.ZERO
 		return actor.facing*925
+	if kind == "song":
+		lure(actor)
 	if remaining > 0 and timer <= 0:
-		if kind == "spiral":
+		if kind == "song":
+			preload("res://district/ink.gd").spawn(actor.get_parent(),actor.position,"ring",Color("ff9cd0"),120+(4-remaining)*70,.55)
+			timer = SONG/4
+		elif kind == "spiral":
 			shoot(actor,headings[headings.size()-remaining])
 			timer = 0.075
 		elif kind == "toll":

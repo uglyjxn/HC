@@ -6,7 +6,11 @@ extends StaticBody2D
 # mit cos(asin(PROJECTION)) projiziert, wie in court.js.
 enum Kind { GATE, WINDOWS, NICHE }
 const ART := preload("res://assets/hub/wall.png")
-const CRYPT := preload("res://assets/crypt/wall.png")
+# Wände unter der Erde je Bauweise (RoomLayout.region): Bild, Gewölbeschatten, Kante.
+const DEEP := {
+	"crypt": [preload("res://assets/crypt/wall.png"),Color("2c241f"),Color("8a7a5c")],
+	"siel": [preload("res://assets/siele/wall.png"),Color("12262a"),Color("5c8c80")],
+}
 # Mauerkrone mit Zinnen, gleiche drei Felder wie wall.png (tools/court/walls.py).
 const CROWN := preload("res://assets/hub/crown.png")
 const TILE := 724.0
@@ -57,12 +61,12 @@ func _draw() -> void:
 			draw_rect(Rect2(-half,y,length,10),Color("141723"))
 			draw_rect(Rect2(-half,y,length,2),Color("788982"))
 		return
-	var crypt := id.begins_with("crypt")
-	draw_texture_rect_region(CRYPT if crypt else ART, Rect2(-half-1, -HEIGHT, length+2, HEIGHT), Rect2(TILE*int(kind), 0, TILE, TILE))
-	if crypt:
+	var deep: Array = DEEP.get(id.get_slice("_",0),[])
+	draw_texture_rect_region(ART if deep.is_empty() else deep[0], Rect2(-half-1, -HEIGHT, length+2, HEIGHT), Rect2(TILE*int(kind), 0, TILE, TILE))
+	if not deep.is_empty():
 		# Unter der Erde gibt es keine Zinnen: Die Wand verliert sich im Gewölbe.
 		for band: int in 5:
-			draw_rect(Rect2(-half-1, -HEIGHT-16*(band+1), length+2, 17), Color("2c241f").darkened(0.18+band*0.17))
-		draw_rect(Rect2(-half-1, -HEIGHT-2, length+2, 3), Color("8a7a5c"))
+			draw_rect(Rect2(-half-1, -HEIGHT-16*(band+1), length+2, 17), (deep[1] as Color).darkened(0.18+band*0.17))
+		draw_rect(Rect2(-half-1, -HEIGHT-2, length+2, 3), deep[2])
 		return
 	draw_texture_rect_region(CROWN, Rect2(-half-1, -HEIGHT-CREST, length+2, CREST), Rect2(TILE*int(kind), 0, TILE, CROWN.get_height()))

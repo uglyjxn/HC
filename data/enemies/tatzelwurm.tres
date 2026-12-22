@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Tatzelwurm"
+life = 75
+speed = 118.0
+damage = 14
+reach = 320.0
+warning = 0.75
+armor = 0
+elite = false
+tint = Color(1.0000,0.8627,0.2196,1)
+patterns = PackedStringArray("charge","claws")
+second = PackedStringArray()
+swims = true

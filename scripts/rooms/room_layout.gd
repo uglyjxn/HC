@@ -19,6 +19,10 @@ const CLEARANCE := 20.0
 const CLIFF := 150.0
 # Höhe über der hintersten Kante, die die Kamera für die Wände mit zeigt (Weltpixel).
 const HEADROOM := 420.0
+# Rinne der Siele, falls der Raum eine hat.
+var channel: SluiceChannel
+# Untertassen in der Halle des Wassermanns.
+var saucers: SaucerField
 
 func _ready() -> void:
 	y_sort_enabled = true
@@ -35,10 +39,18 @@ func _ready() -> void:
 		set_meta("district","crypt_"+scene_file_path.get_file().get_basename())
 		floor_tint = Color("1d120a3d")
 		add_child(preload("res://art/crypt_air.gd").new())
+	elif "/sewers/" in scene_file_path:
+		set_meta("district","siel_"+scene_file_path.get_file().get_basename())
+		floor_tint = Color("04181c4a")
+		add_child(preload("res://art/siel_air.gd").new())
 	else:
 		set_meta("district",scene_file_path.get_file().get_basename())
 		add_child(preload("res://art/winter.gd").new())
 	add_to_group(&"room_layout")
+	channel = get_node_or_null("Channel") as SluiceChannel
+	if scene_file_path.ends_with("/basin.tscn"):
+		saucers = SaucerField.new()
+		add_child(saucers)
 	var ground := Node2D.new()
 	ground.name = "Ground"
 	ground.z_index = -10
@@ -48,8 +60,10 @@ func _ready() -> void:
 	floor_art.tint = floor_tint
 	ground.add_child(floor_art)
 	if has_meta("district"):
-		var crypt := (get_meta("district") as String).begins_with("crypt")
-		add_child(preload("res://district/crypt_dress.gd").new() if crypt else preload("res://district/dress.gd").new())
+		match region():
+			"crypt": add_child(preload("res://district/crypt_dress.gd").new())
+			"siel": add_child(preload("res://district/siel_dress.gd").new())
+			_: add_child(preload("res://district/dress.gd").new())
 	var cliffs := Node2D.new()
 	cliffs.name = "Cliffs"
 	cliffs.z_index = -9
@@ -152,6 +166,11 @@ func fill(pieces: Array, from: Vector2, direction: Vector2, start: float, end: f
 	var count := maxi(1, roundi(span / segment))
 	for j: int in count:
 		pieces.append([from + direction * (start + span * j / count), from + direction * (start + span * (j + 1) / count), false])
+
+# Bauweise des Raums: "crypt" für die Katakomben, "siel" für die Siele, sonst leer.
+func region() -> String:
+	var id: String = get_meta("district","")
+	return id.get_slice("_",0) if id.begins_with("crypt_") or id.begins_with("siel_") else ""
 
 func pits() -> Array[AbyssPit]:
 	var result: Array[AbyssPit] = []

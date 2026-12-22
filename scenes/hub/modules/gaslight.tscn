@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/court_prop.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/siele/gaslight.png" id="2"]
+
+[node name="Gaslight" type="StaticBody2D"]
+script = ExtResource("1")
+art = ExtResource("2")
+height = 131.0
+foot = 11.5
+radius = 22.0
+plinth = 0
+lantern = true

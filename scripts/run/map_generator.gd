@@ -12,7 +12,7 @@ const WEIGHTS := {"fight":42.0,"event":24.0,"elite":15.0,"shop":9.0,"curse":6.0,
 const MINIMUM := {"shop":2,"elite":3,"event":4,"curse":1}
 # Diese Räume folgen nie direkt auf ihresgleichen.
 const UNIQUE := ["shop","rest","elite","treasure","curse"]
-# Die beiden Gebiete einer Nacht. Hinter dem Domtor führt die Treppe in die Katakomben.
+# Die Gebiete einer Nacht. Hinter dem Domtor führt die Treppe in die Katakomben, unter der Gussgrube liegen die Siele.
 # "early": bis zu dieser Tiefe weder Elite noch Zuflucht noch Fluch. "swell" macht die Wellen größer.
 const AREAS: Array[Dictionary] = [
 	{
@@ -28,9 +28,16 @@ const AREAS: Array[Dictionary] = [
 		# Kutsche und Severins Tafel gehören nach oben.
 		"without": ["kutsche","severin"],
 	},
+	{
+		"name": "Die Siele", "names": ["Schleusenkammer","Kahnfahrt","Rohrgewirr","Porzellankabinett"],
+		"last": 9, "river": 4, "early": 2, "step": 2, "swell": 7, "minimum": {"shop":1,"elite":2,"event":2,"curse":1},
+		"pool": ["ertrunkener","unke","tatzelwurm","nixe","wasserross","kettenkrebs"], "minion": "unke",
+		"mini": "hakenmann", "mini_title": "Hakenmann", "boss": "wassermann", "boss_title": "Strudelbecken",
+		"without": ["kutsche","severin"],
+	},
 ]
 # Von diesen steht höchstens einer in jeder Welle.
-const SOLO := ["pestmaid","lehmgolem"]
+const SOLO := ["pestmaid","lehmgolem","wasserross","kettenkrebs"]
 const REWARDS := ["+40 Gold", "+15 Max-LP", "+10 % Schaden"]
 
 class Stop:
@@ -316,7 +323,7 @@ static func fill(node: Stop) -> void:
 		for slot: int in wave:
 			var pool: Array = region.pool
 			if node.area > 0:
-				types.append(delve(pool,types,level))
+				types.append(delve(pool,types,level > region.swell))
 				continue
 			var pick := RNG.encounters.randi_range(0,mini(3,depth))
 			# Schwere Gegner werden seltener, damit die Masse aus normalen besteht.
@@ -328,6 +335,6 @@ static func fill(node: Stop) -> void:
 		node.roster.append(types)
 
 # Unten gibt es keine Rangfolge, nur bleiben die Einzelgänger je Welle allein.
-static func delve(pool: Array, group: PackedStringArray, level: int) -> String:
-	var open := pool.filter(func(id: String) -> bool: return id not in SOLO or id not in group and level > AREAS[1].swell)
+static func delve(pool: Array, group: PackedStringArray, settled: bool) -> String:
+	var open := pool.filter(func(id: String) -> bool: return id not in SOLO or id not in group and settled)
 	return open[RNG.encounters.randi_range(0,open.size()-1)]

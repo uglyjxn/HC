@@ -19,6 +19,7 @@ const LEVEL: Dictionary[String,float] = {
 	"enemy_swing":-13, "bite":-12, "howl":-10, "charge":-9, "shot":-14, "summon":-12, "blink":-12,
 	"blast":-9, "boss_phase":-4, "toll":-7, "hands":-8, "bark":-9,
 	"lightning":-11, "wave":-12, "freeze":-12, "frost":-19, "burn":-18, "poison":-19, "curse":-19,
+	"flood":-7, "flood_warn":-9, "splash":-9, "croak":-9, "siren":-12, "porcelain":-10,
 	"riders":-9, "stasis":-9,
 	"gate":-10, "enter":-13, "gas_warn":-20, "gas_burst":-11, "coins":-15, "pay":-14,
 	"bell_low":-10, "bell_small":-12, "tick":-19,
@@ -41,9 +42,10 @@ const SWINGS: Dictionary[String,Array] = {
 const ATTACKS: Dictionary[String,String] = {
 	"bite":"bite", "howl":"howl", "smash":"blast", "charge":"charge", "blink":"blink",
 	"swarm":"blast", "blasts":"blast", "summon":"summon", "waltz":"blink", "hands":"hands",
-	"shot":"", "fan":"", "spiral":"", "toll":"", "bells":"", "pour":"gas_burst"
+	"shot":"", "fan":"", "spiral":"", "toll":"", "bells":"", "pour":"gas_burst",
+	"croak":"croak", "stomp":"splash", "song":"siren", "hook":"spear_throw", "tide":"door_slam", "cups":"porcelain", "flood":"flood"
 }
-const HEAVY := ["smash","charge","blasts","howl","swarm","claws","summon","waltz","hands","toll","bells","pour"]
+const HEAVY := ["smash","charge","blasts","howl","swarm","claws","summon","waltz","hands","toll","bells","pour","stomp","croak","hook","tide","cups","flood"]
 const FAR := ["far_bell","far_owl","far_owl","far_dog","far_creak"]
 # Hebt alle Geräusche gegenüber der Musik an.
 const LIFT := 4.0
@@ -457,6 +459,12 @@ func watch_town() -> void:
 			play("gas_burst",town.lamp.global_position)
 		if change("hiss",float(town.lamp.timer < 1.1)) > 0:
 			play("gas_warn",town.lamp.global_position)
+
+	var channel := town.layout.channel
+	if channel:
+		var turn := change("tide",channel.tide)
+		if turn > 0:
+			play("flood" if channel.flooding() else "flood_warn")
 
 func watch_foes() -> void:
 	for unit: Revenant in foes:

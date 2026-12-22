@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/room_layout.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/rooms/court_block.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/rooms/sluice_channel.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/gaslight.tscn" id="gaslight"]
+
+[node name="Layout" type="Node2D"]
+script = ExtResource("1")
+outline = PackedVector2Array(-100, 0, 1380, 0, 1380, 260, 1530, 410, 1530, 760, 1250, 1080, 30, 1080, -250, 760, -250, 410, -100, 260)
+wall_edges = PackedInt32Array(0)
+
+[node name="PlayerStart" type="Marker2D" parent="."]
+position = Vector2(640, 990)
+
+[node name="Lamp" type="Marker2D" parent="."]
+position = Vector2(640, 860)
+
+[node name="Spawn0" type="Marker2D" parent="."]
+position = Vector2(640, 210)
+
+[node name="Spawn1" type="Marker2D" parent="."]
+position = Vector2(1132, 220)
+
+[node name="Spawn2" type="Marker2D" parent="."]
+position = Vector2(154, 465)
+
+[node name="Spawn3" type="Marker2D" parent="."]
+position = Vector2(1126, 465)
+
+[node name="Door0" type="Marker2D" parent="."]
+position = Vector2(160, 0)
+
+[node name="Door1" type="Marker2D" parent="."]
+position = Vector2(640, 0)
+
+[node name="Door2" type="Marker2D" parent="."]
+position = Vector2(1120, 0)
+
+[node name="Station" type="Marker2D" parent="."]
+position = Vector2(640, 350)
+
+[node name="Channel" type="Node2D" parent="."]
+script = ExtResource("4")
+path = PackedVector2Array(-250, 610, 1530, 610)
+width = 180.0
+bridges = PackedFloat32Array(150, 1130)
+
+[node name="Gaslight1" parent="." instance=ExtResource("gaslight")]
+position = Vector2(0, 100)
+
+[node name="Gaslight2" parent="." instance=ExtResource("gaslight")]
+position = Vector2(1280, 100)
+
+[node name="Gaslight3" parent="." instance=ExtResource("gaslight")]
+position = Vector2(90, 990)
+
+[node name="Gaslight4" parent="." instance=ExtResource("gaslight")]
+position = Vector2(1190, 990)

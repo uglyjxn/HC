@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Nixe"
+life = 70
+speed = 84.0
+damage = 14
+reach = 440.0
+warning = 0.95
+armor = 0
+elite = false
+tint = Color(1.0000,0.6118,0.8157,1)
+patterns = PackedStringArray("shot","shot","song")
+second = PackedStringArray()
+swims = true

@@ -37,11 +37,12 @@ func setup(main: Node, room: Node) -> void:
 			jump.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			quick.add_child(jump)
 			jump.pressed.connect(jump_to.bind(main,room,id))
-		var descend := Button.new()
-		descend.text = "Katakomben"
-		descend.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		quick.add_child(descend)
-		descend.pressed.connect(go_down.bind(main,room))
+		for depth: int in range(1,MapGenerator.AREAS.size()):
+			var descend := Button.new()
+			descend.text = MapGenerator.AREAS[depth].name
+			descend.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			quick.add_child(descend)
+			descend.pressed.connect(go_down.bind(main,room,depth))
 		# Jede Begegnung direkt ansehen, egal ob sie auf dieser Karte liegt.
 		var talks := OptionButton.new()
 		talks.add_item("Begegnung")
@@ -102,19 +103,23 @@ func setup(main: Node, room: Node) -> void:
 		hide()
 		main.sync_pause())
 
-# Durch das Domtor in die Katakomben, ohne Severin zu schlagen.
-func go_down(main: Node, room: OldTown) -> void:
-	if RunManager.area() > 0:
+# Die Treppen hinab bis in dieses Gebiet, ohne die Bosse zu schlagen.
+func go_down(main: Node, room: OldTown, depth := 1) -> void:
+	if RunManager.area() >= depth:
 		return
+	while RunManager.area() < depth:
+		descend()
+	room.enter()
+	hide()
+	main.sync_pause()
+
+func descend() -> void:
 	for row: Array in RunManager.rows:
 		for node: MapGenerator.Stop in row:
 			if node.kind == "boss":
 				RunManager.current = node
 	RunManager.cleared = true
 	RunManager.advance(RunManager.below())
-	room.enter()
-	hide()
-	main.sync_pause()
 
 func jump_to(main: Node, room: OldTown, kind: String) -> void:
 	for row: Array in RunManager.rows:

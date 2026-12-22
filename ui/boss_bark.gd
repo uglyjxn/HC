@@ -4,7 +4,8 @@ extends CanvasLayer
 # Einwurf im laufenden Kampf: kleines Porträt und ein Satz, ohne das Spiel anzuhalten.
 const BOX := Rect2(300,516,680,84)
 const TINT := Color("ff6d86")
-const VEIT := preload("res://assets/portraits/glockengiesser.png")
+# Wer unter der Erde spricht: Porträt und Farbe je Gebiet.
+const BELOW := {1: ["res://assets/portraits/glockengiesser.png",Color("ffab52")], 2: ["res://assets/portraits/wassermann.png",Color("58f0d0")]}
 const SHOW := 0.18
 const FADE := 0.35
 
@@ -50,12 +51,13 @@ func _ready() -> void:
 func say(text: String) -> void:
 	body.text = text
 	left = seconds_for(text)
-	# Unten spricht der Glockengießer, oben Severin.
-	var veit := RunManager.area() > 0
-	tint = Color("ffab52") if veit else TINT
-	face.texture = VEIT if veit else Encounters.portrait("severin")
-	face.size = Vector2(104,106) if veit else Vector2(1080,1120)*0.226
-	face.position = Vector2.ZERO if veit else Vector2(-75,-58)
+	# Oben spricht Severin.
+	var deep: Array = BELOW.get(RunManager.area(),[])
+	var small := not deep.is_empty()
+	tint = deep[1] if small else TINT
+	face.texture = load(deep[0]) if small else Encounters.portrait("severin")
+	face.size = Vector2(104,106) if small else Vector2(1080,1120)*0.226
+	face.position = Vector2.ZERO if small else Vector2(-75,-58)
 	page.queue_redraw()
 	age = 0
 

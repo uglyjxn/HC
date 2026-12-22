@@ -180,6 +180,8 @@ def solid(prims, k, res):
 				d = np.minimum(d, e) - h * h * q * .25
 			else:
 				d = np.minimum(d, e)
+	if d.min() > 0:  # Kleinteil zwischen zwei Rasterpunkten: feiner nachmessen
+		return solid(prims, k, res * .4)
 	v, f, _, _ = marching_cubes(d.reshape(n).astype(F), 0)
 	return v * res + lo, f
 

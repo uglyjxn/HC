@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/host_pattern.gd" id="2"]
+[resource]
+script = ExtResource("1")
+title = "Der Wassermann"
+life = 3000
+speed = 88.0
+damage = 26
+reach = 520.0
+warning = 1.0
+armor = 250
+elite = true
+tint = Color(0.345,0.941,0.815,1)
+patterns = PackedStringArray("pour","smash","fan")
+second = PackedStringArray("cups","pour","smash","fan")
+third = PackedStringArray("flood","cups","pour","fan","smash")
+brain = ExtResource("2")
+line = "Der Empfang"
+fury = PackedStringArray("Die zweite Tasse","Unter welcher sitzt der Gastgeber?","Land unter","Nur Porzellan bleibt trocken")
+barks = PackedStringArray("Ah, Besuch! Tritt ein, tritt ein. Die Schuhe darfst du anbehalten, sie sind ja ohnehin nass.", "Noch ein Tässchen? Such dir eins aus. Aber bitte leise, darunter schläft jemand.", "Du kleckerst. Dann eben ohne Teppich: Land unter!", "Der Wassermann: „Oh. Dann ist die dreizehnte Tasse wohl für mich. Wie aufmerksam.“")

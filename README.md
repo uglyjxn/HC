@@ -4,7 +4,7 @@ Ein 2D-Action-Roguelike in Godot 4.8 und GDScript. Im Februar 1880 steht die Uhr
 
 ## Start
 
-Öffne project.godot in Godot 4.8 Standard und starte mit F5. Es sind keine zusätzlichen Plugins nötig. Im Glockenturm kannst du Stationen anklicken oder mit WASD und E benutzen. „Nacht beginnen“ führt in die Altstadt. Hinter dem Domtor geht es hinab in die Katakomben, die Nacht ist erst mit Meister Veit gewonnen. Grafik, Zeiten und Werte sind vorläufig.
+Öffne project.godot in Godot 4.8 Standard und starte mit F5. Es sind keine zusätzlichen Plugins nötig. Im Glockenturm kannst du Stationen anklicken oder mit WASD und E benutzen. „Nacht beginnen“ führt in die Altstadt. Hinter dem Domtor geht es hinab in die Katakomben und unter der Gussgrube in die Siele, die Nacht ist erst mit dem Wassermann gewonnen. Grafik, Zeiten und Werte sind vorläufig.
 
 | Aktion | Tastatur und Maus | Gamepad |
 |---|---|---|
@@ -35,11 +35,11 @@ Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Ra
 
 ### Kampfräume
 
-Jedes Gebiet hat zehn Kampfräume. `MapGenerator.assign_layouts` gibt jedem Kampf, jeder Elite und jedem Fluch den Grundriss, den man auf den Wegen dorthin am seltensten gesehen hat, und nie zweimal denselben in einer Reihe.
+Altstadt und Katakomben haben je zehn Kampfräume, die Siele vier. `MapGenerator.assign_layouts` gibt jedem Kampf, jeder Elite und jedem Fluch den Grundriss, den man auf den Wegen dorthin am seltensten gesehen hat, und nie zweimal denselben in einer Reihe.
 
 Altstadt: Domplatz, Eingestürzte Gasse, Einsturzmarkt, Friedhofsgasse, Brunnenplatz, Richtplatz, Brauhof, Zimmerplatz, Alte Brücke und Gauklerhof.
 
-Neuer Raum: Eintrag in `tools/gen_rooms.py` (prüft Tore, Startpunkte und Deckung), Szene nach scenes/rooms kopieren, Name in `MapGenerator.AREAS`, Datei in `OldTown.LAYOUTS` oder `BELOW` an derselben Stelle, Farbe und Deckung in district/dress.gd (`TINT`, `traces`, `COVERS`) oder crypt_dress.gd (`GLOW`, `COVER`). Die Sonderräume der Altstadt sind von Hand geändert, nicht mit dem Generator überschreiben. tests/content/rooms.tscn prüft alle Räume, tools/capture_newrooms.tscn macht Screenshots.
+Neuer Raum: Eintrag in `tools/gen_rooms.py` (prüft Tore, Startpunkte und Deckung), Szene nach scenes/rooms kopieren, Name in `MapGenerator.AREAS`, Datei in `OldTown.LAYOUTS`, `BELOW` oder `SEWERS` an derselben Stelle, Farbe und Deckung in district/dress.gd (`TINT`, `traces`, `COVERS`) oder in crypt_dress.gd und siel_dress.gd (`glows`, `covers`). Die Sonderräume der Altstadt sind von Hand geändert, nicht mit dem Generator überschreiben. tests/content/rooms.tscn prüft alle Räume, tools/capture_newrooms.tscn macht Screenshots.
 
 ### Katakomben
 
@@ -52,7 +52,21 @@ Nach Severin steht die Treppe in die Tiefe offen, davor liegt ein Relikt. Das zw
 | Rattenkönig | Zwischenboss, einmal hinter dem Grundwasser auf der Karte und umgehbar |
 | Gussgrube | Meister Veit, der Glockengießer: Hammerschlag mit Schallring, Geläut, Bahnen aus flüssiger Bronze und Ansturm. Ab 50 % LP fallen Glocken, der Ansturm hinterlässt Bronze und Aufhocker kommen dazu. Durch Schallringe kann man hindurchspringen. |
 
-Kutsche und Severins Einladung kommen unten nicht vor. Ein Echo merkt sich die Tiefe über beide Gebiete. Veits Angriffe stehen in scripts/enemies/founder_pattern.gd, eigene Muster hängt man über `brain` an die EnemyData. F1, „Katakomben“ springt direkt hinab, danach führen „Zwischenboss“ und „Boss“ zu Rattenkönig und Veit. tests/content/catacombs.tscn prüft das Gebiet, tools/capture_catacombs.tscn macht Screenshots.
+Kutsche und Severins Einladung kommen unten nicht vor. Ein Echo merkt sich die Tiefe über alle Gebiete. Veits Angriffe stehen in scripts/enemies/founder_pattern.gd, eigene Muster hängt man über `brain` an die EnemyData. F1, „Katakomben“ springt direkt hinab, danach führen „Zwischenboss“ und „Boss“ zu Rattenkönig und Veit. tests/content/catacombs.tscn prüft das Gebiet, tools/capture_catacombs.tscn macht Screenshots.
+
+### Die Siele
+
+Veit lässt ein Relikt zurück, dahinter führt eine Treppe weiter hinab. Was dort liegt, verrät die Karte vorher nicht. Das dritte Gebiet ist aufgebaut wie das zweite: neun Stationen plus Endkampf.
+
+| Was | Inhalt |
+|---|---|
+| Räume | Schleusenkammer, Kahnfahrt, Rohrgewirr und Porzellankabinett, dazu Pumpenhaus, Hakenhof und Strudelbecken unter scenes/rooms/sewers |
+| Flut | Quer durch jeden Kampfraum läuft eine Rinne (`SluiceChannel`). Es grollt, dann reißt das Wasser alles mit, was nicht auf einem Steg steht. In der Schleusenkammer holt ein Hieb auf das Rad die Flut sofort. |
+| Gegner | Ertrunkener (wird fortgespült), Unke, Tatzelwurm, Nixe und Wasserross (sammeln sich in der Rinne, liegen nach der Flut gestrandet da und nehmen doppelten Schaden) und Kettenkrebs (steht fest, sein Panzer hält von vorn und ist hinten offen) |
+| Hakenmann | Zwischenboss. Sein Bootshaken zieht Elias heran. Geht der Wurf daneben, steckt er fest. Ab 50 % LP ruft er die Flut, sie wirft auch ihn um. |
+| Strudelbecken | Der Wassermann in drei Akten: Kreiswellen mit Lücke, das Spiel mit den Seelentassen (unter der richtigen steigen Blasen auf) und die geflutete Halle, in der nur Untertassen trocken bleiben |
+
+Flut und Wasser stehen in scripts/rooms/sluice_channel.gd und saucer_field.gd, die Bossmuster in scripts/enemies/hook_pattern.gd und host_pattern.gd. In der EnemyData steuern `swims`, `firm` und `shell` das Verhalten im Wasser. F1, „Die Siele“ springt direkt hinab. tests/content/sewers.tscn prüft das Gebiet, tools/capture_sewers.tscn macht Screenshots.
 
 ### Begegnungen
 
@@ -90,6 +104,7 @@ Die Welt wird über `WorldView` (scripts/main/world_view.gd) mit `PROJECTION = 0
 - Kampfräume der Altstadt: `RoomLayout` (scripts/rooms/room_layout.gd) baut jeden Raum aus einem Grundriss-Polygon mit den Hof-Modulen. Kanten mit Boden darunter werden Wände, liegt ein Door-Marker darauf, wird das Segment zum Tor. Alle übrigen Kanten werden Gitter. Abgründe sind `AbyssPit`-Knoten (Kollisionsebene 6, Wert 32): Sie sperren Elias auch im Dash und laufende Gegner. Weggeschleuderte Gegner fliegen darüber und stürzen ab, Bosse nicht. Vier Formen: Domplatz (Kreuz), Eingestürzte Gasse (Abgrund mit Brücke), Einsturzmarkt (Ring um ein Loch), Friedhofsgasse (L-Form). Die Sonderräume nutzen eine gemeinsame Halle. Raum, Requisiten und Figuren werden zusammen y-sortiert, die Kamera bekommt beim Raumwechsel die neuen Grenzen.
 - Altstadt und Laternenhof: `python tools/court/walls.py` rendert Wände, Tore und Zinnen, `python tools/court/floors.py` das Pflaster, beides nach assets/hub.
 - Katakomben: `python tools/crypt/build.py` rendert Wand, Boden und Gewölbe nach assets/crypt, die Requisiten stehen in tools/props/catacombs.py. Die Räume erzeugt tools/gen_rooms.py. Ausstattung und Licht: district/crypt_dress.gd, Staub und Tropfen: art/crypt_air.gd.
+- Siele: `python tools/siele/build.py` rendert Wand, Boden, Steg und Untertasse nach assets/siele, die Requisiten stehen in tools/props/sewers.py, die Gegner in tools/bestiary/models_water.py. Ausstattung: district/siel_dress.gd, Luft: art/siel_air.gd, Wasser: art/siel_water.gdshader.
 - Die Sprite-Sheets werden als VRAM-komprimierte Texturen (BPTC) importiert, die Hof-Bilder verlustfrei.
 - Screenshots aus dem laufenden Spiel: `<godot> --path . res://tools/capture.tscn` (mit Fenster) schreibt nach art_preview_ingame/.
 

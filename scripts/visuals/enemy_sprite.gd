@@ -20,11 +20,19 @@ const MODELS := {
 	"Rattenkönig": "rattenkoenig",
 	"Nachzehrer": "nachzehrer",
 	"Pestmaid": "pestmaid",
+	"Ertrunkener": "ertrunkener",
+	"Rotbauchunke": "unke",
+	"Tatzelwurm": "tatzelwurm",
+	"Nixe": "nixe",
+	"Wasserross": "wasserross",
+	"Kettenkrebs": "kettenkrebs",
+	"Der Hakenmann": "hakenmann",
+	"Der Wassermann": "wassermann",
 	"Meister Veit, der Glockengießer": "glockengiesser",
 }
 const BY_PATTERN := {"bite": "dead", "shot": "wisp", "smash": "guard", "summon": "nightmare", "charge": "dog", "blink": "count"}
 # Angriffe ohne eigenes Blatt leihen sich die Bewegung eines anderen.
-const BORROWED := {"waltz": "blink", "hands": "spiral", "toll": "blasts"}
+const BORROWED := {"waltz": "blink", "hands": "spiral", "toll": "blasts", "fan": "cups"}
 const BASIC: Array[String] = ["idle","walk","hit","death"]
 
 static var timing: Dictionary = {}
@@ -48,6 +56,9 @@ var last_flash := 0.0
 var last_position := Vector2.ZERO
 var travel := 0.0
 var hurt := 0.0
+# Wie tief er im Wasser steckt, 0 bis 1.
+var sunk := 0.0
+const DIP := 30.0
 # Fortschritt der Warnzeit 0..1, für die Telegraph-Anzeige.
 var telegraph := 0.0
 
@@ -194,7 +205,11 @@ func _process(delta: float) -> void:
 			else:
 				pose("idle", floori(clock * FPS) % int(clips.idle.frames))
 	(material as ShaderMaterial).set_shader_parameter("flash", 1.0 if actor.flash > 0 else 0.0)
-	modulate.a = alpha
+	sunk = move_toward(sunk,float(actor.submerged and state != Revenant.State.ATTACK and position == Vector2.ZERO),delta*5)
+	(material as ShaderMaterial).set_shader_parameter("waterline",sunk*DIP/scale.y)
+	(material as ShaderMaterial).set_shader_parameter("dry",1.0-sunk)
+	position.y += sunk*DIP
+	modulate = Color(1,0.93,0.72,alpha) if actor.stranded > 0 else Color(1,1,1,alpha)
 
 # Der Gegner verschwindet sofort aus der Logik. Die Todesanimation läuft als eigenes Bild weiter.
 func leave_corpse() -> void:

@@ -7,15 +7,16 @@ const WIDTH := 46.0
 const SOURCE := Rect2(724*2 - 56, 0, 112, 724)
 # Die Pfeiler der Katakomben sind schmaler.
 @export var width := 34.0
-const CRYPT := preload("res://assets/crypt/wall.png")
 const CRYPT_SOURCE := Rect2(724 + 696, 0, 28, 724)
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 1.0/WorldView.PROJECTION))
 	var height := CourtWall.HEIGHT * CourtWall.upright()
-	if (get_parent().get_parent().get_meta("district","") as String).begins_with("crypt"):
+	var id: String = get_parent().get_parent().get_meta("district","")
+	var deep: Array = CourtWall.DEEP.get(id.get_slice("_",0),[])
+	if not deep.is_empty():
 		height += 22
-		draw_texture_rect_region(CRYPT, Rect2(-width*0.5, -height, width, height), CRYPT_SOURCE)
+		draw_texture_rect_region(deep[0], Rect2(-width*0.5, -height, width, height), CRYPT_SOURCE)
 		return
 	draw_texture_rect_region(CourtWall.ART, Rect2(-WIDTH*0.5, -height, WIDTH, height), SOURCE)
 	# Deckplatte mit Schnee

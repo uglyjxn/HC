@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Kettenkrebs"
+life = 220
+speed = 50.0
+damage = 24
+reach = 150.0
+warning = 1.0
+armor = 70
+elite = false
+tint = Color(1.0000,0.6902,0.5647,1)
+patterns = PackedStringArray("smash","claws")
+second = PackedStringArray()
+firm = true
+shell = 0.6

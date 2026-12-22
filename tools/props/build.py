@@ -1,6 +1,6 @@
 """Rendert die Requisiten in doppelter Auflösung und schreibt sie an ihren Platz im Spiel.
 
-python tools/props/build.py [name ...]     z. B. market carriage, ohne Namen alle
+python tools/props/build.py [name ...]     z. B. market carriage assets/siele/rest, ohne Namen alle
 Braucht: numpy numba scikit-image opencv-python-headless pillow imagequant
 """
 import re
@@ -14,8 +14,9 @@ from PIL import Image
 import catacombs
 import models
 import quarters
+import sewers
 
-CATALOG = {**models.CATALOG, **catacombs.CATALOG, **quarters.CATALOG}
+CATALOG = {**models.CATALOG, **catacombs.CATALOG, **quarters.CATALOG, **sewers.CATALOG}
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -26,6 +27,7 @@ def save(img, path):
 		im = imagequant.quantize_pil_image(im, dithering_level=.4, max_colors=256, min_quality=0, max_quality=97)
 	except ImportError:
 		pass
+	path.parent.mkdir(parents=True, exist_ok=True)
 	im.save(path)
 
 
@@ -34,7 +36,7 @@ def build(key):
 	im = make().image(scale, half, top, bottom, yaw)
 	name = key.split('/')[-1]
 	scene = ROOT / f'scenes/hub/modules/{name}.tscn'
-	if key.startswith(('assets/hub/', 'assets/crypt/')) and scene.exists():
+	if key.startswith(('assets/hub/', 'assets/crypt/', 'assets/siele/')) and scene.exists():
 		# Knapp beschneiden, waagerecht um den Fußpunkt zentriert. Höhe und Fuß stehen in der Szene.
 		solid = im[..., 3] > 60
 		ys, xs = np.where(solid.any(1))[0], np.where(solid.any(0))[0]
@@ -57,7 +59,7 @@ def build(key):
 
 
 if __name__ == '__main__':
-	wanted = [k for k in CATALOG if not sys.argv[1:] or k.split('/')[-1] in sys.argv[1:]]
+	wanted = [k for k in CATALOG if not sys.argv[1:] or k in sys.argv[1:] or k.split('/')[-1] in sys.argv[1:]]
 	with Pool(3) as pool:
 		for done in pool.imap_unordered(build, wanted, 1):
 			print(done, flush=True)

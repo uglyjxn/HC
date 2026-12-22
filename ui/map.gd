@@ -193,7 +193,7 @@ func draw_detail() -> void:
 	var status := "Du bist hier" if here else ("Schon besucht" if stop.visited else ("Nächste Tür" if stop in RunManager.routes() else ("Erreichbar" if reach.has(stop) else "Nicht mehr erreichbar")))
 	write(stop.title(),Vector2(COLUMN,520),25,MINT if here else HUES[stop.kind],"titel")
 	write(status,Vector2(COLUMN,545),15,SOFT)
-	side.draw_multiline_string(UiStyle.font("text"),Vector2(COLUMN,573),("Treppe in die Katakomben" if stop.area == 0 else "Ende der Nacht") if stop.kind == "boss" else stop.prize(),HORIZONTAL_ALIGNMENT_LEFT,256,17,2,TEXT)
+	side.draw_multiline_string(UiStyle.font("text"),Vector2(COLUMN,573),("Dahinter geht es tiefer. Wohin, weiß niemand." if stop.area < MapGenerator.AREAS.size()-1 else "Ende der Nacht") if stop.kind == "boss" else stop.prize(),HORIZONTAL_ALIGNMENT_LEFT,256,17,2,TEXT)
 	if stop.echo:
 		write("Echo: +%d Erinnerungen" % RunManager.ECHO_MEMORIES,Vector2(COLUMN,622),15,ECHO)
 

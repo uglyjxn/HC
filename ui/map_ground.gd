@@ -18,6 +18,10 @@ const DEEP_STEP := 58.0
 const PIT := Vector2(480,642)
 const ROCK := Color("17130f")
 const MOLD := Color("2a2018")
+const BRICK := Color("0e1c1e")
+const JOINT := Color("142a2c")
+const TILE := Color("1d3a3a")
+const CANAL := Color("1c5254")
 var area := 0
 
 func refresh() -> void:
@@ -41,9 +45,9 @@ static func at(stop: MapGenerator.Stop) -> Vector2:
 static func river(x: float) -> float:
 	return START - (MapGenerator.RIVER + 0.5)*STEP - 11 + sin(x/140.0)*6
 
-# Der Grundwasserlauf quert die Katakomben.
-static func undertow(x: float) -> float:
-	return STAIRS + (MapGenerator.AREAS[1].river + 0.5)*DEEP_STEP + 11 + sin(x/90.0)*9
+# Der Grundwasserlauf quert die Katakomben, in den Sielen ist es der Hauptkanal.
+static func undertow(x: float, area := 1) -> float:
+	return STAIRS + (MapGenerator.AREAS[area].river + 0.5)*DEEP_STEP + 11 + sin(x/90.0)*9
 
 func draw_below() -> void:
 	draw_rect(Rect2(Vector2.ZERO,SIZE),FLOOR)
@@ -67,9 +71,43 @@ func draw_below() -> void:
 	draw_colored_polygon(Transform2D(0,PIT)*bell,MOLD)
 	draw_arc(PIT+Vector2(0,-98),13,0,TAU,24,MOLD,7,true)
 
+# Kanalnetz im Schnitt: Sammler mit Zuläufen, unten das Strudelbecken.
+func draw_sewers() -> void:
+	draw_rect(Rect2(Vector2.ZERO,SIZE),BRICK)
+	for row: int in 25:
+		var y := row*30.0
+		draw_line(Vector2(0,y),Vector2(960,y),JOINT,1.5)
+		for x: int in 17:
+			var at := x*60.0+(30.0 if row % 2 else 0.0)
+			draw_line(Vector2(at,y),Vector2(at,y+30),JOINT,1.5)
+	# Die Gussgrube sitzt als Schatten über der Decke.
+	draw_rect(Rect2(0,0,960,12),MOLD)
+	draw_colored_polygon(PackedVector2Array([Vector2(410,0),Vector2(550,0),Vector2(530,24),Vector2(430,24)]),MOLD)
+	for side: int in [-1,1]:
+		for j: int in 3:
+			var from := Vector2(480+side*480,110+j*62)
+			var pipe := PackedVector2Array([from,from-Vector2(side*(70-j*14),0),Vector2(from.x-side*(100-j*14),undertow(from.x,2))])
+			draw_polyline(pipe,TILE,30,true)
+			draw_polyline(pipe,CANAL,13,true)
+	var flow := PackedVector2Array()
+	for i: int in 49:
+		flow.append(Vector2(i*20.0,undertow(i*20.0,2)))
+	draw_polyline(flow,TILE,42,true)
+	draw_polyline(flow,CANAL,24,true)
+	draw_circle(PIT,112,TILE)
+	draw_circle(PIT,98,CANAL.darkened(0.35))
+	for arm: int in 13:
+		var line := PackedVector2Array()
+		for i: int in 14:
+			line.append(PIT+Vector2.from_angle(arm*TAU/13+i*0.13)*lerpf(98,30,i/13.0))
+		draw_polyline(line,CANAL,4,true)
+
 func _draw() -> void:
 	if area > 0:
-		draw_below()
+		if area == 1:
+			draw_below()
+		else:
+			draw_sewers()
 		return
 	draw_rect(Rect2(Vector2.ZERO,SIZE),FLOOR)
 	var flow := PackedVector2Array()

@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'assets' / 'foes'
 DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW']
 WIDE = 4096
+# Höher darf kein Blatt werden, bei 16384 ist für viele Grafikkarten Schluss.
+TALL = 12000
 
 
 def schedule(clip, frames, strike):
@@ -29,7 +31,7 @@ def schedule(clip, frames, strike):
 	n = 7
 	wind = sorted({round(strike * (i / n) ** .85) for i in range(n)})
 	rest = frames - strike
-	if clip in ('claws', 'charge', 'spiral'):	# Bewegung geht nach dem Auslösen weiter
+	if clip in ('claws', 'charge', 'spiral', 'song'):	# Bewegung geht nach dem Auslösen weiter
 		post = [0, 1, 2, 4, 6, 7, 8, 10, 12, 13, 15, 17, 19, 21, 24, 28, 32]
 	else:
 		post = [0, 1, 2, 4, 7, 9, 11, 14, 17, 20]
@@ -57,7 +59,7 @@ def build(model, pool=None):
 	from forge import DENSITY
 	t0 = time.time()
 	a, P = book.build(model)
-	half, top, bottom = {'dog': 190, 'glockengiesser': 200}.get(model, 150), (240 if model == 'glockengiesser' else 190), (120 if model == 'glockengiesser' else 90)
+	half, top, bottom = {'dog': (190, 190, 90), 'glockengiesser': (200, 240, 120), 'hakenmann': (200, 230, 150), 'wassermann': (200, 230, 130)}.get(model, (150, 190, 90))
 	OUT.mkdir(exist_ok=True)
 	specs = {c: (n, 0) for c, n in catalog.BASIC.items()}
 	specs.update(catalog.clips(model))
@@ -89,6 +91,8 @@ def build(model, pool=None):
 			y0 = H - h
 		w = hw * 2
 		cols = max(1, WIDE // w)
+		if -(-len(tiles) // cols) * h > TALL:
+			cols *= 2
 		rows = -(-len(tiles) // cols)
 		sheet = np.zeros((rows * h, min(cols, len(tiles)) * w, 4), np.uint8)
 		for i, im in enumerate(tiles):
@@ -150,7 +154,7 @@ elite = false
 tint = Color({c[0]:.4f},{c[1]:.4f},{c[2]:.4f},1)
 patterns = PackedStringArray({",".join(f'"{p}"' for p in patterns)})
 second = PackedStringArray()
-''', encoding='utf-8', newline='\n')
+{"".join(f"{k} = {v}" + chr(10) for k, v in catalog.MORE.get(id_, {}).items())}''', encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

@@ -643,6 +643,304 @@
      "foot": 83.0
     }
    }
+  },
+  "ertrunkener": {
+   "head": 84,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 61.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 55.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 63.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 43.0
+    },
+    "claws": {
+     "frames": 42,
+     "strike": 17,
+     "foot": 66.0
+    }
+   }
+  },
+  "kettenkrebs": {
+   "head": 76,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 68.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 68.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 62.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 66.0
+    },
+    "smash": {
+     "frames": 34,
+     "strike": 20,
+     "foot": 69.0
+    },
+    "claws": {
+     "frames": 45,
+     "strike": 20,
+     "foot": 78.0
+    }
+   }
+  },
+  "nixe": {
+   "head": 102,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 106.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 105.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 107.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 114.0
+    },
+    "shot": {
+     "frames": 42,
+     "strike": 19,
+     "foot": 79.0
+    },
+    "song": {
+     "frames": 54,
+     "strike": 19,
+     "foot": 146.0
+    }
+   }
+  },
+  "tatzelwurm": {
+   "head": 88,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 37.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 41.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 13.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 42.0
+    },
+    "charge": {
+     "frames": 38,
+     "strike": 15,
+     "foot": 46.0
+    },
+    "claws": {
+     "frames": 40,
+     "strike": 15,
+     "foot": 28.0
+    }
+   }
+  },
+  "unke": {
+   "head": 57,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 34.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 25.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 36.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 20.0
+    },
+    "leap": {
+     "frames": 39,
+     "strike": 16,
+     "foot": 50.0
+    },
+    "croak": {
+     "frames": 39,
+     "strike": 16,
+     "foot": 40.0
+    }
+   }
+  },
+  "wasserross": {
+   "head": 104,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 101.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 97.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 95.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 86.0
+    },
+    "charge": {
+     "frames": 41,
+     "strike": 18,
+     "foot": 109.0
+    },
+    "stomp": {
+     "frames": 41,
+     "strike": 18,
+     "foot": 95.0
+    }
+   }
+  },
+  "hakenmann": {
+   "head": 102,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 115.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 108.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 119.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 98.0
+    },
+    "hook": {
+     "frames": 48,
+     "strike": 18,
+     "foot": 39.0
+    },
+    "claws": {
+     "frames": 43,
+     "strike": 18,
+     "foot": 78.0
+    },
+    "smash": {
+     "frames": 38,
+     "strike": 18,
+     "foot": 95.0
+    }
+   }
+  },
+  "wassermann": {
+   "head": 164,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 144.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 137.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 157.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 130.0
+    },
+    "pour": {
+     "frames": 44,
+     "strike": 20,
+     "foot": 144.0
+    },
+    "cups": {
+     "frames": 42,
+     "strike": 20,
+     "foot": 140.0
+    },
+    "flood": {
+     "frames": 50,
+     "strike": 20,
+     "foot": 149.0
+    },
+    "smash": {
+     "frames": 40,
+     "strike": 20,
+     "foot": 133.0
+    }
+   }
   }
  }
 }

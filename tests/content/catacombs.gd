@@ -147,12 +147,17 @@ func _ready() -> void:
 	BronzePool.pour(boss,hero.position,40,0,1)
 	await frames(6)
 	assert(hero.health.current < before)
-	# Sieg erst hier.
+	# Der Glockengießer lässt ein Relikt zurück und öffnet die Treppe in die Siele.
 	boss.health.immune = 0
 	boss.receive(9999,Vector2.ZERO)
 	boss.receive(9999,Vector2.ZERO)
 	await frames(3)
-	assert(effects(BellWave) == 0 and main.get_node("Result").visible and RunManager.parting.begins_with("Veit"))
-	assert(GameState.echo == 0)
-	print("PASS: stairs, echo, map, ten rooms, six foes, rat king, bell founder in two acts, waves, bronze, victory")
+	assert(not main.get_node("Result").visible)
+	main.builds.choose(room.build.choices.front())
+	if main.builds.pending:
+		main.builds.confirm()
+	await frames(3)
+	assert(effects(BellWave) == 0)
+	assert(room.doors.size() == 1 and room.doors[0].target.area == 2)
+	print("PASS: stairs, echo, map, ten rooms, six foes, rat king, bell founder in two acts, waves, bronze, stairs to the sewers")
 	get_tree().quit()

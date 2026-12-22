@@ -26,10 +26,12 @@ const SPECIAL := {
 	"shop": preload("res://scenes/rooms/old_town/shop.tscn"),
 	"event": preload("res://scenes/rooms/old_town/event.tscn")
 }
-# Räume der Katakomben. Sie laden erst beim Betreten, die meisten Nächte enden vorher.
-const CATACOMBS := "res://scenes/rooms/catacombs/%s.tscn"
+# Räume unter der Erde, je Gebiet: Ordner, Kampfräume, Sonderräume. Sie laden erst beim Betreten, die meisten Nächte enden vorher.
 const BELOW := ["ossuary","candles","cistern","canons","mill","cellar","roots","belfry","archive","chasm"]
 const BELOW_SPECIAL := {"mini": "nest", "boss": "foundry", "rest": "rest", "treasure": "treasure", "shop": "shop", "event": "event"}
+const SEWERS := ["lock","ferry","pipes","china"]
+const SEWERS_SPECIAL := {"mini": "hookyard", "boss": "basin", "rest": "rest", "treasure": "treasure", "shop": "shop", "event": "event"}
+const DEPTHS := {1: ["catacombs",BELOW,BELOW_SPECIAL], 2: ["sewers",SEWERS,SEWERS_SPECIAL]}
 var catalog: Dictionary[String,EnemyData] = {}
 # Reihenfolge wie MapGenerator.NAMES.
 const LAYOUTS := [
@@ -113,6 +115,9 @@ func enter() -> void:
 	hero.attack.combo = 0
 	build.room_entered()
 	place_doors()
+	var wheel := layout.get_node_or_null("Sluice1") as CourtProp
+	if wheel:
+		SluiceWheel.attach(self,wheel)
 	lamp = GasLamp.new()
 	lamp.position = layout.get_node("Lamp").position
 	layout.add_child(lamp)
@@ -131,7 +136,8 @@ func enter() -> void:
 func room_scene() -> PackedScene:
 	var stop := RunManager.current
 	if stop.area > 0:
-		return load(CATACOMBS % BELOW_SPECIAL.get(stop.kind,BELOW[stop.layout]))
+		var deep: Array = DEPTHS[stop.area]
+		return load("res://scenes/rooms/%s/%s.tscn" % [deep[0],deep[2].get(stop.kind,deep[1][stop.layout])])
 	return SPECIAL.get(stop.kind,LAYOUTS[stop.layout])
 
 # Türen zu den nächsten Räumen. Die Kutsche ruft das ein zweites Mal für ihre Ziele auf.
@@ -300,8 +306,8 @@ func on_kill(enemy: Revenant) -> void:
 	enemies.erase(enemy)
 	if boss == enemy:
 		boss = null
-		if enemy.data.barks.size() > 2:
-			RunManager.parting = enemy.data.barks[2]
+		if enemy.data.barks.size() > 2 and RunManager.final_boss():
+			RunManager.parting = enemy.data.barks[-1]
 		if feud:
 			feud.won()
 			end_feud()
@@ -368,6 +374,7 @@ func _physics_process(dt: float) -> void:
 			return
 	if not build.choices.is_empty():
 		return
+	flow(dt)
 	if RunManager.cleared:
 		for door: TownDoor in doors:
 			door.near = hero.position.distance_to(door.position) < 88
@@ -390,6 +397,23 @@ func _physics_process(dt: float) -> void:
 			spawn_wave()
 	elif lamp.visible:
 		lamp.tick(dt,hero)
+
+# Rinne und Becken der Siele. Das Wasser steht still, bis die erste Welle da ist, und läuft nach dem Kampf ab.
+func flow(dt: float) -> void:
+	var running := not RunManager.cleared and wave > 0
+	if layout.saucers:
+		layout.saucers.tick(dt,hero)
+	if layout.channel == null:
+		return
+	if not running:
+		if layout.channel.calling():
+			layout.channel.rest()
+		return
+	var before := layout.channel.tide
+	layout.channel.tick(dt,self)
+	if before == SluiceChannel.Tide.EBB and layout.channel.calling() and not RunManager.soaked:
+		RunManager.soaked = true
+		remark.emit("Es grollt in den Rohren. Rauf auf den Steg oder weg von der Rinne!")
 
 # Der alte Arena-Boden entfällt, den Raum zeichnet RoomLayout.
 func _draw() -> void:

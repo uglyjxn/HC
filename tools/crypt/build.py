@@ -188,9 +188,9 @@ def tile(make):
 	return p.image(s, 181, H * s, 0)
 
 
-def wall():
+def wall(makers=(gate, loculi, skulls)):
 	with Pool(3) as pool:
-		ims = pool.map(tile, (gate, loculi, skulls))
+		ims = pool.map(tile, makers)
 	im = np.concatenate(ims, 1)[:724]
 	# Rand der Felder ist deckend
 	back = np.array([12, 11, 24], np.float32)
@@ -226,10 +226,10 @@ def flank():
 	return p
 
 
-def vault():
+def vault(make=flank):
 	camera(.0001, 1.0)
 	s = 800 / 27.0 / forge.DENSITY
-	im = flank().image(s, 200, 22 * s, 0)
+	im = make().image(s, 200, 22 * s, 0)
 	out = np.zeros((648, 800, 4), np.uint8)
 	h = min(648, im.shape[0])
 	out[:h] = im[:h]
@@ -281,6 +281,10 @@ def floor():
 					p.fig.add(p.mat('dark'), 'root', [ring((*q, .42), (0, 0, 1), b * .55, .15), tube([(q[0] - b * .55, q[1], .42), (q[0] + b * .55, q[1], .42)], .13), tube([(q[0], q[1] - b * .55, .42), (q[0], q[1] + b * .55, .42)], .13)], 0, .1)
 				elif kind > .8:
 					p.fig.add(p.mat('moss'), 'root', [ball((q[0] + a * .8, q[1] - b * .8, .3), (1.1, .5, .3)), ball((q[0] + a * .3, q[1] - b * .95, .3), (.9, .3, .28))], .2, .16)
+	pave(p, L)
+
+
+def pave(p, L):
 	n = 1024
 	s = n / L / forge.DENSITY
 	im = p.image(s, n / 4, n / 4, n / 4)

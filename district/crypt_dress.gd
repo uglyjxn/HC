@@ -1,18 +1,24 @@
 extends Node2D
 # Ausstattung der Katakomben: Gewölbe unter den Kanten, Deckung, Kleinkram, Licht und die Gussgrube.
-const GLOW := {"ossuary": "ff9a3c", "candles": "ffb04a", "cistern": "4fd9c4", "canons": "ff9a3c", "mill": "9fd06a", "cellar": "ff8a4a", "roots": "4fd9a4", "belfry": "ffb04a", "archive": "c39bff", "chasm": "5fb4ff", "foundry": "ff6a1e", "nest": "9fd06a", "rest": "ffb868", "shop": "ffb868", "event": "c39bff", "treasure": "ffd36a"}
+var folder := "res://assets/crypt/"
+var glows := {"ossuary": "ff9a3c", "candles": "ffb04a", "cistern": "4fd9c4", "canons": "ff9a3c", "mill": "9fd06a", "cellar": "ff8a4a", "roots": "4fd9a4", "belfry": "ffb04a", "archive": "c39bff", "chasm": "5fb4ff", "foundry": "ff6a1e", "nest": "9fd06a", "rest": "ffb868", "shop": "ffb868", "event": "c39bff", "treasure": "ffd36a"}
 # Welches Bild ein Deckungsblock trägt. Fehlt der Raum, stehen dort Schädelmauern.
-const COVER := {"candles": ["pillar"], "cistern": ["pillar"], "canons": ["bishop","bishop","bonewall"], "ossuary": ["bonewall","castoff"], "mill": ["mill"], "cellar": ["casks"], "roots": ["roots"], "belfry": ["castoff"], "archive": ["archive","archive","archive","bonewall"], "chasm": ["pillar","bonewall"]}
-const LITTER := ["bones","urns","wax","bones","wax"]
+var covers := {"candles": ["pillar"], "cistern": ["pillar"], "canons": ["bishop","bishop","bonewall"], "ossuary": ["bonewall","castoff"], "mill": ["mill"], "cellar": ["casks"], "roots": ["roots"], "belfry": ["castoff"], "archive": ["archive","archive","archive","bonewall"], "chasm": ["pillar","bonewall"]}
+var litter := ["bones","urns","wax","bones","wax"]
 # Die Uhr der Gussgrube hat dreizehn Stunden.
 const HOURS: Array[String] = ["XIII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"]
+# Gedämpfter Kleinkram und Randsteine.
+var muted := Color("a89c90")
+var curb: Array[Color] = [Color("5b5040"),Color("17110e"),Color("a3916c")]
+var plain := "bonewall"
+var deep := Color("0d0b12")
 var layout: RoomLayout
 var key := ""
 var rng := RandomNumberGenerator.new()
 
 func sprite(id: String, at: Vector2, size: Vector2, layer: int) -> Sprite2D:
 	var node := Sprite2D.new()
-	node.texture = load("res://assets/crypt/"+id+".png")
+	node.texture = load(folder+id+".png")
 	node.position = at
 	node.z_index = layer
 	node.scale = size/node.texture.get_size()
@@ -36,17 +42,17 @@ func _ready() -> void:
 	var dark := ColorRect.new()
 	dark.position = box.position-Vector2(350,550)
 	dark.size = box.size+Vector2(700,1100)
-	dark.color = Color("0d0b12")
+	dark.color = deep
 	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dark.z_index = -5
 	add_child(dark)
 	hang_vaults()
-	var tint := Color(GLOW[key])
-	var covers: Array = COVER.get(key,["bonewall"])
+	var tint := Color(glows[key])
+	var blocks: Array = covers.get(key,[plain])
 	var count := 0
 	for node: Node in layout.get_children():
 		if node is CourtBlock:
-			node.set_meta("cover",load("res://assets/crypt/"+covers[count % covers.size()]+".png"))
+			node.set_meta("cover",load(folder+blocks[count % blocks.size()]+".png"))
 			node.queue_redraw()
 			count += 1
 		elif node is CourtProp and node.lantern:
@@ -58,9 +64,18 @@ func _ready() -> void:
 		# Der Schachtrand ist sonst violett wie das Pflaster oben.
 		pit.modulate = Color(1.12,1.0,0.76)
 		light(pit.position+middle,330,Color(tint,0.26))
+	accent(tint)
+	scatter()
+
+func accent(tint: Color) -> void:
 	if key == "foundry":
 		light(Vector2(800,620),620,Color(tint,0.34))
-	scatter()
+
+func draw_floor(tint: Color) -> void:
+	if key == "foundry":
+		draw_foundry()
+	elif key in ["rest","shop","event","treasure","nest"]:
+		draw_seal(Vector2(640,350),tint)
 
 func reseed() -> void:
 	rng.seed = int(RunManager.run_seed) ^ key.hash() ^ (RunManager.current.depth+100)
@@ -92,22 +107,24 @@ func scatter() -> void:
 	var box := layout.area()
 	var placed := 0
 	for attempt: int in 60:
-		if placed >= 9:
+		if placed >= 9 or layout.saucers:
 			return
 		var at := box.position+Vector2(rng.randf(),rng.randf())*box.size
 		if not Geometry2D.is_point_in_polygon(at,inner[0]) or marks.any(func(p: Vector2) -> bool: return p.distance_to(at) < 150):
 			continue
 		if layout.pits().any(func(pit: AbyssPit) -> bool: return Geometry2D.offset_polygon(pit.outline,90).any(func(shape: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(at-pit.position,shape))):
 			continue
+		if layout.channel and absf(at.y-layout.channel.middle(at.x).y) < layout.channel.width*0.5+70:
+			continue
 		marks.append(at)
-		var piece := sprite(LITTER[placed % LITTER.size()],at,Vector2(168,121)*rng.randf_range(0.8,1.05),2)
-		piece.modulate = Color("a89c90")
+		var piece := sprite(litter[placed % litter.size()],at,Vector2(168,121)*rng.randf_range(0.8,1.05),2)
+		piece.modulate = muted
 		piece.flip_h = rng.randf() < 0.5
 		placed += 1
 
 func _draw() -> void:
 	reseed()
-	var tint := Color(GLOW[key])
+	var tint := Color(glows[key])
 	draw_colored_polygon(layout.outline,Color(tint.darkened(0.7),0.22))
 	var box := layout.area()
 	# Risse und Staub brechen die Platten auf.
@@ -122,10 +139,7 @@ func _draw() -> void:
 			draw_polyline(line,Color("100b0980"),3,true)
 		else:
 			draw_circle(p,rng.randf_range(1.5,4),Color("cbb58a40"))
-	if key == "foundry":
-		draw_foundry()
-	elif key in ["rest","shop","event","treasure","nest"]:
-		draw_seal(Vector2(640,350),tint)
+	draw_floor(tint)
 	draw_curb()
 
 # Bodenkreis der Sonderräume.
@@ -185,6 +199,6 @@ func draw_curb() -> void:
 			var end := a.lerp(b,float(j+1)/count)
 			var depth := inward*rng.randf_range(20,32)
 			var strip := PackedVector2Array([start,end,end+depth,start+depth,start])
-			draw_colored_polygon(strip,Color("5b5040").darkened(rng.randf_range(0,0.22)))
-			draw_polyline(strip,Color("17110e"),2)
-			draw_line(start+depth,end+depth,Color("a3916c"),1.7)
+			draw_colored_polygon(strip,curb[0].darkened(rng.randf_range(0,0.22)))
+			draw_polyline(strip,curb[1],2)
+			draw_line(start+depth,end+depth,curb[2],1.7)

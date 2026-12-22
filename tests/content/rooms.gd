@@ -1,7 +1,7 @@
 extends Node
 
 # Kampfräume der Altstadt: Jeder lädt, alle wichtigen Punkte sind frei und vom Start aus erreichbar,
-# jedes Tor hat davor Platz zum Stehen. Die Katakomben prüft catacombs.gd.
+# jedes Tor hat davor Platz zum Stehen. Mehr zu den Gebieten unter der Erde prüfen catacombs.gd und sewers.gd.
 var room: OldTown
 
 func cell(at: Vector2) -> Vector2i:
@@ -14,9 +14,9 @@ func _ready() -> void:
 	room = main.get_node("Room")
 	room.hero.health.invincible = true
 	assert(OldTown.LAYOUTS.size() == MapGenerator.NAMES.size())
-	for area: int in 2:
-		if area == 1:
-			main.menu.go_down(main,room)
+	for area: int in MapGenerator.AREAS.size():
+		if area > 0:
+			main.menu.go_down(main,room,area)
 		for i: int in MapGenerator.AREAS[area].names.size():
 			var stop := RunManager.current
 			stop.layout = i
@@ -36,5 +36,5 @@ func _ready() -> void:
 				assert(start.distance_to(spots["Spawn%d" % slot]) > 300,file+" Spawn%d zu nah" % slot)
 			for frame: int in 3:
 				await get_tree().physics_frame
-	print("PASS: rooms, layouts=",OldTown.LAYOUTS.size()+OldTown.BELOW.size())
+	print("PASS: rooms, layouts=",OldTown.LAYOUTS.size()+OldTown.BELOW.size()+OldTown.SEWERS.size())
 	get_tree().quit()

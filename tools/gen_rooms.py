@@ -1,9 +1,10 @@
-"""Erzeugt die Raum-Szenen der Altstadt und der Katakomben (Unterordner catacombs) nach dem Hades-Prinzip (Plateau, Wände hinten, Blöcke als Deckung)."""
+"""Erzeugt die Raum-Szenen der Altstadt, der Katakomben (Unterordner catacombs) und der Siele (Unterordner sewers) nach dem Hades-Prinzip (Plateau, Wände hinten, Blöcke als Deckung)."""
 import math, random, os, sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/ignore"
 GATE = 300
-RADIUS = {"lamp": 22, "gargoyle": 42, "carriage": 88, "fountain": 84, "candelabra": 22, "mourner": 40, "coffin": 76}
+RADIUS = {"lamp": 22, "gargoyle": 42, "carriage": 88, "fountain": 84, "candelabra": 22, "mourner": 40, "coffin": 76, "gaslight": 22, "sluice": 46}
+BRIDGE = 132
 
 def jag(pts, amp, step, seed):
     rnd = random.Random(seed); out = []
@@ -35,8 +36,9 @@ def seg_dist(p, a, b):
 def edge_dist(p, poly):
     return min(seg_dist(p, poly[i], poly[(i + 1) % len(poly)]) for i in range(len(poly)))
 
-def room(name, outline, walls, markers, pits=(), props=(), blocks=(), probes=((550, 365), (640, 365))):
-    return dict(name=name, outline=outline, walls=walls, markers=markers, pits=list(pits), props=list(props), blocks=list(blocks), probes=probes)
+def room(name, outline, walls, markers, pits=(), props=(), blocks=(), probes=((550, 365), (640, 365)), channel=None):
+    """channel: (Mittellinie von links nach rechts, Breite, x-Werte der Stege) für die Rinne der Siele."""
+    return dict(channel=channel, name=name, outline=outline, walls=walls, markers=markers, pits=list(pits), props=list(props), blocks=list(blocks), probes=probes)
 
 ROOMS = {}
 # A Domplatz: drei Rückwände (zwei schräg), vier Pfeilerblöcke um die Mitte, gestufte Kante ins Dunkel
@@ -257,6 +259,69 @@ CRYPT["nest"] = room("Rattennest", [(-100, 0), (1380, 0), (1380, 260), (1510, 39
     special["walls"], special["markers"],
     props=[("candelabra", 0, 100), ("candelabra", 1280, 100), ("coffin", -20, 640), ("coffin", 1310, 640), ("mourner", 250, 900), ("mourner", 1030, 900)], probes=special["probes"])
 
+# ---------- Siele ----------
+SIEL = {}
+# Schleusenkammer: ein Rad am oberen Ufer holt die Flut, zwei Stege führen hinüber
+SIEL["lock"] = room("Schleusenkammer",
+    [(0, 320), (320, 0), (1380, 0), (1700, 320), (1700, 1000), (1420, 1280), (1100, 1280), (1100, 1400), (600, 1400), (600, 1280), (280, 1280), (0, 1000)],
+    [0, 1, 2],
+    {"PlayerStart": (850, 1330), "Lamp": (850, 990), "Spawn0": (330, 450), "Spawn1": (1370, 450), "Spawn2": (850, 240), "Spawn3": (1400, 1030),
+     "Door0": (160, 160), "Door1": (850, 0), "Door2": (1540, 160), "Station": (850, 1180)},
+    blocks=[(560, 420, 200, 110, 120, 1), (1140, 420, 200, 110, 120, 1), (520, 1130, 200, 110, 120, 1), (1180, 1130, 200, 110, 120, 1)],
+    props=[("gaslight", 400, 150), ("gaslight", 1300, 150), ("gaslight", 90, 960), ("gaslight", 1610, 960), ("sluice", 850, 500)], probes=(),
+    channel=([(0, 730), (1700, 730)], 180, [430, 1270]))
+
+# Kahnfahrt: langer Kanal mit Knick, gestrandete Kähne als Deckung
+SIEL["ferry"] = room("Kahnfahrt",
+    [(0, 0), (1050, 0), (1050, 170), (2050, 170), (2050, 1080), (1320, 1080), (1320, 1200), (820, 1200), (820, 1000), (0, 1000)],
+    [0, 2],
+    {"PlayerStart": (1070, 1130), "Lamp": (1060, 860), "Spawn0": (260, 210), "Spawn1": (1760, 370), "Spawn2": (820, 200), "Spawn3": (1760, 960),
+     "Door0": (300, 0), "Door1": (750, 0), "Door2": (1600, 170), "Station": (1070, 990)},
+    blocks=[(560, 260, 220, 110, 110, 1), (1300, 400, 220, 110, 110, 1), (480, 850, 220, 110, 110, 1), (1500, 940, 220, 110, 110, 1)],
+    props=[("gaslight", 90, 90), ("gaslight", 960, 90), ("gaslight", 1150, 260), ("gaslight", 1960, 260), ("gaslight", 70, 920), ("gaslight", 1970, 1000)], probes=(),
+    channel=([(0, 520), (800, 520), (1250, 640), (2050, 640)], 170, [300, 1020, 1750]))
+
+# Rohrgewirr: eng, viel Deckung, nur ein Steg
+SIEL["pipes"] = room("Rohrgewirr",
+    [(250, 0), (1250, 0), (1250, 250), (1500, 250), (1500, 1150), (1250, 1150), (1250, 1330), (450, 1330), (450, 1200), (0, 1200), (0, 250), (250, 250)],
+    [0, 2, 10],
+    {"PlayerStart": (850, 1260), "Lamp": (750, 900), "Spawn0": (170, 420), "Spawn1": (1330, 420), "Spawn2": (750, 170), "Spawn3": (1370, 1000),
+     "Door0": (450, 0), "Door1": (750, 0), "Door2": (1050, 0), "Station": (850, 1110)},
+    blocks=[(450, 330, 190, 100, 110, 1), (1050, 330, 190, 100, 110, 1), (750, 470, 190, 100, 110, 1), (380, 950, 190, 100, 110, 1), (1110, 950, 190, 100, 110, 1), (600, 1120, 190, 100, 110, 1)],
+    props=[("gaslight", 340, 90), ("gaslight", 1160, 90), ("gaslight", 80, 1120), ("gaslight", 1420, 1070)], probes=(),
+    channel=([(0, 670), (1500, 670)], 160, [750]))
+
+# Porzellankabinett: Regale voller Seelentassen, die Rinne läuft weit vorn
+SIEL["china"] = room("Porzellankabinett",
+    [(0, 0), (1700, 0), (1700, 850), (1500, 1050), (1500, 1250), (1050, 1250), (1050, 1370), (600, 1370), (600, 1250), (200, 1250), (200, 1050), (0, 850)],
+    [0],
+    {"PlayerStart": (825, 1300), "Lamp": (850, 640), "Spawn0": (200, 250), "Spawn1": (1500, 250), "Spawn2": (850, 230), "Spawn3": (1500, 660),
+     "Door0": (350, 0), "Door1": (850, 0), "Door2": (1350, 0), "Station": (825, 1130)},
+    blocks=[(480, 330, 210, 110, 110, 1), (1220, 330, 210, 110, 110, 1), (300, 640, 210, 110, 110, 1), (620, 640, 210, 110, 110, 1), (1080, 640, 210, 110, 110, 1), (1330, 640, 180, 100, 110, 1)],
+    props=[("gaslight", 90, 90), ("gaslight", 610, 80), ("gaslight", 1090, 80), ("gaslight", 1610, 90), ("gaslight", 290, 1170), ("gaslight", 1410, 1170)], probes=(),
+    channel=([(0, 860), (1700, 860)], 170, [450, 1250]))
+
+# Hakenhof: breite Schleuse vor dem Fallrohr, hier fischt der Hakenmann
+SIEL["hookyard"] = room("Hakenhof",
+    [(-100, 0), (1380, 0), (1380, 260), (1530, 410), (1530, 760), (1250, 1080), (30, 1080), (-250, 760), (-250, 410), (-100, 260)],
+    special["walls"], {**special["markers"], "PlayerStart": (640, 990), "Lamp": (640, 860)},
+    props=[("gaslight", 0, 100), ("gaslight", 1280, 100), ("gaslight", 90, 990), ("gaslight", 1190, 990)], probes=((640, 210), (640, 350)),
+    channel=([(-250, 610), (1530, 610)], 180, [150, 1130]))
+
+# Strudelbecken: runde Halle des Wassermanns, die Untertassen legt SaucerField
+SIEL["basin"] = room("Strudelbecken", rim, CRYPT["foundry"]["walls"], CRYPT["foundry"]["markers"],
+    props=[("gaslight", 175, 480), ("gaslight", 1425, 480), ("gaslight", 330, 1000), ("gaslight", 1270, 1000)])
+
+for k in ["rest", "shop", "event", "treasure"]:
+    SIEL[k] = room("Pumpenhaus", [(-90, 0), (1370, 0), (1370, 560), (1130, 800), (150, 800), (-90, 560)], special["walls"], {**special["markers"], "PlayerStart": (640, 730)},
+        props=[("gaslight", 0, 100), ("gaslight", 1280, 100), ("gaslight", 210, 710), ("gaslight", 1070, 710)], probes=special["probes"])
+
+def across(path, x):
+    """Höhe der Mittellinie bei x."""
+    for (a, b), (u, v) in zip(path, path[1:]):
+        if x <= u: return b + (v - b) * (x - a) / (u - a)
+    return path[-1][1]
+
 def block_rect(b):
     x, y, w, d = b[:4]
     return (x - w / 2, y - d, x + w / 2, y)
@@ -295,6 +360,17 @@ def check(key, r):
         x0, y0, x1, y1 = block_rect(b)
         for c in [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]:
             if not inside(c, o): errs.append(f"Block {b} ragt hinaus"); break
+    if r["channel"]:
+        path, width, bridges = r["channel"]
+        for k, (x, y) in [*m.items(), *((k, (x, y)) for k, x, y in r["props"])]:
+            if abs(y - across(path, x)) < width / 2 + RADIUS.get(k, 20) + 12: errs.append(f"{k} liegt in der Rinne")
+        for b in r["blocks"]:
+            x0, y0, x1, y1 = block_rect(b)
+            if any(y0 - 30 < across(path, x) + s * width / 2 < y1 + 30 or y0 < across(path, x) < y1 for x in (x0, x1) for s in (-1, 1)): errs.append(f"Block {b} an der Rinne")
+        for x in bridges:
+            for s in (-1, 1):
+                b = blocked((x, across(path, x) + s * (width / 2 + 60)), 30)
+                if b: errs.append(f"Steg {x} blockiert: {b}")
     for pit in r["pits"]:
         for x, y in pit:
             if not inside((x, y), o) or edge_dist((x, y), o) < 40: errs.append("Abgrund zu nah am Rand"); break
@@ -311,6 +387,7 @@ def write(key, r):
          '[ext_resource type="Script" path="res://scripts/rooms/room_layout.gd" id="1"]',
          '[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]',
          '[ext_resource type="Script" path="res://scripts/rooms/court_block.gd" id="3"]']
+    if r["channel"]: s.append('[ext_resource type="Script" path="res://scripts/rooms/sluice_channel.gd" id="4"]')
     for k in sorted({k for k, _, _ in r["props"]}):
         s.append(f'[ext_resource type="PackedScene" path="res://scenes/hub/modules/{k}.tscn" id="{k}"]')
     s += ['', '[node name="Layout" type="Node2D"]', 'script = ExtResource("1")', f'outline = {vec(r["outline"])}',
@@ -319,6 +396,10 @@ def write(key, r):
         s += [f'[node name="{k}" type="Marker2D" parent="."]', f'position = Vector2({x:g}, {y:g})', '']
     for i, pit in enumerate(r["pits"]):
         s += [f'[node name="Pit{i}" type="StaticBody2D" parent="."]', 'script = ExtResource("2")', f'outline = {vec(pit)}', '']
+    if r["channel"]:
+        path, width, bridges = r["channel"]
+        s += ['[node name="Channel" type="Node2D" parent="."]', 'script = ExtResource("4")', f'path = {vec(path)}', f'width = {width:g}.0',
+              'bridges = PackedFloat32Array(' + ", ".join(f"{x:g}" for x in bridges) + ')', '']
     for i, (x, y, w, d, h, kind) in enumerate(r["blocks"]):
         s += [f'[node name="Block{i}" type="StaticBody2D" parent="."]', 'script = ExtResource("3")', f'position = Vector2({x:g}, {y:g})',
               f'size = Vector2({w:g}, {d:g})', f'height = {h:g}.0', f'kind = {kind}', '']
@@ -329,9 +410,9 @@ def write(key, r):
     open(os.path.join(OUT, key + ".tscn"), "w", newline="\n").write("\n".join(s).rstrip() + "\n")
 
 if __name__ == "__main__":
-    os.makedirs(os.path.join(OUT, "catacombs"), exist_ok=True)
+    for sub in ["catacombs", "sewers"]: os.makedirs(os.path.join(OUT, sub), exist_ok=True)
     ok = True
-    for key, r in [*ROOMS.items(), *(("catacombs/" + k, r) for k, r in CRYPT.items())]:
+    for key, r in [*ROOMS.items(), *(("catacombs/" + k, r) for k, r in CRYPT.items()), *(("sewers/" + k, r) for k, r in SIEL.items())]:
         e = check(key, r)
         if e: ok = False; print(key, e)
         write(key, r)
