@@ -61,6 +61,12 @@ var sunk := 0.0
 const DIP := 30.0
 # Fortschritt der Warnzeit 0..1, für die Telegraph-Anzeige.
 var telegraph := 0.0
+# Nachfedern nach einem Treffer: Richtung im Bild, Stärke, Spielzeit und Echtzeit seither.
+var jolt := Vector2.ZERO
+var bend := 0.0
+var since := 9.0
+var held := 9.0
+var hot := Color.WHITE
 
 static func load_timing() -> Dictionary:
 	if timing.is_empty():
@@ -126,6 +132,7 @@ func _ready() -> void:
 	(actor.get_node("Health") as HealthComponent).died.connect(leave_corpse)
 	last_position = actor.global_position
 	animation = &"idle_S"
+	actor.struck.connect(on_struck)
 
 func head_height() -> float:
 	return head * HunterSprite.SIZE
@@ -140,6 +147,32 @@ func attack_clip() -> String:
 		if not key in BASIC:
 			return key
 	return "idle"
+
+func on_struck(impulse: Vector2, grade: int) -> void:
+	jolt = HitFeel.screen(impulse)
+	# Große Bosse biegen sich weniger, sonst wirken sie wie aus Gummi.
+	bend = HitFeel.BEND[grade]*(1.0 if actor.data.second.is_empty() else 0.4)
+	since = 0.0
+	held = 0.0
+	hot = Color("ffc44c") if actor.health.armor > 0 else actor.data.tint.lightened(0.45)
+	# Auch in einer laufenden Betäubung beginnt die Trefferbewegung neu.
+	if actor.state == Revenant.State.STUNNED:
+		clock = 0.0
+
+# Biegt, staucht und schüttelt das Bild nach einem Treffer. Der Fußpunkt bleibt stehen.
+func recoil(delta: float) -> void:
+	since += minf(delta,1.0/60.0)
+	held += HitFeel.real
+	scale = size_for(model)
+	skew = 0.0
+	if since > 0.6:
+		return
+	var k := HitFeel.spring(since)*bend
+	skew = clampf(jolt.x*0.3*k,-0.32,0.32)
+	scale *= Vector2(1.0+0.13*k,1.0-0.13*k)
+	position += Vector2(jolt.x,jolt.y/WorldView.PROJECTION)*13.0*k
+	if Engine.time_scale < 0.1:
+		position.x += HitFeel.tremble(held)*4.0*bend
 
 func pose(key: String, index: int) -> void:
 	var facing := actor.facing
@@ -204,22 +237,28 @@ func _process(delta: float) -> void:
 				pose("walk", floori(clock * FPS) % int(clips.walk.frames))
 			else:
 				pose("idle", floori(clock * FPS) % int(clips.idle.frames))
-	(material as ShaderMaterial).set_shader_parameter("flash", 1.0 if actor.flash > 0 else 0.0)
 	sunk = move_toward(sunk,float(actor.submerged and state != Revenant.State.ATTACK and position == Vector2.ZERO),delta*5)
-	(material as ShaderMaterial).set_shader_parameter("waterline",sunk*DIP/scale.y)
+	(material as ShaderMaterial).set_shader_parameter("waterline",sunk*DIP/size_for(model).y)
 	(material as ShaderMaterial).set_shader_parameter("dry",1.0-sunk)
 	position.y += sunk*DIP
 	modulate = Color(1,0.93,0.72,alpha) if actor.stranded > 0 else Color(1,1,1,alpha)
+	recoil(delta)
+	# Erst weiß, dann in der Farbe des Gegners (Rüstung: Gold) ausglühen.
+	(material as ShaderMaterial).set_shader_parameter("flash_color", Color.WHITE if held < 0.05 else hot)
+	(material as ShaderMaterial).set_shader_parameter("flash", clampf(actor.flash/0.06,0.0,1.0) if held < 0.05 else clampf(actor.flash/0.09,0.0,1.0)*0.75)
 
 # Der Gegner verschwindet sofort aus der Logik. Die Todesanimation läuft als eigenes Bild weiter.
 func leave_corpse() -> void:
 	var parent := actor.get_parent()
+	var actor_fell := actor.fell
+	var hurl := throw.bind(actor.blow if actor.data.second.is_empty() else Vector2.ZERO,actor_fell,hot_for_death())
 	if parent == null or not clips.has("death"):
 		return
 	var corpse := AnimatedSprite2D.new()
 	corpse.sprite_frames = sprite_frames
 	corpse.animation = StringName("death_"+HunterSprite.DIRECTIONS[direction])
-	corpse.scale = scale
+	corpse.scale = size_for(model)
+	corpse.material = material
 	corpse.offset = foot_offset(clips, "death")
 	corpse.flip_h = flip_h
 	corpse.position = actor.position + position
@@ -227,7 +266,43 @@ func leave_corpse() -> void:
 	parent.add_child.call_deferred(corpse)
 	corpse.ready.connect(func() -> void:
 		corpse.play(corpse.animation)
+		hurl.call(corpse)
 		var fade := corpse.create_tween()
-		fade.tween_interval(0.5)
+		fade.tween_interval(0.12 if actor_fell else 0.6)
 		fade.tween_property(corpse, "modulate:a", 0.0, 0.2)
 		fade.tween_callback(corpse.queue_free))
+
+func hot_for_death() -> Color:
+	return actor.data.tint.lightened(0.45)
+
+# Der letzte Schlag schleudert die Leiche weg, höchstens bis zur nächsten Wand oder Kante.
+# Statisch, weil der Gegner selbst dann schon weg ist.
+static func throw(corpse: AnimatedSprite2D, blow: Vector2, fell: bool, tone: Color) -> void:
+	var glow := corpse.material as ShaderMaterial
+	glow.set_shader_parameter("flash_color",Color.WHITE)
+	glow.set_shader_parameter("flash",1.0)
+	glow.set_shader_parameter("dry",1.0)
+	var cool := corpse.create_tween()
+	cool.tween_interval(0.03)
+	cool.tween_callback(func() -> void: glow.set_shader_parameter("flash_color",tone))
+	cool.tween_method(func(value: float) -> void: glow.set_shader_parameter("flash",value),0.8,0.0,0.16)
+	if fell:
+		var drop := corpse.create_tween().set_parallel()
+		drop.tween_property(corpse,"position:y",corpse.position.y+150,0.32).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		drop.tween_property(corpse,"scale",corpse.scale*0.45,0.32)
+		return
+	if blow.length() < 1:
+		return
+	var from := corpse.position
+	var way := blow.normalized()
+	var reach := clampf(28.0+blow.length()*0.17,40.0,135.0)
+	var ray := PhysicsRayQueryParameters2D.create(corpse.global_position,corpse.global_position+way*(reach+30),1 | AbyssPit.LAYER)
+	var wall := corpse.get_world_2d().direct_space_state.intersect_ray(ray)
+	if not wall.is_empty():
+		reach = maxf(0.0,corpse.global_position.distance_to(wall.position)-30)
+	var hop := clampf(blow.length()*0.07,8.0,40.0)
+	var lean := clampf(HitFeel.screen(blow).x*0.4,-0.4,0.4)
+	var flight := corpse.create_tween()
+	flight.tween_method(func(t: float) -> void:
+		corpse.position = from+way*reach*(1.0-pow(1.0-t,2.2))-Vector2(0,hop*4.0*t*(1.0-t)/WorldView.PROJECTION)
+		corpse.skew = lean*(1.0-t),0.0,1.0,0.42)

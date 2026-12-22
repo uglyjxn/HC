@@ -249,6 +249,9 @@ func _ready() -> void:
 	boss.receive(9999,Vector2.ZERO)
 	boss.receive(9999,Vector2.ZERO)
 	await frames(3)
+	assert(not main.get_node("Result").visible)
+	# Das Ergebnis wartet, bis der letzte Schlag gewirkt hat.
+	await frames(110)
 	assert(effects(TideWave) == 0 and main.get_node("Result").visible and RunManager.parting == boss_line())
 	print("PASS: descent, ten rooms, tide, bridges, stranding, six foes, hook man, water man in three acts, cups, flood, victory")
 	get_tree().quit()

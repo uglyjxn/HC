@@ -4,6 +4,9 @@ extends Node
 signal changed
 signal offer_ready
 
+# True, während der letzte Gegner eines Raums fällt. Die Auswahl wartet dann, bis der Schlag gewirkt hat.
+var savor := false
+
 const TIERS := ["Gewöhnlich","Selten","Episch","Legendär"]
 const SCALE := [1.0,1.25,1.55,2.0]
 const SLOT_NAMES := {"Attack":"Angriff","Special":"Spezial","Cast":"Silberkeil","Dash":"Dash","Ultimate":"Anrufung"}

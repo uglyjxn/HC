@@ -15,6 +15,8 @@ var bounds := Rect2(0,0,1280,720)
 # Vorausblick in Weltpixeln entlang der Blickrichtung des Ziels.
 var lookahead := 0.0
 var shake := Vector2.ZERO
+# Kurzer Zoom zur Bildmitte bei harten Treffern (0,03 = 3 % näher).
+var punch := 0.0
 var focus := Vector2.ZERO
 var speed := Vector2.ZERO
 var started := false
@@ -70,7 +72,9 @@ func origin() -> Vector2:
 	return result
 
 func current() -> Transform2D:
-	return Transform2D(Vector2(ZOOM,0), Vector2(0,PROJECTION*ZOOM), origin() + shake)
+	var middle := screen_size()*0.5
+	var near := 1.0 + punch
+	return Transform2D(Vector2(ZOOM*near,0), Vector2(0,PROJECTION*ZOOM*near), middle + (origin()-middle)*near + shake)
 
 func apply() -> void:
 	if is_inside_tree():

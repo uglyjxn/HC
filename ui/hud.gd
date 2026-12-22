@@ -165,7 +165,8 @@ func paint()->void:
 		var at:Vector2=view.to_screen(f.at)+Vector2(f.dx,-40-f.t*46)
 		var col:=Color("ff6a5a") if f.friendly else (Color("ffd27a") if f.heavy else PAPER)
 		col.a=clampf(1.6-f.t*1.9,0,1)
-		var size:=26 if f.heavy else 20
+		# Springt groß auf und zieht sich in 0,12 s zusammen.
+		var size:=roundi((28 if f.heavy else 20)*(1.0+(0.7 if f.heavy else 0.4)*pow(maxf(0.0,1.0-f.t/0.12),2)))
 		face.draw_string_outline(UiStyle.font("zahl"),at,f.text,HORIZONTAL_ALIGNMENT_CENTER,120,size,5,Color(0,0,0,col.a))
 		face.draw_string(UiStyle.font("zahl"),at,f.text,HORIZONTAL_ALIGNMENT_CENTER,120,size,col)
 	if subtitle_time>0:

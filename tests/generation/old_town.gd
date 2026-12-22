@@ -152,6 +152,8 @@ func _ready() -> void:
 			2: power += 0.1*node.factor()
 		assert(RunManager.gold == gold and hero.health.maximum == hp and is_equal_approx(hero.stats.power,power))
 		if room.doors.is_empty():
+			# Das Ergebnis wartet, bis der letzte Schlag gewirkt hat.
+			await frames(110)
 			assert(main.get_node("Result").visible and RunManager.final_boss() and RunManager.parting != "")
 			break
 		if not node.peaceful() or node.kind == "rest":

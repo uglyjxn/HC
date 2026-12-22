@@ -319,12 +319,16 @@ func on_kill(enemy: Revenant) -> void:
 		return
 	foe = null
 	if duel > 0:
+		build.savor = true
 		end_duel(true)
+		build.savor = false
 		return
 	if wave < RunManager.current.waves.size():
 		announce(1.15)
 	else:
+		build.savor = true
 		finish_room()
+		build.savor = false
 
 func finish_room(extra := "") -> void:
 	if RunManager.cleared or hero.health.current <= 0:

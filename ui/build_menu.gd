@@ -71,6 +71,11 @@ func close() -> void:
 	visibility_updated.emit()
 
 func offer() -> void:
+	if build.savor:
+		build.hero.health.immune = maxf(build.hero.health.immune,1.0)
+		await get_tree().create_timer(0.8,false,false,true).timeout
+		if build.choices.is_empty() or build.hero.health.current <= 0:
+			return
 	viewing = false
 	pending = null
 	clear("Wähle ein Relikt" if build.choices[0].item.slot == "Relikt" else "Wähle einen Segen")

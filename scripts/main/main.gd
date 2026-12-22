@@ -12,8 +12,16 @@ var shake_scale := 1.0
 # Hitstop läuft über Zeitlupe statt Pause, damit keine Eingaben verloren gehen.
 const HITSTOP_SCALE := 0.02
 var stop := 0.0
+# Ein langsames Bild beim Treffer darf die Trefferpause nicht verschlucken.
+var fresh := false
 var last_tick := 0
 var shake := 0.0
+# Stoß der Kamera in Schlagrichtung und kurzer Zoom, beide klingen in Echtzeit ab.
+var kick := Vector2.ZERO
+var punch := 0.0
+# Zeitlupe nach dem letzten Gegner eines Raums.
+var slow := 0.0
+var rest := 1.0
 var hitstop_enabled := true
 var shake_enabled := true
 var view := WorldView.new()
@@ -58,7 +66,7 @@ func _ready() -> void:
 		var bark := BossBark.new()
 		add_child(bark)
 		$Room.bark.connect(bark.say)
-	EventBus.impact.connect(impact)
+	EventBus.hit.connect(land)
 	add_child(view)
 	view.setup($Room.hero, $Room.world_bounds)
 	if $Room is OldTown:
@@ -79,12 +87,24 @@ func project_world(offset: Vector2) -> void:
 	view.shake = offset
 	view.apply()
 
-func impact(_at: Vector2, _amount: int, heavy: bool, _friendly: bool) -> void:
+func land(target: Fighter, impulse: Vector2, grade: int) -> void:
+	var hurt := target is Hunter
+	# Der letzte Gegner des Raums: on_kill lief schon, der Raum gilt als geschafft.
+	var last := grade == HitFeel.KILL and not hurt and $Room is OldTown and RunManager.cleared
 	if hitstop_enabled:
-		stop = maxf(stop, 0.065 if heavy else 0.035)
+		var hold: float = 0.14 if last else (0.07 if hurt else HitFeel.STOP[grade])
+		# Bei Trefferhagel bleibt das Spiel flüssig: Folgetreffer halten nur kurz an.
+		if rest < 0.1 and grade == HitFeel.LIGHT:
+			hold *= 0.4
+		stop = maxf(stop, hold)
+		fresh = true
+		if last:
+			slow = HitFeel.SLOW
 		Engine.time_scale = HITSTOP_SCALE
 	if shake_enabled:
-		shake = maxf(shake, (7 if heavy else 3) * shake_scale)
+		shake = maxf(shake, (7.0 if hurt else HitFeel.SHAKE[grade]) * shake_scale)
+		kick = (kick + HitFeel.screen(impulse) * HitFeel.KICK[grade] * shake_scale).limit_length(16.0 * shake_scale)
+		punch = maxf(punch, (0.06 if last else HitFeel.PUNCH[grade]) * shake_scale)
 
 func sync_pause() -> void:
 	if not is_inside_tree():
@@ -96,18 +116,33 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	var real := minf(0.1, (now - last_tick) / 1000000.0) if last_tick > 0 else 0.0
 	last_tick = now
+	if HitFeel.fixed > 0:
+		real = HitFeel.fixed
+	HitFeel.real = real
 	if stop > 0:
-		stop = maxf(0, stop - real)
+		stop = maxf(0, stop - (minf(real,1.0/60.0) if fresh else real))
+		fresh = false
+		rest = 0.0
 		if stop == 0:
 			Engine.time_scale = 1.0
-	if shake > 0:
-		shake = maxf(0, shake - 45 * real)
-		view.shake = Vector2.from_angle(RNG.cosmetic.randf() * TAU) * shake
 	else:
-		view.shake = Vector2.ZERO
+		rest += real
+		if slow > 0:
+			# Erst fast stehen, dann weich zurück auf volles Tempo.
+			slow = maxf(0, slow - real)
+			Engine.time_scale = lerpf(1.0, 0.18, smoothstep(0.0, 0.7, slow / HitFeel.SLOW))
+	kick *= exp(-15.0 * real)
+	punch *= exp(-9.0 * real)
+	shake = maxf(0, shake - 45 * real)
+	view.shake = kick + (Vector2.from_angle(RNG.cosmetic.randf() * TAU) * shake if shake > 0 else Vector2.ZERO)
+	view.punch = punch
 	view.step(real)
 
 func end_town() -> void:
+	# Der letzte Schlag gegen den Endgegner darf wirken, bevor das Ergebnis kommt.
+	if $Room.build.savor:
+		$Room.hero.health.immune = 10
+		await get_tree().create_timer(1.5,false,false,true).timeout
 	finish_run(true)
 
 func end_duel() -> void:

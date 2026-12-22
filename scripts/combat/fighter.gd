@@ -8,6 +8,12 @@ var build: BuildManager
 var facing := Vector2.RIGHT
 var push := Vector2.ZERO
 var flash := 0.0
+# Letzter Treffer, nur für die Darstellung: Rückstoß der Leiche und Sturz in den Abgrund.
+var blow := Vector2.ZERO
+var fell := false
+
+# Nur für die Darstellung.
+signal struck(impulse: Vector2, grade: int)
 
 # Stärke eines Status, abhängig von den aktiven Segen.
 func potency(kind: StringName) -> float:
@@ -30,6 +36,10 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 	if health.immune <= 0 and not health.invincible:
 		amount = guard(amount)
 	var dealt := mini(amount, health.current + health.armor)
+	var shielded := health.armor > 0
+	# Vor hurt() merken, denn die Leiche entsteht schon beim Signal died.
+	if health.immune <= 0 and not health.invincible:
+		blow = impulse
 	if not health.hurt(amount, 0.6 if hero else 0.0, armor_scale):
 		return
 	if build:
@@ -39,12 +49,19 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 			if not secondary:
 				build.powers.hurt()
 	flash = 0.09
-	var strong:=slam or impulse.length()>400 or health.current<=0
-	var tint:=Color("ff404d") if hero else (Color("ffc44c") if health.armor>0 or strong else Color("69efe2"))
-	preload("res://district/ink.gd").spawn(get_parent(),position+Vector2(0,-46),"hit",tint,93 if strong else 54,.42 if strong else .26,impulse.angle())
+	var broken := shielded and health.armor <= 0 and health.current > 0
+	var strong := slam or broken or impulse.length() > 400
+	var grade := HitFeel.KILL if health.current <= 0 else (HitFeel.HEAVY if strong else HitFeel.LIGHT)
+	if secondary:
+		var tint:=Color("ff404d") if hero else (Color("ffc44c") if health.armor>0 else Color("69efe2"))
+		preload("res://district/ink.gd").spawn(get_parent(),position+Vector2(0,-46),"hit",tint,54,.26,impulse.angle())
+	else:
+		HitSpark.burst(self,impulse,grade,shielded,broken)
 	if slam:preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffae52"),92,.35)
 	if secondary:
 		return
+	struck.emit(impulse,grade)
+	EventBus.hit.emit(self,impulse,grade)
 	EventBus.impact.emit(global_position, amount, slam or impulse.length() > 400, hero)
 	if slam:
 		EventBus.wall_slam.emit(global_position)
@@ -85,6 +102,8 @@ func travel(motion: Vector2, delta: float) -> void:
 # Sturz in einen Abgrund: sofort besiegt, unabhängig von Rüstung.
 func fall() -> void:
 	health.immune = 0
+	blow = Vector2.ZERO
+	fell = true
 	health.hurt(health.current + health.armor + 1, 0.0)
 	if build:
 		build.hurled()

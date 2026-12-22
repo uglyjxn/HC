@@ -23,6 +23,13 @@ var last_windup := 0.0
 var last_dash := 0.0
 var echo_at:=Vector2.ZERO
 var travel := 0.0
+# Ausfallschritt beim Schlag, Rückstoß beim Schuss, Nachfedern beim Treffer. Verschiebt nur das Bild.
+const LUNGE: Array[float] = [11.0,13.0,22.0,0.0,16.0]
+var step := Vector2.ZERO
+var stepped := 9.0
+var jolt := Vector2.ZERO
+var since := 9.0
+var held := 9.0
 @onready var standard := sprite_frames
 
 static var shader: Shader = preload("res://scripts/visuals/flash.gdshader")
@@ -52,6 +59,10 @@ func _ready() -> void:
 		if power.patron!="":power.ink=preload("res://district/seal.gd").tone(power.patron)
 	)
 	animation_finished.connect(on_finished)
+	actor.struck.connect(func(impulse: Vector2, _grade: int) -> void:
+		jolt = HitFeel.screen(impulse)
+		since = 0.0
+		held = 0.0)
 	last_position = actor.global_position
 	show_clip("idle")
 	play()
@@ -108,6 +119,8 @@ func perform(clip: String, start := 0, duration := 0.0, toward := Vector2.ZERO) 
 
 func on_struck(index: int) -> void:
 	var weapon := (actor.get_node("Attack") as AttackController).weapon
+	if not weapon.gun:
+		lunge(LUNGE[index])
 	if index == 3 or weapon.gun or weapon.door:
 		return
 	var clip := COMBO[index]
@@ -121,10 +134,31 @@ func on_struck(index: int) -> void:
 # Schüsse beginnen direkt vor dem Trefferbild, damit Mündungsfeuer und Rückstoß zusammenfallen.
 func on_fired(clip: String) -> void:
 	perform(clip,1)
+	lunge(-18.0 if clip == "slug" else -9.0)
 
 # Die Stöße der Domtür holen sichtbar aus, der Treffer sitzt auf dem Trefferbild.
 func on_swung(clip: String, seconds: float) -> void:
 	perform(clip,0,seconds,actor.attack.door.rush_direction if clip == "charge" else Vector2.ZERO)
+
+func lunge(reach: float) -> void:
+	step = actor.facing*reach
+	stepped = 0.0
+
+func sway(delta: float) -> void:
+	stepped += delta
+	since += minf(delta,1.0/60.0)
+	held += HitFeel.real
+	# In zwei Bildern nach vorn, dann weich zurück.
+	position = step*minf(1.0,stepped/0.035)*exp(-9.0*maxf(0.0,stepped-0.05))
+	scale = Vector2(SIZE,SIZE/WorldView.PROJECTION)
+	skew = 0.0
+	if since > 0.6 or actor.health.current <= 0:
+		return
+	var k := HitFeel.spring(since)
+	skew = jolt.x*0.2*k
+	scale *= Vector2(1.0+0.08*k,1.0-0.08*k)
+	if Engine.time_scale < 0.1:
+		position.x += HitFeel.tremble(held)*4.0
 
 func on_finished() -> void:
 	if action != "death":
@@ -184,7 +218,9 @@ func _process(delta: float) -> void:
 			echo.ghost_scale=scale
 			echo.z_index=0
 	last_flash = actor.flash
-	(material as ShaderMaterial).set_shader_parameter("flash", 1.0 if actor.flash > 0 else 0.0)
+	sway(delta)
+	(material as ShaderMaterial).set_shader_parameter("flash_color", Color("ffe9e2") if held < 0.05 else Color("ff4a4f"))
+	(material as ShaderMaterial).set_shader_parameter("flash", clampf(actor.flash/0.06,0.0,1.0)*(1.0 if held < 0.05 else 0.75))
 	# Hinter der Tür blinkt Elias nicht, sonst verschwindet der Schild bei jedem gefangenen Treffer.
 	var braced := actor.attack.weapon.door and actor.attack.door.bracing >= 0
 	modulate.a = 0.5 if actor.health.immune > 0 and actor.health.current > 0 and not braced else 1.0
