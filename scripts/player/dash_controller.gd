@@ -9,6 +9,8 @@ var window := 0.0
 var refill := 0.0
 var direction := Vector2.ZERO
 var buffer := 0.0
+# Im Sprung wartet der Dash bis zur Landung.
+var locked := false
 
 func update(actor: Fighter, movement: Vector2, dt: float) -> Vector2:
 	remaining = maxf(0, remaining - dt)
@@ -24,7 +26,7 @@ func update(actor: Fighter, movement: Vector2, dt: float) -> Vector2:
 		if refill >= 1.1:
 			charges += 1
 			refill = 0
-	if buffer > 0 and charges > 0 and remaining == 0:
+	if buffer > 0 and charges > 0 and remaining == 0 and not locked:
 		buffer = 0
 		charges -= 1
 		direction = movement.normalized() if movement.length() else actor.facing

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
+[ext_resource type="Script" path="res://resources/definitions/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/forms/weathercock.gd" id="2"]
+[ext_resource type="SpriteFrames" path="res://assets/forms/wetterhahn.tres" id="3"]
+[ext_resource type="Texture2D" path="res://assets/weapons/wetterhahn.png" id="4"]
+[resource]
+script = ExtResource("1")
+title = "Wetterhahn"
+form = ExtResource("2")
+family = "spear"
+variant = "vane"
+price = 60
+frames = ExtResource("3")
+picture = ExtResource("4")
+damage = PackedInt32Array(20,20,36,64,28)
+reach = PackedFloat32Array(190,190,180,150,205)
+arc = PackedFloat32Array(30,30,190,360,30)
+recovery = PackedFloat32Array(0.3,0.3,0.5,0.55,0.3)
+push = PackedFloat32Array(110,110,480,760,260)
+width = PackedFloat32Array(74,74,0,0,80)

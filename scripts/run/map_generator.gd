@@ -82,8 +82,12 @@ class Stop:
 			return "+%d Gold" % RunManager.gold_value()
 		return REWARDS[reward]
 
+	# Was es hinter der Tür wirklich gibt: Nach zwei Augments ist der Amboss kalt.
+	func lure() -> String:
+		return "Segen" if bonus == "Augment" and RunManager.forged >= RunManager.FORGE_LIMIT else bonus
+
 	func prize() -> String:
-		return base_prize() + (" · " + bonus if bonus != "" else "")
+		return base_prize() + (" · " + lure() if bonus != "" else "")
 
 static func last(area: int) -> int:
 	return AREAS[area].last

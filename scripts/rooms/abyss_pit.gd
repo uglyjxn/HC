@@ -19,17 +19,19 @@ func _ready() -> void:
 	add_child(shape)
 
 static func swallows(body: Node2D) -> bool:
-	var tree := body.get_tree()
+	return swallows_at(body.get_tree(),body.global_position)
+
+static func swallows_at(tree: SceneTree, point: Vector2) -> bool:
 	for pit: Node in tree.get_nodes_in_group(&"abyss"):
 		var hole := pit as AbyssPit
-		if hole and not hole.is_queued_for_deletion() and Geometry2D.is_point_in_polygon(body.global_position - hole.global_position, hole.outline):
+		if hole and not hole.is_queued_for_deletion() and Geometry2D.is_point_in_polygon(point - hole.global_position, hole.outline):
 			return true
 	# Außerhalb des Plateaus ist überall Abgrund.
 	var on_floor := true
 	for node: Node in tree.get_nodes_in_group(&"room_layout"):
 		var room := node as RoomLayout
 		if room and not room.is_queued_for_deletion():
-			on_floor = room.contains(body.global_position)
+			on_floor = room.contains(point)
 			if on_floor:
 				return false
 	return not on_floor

@@ -24,9 +24,9 @@ func _ready() -> void:
 	for item: BuildItem in build.catalog:
 		items[item.resource_path.get_file().get_basename()] = item
 		assert(not item.effects.is_empty() and not build.make_entry(item).info().contains("{"))
-		if item.slot not in ["Duo","Relikt"]:
+		if item.slot not in ["Duo","Relikt","Augment"]:
 			patrons[item.patron] = patrons.get(item.patron,0)+1
-	assert(items.size() == 103)
+	assert(items.size() == 127)
 	assert(patrons == {"Wodan":11,"Perun":11,"Morrígan":11,"Veles":10,"Perchta":10,"Brigid":9})
 	for duo: String in ["sleet","hunt","alchemy","thaw","feud","rough_nights","pyre","storm_night","moor_frost","soul_toll","elmo_fire","soul_escort","forge_storm","battle_storm","dead_silence","thunder_ride","twin_ravens","sky_forge","skittles"]:
 		assert(not build.eligible(items[duo]))
@@ -35,7 +35,7 @@ func _ready() -> void:
 		assert(build.choices.size() == 3)
 		var unique := {}
 		for entry: BuildManager.Entry in build.choices:
-			assert(entry.item.slot not in ["Relikt","Duo"])
+			assert(entry.item.slot not in ["Relikt","Duo","Augment"])
 			# Ohne Quelle kein Segen, der einen Status nur verändert.
 			assert(entry.item not in [items.carrion,items.lament,items.wild_hunt,items.rigor,items.roots,items.oak])
 			unique[entry.item] = true

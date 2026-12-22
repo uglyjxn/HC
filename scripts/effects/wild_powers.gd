@@ -372,15 +372,28 @@ func throw(kind: String, patron: String, at: Vector2, way: Vector2, traits: Dict
 
 # Stimmgabel: Geschosse in der Nähe des Dashs fliegen auf den nächsten Gegner zurück.
 func reflect() -> void:
+	if turn_back(85,build.stat("reflect")) > 0:
+		Sound.play("bell_small",hero.global_position)
+
+# Wirft feindliche Geschosse im Umkreis zurück. cone: halber Winkel vor Elias. Gibt zurück, wie viele es waren.
+func turn_back(radius: float, amount: float, cone := PI) -> int:
+	var count := 0
 	for child: Node in hero.get_parent().get_children():
-		if not child is EnemyProjectile or child.is_queued_for_deletion() or child.position.distance_to(hero.position) > 85:
+		if not child is EnemyProjectile or child.is_queued_for_deletion() or child.position.distance_to(hero.position) > radius:
+			continue
+		if absf(hero.facing.angle_to(hero.position.direction_to(child.position))) > cone:
 			continue
 		var prey := closest(child.position)
 		var way: Vector2 = child.position.direction_to(prey.position) if prey else -child.direction
-		throw("shot","",child.position,way,{"speed":760.0,"left":1.2,"amount":scaled(build.stat("reflect")),"radius":34.0,"single":true})
-		Sound.play("bell_small",hero.global_position)
+		hurl(child.position,way,amount)
 		child.consumed = true
 		child.queue_free()
+		count += 1
+	return count
+
+# Ein Geschoss in Elias' Diensten: trifft den ersten Gegner auf seinem Weg.
+func hurl(at: Vector2, way: Vector2, amount: float, kind := "shot", seconds := 1.2) -> void:
+	throw(kind,"",at,way,{"speed":760.0,"left":seconds,"amount":scaled(amount),"radius":34.0,"single":true})
 
 # ---- Ablauf ----
 

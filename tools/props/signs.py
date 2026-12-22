@@ -102,6 +102,17 @@ def step():
 	return p
 
 
+def anvil():
+	"""Amboss mit glühendem Eisen: dahinter wird die Waffe umgeschmiedet."""
+	p = Prop(11, rim='ff9a50')
+	p.fuse('iron', [box((.6, 1.6, 0), (4.6, 1.9, 2.6), bevel=.25), tube([(-3.4, 2.4, 0), (-6.4, 2.6, 0), (-9.0, 3.3, 0)], [1.9, 1.3, .1]), box((6.2, 2.4, 0), (1.6, 1.1, 2.2), bevel=.2)], .4, .13)
+	p.fuse('iron', [cyl((.6, -3.6, 0), (.6, 0, 0), 2.7, 2.9, .2, 12), box((.6, -5.0, 0), (4.8, 1.4, 3.0), bevel=.4)], .5, .13)
+	p.each('ember', [box((1.2, 4.0, .4), (4.2, .7, 1.0), (0, 0, 5), .2)], .1)
+	star = lambda x, y, r: poly([tuple(polar(r if i % 2 == 0 else r * .3, 90 + i * 45, 0, (x, y))[:2]) for i in range(8)], .6, 1.1)
+	p.fuse('fire', [star(-2.0, 7.2, 2.2), star(3.4, 8.0, 1.7), star(6.6, 6.4, 1.2)], 0, .09)
+	return p
+
+
 def shop():
 	p = Prop(7)
 	p.fuse('brass', [tube([(0, -6.6, 0), (0, 6.4, 0)], [.8, .6]), ball((0, 7.2, 0), 1.1), cyl((0, -8, 0), (0, -6.4, 0), 3.6, 1.2, .2, 14)], .2, .12)
@@ -191,7 +202,7 @@ def curse():
 	return p
 
 
-ICONS = [gold, life, blade, boon, relic, step, shop, event, rest, treasure, mini, boss, skull, curse]
+ICONS = [gold, life, blade, boon, relic, step, anvil, shop, event, rest, treasure, mini, boss, skull, curse]
 
 
 # ------------------------------------------------------------ Schilder (Einheit = 5 Spielpunkte)

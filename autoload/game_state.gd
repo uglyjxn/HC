@@ -7,11 +7,21 @@ const WEAPONS: Dictionary[String,String] = {
 	"gun":"res://data/weapons/double_gun.tres",
 	"door":"res://data/weapons/cathedral_door.tres"
 }
+# Freischaltbare Formen, je Waffe eine. Die Waffe selbst ist die Grundform "base".
+const FORMS: Dictionary[String,String] = {
+	"pair":"res://data/weapons/forms/twin_sabres.tres",
+	"vane":"res://data/weapons/forms/weathercock.tres",
+	"dragon":"res://data/weapons/forms/pitch_dragon.tres",
+	"turnstile":"res://data/weapons/forms/revolving_door.tres"
+}
 var talents: Dictionary[String,MetaOption] = {}
 var modifiers: Dictionary[String,MetaOption] = {}
 var ranks: Dictionary[String,int] = {}
 var bells: Array[String] = []
 var weapon := "sabre"
+# Getragene Form ("base" oder Schlüssel aus FORMS) und alle schon bezahlten.
+var form := "base"
+var forms: Array[String] = []
 var memories := 0
 var runs := 0
 var wins := 0
@@ -47,6 +57,15 @@ func load_profile() -> void:
 	past = counts(data.get("past"),BuildManager.TIERS.size()-1)
 	met = counts(data.get("met"),9999)
 	weapon = data.get("weapon","sabre")
+	forms.clear()
+	# Ältere Spielstände kennen keine Formen.
+	var bought: Variant = data.get("forms",[])
+	if bought is Array:
+		for id: Variant in bought:
+			if id is String and FORMS.has(id) and id not in forms:
+				forms.append(id)
+	var worn: Variant = data.get("form","base")
+	form = worn if worn is String and worn in forms and form_data(worn).family == weapon else "base"
 	ranks.clear()
 	bells.clear()
 	var saved: Dictionary = data.get("talents",{})
@@ -78,7 +97,7 @@ func start_over() -> bool:
 func persist() -> void:
 	if loaded:
 		SaveManager.save({"version":1,"memories":memories,"runs":runs,"wins":wins,
-			"best":best,"weapon":weapon,"talents":ranks,"bells":bells,"echo":echo,"past":past,"met":met})
+			"best":best,"weapon":weapon,"form":form,"forms":forms,"talents":ranks,"bells":bells,"echo":echo,"past":past,"met":met})
 
 func level(key: String) -> int:
 	return ranks.get(key,0)
@@ -124,13 +143,43 @@ func points() -> int:
 		total += modifiers[key].points
 	return total
 
+# Waffe in ihrer Grundform.
 func select_weapon(id: String) -> void:
 	if id in WEAPONS:
 		weapon = id
+		form = "base"
+		persist()
+
+func form_data(id: String) -> WeaponData:
+	return load(FORMS[id]) as WeaponData
+
+func can_buy_form(id: String) -> bool:
+	return id in FORMS and id not in forms and memories >= form_data(id).price
+
+# Bezahlt eine Form und legt sie gleich an.
+func buy_form(id: String) -> void:
+	if can_buy_form(id):
+		memories -= form_data(id).price
+		forms.append(id)
+		select_form(id)
+
+func select_form(id: String) -> void:
+	if id in forms:
+		weapon = form_data(id).family
+		form = id
 		persist()
 
 func weapon_data() -> WeaponData:
-	return load(WEAPONS[weapon]) as WeaponData
+	return form_data(form) if form in FORMS else weapon_named(weapon)
+
+func weapon_named(id: String) -> WeaponData:
+	return load(WEAPONS[id]) as WeaponData
+
+# Für Karten: zu welcher Form ein Augment gehört.
+func form_name(family: String, id: String) -> String:
+	if id == "":
+		return "Alle Formen"
+	return form_data(id).title if id in FORMS else "Nur "+weapon_named(family).title
 
 func apply_to(hero: Hunter) -> void:
 	hero.attack.weapon = weapon_data()

@@ -350,11 +350,11 @@ static func ride_heal(town: OldTown) -> int:
 	return mini(hp.maximum-hp.current,ceili(hp.maximum*0.3*town.build.multiplier("mending")))
 
 static func upgradable(build: BuildManager) -> Array[BuildManager.Entry]:
-	return build.active.filter(func(e: BuildManager.Entry) -> bool: return e.item.slot != "Relikt" and e.tier < BuildManager.TIERS.size()-1)
+	return build.active.filter(func(e: BuildManager.Entry) -> bool: return BuildManager.shelf(e.item) == "Segen" and e.tier < BuildManager.TIERS.size()-1)
 
 # Bis zu drei Funde, die das Gericht sehen will. Aufgebrauchte Relikte nimmt es nicht.
 static func evidence(build: BuildManager, relics: bool) -> Array[BuildManager.Entry]:
-	var found := build.active.filter(func(e: BuildManager.Entry) -> bool: return (e.item.slot == "Relikt") == relics and not e.spent)
+	var found := build.active.filter(func(e: BuildManager.Entry) -> bool: return BuildManager.shelf(e.item) == ("Relikt" if relics else "Segen") and not e.spent)
 	return draw(found)
 
 # Zieht bis zu drei Einträge. Fragt die Oberfläche mehrmals, bleibt der Zufall pro Raum gleich.
@@ -371,7 +371,7 @@ static func remembered(build: BuildManager) -> Array[BuildManager.Entry]:
 	var pool: Array[BuildManager.Entry] = []
 	for item: BuildItem in build.catalog:
 		var file := item.resource_path.get_file().get_basename()
-		if GameState.past.has(file) and item.slot != "Relikt" and not build.owned(item) and build.eligible(item) and build.useful(item):
+		if GameState.past.has(file) and BuildManager.shelf(item) == "Segen" and not build.owned(item) and build.eligible(item) and build.useful(item):
 			pool.append(build.make_entry(item,GameState.past[file]))
 	return draw(pool)
 
@@ -379,7 +379,7 @@ static func replacements(build: BuildManager, given: BuildManager.Entry) -> Arra
 	var gods := given.item.patron.split(" + ")
 	var pool: Array[BuildManager.Entry] = []
 	for item: BuildItem in build.catalog:
-		if item.slot in ["Relikt","Duo"] or item == given.item or item.patron in gods or build.owned(item) or not build.eligible(item) or not build.useful(item):
+		if item.slot in ["Relikt","Augment","Duo"] or item == given.item or item.patron in gods or build.owned(item) or not build.eligible(item) or not build.useful(item):
 			continue
 		pool.append(build.make_entry(item,mini(given.tier+1,BuildManager.TIERS.size()-1)))
 	return draw(pool)

@@ -35,7 +35,7 @@ static func burst(target: Fighter, impulse: Vector2, power: int, armored: bool, 
 	fx.ink = Color("ff404d") if hero else (Color("ffc44c") if armored or power > LIGHT_BLOW else Color("69efe2"))
 	if not hero and target.build:
 		var weapon := target.build.hero.attack.weapon
-		fx.pierce = weapon.returning or weapon.gun
+		fx.pierce = weapon.family in ["spear","gun"]
 	fx.radius = [40.0,58.0,70.0][power]
 	fx.duration = [0.3,0.44,0.55][power]
 	fx.position = target.position

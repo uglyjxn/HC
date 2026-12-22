@@ -36,7 +36,11 @@ const GAP: Dictionary[String,int] = {
 # Klang je Schlagstufe (drei Hiebe, Spezial, Dash-Hieb), Schlüssel ist der Dateiname der Waffe.
 const SWINGS: Dictionary[String,Array] = {
 	"hunter_sabre":["sabre","sabre","sabre_spin","sabre_spin","sabre"],
-	"silver_spear":["spear","spear","spear","spear_throw","spear"]
+	"silver_spear":["spear","spear","spear","spear_throw","spear"],
+	"twin_sabres":["sabre","sabre","sabre_spin","sabre","sabre_spin"],
+	"weathercock":["spear","spear","heavy_swing","spear_throw","spear"],
+	"pitch_dragon":["burn","burn","burn","gas_burst","gas_burst"],
+	"revolving_door":["heavy_swing","heavy_swing","heavy_swing","door_slam","heavy_swing"]
 }
 # Klang beim Ausführen eines Gegnerangriffs. Geschosse und fallende Glocken melden sich selbst.
 const ATTACKS: Dictionary[String,String] = {

@@ -9,6 +9,14 @@ var hits: Array[int] = []
 var weapon: WeaponData
 # Unter 1 wirft eine Schattenschwester: nur anteiliger Schaden, keine Segen.
 var share := 1.0
+# Seilwurf: Die Lanze steckt in einem Gegner oder in der Wand und wartet auf Elias.
+const STAY := 3.0
+var stuck := false
+var stay := STAY
+var host: Fighter
+var offset := Vector2.ZERO
+# Widerhaken: Diese Gegner kommen mit zurück.
+var hooked: Array[Fighter] = []
 
 func launch(actor: Fighter, data: WeaponData) -> void:
 	hero = actor as Hunter
@@ -18,7 +26,44 @@ func launch(actor: Fighter, data: WeaponData) -> void:
 	remaining = data.reach[3]
 	z_index = 2
 
+func forged(key: String) -> bool:
+	return share >= 1 and hero.attack.forge.has(key)
+
+func lodge(target: Fighter) -> void:
+	stuck = true
+	host = target
+	if host:
+		offset = position-host.position
+
+func turn() -> void:
+	stuck = false
+	host = null
+	returning = true
+	hits.clear()
+
+# Bis kurz vor Elias, danach lassen die Haken los.
+func drag() -> void:
+	for foe: Variant in hooked.duplicate():
+		if not is_instance_valid(foe) or foe.health.current <= 0 or foe.position.distance_to(hero.position) < 85:
+			hooked.erase(foe)
+			continue
+		foe.push = foe.position.direction_to(hero.position)*620
+		foe.stagger(0.3)
+
 func _physics_process(dt: float) -> void:
+	queue_redraw()
+	if stuck:
+		stay -= dt
+		if is_instance_valid(host):
+			position = host.position+offset
+			if host.health.current <= 0:
+				turn()
+		elif offset != Vector2.ZERO:
+			turn()
+		if stay <= 0:
+			turn()
+		return
+	drag()
 	if returning:
 		direction = position.direction_to(hero.position)
 		if position.distance_to(hero.position) <= 16:
@@ -33,6 +78,9 @@ func _physics_process(dt: float) -> void:
 			return
 		end = wall.position + wall.normal*2
 		remaining = 0
+		if forged("rope"):
+			position = end
+			lodge(null)
 	rotation = direction.angle()
 	for child: Node in get_parent().get_children():
 		if not child is Revenant or child.get_instance_id() in hits or child.health.current <= 0:
@@ -47,13 +95,27 @@ func _physics_process(dt: float) -> void:
 			hero.build.strike(child,amount,direction*weapon.push[3],"special",3,hero.stats.critical)
 		else:
 			child.receive(amount,direction*weapon.push[3])
+		if returning and forged("barb") and child.health.current > 0 and child.data.second.is_empty():
+			hooked.append(child)
+		if not returning and forged("rope") and child.health.current > 0:
+			position = child.position-direction*22
+			lodge(child)
+			return
 	position = end
 	remaining -= step
-	if remaining <= 0 and not returning:
-		returning = true
-		hits.clear()
+	if remaining <= 0 and not returning and not stuck:
+		turn()
 
 func _draw() -> void:
+	if stuck:
+		# Das Seil zurück zu Elias, straff am Schaft.
+		var home := to_local(hero.position+Vector2(0,-40))
+		var sag := PackedVector2Array()
+		for i: int in 13:
+			var u := i/12.0
+			sag.append(Vector2(-67,0).lerp(home,u)+Vector2(0,sin(u*PI)*26).rotated(-rotation))
+		draw_polyline(sag,Color("100e1a"),6,true)
+		draw_polyline(sag,Color("d8b27a"),3,true)
 	draw_line(Vector2(-67,0),Vector2(21,0),Color("100e1a"),7,true)
 	draw_line(Vector2(-67,0),Vector2(21,0),Color("915039"),4,true)
 	for x in [-65,-36,8,17]:

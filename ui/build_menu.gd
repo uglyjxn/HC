@@ -78,7 +78,7 @@ func offer() -> void:
 			return
 	viewing = false
 	pending = null
-	clear("Wähle ein Relikt" if build.choices[0].item.slot == "Relikt" else "Wähle einen Segen")
+	clear({"Relikt":"Wähle ein Relikt","Augment":"Der Amboss   /   Wähle ein Augment"}.get(build.choices[0].item.slot,"Wähle einen Segen"))
 	var colors := ["d2d7de","81cbff","d3a2ff","ffc564"]
 	for i: int in build.choices.size():
 		var entry := build.choices[i]
@@ -90,7 +90,7 @@ func offer() -> void:
 		panel.icon=item.icon
 		var tone:=panel.tone(item.patron.split(" + ")[0]).to_html(false)
 		page.add_child(panel)
-		text(item.patron if item.patron else "Fundstück",anchor+Vector2(12,136),Vector2(344,42),18,tone)
+		text(entry.origin(),anchor+Vector2(12,136),Vector2(344,42),18,tone)
 		text(item.title,anchor+Vector2(12,167),Vector2(344,72),23,"fff1d2")
 		text(entry.label(),anchor+Vector2(12,219),Vector2(344,50),17,colors[entry.tier])
 		text(entry.info(),anchor+Vector2(30,263),Vector2(308,114),18,"e2e8ef")
@@ -118,7 +118,7 @@ func choose(entry: BuildManager.Entry) -> void:
 		page.add_child(card)
 		var tone := Seal.tone(candidate.item.patron.split(" + ")[0]).to_html(false)
 		text("Bisher" if i == 0 else "Neu",anchor+Vector2(12,14),Vector2(344,34),17,"ffab91" if i == 0 else "b9f5c4")
-		text(candidate.item.patron if candidate.item.patron else "Fundstück",anchor+Vector2(12,136),Vector2(344,42),18,tone)
+		text(candidate.origin(),anchor+Vector2(12,136),Vector2(344,42),18,tone)
 		text(candidate.item.title,anchor+Vector2(12,167),Vector2(344,72),23,"fff1d2")
 		text(candidate.label(),anchor+Vector2(12,219),Vector2(344,50),17,colors[candidate.tier])
 		text(candidate.info(),anchor+Vector2(30,263),Vector2(308,140),18,"e2e8ef")
@@ -139,7 +139,7 @@ func confirm() -> void:
 
 func overview() -> void:
 	viewing = true
-	clear("Elias Dorn   /   Segen und Relikte")
+	clear("Elias Dorn   /   Segen, Relikte und Augments")
 	UiStyle.panel(page,"inventar",Rect2(84,118,1112,480))
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(110,140)
@@ -164,8 +164,7 @@ class OverviewRow extends Control:
 		var ids := entry.item.patron.split(" + ")
 		var tone := Seal.tone(ids[0])
 		UiStyle.label(self,entry.item.title,"titel",24,Color("fff1d2"),Vector2(96,4),560)
-		var who := entry.item.patron if entry.item.patron else "Fundstück"
-		UiStyle.label(self,"%s   ·   %s" % [who,entry.label()],"menu",15,tone,Vector2(660,12),360,HORIZONTAL_ALIGNMENT_RIGHT)
+		UiStyle.label(self,"%s   ·   %s" % [entry.origin(),entry.label()],"menu",15,tone,Vector2(660,12),360,HORIZONTAL_ALIGNMENT_RIGHT)
 		var info := UiStyle.label(self,entry.info(),"text",16,Color("dce2f3"),Vector2(96,40),920)
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	func _draw() -> void:

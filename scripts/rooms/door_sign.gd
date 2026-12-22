@@ -10,7 +10,7 @@ const ART := "res://assets/signs/%s.png"
 const CREAM := Color("ffeccb")
 const LOCKED := Color(0.5,0.49,0.62)
 const REWARDS: Array[String] = ["gold","life","blade"]
-const BONUS: Dictionary[String,String] = {"Segen":"boon","Relikt":"relic","Stufe":"step"}
+const BONUS: Dictionary[String,String] = {"Segen":"boon","Relikt":"relic","Stufe":"step","Augment":"anvil"}
 # Hält die Bilder fest, sonst sind sie vor dem Zeichnen schon wieder entladen.
 static var cache: Dictionary[String,Texture2D] = {}
 # Mitte der Uhr über dem Tor
@@ -52,9 +52,9 @@ static func draw(c: CanvasItem, stop: MapGenerator.Stop, open: bool, near: bool,
 	put(c,icon(stop),CLOCK+Vector2(0,sin(time*2.4)*1.5 if open else 0.0),light,70)
 	if danger(stop):
 		put(c,danger(stop),CLOCK+Vector2(0,-50),light,46)
-	if BONUS.has(stop.bonus):
+	if BONUS.has(stop.lure()):
 		put(c,"coinlet",CLOCK+Vector2(41,34),light)
-		put(c,BONUS[stop.bonus],CLOCK+Vector2(41,34),light,37)
+		put(c,BONUS[stop.lure()],CLOCK+Vector2(41,34),light,37)
 	if near and open:
 		write(c,stop.title(),UiStyle.font("menu_fett"),30,Vector2(0,-86),300,Color.WHITE,9)
 		write(c,stop.prize(),UiStyle.font("fett"),22,Vector2(0,-60),300,CREAM,8)

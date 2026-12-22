@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" path="res://assets/weapons/jaegersaebel.png" id="2"]
 [resource]
 script = ExtResource("1")
+family = "sabre"
 title = "Jägersäbel"
 picture = ExtResource("2")
 damage = PackedInt32Array(21,25,37,40,28)

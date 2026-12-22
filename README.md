@@ -88,6 +88,19 @@ Texte, Wahl und Wirkung stehen in scripts/story/encounters.gd, das Gesprächsfen
 
 Neue Blätter in assets/turns, assets/elias und assets/foes im Import-Dock auf „VRAM Compressed“ mit „High Quality“ stellen. Breite und Höhe müssen durch 4 teilbar sein. Verlustfrei importierte Blätter laden 10- bis 30-mal langsamer und brauchen viermal so viel Grafikspeicher.
 
+## Waffenformen und Augments
+
+| Form | Waffe | Linksklick | Rechtsklick |
+|---|---|---|---|
+| Säbelpaar | Jägersäbel | Schnelle Hiebe, Treffer füllen den Takt | Totentanz: gibt den Takt aus und springt von Gegner zu Gegner |
+| Wetterhahn | Silberlanze | Stiche | Halten zielt, Loslassen springt über Gegner und Abgründe |
+| Pechdrache | Bockbüchse | Feuerstrahl, überhitzt bei zu langem Halten | Pech, das bremst und am Feuer in Flammen aufgeht |
+| Drehtür | Domtür | Schläge | Halten dreht Gegner und Geschosse mit, Loslassen wirft sie hinaus |
+
+Augments gibt es hinter Türen mit dem Amboss, höchstens zwei je Nacht. Angeboten wird nur, was zur getragenen Waffe und Form passt. Am Ende der Nacht sind sie weg.
+
+Neue Form: Skript nach scripts/forms (erbt von `WeaponForm`), Werte nach data/weapons/forms, Bilder nach assets/forms, Eintrag in `GameState.FORMS`. Neues Augment: Datei nach data/augments mit `forge_<name>`, abgefragt über `forge.has("<name>")`, Bild mit `python tools/props/augments.py <name>`. Der Dateiname darf keinem Segen oder Relikt gleichen. tests/combat/forms.tscn und tests/builds/augments.tscn prüfen alles, tools/capture_forms.tscn und tools/capture_augments.tscn machen Filme und Bilder.
+
 ## Schnelltests
 
 F1 öffnet in der Altstadt die Entwicklungswerkzeuge. „+100 Gold“ und „Shop“ ermöglichen einen schnellen Handelstest. „Zwischenboss“ und „Boss“ springen direkt in die jeweilige Arena. Debug-Sprünge umgehen Zwischenräume. Siege und Erinnerungen zählen bei einem über den Hub gestarteten Lauf auch mit Debug-Hilfen. Zum Testen ohne dauerhafte Änderung am Profil starte scenes/main/old_town.tscn separat mit F6.
@@ -126,6 +139,7 @@ Die folgenden Einträge beschreiben den jeweiligen historischen Stand. Die Angab
 
 - Die Domuhr verwaltet sieben Talente. Der Preis steigt je Stufe um die Grundkosten. Zweimaliges Bestätigen des Zurücksetzens erstattet die gesamten Kosten.
 - Am Waffenständer stehen Jägersäbel und Silberlanze sofort zur Wahl. Die Lanze sticht in schmalen Winkeln. Rechtsklick oder RT wirft sie und trifft jedes Ziel einmal pro Flugrichtung.
+- Jede Waffe hat eine zweite Form für 60 Erinnerungen: Säbelpaar, Wetterhahn, Pechdrache und Drehtür (Abschnitt Waffenformen).
 - An den Glockenseilen kannst du nach dem ersten Domtorsieg sieben Regeln kombinieren. Die Nacht ist kürzer begrenzt die Altstadt auf acht Minuten ohne Menüpausen. Zorn der Alten verkürzt vorläufig die Warnzeit am Domtor. Gebrochener Morgen setzt ein Extraleben voraus.
 - Am Stadttor beginnt eine neue Nacht. Pro abgeschlossenem Raum gibt es fünf Erinnerungen, am Domtor zusätzlich 25. Jeder Schwierigkeitspunkt erhöht den Gesamtbetrag um zehn Prozent. Tod, Zeitablauf und Sieg rechnen einmalig ab. Enter oder A führt zurück in den Turm. Die Zahlen sind Testwerte.
 

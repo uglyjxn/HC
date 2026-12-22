@@ -17,6 +17,9 @@ var infinite_cast := false
 func _ready() -> void:
 	health.setup(100)
 	health.died.connect(EventBus.finished.emit)
+	health.died.connect(func() -> void:
+		if attack.form:
+			attack.form.leave())
 
 # Domtür: Beim Laden trifft nur ein Teil, auch der Rückstoß wird gedämpft.
 func guard(amount: int) -> int:
@@ -40,6 +43,7 @@ func _physics_process(delta: float) -> void:
 	if build:
 		build.powers.run(movement,delta)
 		pace *= build.powers.swiftness()
+	dash.locked = attack.bound()
 	travel(dash.update(self, movement * pace, delta), delta)
 	attack.update(self, dash, delta)
 	if build and Input.is_action_just_pressed("ultimate"):

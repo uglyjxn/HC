@@ -20,6 +20,13 @@ func lane(index: int) -> float:
 @export var gun := false
 # Schildwaffe: Stöße, Laden und Vergeltung regelt CathedralDoor.
 @export var door := false
+# Freischaltbare Form einer Waffe: Skript, das WeaponForm erweitert und die Angriffe selbst regelt.
+@export var form: Script
+# Schlüssel der Waffe aus GameState.WEAPONS und der Form aus GameState.FORMS. Danach richten sich die Augments.
+@export var family := ""
+@export var variant := "base"
+# Preis einer Form in Erinnerungen.
+@export var price := 0
 # Eigene Elias-Clips für diese Waffe. Leer = elias.tres mit Säbel- und Lanzen-Clips.
 @export var frames: SpriteFrames
 # Bild für die Rüstkammer.

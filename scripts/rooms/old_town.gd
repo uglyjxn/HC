@@ -120,9 +120,7 @@ func enter(saved := {}) -> void:
 	hero.ammo = hero.max_ammo
 	hero.dash.remaining = 0
 	hero.dash.window = 0
-	hero.attack.windup = 0
-	hero.attack.buffer = 0
-	hero.attack.combo = 0
+	hero.attack.refresh()
 	if saved.is_empty():
 		build.room_entered()
 	place_doors()
@@ -395,7 +393,7 @@ func finish_room(extra := "") -> void:
 	lamp.hide()
 	unlock()
 	if not doors.is_empty():
-		var offer := extra if extra else RunManager.current.bonus
+		var offer := extra if extra else RunManager.current.lure()
 		var offers: Array[String] = []
 		if offer:
 			offers.append(offer)

@@ -3,10 +3,17 @@ extends Resource
 
 @export var title: String
 @export var patron: String
-@export_enum("Attack", "Special", "Cast", "Dash", "Ultimate", "Passiv", "Duo", "Relikt") var slot: String
+@export_enum("Attack", "Special", "Cast", "Dash", "Ultimate", "Passiv", "Duo", "Relikt", "Augment") var slot: String
 @export_multiline var description: String
 # Jeder Eintrag muss erfüllt sein. "|" trennt Alternativen: Segenstitel oder Patron.
 @export var requires: PackedStringArray
-# Bild im Siegel, nur für Relikte.
+# Bild im Siegel, nur für Relikte und Augments.
 @export var icon: Texture2D
+# Nur Augments: Waffe aus GameState.WEAPONS und Form ("base" = Grundform, leer = alle Formen).
+@export var weapon := ""
+@export var form := ""
 @export var effects: Array[EffectRule] = []
+
+# Augments wirken nur mit ihrer Waffe, alles andere passt immer.
+func fits(held: WeaponData) -> bool:
+	return weapon == "" or (weapon == held.family and form in ["",held.variant])

@@ -37,6 +37,10 @@ var parting := ""
 # Segen dieser Nacht (Dateiname -> Seltenheit) für die Briefe der nächsten.
 var finds: Dictionary[String,int] = {}
 
+# Augments dieser Nacht. Ist die Zahl erreicht, führt eine Tür mit Amboss zu einem Segen.
+const FORGE_LIMIT := 2
+var forged := 0
+
 func begin() -> void:
 	run_seed = pending_seed if pending_seed >= 0 else RNG.seeds.randi()
 	pending_seed = -1
@@ -46,6 +50,7 @@ func begin() -> void:
 	chalk.clear()
 	marked.clear()
 	place_echo(rows)
+	place_anvils(rows)
 	base_memories = 0
 	remaining = 480.0
 	expired = false
@@ -96,6 +101,7 @@ func below() -> MapGenerator.Stop:
 		deeper = MapGenerator.generate(current.area+1)
 		unrest(deeper)
 		place_echo(deeper)
+		place_anvils(deeper)
 	return deeper[0][0]
 
 # Elias hat in dieser Nacht schon eine Flut erlebt (Hinweis nur beim ersten Mal).
@@ -114,6 +120,7 @@ func clear_omens() -> void:
 	feud = null
 	parting = ""
 	finds.clear()
+	forged = 0
 
 # Kurze Hinweise fürs HUD, solange eine Begegnung nachwirkt.
 func omens() -> Array[String]:
@@ -169,6 +176,26 @@ func place_echo(plan: Array[Array]) -> void:
 		if not spots.is_empty():
 			spots[run_seed % spots.size()].echo = true
 			return
+
+# In einigen Kampfräumen steht statt des Segens ein Amboss: oben in zwei Abschnitten des Wegs, unten in einem.
+# Rührt wie das Echo keinen Run-Zufall an.
+func place_anvils(plan: Array[Array]) -> void:
+	var final := plan.size()-1
+	var bands: Array[Vector2i] = [Vector2i(2,final-2)]
+	if plan[0][0].area == 0:
+		bands = [Vector2i(1,4),Vector2i(6,final-2)]
+	for i: int in bands.size():
+		var spots: Array[MapGenerator.Stop] = []
+		for depth: int in range(bands[i].x,bands[i].y+1):
+			for stop: MapGenerator.Stop in plan[depth]:
+				if stop.kind == "fight" and stop.bonus == "Segen":
+					spots.append(stop)
+		var dice := RandomNumberGenerator.new()
+		dice.seed = hash([run_seed,plan[0][0].area,i])
+		for count: int in mini(3,spots.size()):
+			var pick := dice.randi_range(0,spots.size()-1)
+			spots[pick].bonus = "Augment"
+			spots.remove_at(pick)
 
 func toggle_mark(stop: MapGenerator.Stop) -> void:
 	if stop in marked:

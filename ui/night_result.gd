@@ -78,7 +78,7 @@ func _draw() -> void:
 	for i in 4:
 		var x := 352+i*192
 		text_at(x,417,184,values[i],25,accent if i==3 else CREAM)
-		text_at(x,445,184,["Raum","Besiegt","Segen & Relikte","Erinnerungen"][i],15,GOLD)
+		text_at(x,445,184,["Raum","Besiegt","Funde","Erinnerungen"][i],15,GOLD)
 		if i<3:draw_line(Vector2(x+96,390),Vector2(x+96,450),Color("66503b"),1)
 	text_at(640,505,830,("Glockenschläge freigeschaltet" if first_win else "Gold und Funde vergehen")+"    ·    Erinnerungen gesamt  "+str(GameState.memories),18,accent)
 	if RunManager.parting:

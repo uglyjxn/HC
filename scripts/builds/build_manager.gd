@@ -54,6 +54,12 @@ class Entry:
 		var seconds := first.duration * (factor() if first.operation in TIMED else 1.0)
 		return item.description.replace("{a}",str(roundi(first.amount*factor()))).replace("{b}",str(roundi(second.amount*factor()))).replace("{d}",seconds_text(seconds)).replace("{f}",str(roundi(factor()*100)))
 
+	# Von wem der Fund stammt: ein Gott, die Waffe oder niemand.
+	func origin() -> String:
+		if item.slot == "Augment":
+			return GameState.weapon_named(item.weapon).title
+		return item.patron if item.patron else "Fundstück"
+
 	static func seconds_text(seconds: float) -> String:
 		if absf(seconds - roundf(seconds)) < 0.05:
 			return str(roundi(seconds))
@@ -62,6 +68,8 @@ class Entry:
 	func label() -> String:
 		if item.slot == "Relikt":
 			return "Relikt"
+		if item.slot == "Augment":
+			return GameState.form_name(item.weapon,item.form)
 		return "%s · %s · St. %d" % [SLOT_NAMES.get(item.slot,item.slot), TIERS[tier], level]
 
 var catalog: Array[BuildItem] = []
@@ -86,7 +94,7 @@ func setup(room: OldTown) -> void:
 	town = room
 	hero = room.hero
 	hero.build = self
-	for folder: String in ["res://data/blessings/", "res://data/relics/"]:
+	for folder: String in ["res://data/blessings/", "res://data/relics/", "res://data/augments/"]:
 		var files := ResourceLoader.list_directory(folder)
 		files.sort()
 		for file: String in files:
@@ -106,7 +114,7 @@ func owned(item: BuildItem) -> Entry:
 	return null
 
 func conflict(item: BuildItem) -> Entry:
-	if item.slot in ["Passiv","Duo","Relikt"]:
+	if item.slot in ["Passiv","Duo","Relikt","Augment"]:
 		return null
 	for entry: Entry in active:
 		if entry.item.slot == item.slot and entry.item != item:
@@ -122,7 +130,8 @@ func eligible(item: BuildItem) -> bool:
 				found = true
 		if not found:
 			return false
-	return item.slot != "Relikt" or not owned(item)
+	# Relikte und Augments gibt es nur einmal, Augments nur für die getragene Waffe und Form.
+	return item.slot not in ["Relikt","Augment"] or (not owned(item) and item.fits(hero.attack.weapon))
 
 # Kann der aktuelle Build diesen Status (oder Blitze) zuverlässig auslösen?
 func applies(kind: String) -> bool:
@@ -163,6 +172,14 @@ func make_entry(item: BuildItem, tier := 0) -> Entry:
 		entry.tier = old.tier
 	return entry
 
+# Welcher Art von Auswahl ein Fund angehört.
+static func shelf(item: BuildItem) -> String:
+	return item.slot if item.slot in ["Relikt","Augment"] else "Segen"
+
+# Steht am Amboss noch etwas an? Höchstens zwei Augments je Nacht.
+func can_forge() -> bool:
+	return RunManager.forged < RunManager.FORGE_LIMIT and catalog.filter(func(item: BuildItem) -> bool: return item.slot == "Augment" and eligible(item)).size() >= 3
+
 func offer(kind: String) -> void:
 	if kind == "Bereit":
 		if prepared.is_empty():
@@ -172,16 +189,19 @@ func offer(kind: String) -> void:
 		prepared.clear()
 		offer_ready.emit()
 		return
+	if kind == "Augment" and not can_forge():
+		offer("Segen")
+		return
 	var pool: Array[BuildItem] = []
 	var priority: Array[BuildItem] = []
 	for item: BuildItem in catalog:
-		if (item.slot == "Relikt") != (kind == "Relikt") or not eligible(item) or not useful(item):
+		if shelf(item) != (kind if kind in ["Relikt","Augment"] else "Segen") or not eligible(item) or not useful(item):
 			continue
 		pool.append(item)
 		if (kind == "Stufe" and owned(item)) or (item.slot == "Duo" and not owned(item)):
 			priority.append(item)
 	if pool.size() < 3:
-		if kind == "Relikt":
+		if kind in ["Relikt","Augment"]:
 			offer("Segen")
 		else:
 			push_error("Mindestens drei verfügbare Segen erforderlich.")
@@ -209,7 +229,7 @@ func offer(kind: String) -> void:
 			status_cards += 1
 		var roll := RNG.builds.randi_range(1,100)
 		var tier := 0 if roll <= 60 - 3*GameState.level("lore") else (1 if roll <= 87 else (2 if roll <= 97 else 3))
-		var entry := make_entry(pick,0 if kind == "Relikt" else tier)
+		var entry := make_entry(pick,0 if kind in ["Relikt","Augment"] else tier)
 		if kind == "Siegel":
 			entry.tier = maxi(entry.tier,2)
 		choices.append(entry)
@@ -244,8 +264,11 @@ func equip(entry: Entry, confirmed := false) -> bool:
 # Merkt sich die Segen dieser Nacht für die Briefe der nächsten.
 func note_finds() -> void:
 	RunManager.finds.clear()
+	RunManager.forged = 0
 	for entry: Entry in active:
-		if entry.item.slot != "Relikt":
+		if entry.item.slot == "Augment":
+			RunManager.forged += 1
+		elif entry.item.slot != "Relikt":
 			RunManager.finds[entry.item.resource_path.get_file().get_basename()] = entry.tier
 
 func rebuild() -> void:

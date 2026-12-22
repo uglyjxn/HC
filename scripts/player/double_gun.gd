@@ -27,9 +27,38 @@ var quiet := 0.0
 # Unter 0: es wird nicht gezielt.
 var aiming := -1.0
 var pellet_count := 5
+# Handgriff: Klick in diesem Abschnitt des Nachladens, ein Versuch je Mal.
+const KNACK := Vector2(0.45,0.72)
+var span := RELOAD
+var tried := false
+var swift := false
 
 func _init(controller: AttackController) -> void:
 	owner = controller
+
+# Dritter Lauf: ein Schuss mehr vor dem Nachladen.
+func capacity() -> int:
+	return SHELLS+int(owner.forge.has("third_barrel"))
+
+func ready() -> float:
+	return 1.0-clampf(reload/span,0,1)
+
+func knack() -> void:
+	if tried or not Input.is_action_just_pressed("attack") or not owner.forge.has("knack"):
+		return
+	tried = true
+	if ready() < KNACK.x or ready() > KNACK.y:
+		return
+	reload = 0
+	shells = capacity()
+	swift = true
+	owner.forge.glint()
+
+# Faktor für den Schuss, der jetzt fällt.
+func boost() -> float:
+	var factor := owner.forge.breath()*(1.5 if swift else 1.0)
+	swift = false
+	return factor
 
 func focus() -> float:
 	return clampf((aiming-AIM_MIN)/(AIM_FULL-AIM_MIN),0,1)
@@ -42,11 +71,18 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	if reload > 0:
 		reload -= dt
 		if reload <= 0:
-			shells = SHELLS
-	elif owner.cooldown <= 0 and aiming < 0 and (shells == 0 or (shells < SHELLS and quiet > IDLE)):
+			shells = capacity()
+		else:
+			knack()
+	elif owner.cooldown <= 0 and aiming < 0 and (shells == 0 or (shells < capacity() and quiet > IDLE)):
 		load_shells(actor)
 	if dash.remaining > 0:
 		aiming = -1
+	if owner.buffer > 0 and dash.window > 0 and owner.forge.has("bayonet"):
+		dash.window = 0
+		aiming = -1
+		owner.forge.bayonet()
+		return
 	if owner.buffer > 0 and dash.window > 0 and shells > 0 and reload <= 0:
 		dash.window = 0
 		scatter(actor,4)
@@ -63,12 +99,14 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 		owner.special_buffer = 0
 		aiming = 0
 	elif owner.buffer > 0 or Input.is_action_pressed("attack"):
-		# Der zweite Lauf zählt als Schlusshieb der Combo.
-		scatter(actor,0 if shells == SHELLS else 2)
+		# Der letzte Lauf zählt als Schlusshieb der Combo.
+		scatter(actor,2 if shells == 1 else 0)
 
 func load_shells(actor: Fighter) -> void:
-	reload = RELOAD/owner.tempo(actor)
-	GunBlast.eject(actor,SHELLS-shells)
+	span = RELOAD/owner.tempo(actor)
+	reload = span
+	tried = false
+	GunBlast.eject(actor,capacity()-shells)
 	reloading.emit(reload)
 
 func spend(actor: Fighter, index: int, clip: String) -> void:
@@ -97,6 +135,7 @@ func along(actor: Fighter, direction: Vector2, reach: float, half: float) -> Arr
 
 func scatter(actor: Fighter, index: int) -> void:
 	var weapon := owner.weapon
+	var factor := boost()
 	spend(actor,index,"dash_shot" if index == 4 else "shoot")
 	var count := 3 if index == 4 else pellet_count
 	var hits: Dictionary[Fighter,int] = {}
@@ -113,19 +152,20 @@ func scatter(actor: Fighter, index: int) -> void:
 	# Alle Kugeln eines Schusses zählen als ein Treffer, sonst lösen Segen fünfmal aus.
 	for foe: Fighter in hits:
 		var close := actor.position.distance_to(foe.position) <= CLOSE
-		hurt(actor,foe,roundi(weapon.damage[index]*hits[foe]*(1.5 if close else 1.0)),weapon.push[index]*hits[foe],"attack",index)
+		hurt(actor,foe,roundi(weapon.damage[index]*hits[foe]*(1.5 if close else 1.0)*factor),weapon.push[index]*hits[foe],"attack",index)
 	if actor.build:
 		actor.build.executor.echo(weapon,index,weapon.damage[index]*count)
 
 func slug(actor: Fighter) -> void:
 	var weapon := owner.weapon
 	var charge := focus()
+	var factor := boost()
 	aiming = -1
 	spend(actor,3,"slug")
 	if actor.build:
 		actor.build.executor.special()
 	var reach := wall(actor,actor.facing,weapon.reach[3])
-	var power := roundi(lerpf(SLUG_MIN,weapon.damage[3],charge))
+	var power := roundi(lerpf(SLUG_MIN,weapon.damage[3],charge)*factor)
 	var line := along(actor,actor.facing,reach,weapon.lane(3)*0.5).slice(0,SLUG_TARGETS)
 	if line.size() == SLUG_TARGETS:
 		reach = actor.position.distance_to(line.back().position)

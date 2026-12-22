@@ -11,6 +11,9 @@ var flash := 0.0
 # Letzter Treffer, nur für die Darstellung: Rückstoß der Leiche und Sturz in den Abgrund.
 var blow := Vector2.ZERO
 var fell := false
+# So lange klebt er im Pech und kommt kaum voran.
+var mired := 0.0
+const MIRE := 0.4
 
 # Nur für die Darstellung.
 signal struck(impulse: Vector2, grade: int)
@@ -77,7 +80,8 @@ func stagger(_duration: float) -> void:
 
 func travel(motion: Vector2, delta: float) -> void:
 	flash = maxf(0, flash - delta)
-	velocity = motion * maxf(0.2, 1.0 - 0.12 * status.count(&"frost") * potency(&"frost")) + push
+	mired = maxf(0,mired-delta)
+	velocity = motion * (MIRE if mired > 0 else 1.0) * maxf(0.2, 1.0 - 0.12 * status.count(&"frost") * potency(&"frost")) + push
 	var enemy := collision_layer == 4
 	if enemy:
 		# Weggeschleuderte Gegner fliegen über Abgründe, laufende halten an der Kante.
@@ -92,6 +96,7 @@ func travel(motion: Vector2, delta: float) -> void:
 				receive(15 + (roundi(build.stat("slam")) if build else 0), Vector2.ZERO, true)
 				if build:
 					build.executor.fire("slam",self)
+					build.hero.attack.forge.slammed(self)
 					if health.current <= 0:
 						build.hurled()
 				break

@@ -44,6 +44,7 @@ static func create(actor: Fighter, direction: Vector2, radius: float, degrees: f
 	polygon.disabled = preview
 	box.add_child(polygon)
 	box.size_fx=radius
+	box.lane_fx=lane
 	box.angle_fx=deg_to_rad(degrees)
 	actor.get_parent().add_child(box)
 	box.global_position = actor.global_position
@@ -65,7 +66,20 @@ func contact(area: Area2D) -> void:
 		# Schattenschwestern lösen keine weiteren Segen aus.
 		target.receive(power,Vector2.ZERO,false,true)
 	elif source is Hunter and source.build:
-		source.build.strike(target,power,impulse,kind,step,critical)
+		var forge: WeaponAugments = source.attack.forge
+		var sharp := critical
+		var amount := power
+		if kind == "attack" and forge.has("steel_spring"):
+			# Federstahl: außen immer kritisch, ganz nah schwächer.
+			var part := global_position.distance_to(target.global_position)/size_fx
+			if part >= WeaponAugments.TIP and not sharp:
+				sharp = true
+				amount = roundi(power*1.5)
+			elif part <= WeaponAugments.NEAR:
+				amount = roundi(power*0.8)
+		source.build.strike(target,amount,impulse,kind,step,sharp)
+		if kind == "attack" and lane_fx > 0:
+			forge.pin(target)
 	else:
 		target.receive(roundi(power*source.weakness()),impulse)
 
@@ -76,6 +90,7 @@ func _physics_process(delta: float) -> void:
 	if life <= 0:
 		queue_free()
 var size_fx:=0.0
+var lane_fx:=0.0
 var angle_fx:=0.0
 
 func swing()->void:
@@ -84,7 +99,7 @@ func swing()->void:
 func paint()->void:
 	if not is_instance_valid(source) or not is_inside_tree():return
 	var player:=source as Hunter
-	var thrust:bool=player!=null and (player.attack.weapon.returning or player.attack.weapon.gun)
+	var thrust:bool=player!=null and (player.attack.weapon.family in ["spear","gun"] or lane_fx>0)
 	var full:=angle_fx>=TAU-.01
 	var strong:=force>=400 or full
 	var color:=Color("ff3855")

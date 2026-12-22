@@ -210,7 +210,7 @@ func watch_room()->void:
 		now[entry.item.title]=entry.level
 		if not primed:continue
 		if not known.has(entry.item.title):
-			if entry.item.slot=="Relikt":banner.announce("Neues Relikt",entry.item.title)
+			if entry.item.slot in ["Relikt","Augment"]:banner.announce("Neues Relikt" if entry.item.slot=="Relikt" else "Umgeschmiedet",entry.item.title)
 		elif entry.level>known[entry.item.title]:
 			banner.announce("Segen verstärkt","%s   ·   Stufe %d"%[entry.item.title,entry.level],entry.item.patron)
 	known=now

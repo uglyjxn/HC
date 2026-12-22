@@ -90,6 +90,7 @@ func draw_overlay() -> void:
 		if actor is Hunter:
 			shells(top)
 			retribution(top)
+			pressure(top)
 			return
 	if actor is Revenant:
 		var data: EnemyData = actor.data
@@ -117,25 +118,41 @@ func shells(top: float) -> void:
 	if not attack.weapon.gun:
 		return
 	var gun := attack.gun
-	for i: int in DoubleGun.SHELLS:
-		var box := Rect2(-10+i*12,top-8,8,15)
+	for i: int in gun.capacity():
+		var box := Rect2(-6*gun.capacity()+2+i*12,top-8,8,15)
 		overlay.draw_rect(box.grow(2),Color("0c0d13"))
 		if i < gun.shells and gun.reload <= 0:
 			overlay.draw_rect(box,Color("d8323f"))
 			overlay.draw_rect(Rect2(box.position+Vector2(0,10),Vector2(8,5)),Color("ffce68"))
 			overlay.draw_rect(Rect2(box.position+Vector2(1,1),Vector2(2,8)),Color("ff8d7a"))
 		elif gun.reload > 0:
-			var part := 1.0-clampf(gun.reload/DoubleGun.RELOAD,0,1)
+			var part := gun.ready()
 			overlay.draw_rect(Rect2(box.position+Vector2(0,15*(1-part)),Vector2(8,15*part)),Color("8a8fa8"))
+
+	if gun.reload > 0 and attack.forge.has("knack"):
+		# Handgriff: Klick, sobald die Kerbe durch das helle Feld läuft.
+		var strip := Rect2(-30,top+11,60,6)
+		overlay.draw_rect(strip.grow(2),Color("0c0d13"))
+		overlay.draw_rect(Rect2(strip.position+Vector2(60*DoubleGun.KNACK.x,0),Vector2(60*(DoubleGun.KNACK.y-DoubleGun.KNACK.x),6)),Color("8a6a3a") if gun.tried else Color("ffce68"))
+		overlay.draw_rect(Rect2(strip.position+Vector2(60*gun.ready()-1.5,-3),Vector2(3,12)),Color.WHITE)
+
+# Kessel des Pechdrachen: wird heller, bis er überhitzt.
+func pressure(top: float) -> void:
+	var form := (actor as Hunter).attack.form
+	if form == null or form.gauge() < 0:
+		return
+	var frame := Rect2(-26,top-6,52,7)
+	overlay.draw_rect(frame.grow(2),Color("0c0d13"))
+	overlay.draw_rect(Rect2(frame.position,Vector2(52*minf(1,form.gauge()),7)),Color("7f8aa5") if form.get("hot") else Color("d8391c").lerp(Color("ffe08a"),form.gauge()))
 
 # Domtür beim Laden: Die Rose glüht, über dem Hut füllt sich der Speicher.
 func retribution(top: float) -> void:
 	var attack := (actor as Hunter).attack
-	if not attack.weapon.door or attack.door.bracing < 0:
+	if not attack.weapon.door or (attack.door.bracing < 0 and attack.door.stored == 0):
 		return
 	var rage := float(attack.door.stored)/CathedralDoor.STORE
 	var rose := DoorBlast.rose(actor)*Vector2(1,WorldView.PROJECTION)
-	var pulse := 0.85+0.15*sin(attack.door.bracing*14)
+	var pulse := 0.85+0.15*sin(maxf(0,attack.door.bracing)*14)
 	for i: int in 5:
 		overlay.draw_circle(rose,(15+17*rage-i*(3+3*rage))*pulse,Color(1,0.66-0.2*rage,0.2,0.04+0.07*rage))
 	var frame := Rect2(-31,top-10,62,9)

@@ -50,6 +50,7 @@ func _draw() -> void:
 		"ice": ice()
 		"stone": stone()
 		"shot": shot()
+		"glass": glass()
 
 func axe() -> void:
 	shadow(17)
@@ -202,3 +203,14 @@ func shot() -> void:
 	draw_circle(Vector2.ZERO,8,tone)
 	draw_circle(Vector2.ZERO,4,PALE)
 	draw_set_transform(Vector2.ZERO)
+
+# Scherbe aus dem Kirchenfenster, jede in einer anderen Farbe.
+func glass() -> void:
+	var tint: Color = [Color("ff5a4d"),Color("ffc452"),Color("5fd0ff"),Color("8f6bff")][get_instance_id()%4]
+	var way := seen()
+	var side := way.orthogonal()
+	var at := Vector2(0,-52)
+	for layer: Array in [[1.35,DARK],[1.0,tint]]:
+		var k: float = layer[0]
+		draw_colored_polygon(PackedVector2Array([at+way*26*k,at+side*9*k-way*4,at-way*20*k,at-side*7*k+way*3]),layer[1])
+	draw_colored_polygon(PackedVector2Array([at+way*20,at+side*3,at-way*8]),PALE)

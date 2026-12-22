@@ -15,6 +15,8 @@ const UNINTERRUPTIBLE: Array[String] = ["special","ultimate","death"]
 var actor: Hunter
 var clips: Dictionary = {}
 var action := ""
+# Zeiten der Grundclips. Jede Form bringt ihre eigenen mit.
+var basis: Dictionary = {}
 var still_time := 0.0
 var direction := 0
 var last_position := Vector2.ZERO
@@ -40,6 +42,7 @@ func _ready() -> void:
 	offset = Vector2(0, -41)
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(TIMING))
 	clips = data.clips if data is Dictionary else {}
+	basis = clips
 	material = ShaderMaterial.new()
 	material.shader = shader
 	(actor.get_node("Attack") as AttackController).struck.connect(on_struck)
@@ -51,6 +54,8 @@ func _ready() -> void:
 	var door := (actor.get_node("Attack") as AttackController).door
 	door.swung.connect(on_swung)
 	door.absorbed.connect(func(amount: int) -> void: DoorBlast.absorb(actor,amount))
+	(actor.get_node("Attack") as AttackController).acted.connect(func(clip: String, seconds: float, toward: Vector2) -> void:
+		perform(clip,0,seconds,toward))
 	actor.cast_fired.connect(perform.bind("cast"))
 	actor.ultimate_called.connect(perform.bind("ultimate"))
 	actor.ultimate_called.connect(func()->void:
@@ -81,6 +86,9 @@ func clip_name(clip: String) -> StringName:
 	var wanted := attack.weapon.frames if attack.weapon and attack.weapon.frames else standard
 	if sprite_frames != wanted:
 		sprite_frames = wanted
+		clips = basis
+		if attack.form:
+			clips = basis.merged(JSON.parse_string(FileAccess.get_file_as_string(wanted.resource_path.replace(".tres",".json"))),true)
 		play()
 	var prefix := "lance_" if attack.weapon and attack.weapon.returning else ""
 	return StringName(prefix + clip + "_" + DIRECTIONS[direction])
@@ -119,9 +127,9 @@ func perform(clip: String, start := 0, duration := 0.0, toward := Vector2.ZERO) 
 
 func on_struck(index: int) -> void:
 	var weapon := (actor.get_node("Attack") as AttackController).weapon
-	if not weapon.gun:
+	if weapon.family != "gun":
 		lunge(LUNGE[index])
-	if index == 3 or weapon.gun or weapon.door:
+	if index == 3 or weapon.gun or weapon.door or weapon.form:
 		return
 	var clip := COMBO[index]
 	var info: Dictionary = clips[clip]
@@ -152,6 +160,8 @@ func sway(delta: float) -> void:
 	position = step*minf(1.0,stepped/0.035)*exp(-9.0*maxf(0.0,stepped-0.05))
 	scale = Vector2(SIZE,SIZE/WorldView.PROJECTION)
 	skew = 0.0
+	if actor.attack.form:
+		position.y -= actor.attack.form.lift
 	if since > 0.6 or actor.health.current <= 0:
 		return
 	var k := HitFeel.spring(since)
@@ -177,7 +187,7 @@ func _process(delta: float) -> void:
 	else:
 		var attack := actor.get_node("Attack") as AttackController
 		var dash := actor.get_node("Dash") as DashController
-		if attack.windup > last_windup + 0.001:
+		if attack.windup > maxf(0,last_windup) + 0.001:
 			perform("special", 0, attack.windup + attack.weapon.recovery[3])
 		elif dash.remaining > last_dash + 0.001:
 			perform("dash", 0, dash.remaining, dash.direction)
@@ -198,6 +208,11 @@ func _process(delta: float) -> void:
 			direction = heading(actor.facing)
 			still_time = 0.0
 			show_clip("brace")
+		elif attack.form and attack.form.stance() != "" and action != "dash":
+			action = ""
+			speed_scale = 1.0
+			direction = heading(actor.facing)
+			show_clip(attack.form.stance())
 		elif action == "":
 			if travel > 25:
 				direction = heading(actor.facing)
@@ -207,7 +222,7 @@ func _process(delta: float) -> void:
 			else:
 				still_time += delta
 				direction = heading(actor.facing)
-				var focus := not attack.weapon.returning and not attack.weapon.gun and not attack.weapon.door and fmod(still_time,7.0)>5.29
+				var focus := not attack.weapon.returning and not attack.weapon.gun and not attack.weapon.door and not attack.form and fmod(still_time,7.0)>5.29
 				show_clip("focus" if focus else "idle")
 	if actor.dash.remaining>0 and last_position.distance_to(echo_at)>25:
 			echo_at=last_position
@@ -222,5 +237,6 @@ func _process(delta: float) -> void:
 	(material as ShaderMaterial).set_shader_parameter("flash_color", Color("ffe9e2") if held < 0.05 else Color("ff4a4f"))
 	(material as ShaderMaterial).set_shader_parameter("flash", clampf(actor.flash/0.06,0.0,1.0)*(1.0 if held < 0.05 else 0.75))
 	# Hinter der Tür blinkt Elias nicht, sonst verschwindet der Schild bei jedem gefangenen Treffer.
-	var braced := actor.attack.weapon.door and actor.attack.door.bracing >= 0
+	var form := actor.attack.form
+	var braced := (actor.attack.weapon.door and actor.attack.door.bracing >= 0) or (form != null and (form.bound() or form.stance() != ""))
 	modulate.a = 0.5 if actor.health.immune > 0 and actor.health.current > 0 and not braced else 1.0

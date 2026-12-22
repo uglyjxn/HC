@@ -96,11 +96,15 @@ func land(target: Fighter, impulse: Vector2, grade: int) -> void:
 		# Bei Trefferhagel bleibt das Spiel flüssig: Folgetreffer halten nur kurz an.
 		if rest < 0.1 and grade == HitFeel.LIGHT:
 			hold *= 0.4
+		# Flammen treffen viermal je Sekunde und drücken kaum, sie halten nichts an.
+		if grade == HitFeel.LIGHT and impulse != Vector2.ZERO and impulse.length() < 40:
+			hold = 0
 		stop = maxf(stop, hold)
 		fresh = true
 		if last:
 			slow = HitFeel.SLOW
-		Engine.time_scale = HITSTOP_SCALE
+		if stop > 0:
+			Engine.time_scale = HITSTOP_SCALE
 	if shake_enabled:
 		shake = maxf(shake, (7.0 if hurt else HitFeel.SHAKE[grade]) * shake_scale)
 		kick = (kick + HitFeel.screen(impulse) * HitFeel.KICK[grade] * shake_scale).limit_length(16.0 * shake_scale)

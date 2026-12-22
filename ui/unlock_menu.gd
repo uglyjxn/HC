@@ -34,6 +34,10 @@ const TALK: Dictionary[String, String] = {
 	"spear": "Drei Schritt Abstand sind Höflichkeit genug.",
 	"gun": "Zwei Argumente, beide laut.",
 	"door": "Irgendwo in der Stadt zieht es jetzt.",
+	"pair": "Die eine führt. Die andere hat Ideen.",
+	"vane": "Der Küster sucht ihn noch.",
+	"dragon": "Bitte nicht in Innenräumen verwenden.",
+	"turnstile": "Frisch patentiert. Wer reingerät, fährt mit.",
 	"cold": "Selbst die Götter haben heute kalte Finger.",
 	"hunger": "Sie haben lange nichts Warmes gegessen.",
 	"iron": "Wer hat den Toten den Schmied gezeigt?",
@@ -47,6 +51,10 @@ const USE: Dictionary[String, String] = {
 	"spear": "Lange Stiche und Rückwurf",
 	"gun": "Zwei Läufe Silberschrot, gezielte Vollkugel",
 	"door": "Schwere Stöße, gefangener Schaden kommt zurück",
+	"pair": "Treffer geben Takt, der Totentanz gibt ihn aus",
+	"vane": "Sprung über Gegner und Abgründe, harte Landung",
+	"dragon": "Feuerstrahl, dazu Pech, das in Flammen aufgeht",
+	"turnstile": "Dreht Gegner und Geschosse mit, wirft sie hinaus",
 }
 
 var mode := 0
@@ -77,7 +85,7 @@ func open(kind: int) -> void:
 	size = Vector2(1280, 720)
 	theme = UiStyle.theme()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	chosen = GameState.weapon if mode == 1 else keys()[0]
+	chosen = worn() if mode == 1 else keys()[0]
 	show()
 	build()
 	modulate.a = 0
@@ -92,7 +100,13 @@ func keys() -> Array[String]:
 	var list: Array[String] = []
 	match mode:
 		0: list.assign(TALENTS + (["reset"] as Array[String]))
-		1: list.assign(GameState.WEAPONS.keys())
+		1:
+			# Unter jeder Waffe steht ihre Form.
+			for id: String in GameState.WEAPONS:
+				list.append(id)
+				for other: String in GameState.FORMS:
+					if GameState.form_data(other).family == id:
+						list.append(other)
 		2: list.assign(BELLS)
 	return list
 
@@ -119,7 +133,14 @@ func use() -> void:
 			else:
 				GameState.buy(chosen)
 			Sound.play("bell_small")
-		1: GameState.select_weapon(chosen)
+		1:
+			if locked(chosen):
+				GameState.buy_form(chosen)
+				Sound.play("bell_small")
+			elif chosen in GameState.FORMS:
+				GameState.select_form(chosen)
+			else:
+				GameState.select_weapon(chosen)
 		2:
 			GameState.toggle(chosen)
 			if chosen in GameState.bells:
@@ -145,7 +166,15 @@ func hold(path: String) -> Texture2D:
 	return held[path]
 
 func weapon(key: String) -> WeaponData:
-	return load(GameState.WEAPONS[key]) as WeaponData
+	return GameState.weapon_named(key) if key in GameState.WEAPONS else GameState.form_data(key)
+
+# Schlüssel der Zeile, die Elias gerade trägt.
+func worn() -> String:
+	return GameState.form if GameState.form in GameState.FORMS else GameState.weapon
+
+# Form, die noch bezahlt werden muss.
+func locked(key: String) -> bool:
+	return key in GameState.FORMS and key not in GameState.forms
 
 func art(key: String) -> Texture2D:
 	if mode == 1:
@@ -171,12 +200,12 @@ func affordable(key: String) -> bool:
 func usable() -> bool:
 	match mode:
 		0: return GameState.refund_value() > 0 if chosen == "reset" else affordable(chosen)
-		1: return GameState.weapon != chosen
+		1: return GameState.can_buy_form(chosen) if locked(chosen) else worn() != chosen
 	return GameState.can_ring(chosen)
 
 func verb() -> String:
 	if mode == 1:
-		return "Ausgerüstet" if GameState.weapon == chosen else "Ausrüsten"
+		return "Freischalten" if locked(chosen) else ("Ausgerüstet" if worn() == chosen else "Ausrüsten")
 	if mode == 2:
 		if GameState.wins == 0:
 			return "Erst eine Nacht gewinnen"
@@ -218,7 +247,7 @@ func build() -> void:
 		canvas(self, Vector2(470, 90), func(c: Control) -> void: wisp(c, Vector2.ZERO, 13))
 		UiStyle.label(self, str(GameState.memories), "zahl", 28, UiStyle.TEXT, Vector2(488, 72))
 	var list := keys()
-	var high := 128.0 if mode == 1 else 65.0
+	var high := 65.0
 	for i: int in list.size():
 		var key := list[i]
 		var row := Button.new()
@@ -287,7 +316,7 @@ func detail_weapon() -> void:
 		bar.name = "Wert%d" % i
 	var words := UiStyle.label(detail, USE[chosen], "fett", 18, UiStyle.TEXT, Vector2(LEFT + 304, 526), 250, HORIZONTAL_ALIGNMENT_CENTER)
 	words.size.x = 250
-	deed(Rect2(LEFT + 310, 580, 240, 48))
+	deed(Rect2(LEFT + 298, 580, 264, 48), str(weapon(chosen).price) if locked(chosen) else "")
 
 func detail_bell() -> void:
 	var option := GameState.modifiers[chosen]
@@ -321,7 +350,7 @@ func deed(rect: Rect2, cost := "") -> void:
 			wisp(item, Vector2(w - 42, h / 2), 11))
 	detail.add_child(item)
 	var left := HORIZONTAL_ALIGNMENT_LEFT if cost else HORIZONTAL_ALIGNMENT_CENTER
-	UiStyle.label(item, verb(), "menu_fett", 24 if rect.size.x > 300 else 23, UiStyle.TEXT if able else UiStyle.MUTED, Vector2(28 if cost else 0, rect.size.y / 2 - 17), rect.size.x - (56 if cost else 0), left).autowrap_mode = TextServer.AUTOWRAP_OFF
+	UiStyle.label(item, verb(), "menu_fett", 24 if rect.size.x > 300 else 20 if cost else 23, UiStyle.TEXT if able else UiStyle.MUTED, Vector2(28 if cost else 0, rect.size.y / 2 - (17 if rect.size.x > 300 or not cost else 15)), rect.size.x - (56 if cost else 0), left).autowrap_mode = TextServer.AUTOWRAP_OFF
 	if cost:
 		UiStyle.label(item, cost, "zahl", 25, UiStyle.TEXT if able else Color("e06a5c"), Vector2(rect.size.x - 130, rect.size.y / 2 - 18), 72, HORIZONTAL_ALIGNMENT_RIGHT)
 
@@ -413,11 +442,21 @@ func paint_talent(c: Button, key: String) -> void:
 	wisp(c, Vector2(460, y), 9)
 
 func paint_weapon(c: Button, key: String) -> void:
-	paint_row(c, key, Vector2(82, c.size.y / 2), 108 if key == "door" else 128)
-	write(c, heading(key), "menu_fett", 28, UiStyle.TEXT, Vector2(168, 56))
-	if GameState.weapon == key:
-		gem(c, Vector2(176, 80), 6, true, Color("ffcf7a"))
-		write(c, "ausgerüstet", "menu", 19, Color("ffcf7a"), Vector2(192, 86))
+	var y := c.size.y / 2
+	var variant := key in GameState.FORMS
+	var shut := locked(key)
+	var shift := 44.0 if variant else 0.0
+	var lit := paint_row(c, key, Vector2(48 + shift, y), 56 if variant else 66, shut)
+	if variant:
+		# Winkel zur Waffe darüber.
+		c.draw_polyline(PackedVector2Array([Vector2(30, 0), Vector2(30, y), Vector2(50, y)]), Color(EDGE, 0.7), 2)
+	write(c, heading(key), "menu_fett", 23 if variant else 26, UiStyle.SOFT if shut and not lit else UiStyle.TEXT, Vector2(96 + shift, y + 8))
+	if worn() == key:
+		gem(c, Vector2(356, y), 6, true, Color("ffcf7a"))
+		write(c, "ausgerüstet", "menu", 18, Color("ffcf7a"), Vector2(372, y + 6))
+	elif shut:
+		write(c, str(weapon(key).price), "zahl", 22, UiStyle.TEXT if GameState.can_buy_form(key) else Color("e06a5c"), Vector2(382, y + 8), 62, HORIZONTAL_ALIGNMENT_RIGHT)
+		wisp(c, Vector2(460, y), 9)
 
 func paint_bell(c: Button, key: String) -> void:
 	var y := c.size.y / 2

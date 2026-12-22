@@ -51,12 +51,12 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 		charge(actor,dt)
 		return
 	if dash.remaining > 0:
-		# Ausweichen bricht Laden und Ausholen ab, der Speicher geht verloren.
-		drop()
+		# Ausweichen bricht Laden und Ausholen ab, der Speicher geht ohne sicheren Riegel verloren.
+		drop(owner.forge.has("latch"))
 		return
 	if owner.buffer > 0 and dash.window > 0:
 		dash.window = 0
-		drop()
+		drop(owner.forge.has("latch"))
 		start_rush(actor,dash.direction)
 		return
 	if windup > 0:
@@ -73,7 +73,8 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 		return
 	if owner.special_buffer > 0:
 		owner.special_buffer = 0
-		stored = 0
+		if not owner.forge.has("latch"):
+			stored = 0
 		bracing = 0
 	elif owner.buffer > 0 or Input.is_action_pressed("attack"):
 		# Der zweite Stoß zählt als Schlusshieb der Combo.
@@ -84,10 +85,11 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 		second = not second
 		owner.timeout = owner.cooldown+0.65
 
-func drop() -> void:
+func drop(keep := false) -> void:
 	bracing = -1
 	windup = 0
-	stored = 0
+	if not keep:
+		stored = 0
 
 func spend(actor: Fighter, index: int) -> void:
 	owner.buffer = 0
@@ -131,6 +133,11 @@ func release(actor: Fighter) -> void:
 	hit(actor,3,roundi(lerpf(TAP_DAMAGE,weapon.damage[3],charge))+bonus,lerpf(TAP_REACH,weapon.reach[3],charge),lerpf(TAP_PUSH,weapon.push[3],charge))
 	DoorBlast.burst(actor,charge,float(bonus)/STORE)
 	released.emit(charge,bonus)
+	if owner.forge.has("church_glass"):
+		# Die Rose im Türblatt splittert in alle Richtungen.
+		for i: int in 8:
+			var way := actor.facing.rotated((i+0.5)*TAU/8)
+			actor.build.powers.hurl(actor.position+way*30,way,18,"glass",0.5)
 	swung.emit("release",0.0)
 
 func start_rush(actor: Fighter, direction: Vector2) -> void:
@@ -143,6 +150,8 @@ func start_rush(actor: Fighter, direction: Vector2) -> void:
 # Die Tür schiebt erfasste Gegner vor sich her und stößt sie am Ende weg.
 func charge(actor: Fighter, dt: float) -> void:
 	rush -= dt
+	if owner.forge.has("house_right"):
+		owner.forge.parry(110,360,0.1)
 	actor.push = rush_direction*RUSH_SPEED
 	var tip := actor.position+rush_direction*RUSH_AHEAD
 	for child: Node in actor.get_parent().get_children():

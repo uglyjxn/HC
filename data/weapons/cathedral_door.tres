@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/weapons/domtuer.png" id="3"]
 [resource]
 script = ExtResource("1")
+family = "door"
 title = "Domtür"
 door = true
 frames = ExtResource("2")
