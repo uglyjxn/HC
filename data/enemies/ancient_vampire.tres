@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Graf Severin von Rabenau"
-life = 1800
+life = 3000
 speed = 138.0
 damage = 24
 reach = 490.0

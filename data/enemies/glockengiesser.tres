@@ -4,7 +4,7 @@
 [resource]
 script = ExtResource("1")
 title = "Meister Veit, der Glockengießer"
-life = 2400
+life = 4800
 speed = 95.0
 damage = 26
 reach = 520.0

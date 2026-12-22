@@ -29,6 +29,9 @@ func _ready() -> void:
 		pattern = data.brain.new()
 	health.setup(data.life, data.armor, data.elite)
 	stats.speed = data.speed
+	# Normale Gegner kommen nach dem Erscheinen schneller in Gang als Bosse.
+	if data.second.is_empty():
+		timer = 0.6
 	health.died.connect(die)
 
 func cancel_preview() -> void:

@@ -4,10 +4,10 @@
 script = ExtResource("1")
 title = "Pestmaid"
 life = 130
-speed = 78.0
+speed = 86.0
 damage = 8
 reach = 400.0
-warning = 1.05
+warning = 0.95
 armor = 0
 elite = false
 tint = Color(0.6431,0.9412,0.2353,1)

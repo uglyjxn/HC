@@ -244,7 +244,7 @@ func _ready() -> void:
 	pick("toast")
 	check(hero.health.maximum == maximum-25 and RunManager.toast,"Trinkspruch")
 	var boss := room.spawn("ancient_vampire",Vector2(640,210))
-	check(boss.health.armor == 0 and boss.health.current == 1800,"Severin ohne Rüstung")
+	check(boss.health.armor == 0 and boss.health.current == 3000,"Severin ohne Rüstung")
 	boss.receive(1,Vector2.ZERO)
 	room.enemies.clear()
 	boss.free()

@@ -4,10 +4,10 @@
 script = ExtResource("1")
 title = "Kettenkrebs"
 life = 330
-speed = 50.0
+speed = 55.0
 damage = 24
 reach = 150.0
-warning = 1.0
+warning = 0.9
 armor = 70
 elite = false
 tint = Color(1.0000,0.6902,0.5647,1)

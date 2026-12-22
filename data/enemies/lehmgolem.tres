@@ -4,10 +4,10 @@
 script = ExtResource("1")
 title = "Lehmgolem"
 life = 200
-speed = 58.0
+speed = 64.0
 damage = 26
 reach = 135.0
-warning = 1.1
+warning = 0.99
 armor = 60
 elite = false
 tint = Color(0.3843,0.8471,1.0000,1)

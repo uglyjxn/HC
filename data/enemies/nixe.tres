@@ -4,10 +4,10 @@
 script = ExtResource("1")
 title = "Nixe"
 life = 160
-speed = 84.0
+speed = 92.0
 damage = 14
 reach = 440.0
-warning = 0.95
+warning = 0.85
 armor = 0
 elite = false
 tint = Color(1.0000,0.6118,0.8157,1)

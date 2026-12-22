@@ -4,7 +4,7 @@
 [resource]
 script = ExtResource("1")
 title = "Der Wassermann"
-life = 3000
+life = 6500
 speed = 88.0
 damage = 26
 reach = 520.0

@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Rattenkönig"
-life = 1100
+life = 2400
 speed = 120.0
 damage = 22
 reach = 420.0

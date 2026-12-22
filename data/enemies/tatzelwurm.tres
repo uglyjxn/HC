@@ -4,10 +4,10 @@
 script = ExtResource("1")
 title = "Tatzelwurm"
 life = 170
-speed = 118.0
+speed = 130.0
 damage = 14
 reach = 320.0
-warning = 0.75
+warning = 0.68
 armor = 0
 elite = false
 tint = Color(1.0000,0.8627,0.2196,1)

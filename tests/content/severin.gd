@@ -106,12 +106,12 @@ func _ready() -> void:
 	check(main.station.talk.lines.size() == SeverinFeud.INTRO.size()-1,"Vorstellung")
 	var boss := fight()
 	boss.timer = 99
-	boss.health.current = 1261
+	boss.health.current = 2101
 	await frames(2)
 	check(boss.pattern.phase == 1,"noch erster Akt")
 	hero.position = room.layout.get_node("Station").position+Vector2(0,90)
 	boss.receive(1,Vector2.ZERO,false,false,1.0)
-	boss.health.current = 1260
+	boss.health.current = 2100
 	await frames(2)
 	check(boss.pattern.phase == 2 and boss.health.immune > 1 and hero.push.y > 0,"zweiter Akt stößt Elias zurück")
 	var life := boss.health.current
@@ -134,7 +134,7 @@ func _ready() -> void:
 	check(SeverinFeud.BARKS.schwach[0] in heard,"Einwurf wenig Leben")
 	hero.health.current = 1
 	hero.health.immune = 0
-	boss.health.current = 180
+	boss.health.current = 300
 	hero.receive(50,Vector2.ZERO)
 	await frames(2)
 	check(main.get_node("Result").visible and "zwei Uhr" in RunManager.parting,"erste Niederlage")
@@ -148,7 +148,7 @@ func _ready() -> void:
 	await night()
 	check("Einmal ist keinmal" in text_of(main.station.talk.lines),"erinnert sich an die erste Niederlage")
 	boss = fight()
-	boss.health.current = 1000
+	boss.health.current = 1650
 	await frames(2)
 	check(heard.size() == 1 and heard[0] in SeverinFeud.BARKS.akt2,"kennt den zweiten Akt")
 	main.finish_run(false)

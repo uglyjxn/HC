@@ -4,10 +4,10 @@
 script = ExtResource("1")
 title = "Alb"
 life = 98
-speed = 97.0
+speed = 107.0
 damage = 11
 reach = 460.0
-warning = 1
+warning = 0.9
 armor = 0
 elite = false
 tint = Color(0.8823529411764706,0.4196078431372549,0.8,1)
