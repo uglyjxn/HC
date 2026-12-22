@@ -237,7 +237,7 @@ def tatter(n, depth=.3, seed=0, jag=2):
 def skirt(cx, top, bottom, r0, r1, folds=7, fold=.12, squash=.85, back=0.0, power=1.0):
 	"""Rock oder Kutte als Kegel mit Falten; back schiebt den Saum nach hinten."""
 	def fn(u, q):
-		a = TAU * u
+		a = -TAU * u
 		r = r0 + (r1 - r0) * q ** power
 		r *= 1 + fold * q ** .7 * math.sin(a * folds)
 		return (cx + r * math.sin(a), r * squash * -math.cos(a) + back * q * q, top + (bottom - top) * q)

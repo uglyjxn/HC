@@ -1,6 +1,7 @@
 class_name Revenant
 extends Fighter
 
+const RANGED: Array[String] = ["shot","fan","summon","spiral","blasts","swarm"]
 enum State { IDLE, CHASE, TELEGRAPH, ATTACK, STUNNED, DEAD }
 @export var data: EnemyData
 var state := State.IDLE
@@ -73,7 +74,8 @@ func _physics_process(dt: float) -> void:
 				state = State.ATTACK
 				timer = 0.54 if data.reach < 200 else 1.15
 				pattern.execute(self)
-	if state == State.ATTACK and data.second.is_empty() and data.reach > 200 and position.distance_to(target.position) < 225:
+	# Nur Fernkämpfer weichen nach dem Angriff zurück, Stürmer und Springer nicht.
+	if state == State.ATTACK and data.second.is_empty() and data.reach > 200 and pattern.kind in RANGED and position.distance_to(target.position) < 225:
 		motion = -facing*stats.speed
 	travel(motion*pace,dt)
 

@@ -1,10 +1,10 @@
 class_name EnemySprite
 extends AnimatedSprite2D
 
-# Gegnerdarstellung nach der Bewegungsstudie (art_preview/G12/bestiary, „Bewegung“).
+# Gegnerdarstellung. Blätter, SpriteFrames und Zeiten erzeugt tools/bestiary/build.py.
 # Ausholen: die Bilder bis zum Trefferbild werden über die echte Warnzeit gestreckt.
 # Danach laufen die Bilder mit 20 fps. Sprung und Schattensprung verschieben nur das Bild.
-const TIMING := "res://assets/enemies/timing.json"
+const TIMING := "res://assets/foes/timing.json"
 const FPS := 20.0
 const MODELS := {
 	"Wiedergänger": "dead",
@@ -13,6 +13,21 @@ const MODELS := {
 	"Alb": "nightmare",
 	"Kirchengrimm": "dog",
 	"Graf Severin von Rabenau": "count",
+	"Aufhocker": "aufhocker",
+	"Nachtkrapp": "nachtkrapp",
+	"Roggenmuhme": "roggenmuhme",
+	"Feuermann": "feuermann",
+	"Wasserspeier": "wasserspeier",
+	"Kopfloser Rittmeister": "kopfloser",
+	"Basilisk": "basilisk",
+	"Lehmgolem": "lehmgolem",
+	"Weiße Frau": "weisse_frau",
+	"Rattenkönig": "rattenkoenig",
+	"Bilwis": "bilwis",
+	"Nachzehrer": "nachzehrer",
+	"Habergeiß": "habergeiss",
+	"Pestmaid": "pestmaid",
+	"Werwolf": "werwolf",
 }
 const BY_PATTERN := {"bite": "dead", "shot": "wisp", "smash": "guard", "summon": "nightmare", "charge": "dog", "blink": "count"}
 const BASIC: Array[String] = ["idle","walk","hit","death"]
@@ -57,7 +72,7 @@ static func model_for(data: EnemyData) -> String:
 	return base
 
 static func frames_path(id: String) -> String:
-	return "res://assets/enemies/%s.tres" % id
+	return "res://assets/foes/%s.tres" % id
 
 # Behält nur die genannten Modelle und lädt fehlende im Hintergrund.
 static func prepare(models: Array[String]) -> void:
@@ -81,6 +96,15 @@ static func frames_for(id: String) -> SpriteFrames:
 		ready_frames[id] = load(frames_path(id)) as SpriteFrames
 	return ready_frames[id]
 
+# Die Blätter sind feiner als die von Elias (density Bildpunkte je Einheit).
+static func size_for(id: String) -> Vector2:
+	var density := float(load_timing().models.get(id, {}).get("density", 1))
+	return Vector2(HunterSprite.SIZE, HunterSprite.SIZE / WorldView.PROJECTION) / density
+
+# Jeder Clip hat eine eigene Zellgröße, der Fußpunkt bleibt dadurch an derselben Stelle.
+static func foot_offset(entry: Dictionary, key: String) -> Vector2:
+	return Vector2(0, -float(entry.get(key, {}).get("foot", 0)))
+
 func _ready() -> void:
 	actor = get_parent() as Revenant
 	model = model_for(actor.data)
@@ -88,8 +112,8 @@ func _ready() -> void:
 	clips = entry.get("clips", {})
 	head = float(entry.get("head", 100))
 	sprite_frames = frames_for(model)
-	scale = Vector2(HunterSprite.SIZE, HunterSprite.SIZE / WorldView.PROJECTION)
-	offset = Vector2(0, -41)
+	scale = size_for(model)
+	offset = foot_offset(clips, "idle")
 	material = ShaderMaterial.new()
 	material.shader = shader
 	(actor.get_node("Health") as HealthComponent).died.connect(leave_corpse)
@@ -116,6 +140,7 @@ func pose(key: String, index: int) -> void:
 	if animation != next:
 		clip = key
 		animation = next
+		offset = foot_offset(clips, key)
 	var count: int = clips[key].frames if clips.has(key) else sprite_frames.get_frame_count(animation)
 	frame = clampi(index, 0, count - 1)
 
@@ -181,7 +206,7 @@ func leave_corpse() -> void:
 	corpse.sprite_frames = sprite_frames
 	corpse.animation = StringName("death_"+HunterSprite.DIRECTIONS[direction])
 	corpse.scale = scale
-	corpse.offset = offset
+	corpse.offset = foot_offset(clips, "death")
 	corpse.flip_h = flip_h
 	corpse.position = actor.position + position
 	corpse.speed_scale = 1.0

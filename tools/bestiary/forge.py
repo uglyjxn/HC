@@ -149,7 +149,7 @@ def spike(a, b, r, bend=(0, 0, 0), flat=None, n=6):
 	"""Spitze von a nach b mit Bogen: Horn, Kralle, Zacke."""
 	a, b, w = V(a), V(b), V(bend)
 	P = [a + (b - a) * t + w * 4 * t * (1 - t) for t in np.linspace(0, 1, n)]
-	return tube(P, [r * (1 - t) ** .8 + .02 for t in np.linspace(0, 1, n)], flat)
+	return tube(P, [r * (1 - t) ** .8 + (.13 if flat else .02) for t in np.linspace(0, 1, n)], flat)
 
 
 def mirror(p):

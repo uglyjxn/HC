@@ -30,8 +30,7 @@ func rise(room: OldTown, offset: Vector2, seconds: float) -> void:
 	move_and_collide(offset)
 	clips = EnemySprite.load_timing().models.dead.clips
 	sprite.sprite_frames = EnemySprite.frames_for("dead")
-	sprite.scale = Vector2(HunterSprite.SIZE,HunterSprite.SIZE/WorldView.PROJECTION)
-	sprite.offset = Vector2(0,-41)
+	sprite.scale = EnemySprite.size_for("dead")
 	sprite.modulate = Color("b1ed65")
 	add_child(sprite)
 	pose("idle")
@@ -43,6 +42,7 @@ func pose(next: String) -> void:
 		clock = 0
 	var side := posmod(roundi(atan2(facing.x,facing.y)*8/TAU),8)
 	sprite.animation = StringName(clip+"_"+HunterSprite.DIRECTIONS[side])
+	sprite.offset = EnemySprite.foot_offset(clips,clip)
 	sprite.frame = floori(clock*FPS) % int(clips[clip].frames)
 
 func prey() -> Revenant:

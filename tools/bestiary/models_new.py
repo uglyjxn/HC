@@ -92,9 +92,9 @@ def aufhocker():
 	f.add(bone, 'head', [spike((x, -2.45 + abs(x) * .45, z + .95), (x, -2.5 + abs(x) * .45, z + .3), .19) for x in (-1.0, -.6, -.2, .2, .6, 1.0)], 0, .08)
 	f.add(skin, 'jaw', [tube([(math.sin(a) * 1.3, -.9 - math.cos(a) * 1.35, z + .0) for a in np.linspace(-1.4, 1.4, 7)], .38)], .1, .12)
 	f.add(bone, 'jaw', [spike((x, -2.2 + abs(x) * .45, z + .2), (x, -2.25 + abs(x) * .45, z + .85), .17) for x in (-.8, -.4, 0, .4, .8)], 0, .08)
-	eyes(f, eye, z + 1.72, -1.95, .68, (.34, .26, .28))
+	eyes(f, eye, z + 1.75, -1.85, .74, (.48, .4, .4))
 	f.zoom(['head', 'jaw'], (0, 0, z), 1.15)
-	st = dict(hip=V(0, .5, -.6), hipr=V(10, 0, 0), spine=V(16, 0, 0), chest=V(10, 0, 6), head=V(-32, 0, -6), hl=V(-.3, -3.6, .8), hr=V(.4, -2.8, -.2), fl=V(.4, -.9, 0), fr=V(-.4, 1, 0), el=V(1, 0, .5), er=V(-1, 0, .5))
+	st = dict(hip=V(0, .5, -.6), hipr=V(10, 0, 0), spine=V(16, 0, 0), chest=V(10, 0, 6), head=V(-44, 0, -6), hl=V(-.3, -3.6, .8), hr=V(.4, -2.8, -.2), fl=V(.4, -.9, 0), fr=V(-.4, 1, 0), el=V(1, 0, .5), er=V(-1, 0, .5))
 	return Biped(f, st, dict(leap=LEAP), dict(stride=1.8, lift=1.3, bob=.6, sway=.5, twist=12, arms=1.0, lean=2)), P
 
 
@@ -168,7 +168,7 @@ def roggenmuhme():
 	f.height = 20
 	P = Palette(rim='ffe27a', dissolve='fff0a0')
 	straw = P.mat('straw', '2a1410 6c3c16 ac7420 deac3c fadc78 fff8c8', .35, .5, 2.0)
-	sack = P.mat('sack', '1e1420 4e3a34 86684c b89a6c e2caa0 fff0d0', .4, .6, 1.4)
+	sack = P.mat('sack', '241830 5e4640 9c7c5c ccae80 f0dcb4 fff6dc', .4, .6, 1.4)
 	iron = P.mat('iron', IRON, .3, .6, .6, 1.4)
 	poppy = P.mat('poppy', '380414 80101c cc2824 ff5638 ff9868 ffd8b0', .4, .7)
 	dark = P.mat('dark', '0a0610 180c18 2c1620 44222a 643638 8c5448', .5, .6)
@@ -201,11 +201,11 @@ def roggenmuhme():
 	f.add(sack, 'head', [ball((0, -.2, z + 1.7), (1.5, 1.5, 1.75)), tube([(0, 0, z - .4), (0, 0, z + .6)], .7), ball((.62, -1.6, z + 1.95), (.42, .4, .42)).cut(), ball((-.62, -1.6, z + 1.95), (.42, .4, .42)).cut()], .4, .13)
 	f.add(dark, 'head', [tube([(x0, -1.62 + .25 * abs(x0), z + .95 + .22 * abs(x0)), (x1, -1.62 + .25 * abs(x1), z + .95 + .22 * abs(x1))], .1) for x0, x1 in ((-1, -.5), (-.5, 0), (0, .5), (.5, 1))] + [tube([(x, -1.68 + .25 * abs(x), z + .75 + .22 * abs(x)), (x, -1.68 + .25 * abs(x), z + 1.2 + .22 * abs(x))], .08) for x in (-.7, -.25, .25, .7)], 0, .08)
 	eyes(f, eye, z + 1.95, -1.42, .62, (.3, .26, .3))
-	f.add(straw, 'head', [ring((0, -.1, z + 2.7), (0, -.12, 1), 1.5, .42)] + [spike((math.sin(a) * 1.45, -math.cos(a) * 1.45 - .1, z + 2.7), (math.sin(a) * 2.9, -math.cos(a) * 2.7, z + 5.6 - .8 * (i % 2)), .5, (math.sin(a) * .2, -math.cos(a) * .2, .3), n=5) for i, a in enumerate(np.arange(13) * TAU / 13)], .1, .14)
+	f.add(straw, 'head', [ring((0, -.1, z + 2.75), (0, -.12, 1), 1.5, .36), ball((0, .15, z + 2.6), (1.5, 1.5, 1.05))] + [spike((math.sin(a) * 1.45, -math.cos(a) * 1.45 - .1, z + 2.7), (math.sin(a) * 3.3, -math.cos(a) * 3.0, z + 4.9 - .7 * (i % 2) - 1.0 * max(0, math.cos(a))), .5, (math.sin(a) * .2, -math.cos(a) * .2, .3), n=5) for i, a in enumerate(np.arange(13) * TAU / 13)], .1, .14)
 	f.add(straw, 'head', [spike((math.sin(a) * 1.3, math.cos(a) * 1.3, z + 2.2), (math.sin(a) * 1.9, math.cos(a) * 2.0 + .3, z - 1.9), .5) for a in np.linspace(-1.9, 1.9, 9)], .1, .15)
 	f.add(poppy, 'head', [ball((math.sin(a) * 1.7, -math.cos(a) * 1.7 - .1, z + 2.9), (.62, .5, .55)) for a in (-1.0, .75, 2.6)], .1, .12)
 	f.zoom(['head'], (0, 0, z), 1.15)
-	st = dict(spine=V(4, 0, 0), chest=V(4, 0, 8), head=V(-14, 6, -8), hl=V(1.6, -2.6, 2.0), hr=V(-1.0, -1.8, 1.0), rl=V(-20, 0, 0), rr=V(-10, 0, 0))
+	st = dict(spine=V(4, 0, 0), chest=V(4, 0, 8), head=V(-26, 6, -8), hl=V(1.6, -2.6, 2.0), hr=V(-1.0, -1.8, 1.0), rl=V(-20, 0, 0), rr=V(-10, 0, 0))
 	up = dict(chest=V(-10, 0, -20), spine=V(-10, 0, 0), head=V(4, 0, 18), hl=V(2.6, 1.0, 5.4), hr=V(-2.6, 1.0, 6.0), rl=V(-50, 0, 0), rr=V(-60, 0, 0))
 	th = dict(spine=V(18, 0, 0), chest=V(14, 0, 4), head=V(-24, 0, 0), hl=V(-4.0, -3.2, 1.0), hr=V(3.6, -3.4, 2.4), rl=V(30, 0, 0), rr=V(30, 0, 0), vel=V(0, 1.6, 0))
 	return Biped(f, st, dict(fan=cast(up, th)), dict(stride=1.0, lift=.4, bob=.3, sway=.9, twist=12, arms=.6, lean=4), aim=('L', 'R')), P
@@ -245,21 +245,21 @@ def feuermann():
 	for n in 'LR':
 		a, b = j['uarm' + n]
 		c = j['farm' + n][1]
-		f.add(coal, ['uarm' + n], [tube([a, a + (b - a) * .85], [1.05, .8])], .2, .17)
-		f.add(fire, ['uarm' + n, 'farm' + n], [tube([a + (b - a) * .7, b, c], [.6, .62, .6])], .2, .16)
-		f.add(coal, ['farm' + n], [tube([b + (c - b) * .2, b + (c - b) * .5], .82), tube([b + (c - b) * .72, c], .85)], 0, .15)
+		f.add(coal, ['uarm' + n], [tube([a, a + (b - a) * .62], [.95, .66])], .2, .17)
+		f.add(fire, ['uarm' + n, 'farm' + n], [tube([a + (b - a) * .5, b, c], [.55, .6, .55])], .2, .16)
+		f.add(coal, ['farm' + n], [tube([b + (c - b) * .3, b + (c - b) * .48], .7), tube([b + (c - b) * .78, c], .72)], 0, .15)
 		claw_hand(f, coal, hot, n, 1.15, long=1.0)
 		g, k = j['thigh' + n]
 		m = j['shin' + n][1]
-		f.add(coal, 'thigh' + n, [tube([g, k], [1.15, .85])], .2, .18)
+		f.add(coal, 'thigh' + n, [tube([g, g + (k - g) * .72], [1.05, .72])], .2, .18)
 		f.add(fire, ['thigh' + n, 'shin' + n], [tube([g + (k - g) * .7, k, m], [.6, .62, .5])], .2, .17)
-		f.add(coal, 'shin' + n, [tube([k + (m - k) * .25, m], [.85, .75])], .2, .16)
+		f.add(coal, 'shin' + n, [tube([k + (m - k) * .42, m], [.74, .66])], .2, .16)
 	feet(f, coal, hot, .62, 3, .4)
 	lick = [(math.sin(a) * rr, math.cos(a) * rr * .8 + .4, zz, h) for a, rr, zz, h in [(q * .9, 1.7, 13.0, 3.0 + 1.3 * (q % 2)) for q in range(7)]]
 	f.add(fire, ['chest'], [tube([(x, y, z), (x * 1.35, y * 1.3 + .2, z + h * .5), (x * 1.15, y * 1.2 + .5, z + h)], [.85, .62, .05]) for x, y, z, h in lick], .3, .18, flames)
 	f.add(fire, 'chest', [tube([(s * 2.4, .2, 13.0), (s * 3.2, .4, 14.8), (s * 2.9, .7, 16.8)], [.95, .7, .05]) for s in (1, -1)], .3, .18, flames)
 	z = 13.8
-	f.add(coal, 'head', [ball((0, -.35, z + 1.7), (1.35, 1.5, 1.5)), ball((0, -1.2, z + .85), (.95, .8, .6)), ball((.6, -1.75, z + 1.75), (.48, .5, .34), (0, 25, 0)).cut(), ball((-.6, -1.75, z + 1.75), (.48, .5, .34), (0, -25, 0)).cut()], .3, .13)
+	f.add(coal, 'head', [ball((0, -.35, z + 1.7), (1.35, 1.5, 1.5)), ball((0, -1.2, z + .85), (.95, .8, .6)), ball((.6, -1.75, z + 1.75), (.56, .5, .42), (0, 25, 0)).cut(), ball((-.6, -1.75, z + 1.75), (.56, .5, .42), (0, -25, 0)).cut()], .3, .13)
 	f.add(hot, 'head', [ball((0, -.75, z + 1.65), (1.05, 1.1, .7)), ball((0, -1.2, z + .4), (.7, .6, .5))], .2, .13)
 	f.add(coal, 'jaw', [tube([(math.sin(a) * .95, -.7 - math.cos(a) * 1.05, z + .1) for a in np.linspace(-1.4, 1.4, 7)], .32)], .1, .12)
 	f.add(fire, 'head', [tube([(x, y, z + 2.2), (x * 1.5, y * 1.4 + .3, z + 2.2 + h * .5), (x * 1.1, y + .7, z + 2.2 + h)], [1.0, .75, .05]) for x, y, h in ((0, 0, 5.2), (.9, .2, 3.8), (-.9, .2, 4.0), (0, .9, 3.6), (.5, -.7, 3.0), (-.5, -.7, 2.8))], .4, .17, flames)
@@ -301,7 +301,7 @@ def wasserspeier():
 	f = Figure(6.7)
 	f.height = 16
 	P = Palette(rim='4ff0dc', dissolve='9afff0')
-	stone = P.mat('stone', '0c1220 26364a 486478 7a98a0 b4ccc6 f0fcec', 1.0, .75, 1.3)
+	stone = P.mat('stone', '0c1428 28405c 50789a 88b0bc c4e0d8 f8fff4', 1.0, .75, 1.3)
 	web = P.mat('web', '08101c 142a38 24505a 3c7c7c 66aca0 b0e4d0', .5, .5, 1.6)
 	moss = P.mat('moss', '08201c 145044 24887a 4cc4a8 98f0d0 e0fff0', .7, .6, 1.4)
 	dark = P.mat('dark', DARK, .5, .6)
@@ -324,7 +324,7 @@ def wasserspeier():
 	f.add(stone, 'jaw', [tube([(0, -.8, z + .5), (0, -2.8, z + .2)], [.95, .72], ((0, 0, 1), .6))], .1, .13)
 	f.add(eye, 'head', [ball((0, -2.2, z + .72), (.62, 1.0, .3))], 0, .11)
 	f.add(dark, 'jaw', [spike((s * .55, -3.0, z + .4), (s * .65, -3.3, z + 1.3), .24) for s in (1, -1)], 0, .09)
-	eyes(f, eye, z + 1.95, -1.75, .74, (.32, .3, .22))
+	eyes(f, eye, z + 1.98, -1.68, .76, (.42, .4, .32))
 	f.zoom(['head', 'jaw'], (0, 0, z), 1.12)
 	st = dict(hip=V(0, .4, -1.0), hipr=V(12, 0, 0), spine=V(14, 0, 0), chest=V(8, 0, 4), head=V(-30, 0, -4), hl=V(.2, -3.2, 1.2), hr=V(-.1, -2.8, .4), fl=V(.4, -.8, 0), fr=V(-.4, 1.0, 0), el=V(1, .2, .3), er=V(-1, .2, .3), b_wingL=V(0, -10, 30), b_wingR=V(0, 10, -30))
 	W = lambda a, b=0: dict(b_wingL=V(b, a, -30), b_wingR=V(b, -a, 30))
@@ -470,11 +470,11 @@ def lehmgolem():
 		q = j['foot' + n][0]
 		f.add(clay, 'foot' + n, [box(q + V(0, -.8, -.15), (1.6, 2.0, .75), bevel=.35)], 0, .17)
 	z = 12.6
-	f.add(clay, 'head', [box((0, -1.0, z + 1.4), (1.5, 1.4, 1.5), bevel=.45, taper=-.08), box((0, -2.3, z + 1.95), (1.4, .5, .3), bevel=.15), box((0, -2.35, z + .75), (.8, .4, .14), bevel=.05).cut(), box((0, -2.6, z + 1.5), (1.05, .6, .2), bevel=.05).cut()], .15, .13)
-	f.add(glow, 'head', [ball((s * .6, -2.1, z + 1.5), (.36, .3, .2)) for s in (1, -1)] + [tube([(x, -2.42, z + 2.75), (x + .1, -2.45, z + 2.35)], .11) for x in (-.5, -.05, .4)], 0, .09)
+	f.add(clay, 'head', [box((0, -1.0, z + 1.4), (1.5, 1.4, 1.5), bevel=.45, taper=-.08), box((0, -2.1, z + 2.05), (1.4, .4, .24), bevel=.1), box((0, -2.35, z + .75), (.8, .4, .14), bevel=.05).cut(), box((0, -2.6, z + 1.5), (1.05, .6, .2), bevel=.05).cut()], .15, .13)
+	f.add(glow, 'head', [ball((s * .62, -2.3, z + 1.45), (.42, .32, .3)) for s in (1, -1)] + [tube([(x, -2.42, z + 2.75), (x + .1, -2.45, z + 2.35)], .11) for x in (-.5, -.05, .4)], 0, .09)
 	f.add(iron, 'chest', [ring((0, -.7, z + .1), (0, -.3, 1), 1.9, .3)], 0, .13)
 	f.zoom(['head'], (0, -.6, z), 1.18)
-	st = dict(hip=V(0, 0, -.3), hipr=V(6, 0, 0), spine=V(6, 0, 0), chest=V(8, 0, 6), head=V(-24, 0, -6), hl=V(.4, -2.2, .4), hr=V(-.3, -1.4, -.1), fl=V(.4, -.8, 0), fr=V(-.4, .7, 0), el=V(1, .4, 0), er=V(-1, .4, 0))
+	st = dict(hip=V(0, 0, -.3), hipr=V(6, 0, 0), spine=V(6, 0, 0), chest=V(8, 0, 6), head=V(-38, 0, -6), hl=V(.4, -2.2, .4), hr=V(-.3, -1.4, -.1), fl=V(.4, -.8, 0), fr=V(-.4, .7, 0), el=V(1, .4, 0), er=V(-1, .4, 0))
 	up = dict(hip=V(0, .8, .5), spine=V(-18, 0, 0), chest=V(-18, 0, -6), head=V(16, 0, 6), hl=V(-3.0, -1.6, 13.0), hr=V(3.0, -2.2, 13.4), fl=V(0, -.6, 0))
 	dn = dict(hip=V(0, -1.2, -1.6), spine=V(22, 0, 0), chest=V(24, 0, -6), head=V(-24, 0, 6), hl=V(-2.4, -4.0, -.4), hr=V(2.4, -4.6, .1), fl=V(.4, -1.2, 0), fr=V(-.4, 1.0, 0))
 	return Biped(f, st, dict(smash=swing(up, dn, back=.85, hold=.3)), dict(stride=1.9, lift=1.2, bob=.5, sway=.8, twist=9, arms=.9, lean=3)), P
@@ -517,12 +517,13 @@ def weisse_frau():
 	f.add(eye, 'head', [ball((s * .5, -1.32, z + 1.62), (.17, .16, .2)) for s in (1, -1)], 0, .06)
 	f.add(void, 'head', [ball((0, -1.5, z + .62), (.32, .2, .42))], 0, .07)
 	hw = lambda v, p, uv: v + np.stack([np.sin(TAU * float(p.get('t', 0)) + v[:, 2] * .5) * .5, .5 * np.cos(TAU * float(p.get('t', 0)) + v[:, 2] * .5) + V(p.get('vel', (0, 0, 0)))[1] * 1.0, 0 * v[:, 0]], 1) * np.clip((14.5 - v[:, 2:3]) / 7, 0, 1.2)
-	f.add(hair, 'head', [ball((0, .2, z + 2.0), (1.35, 1.35, 1.35)), ball((0, -1.6, z + 1.5), (.95, 1.0, 1.5)).cut()] + [tube([(math.sin(a) * 1.0, math.cos(a) * 1.0 + .1, z + 2.0), (math.sin(a) * 1.7, math.cos(a) * 1.6 + .4, z - 1.0), (math.sin(a) * 2.2, math.cos(a) * 2.0 + 1.4, z - 4.6 - (i % 3)), (math.sin(a) * 1.9, math.cos(a) * 2.0 + 2.4, z - 7.6 - 1.2 * (i % 2))], [.62, .72, .5, .05]) for i, a in enumerate(np.linspace(-2.2, 2.2, 10))], .2, .16, hw)
+	f.add(hair, 'head', [ball((0, .2, z + 2.0), (1.35, 1.35, 1.35)), ball((0, -1.7, z + 1.5), (.95, 1.0, 1.5)).cut()] + [tube([(math.sin(a) * 1.0, math.cos(a) * 1.0 + .1, z + 2.0), (math.sin(a) * 1.7, math.cos(a) * 1.6 + .4, z - 1.0), (math.sin(a) * 2.2, math.cos(a) * 2.0 + 1.4, z - 4.6 - (i % 3)), (math.sin(a) * 1.9, math.cos(a) * 2.0 + 2.4, z - 7.6 - 1.2 * (i % 2))], [.62, .72, .5, .05]) for i, a in enumerate(np.linspace(-2.2, 2.2, 10))], .2, .16, hw)
 	# Schleier und Silberreif
 	f.cloth(dress, 'head', lambda u, q: (math.sin((u - .5) * 4.6) * (1.45 + 1.9 * q), math.cos((u - .5) * 4.6) * (1.4 + 1.4 * q) + .2 + 1.8 * q * q, z + 3.1 - 5.0 * q ** 1.3 + .4 * math.cos((u - .5) * 3)), 44, 12, sway(.6), cutout=tatter(8, .3, 4), inner=inner)
+	f.add(dress, 'head', [ball((0, .25, z + 2.75), (1.5, 1.5, .85)), box((0, 0, z + 1.9), (3, 3, .8)).cut()], 0, .13)
 	f.add(silver, 'head', [ring((0, 0, z + 2.75), (0, -.1, 1), 1.38, .2)] + [spike((math.sin(a) * 1.35, -math.cos(a) * 1.35, z + 2.8), (math.sin(a) * 1.6, -math.cos(a) * 1.6, z + 4.0 - .4 * abs(a)), .24) for a in (-1.4, -.7, 0, .7, 1.4)], 0, .1)
-	f.zoom(['head'], (0, 0, z), 1.2)
-	st = dict(hipr=V(4, 0, 0), spine=V(4, 0, 0), chest=V(4, 0, 0), head=V(-14, 8, 0), hl=V(-.6, -2.8, 3.0), hr=V(.6, -2.6, 2.6), el=V(1, .3, -.6), er=V(-1, .3, -.6))
+	f.zoom(['head'], (0, 0, z), 1.28)
+	st = dict(hipr=V(4, 0, 0), spine=V(4, 0, 0), chest=V(4, 0, 0), head=V(-28, 8, 0), hl=V(-.6, -2.8, 3.0), hr=V(.6, -2.6, 2.6), el=V(1, .3, -.6), er=V(-1, .3, -.6))
 	up = dict(spine=V(10, 0, 0), chest=V(12, 0, 0), head=V(20, 0, 0), hl=V(-1.6, .4, 4.0), hr=V(1.6, .4, 4.2), root=V(0, 0, -.6), vel=V(0, -1.2, 0))
 	how = dict(spine=V(-16, 0, 0), chest=V(-18, 0, 0), head=V(-24, 0, 0), hl=V(4.4, 2.0, 2.4), hr=V(-4.4, 2.0, 2.4), root=V(0, 0, 2.0), vel=V(0, 2.8, 0))
 	return Biped(f, st, dict(howl=[(-1, {}), (-.5, up), (-.08, up), (.05, how), (.5, how), (1.1, {})]), dict(lean=14), float_=1.8), P
@@ -623,12 +624,12 @@ def bilwis():
 		f.add(leaf, 'farm' + n, [spike(b + V(0, .1, 0), b + V(s * .8, 1.6, .9), .4), spike(b + V(0, .1, -.6), b + V(s * .9, 1.3, -1.2), .35)], 0, .11)
 	z = 14.4
 	f.add(bark, 'head', [ball((0, -.3, z + 1.3), (1.0, 1.2, 1.35)), tube([(0, 0, z - .8), (0, 0, z + .4)], .42), spike((0, -1.1, z + 1.2), (0, -2.8, z + .7), .34, (0, 0, .25)), spike((0, -.8, z + .3), (0, -1.4, z - .9), .45), ball((.45, -1.35, z + 1.6), (.36, .4, .26)).cut(), ball((-.45, -1.35, z + 1.6), (.36, .4, .26)).cut()], .25, .11)
-	eyes(f, eye, z + 1.6, -1.12, .46, (.27, .24, .2))
-	hat = [cyl((0, 0, z + 2.1), (0, .1, z + 2.5), 3.3, 2.9, .1), cyl((0, 0, z + 2.3), (0, .5, z + 4.0), 1.5, .95, .2), spike((0, .4, z + 3.7), (.2, 2.6, z + 5.6), .95, (0, 0, .5))]
+	eyes(f, eye, z + 1.6, -1.12, .48, (.38, .34, .3))
+	hat = [cyl((0, .5, z + 2.3), (0, .75, z + 2.7), 2.7, 2.4, .1), cyl((0, .4, z + 2.4), (0, .9, z + 4.0), 1.5, .95, .2), spike((0, .8, z + 3.7), (.2, 3.0, z + 5.6), .95, (0, 0, .5))]
 	f.add(cloak, 'head', hat, .3, .16)
-	f.add(leaf, 'head', [spike((math.sin(a) * 2.6, -math.cos(a) * 2.6, z + 2.4), (math.sin(a) * 4.2, -math.cos(a) * 4.2, z + 1.7 + .5 * (i % 2)), .62, (0, 0, .2), ((0, 0, 1), .35), 4) for i, a in enumerate(np.arange(15) * TAU / 15)] + [ring((0, .1, z + 2.75), (0, .2, 1), 1.45, .3)], 0, .13)
-	f.zoom(['head'], (0, 0, z), 1.12)
-	st = dict(hip=V(0, .4, -1.3), hipr=V(6, 0, 0), spine=V(12, 0, 6), chest=V(14, 0, 8), head=V(-30, 0, -10), hl=V(.4, -4.0, 3.0), hr=V(-.4, -2.4, 1.6), rl=V(0, 0, 0), rr=V(-10, 0, 0), fl=V(.4, -1.3, 0), fr=V(-.4, 1.4, 0), el=V(1, .3, .5), er=V(-1, .3, .5))
+	f.add(leaf, 'head', [spike((math.sin(a) * 2.2, .55 - math.cos(a) * 2.2, z + 2.6), (math.sin(a) * 3.7, .55 - math.cos(a) * 3.3, z + 2.1 + .4 * (i % 2) + 1.5 * max(0, math.cos(a))), .55, (0, 0, .2), ((0, 0, 1), .35), 4) for i, a in enumerate(np.arange(15) * TAU / 15)] + [ring((0, .6, z + 2.9), (0, .3, 1), 1.45, .3)], 0, .13)
+	f.zoom(['head'], (0, 0, z), 1.3)
+	st = dict(hip=V(0, .4, -1.3), hipr=V(6, 0, 0), spine=V(12, 0, 6), chest=V(8, 0, 8), head=V(-40, 0, -10), hl=V(.4, -4.0, 3.0), hr=V(-.4, -2.4, 1.6), rl=V(0, 0, 0), rr=V(-10, 0, 0), fl=V(.4, -1.3, 0), fr=V(-.4, 1.4, 0), el=V(1, .3, .5), er=V(-1, .3, .5))
 	up = dict(SWIPE_UP, hr=V(-2.0, .8, 8.8), hl=V(2.0, .6, 6.6), rr=V(-50, 0, 0), rl=V(-50, 0, 0))
 	a = dict(SWIPE_DN, hr=V(4.4, -3.6, -.4), rr=V(20, 0, 40), chest=V(12, 0, 46), head=V(-16, 0, -46))
 	b = dict(SWIPE_L, hl=V(-4.8, -3.0, -.8), rl=V(20, 0, -40), chest=V(10, 0, -52), head=V(-16, 0, 50))
@@ -654,7 +655,7 @@ def nachzehrer():
 	f.add(bone, 'spine', [spike((x, -3.35 + abs(x) * .3, 8.75 - abs(x) * .28), (x * .95, -3.65 + abs(x) * .3, 7.75), .26) for x in (-1.4, -.85, -.3, .3, .85, 1.4)] + [spike((x, -3.35 + abs(x) * .3, 6.45 + abs(x) * .28), (x * .95, -3.65 + abs(x) * .3, 7.4), .24) for x in (-1.1, -.55, 0, .55, 1.1)], 0, .1)
 	# Leichentuch: Wickel und lange Bahn, die ins Maul läuft
 	f.add(linen, ['chest'], [tube([(3.6, -.4, 11.0), (1.6, -2.3, 10.2), (-1.4, -2.7, 9.5), (-3.2, -.8, 8.8), (-2.8, 1.9, 8.6), (0, 2.6, 9.6), (3.0, 1.6, 10.8), (3.6, -.4, 11.0)], .62, ((0, .5, .2), .7)), tube([(-3.7, -.2, 11.0), (-2.2, -2.0, 10.8), (.6, -2.6, 10.9), (2.8, -1.4, 9.6)], .5)], .1, .16)
-	f.cloth(linen, 'spine', lambda u, q: ((u - .5) * (1.7 + 1.2 * q), -3.3 - 1.2 * math.sin(q * 1.6) - .3 * q, 7.2 - 6.4 * q), 14, 14, sway(.4, .6), cutout=tatter(3, .2, 5), inner=dark)
+	f.cloth(linen, 'spine', lambda u, q: ((u - .5) * (1.7 + 1.2 * q), -3.3 - 1.2 * math.sin(q * 1.6) - .3 * q, 7.2 - 6.4 * q), 14, 14, sway(.4, .6), cutout=tatter(3, .2, 5))
 	f.cloth(linen, 'chest', cape(12.0, 2.8, 3.8, 8.6, 2.0, 1.6, 1.0, 4, .3), 34, 13, sway(.5), cutout=tatter(6, .3, 7), inner=dark)
 	arms(f, flesh, (1.5, 1.15, .9))
 	legs(f, flesh, (1.6, 1.2, .85))
@@ -666,15 +667,16 @@ def nachzehrer():
 		k, m = j['shin' + n]
 		f.add(linen, 'shin' + n, [ring(k + (m - k) * q, (0, .2, 1), 1.05, .26) for q in (.4, .65)], 0, .13)
 	z = 11.0
-	f.add(flesh, 'head', [ball((0, -.6, z + 1.6), (1.45, 1.5, 1.5)), ball((0, -1.1, z + .7), (1.45, 1.2, .85)), spike((0, -2.0, z + 1.6), (0, -2.6, z + 1.2), .4), ball((.62, -2.0, z + 1.95), (.42, .4, .38)).cut(), ball((0, -2.1, z + .75), (1.0, .7, .32)).cut()], .4, .13)
+	f.add(flesh, 'head', [ball((0, -.6, z + 1.6), (1.45, 1.5, 1.5)), ball((0, -1.1, z + .7), (1.45, 1.2, .85)), spike((0, -2.0, z + 1.6), (0, -2.6, z + 1.2), .4), ball((.62, -2.0, z + 1.95), (.52, .45, .48)).cut(), ball((0, -2.1, z + .75), (1.0, .7, .32)).cut()], .4, .13)
 	f.add(maw, 'head', [ball((0, -1.4, z + .75), (.95, .7, .4)), tube([(-.95, -1.72, z + 1.95), (-.3, -1.95, z + 1.9)], .09)], 0, .1)
-	f.add(linen, 'head', [tube([(.1, -2.0, z + .7), (.3, -2.6, z - .2), (.2, -2.8, z - 1.6)], [.5, .45, .2], ((0, 1, 0), .5)), ring((0, -.4, z + 2.55), (0, -.35, 1), 1.35, .35)], .1, .13)
+	f.add(linen, 'head', [ball((0, -.2, z + 2.35), (1.6, 1.6, 1.0)), box((0, -1.9, z + 1.6), (3, 1.0, .75)).cut()], .1, .13)
+	f.add(bone, 'head', [spike((x, -2.0 + abs(x) * .3, z + 1.05), (x, -2.1 + abs(x) * .3, z + .5), .17) for x in (-.7, -.35, 0, .35, .7)], 0, .08)
 	f.add(flesh, 'jaw', [tube([(math.sin(a) * 1.25, -.8 - math.cos(a) * 1.25, z + .25) for a in np.linspace(-1.4, 1.4, 7)], .4)], .1, .13)
-	f.add(eye, 'head', [ball((.62, -1.8, z + 1.95), (.36, .32, .34))], 0, .08)
+	f.add(eye, 'head', [ball((.62, -1.8, z + 1.95), (.46, .4, .44))], 0, .08)
 	f.zoom(['head', 'jaw'], (0, 0, z), 1.15)
 	# Erde und Grablicht
 	f.add(soil, 'chest', [ball((x, y, zz), r) for x, y, zz, r in ((-2.6, .4, 12.0, .8), (-1.6, 1.0, 12.1, .9), (2.8, .8, 11.8, .7), (0, 1.8, 11.6, 1.0))], .4, .17)
-	st = dict(hip=V(0, .2, -.4), hipr=V(4, 0, 0), spine=V(4, 0, 0), chest=V(8, 0, 6), head=V(-24, 8, -6), hl=V(.6, -2.2, 1.0), hr=V(-.4, -1.6, .4), fl=V(.4, -.7, 0), fr=V(-.4, .6, 0), el=V(1, .2, .1), er=V(-1, .2, .1))
+	st = dict(hip=V(0, .2, -.4), hipr=V(4, 0, 0), spine=V(4, 0, 0), chest=V(8, 0, 6), head=V(-34, 8, -6), hl=V(.6, -2.2, 1.0), hr=V(-.4, -1.6, .4), fl=V(.4, -.7, 0), fr=V(-.4, .6, 0), el=V(1, .2, .1), er=V(-1, .2, .1))
 	up = dict(hip=V(0, 1.0, .2), spine=V(-18, 0, 0), chest=V(-14, 0, 0), head=V(-4, 0, 0), hl=V(2.6, .6, 4.2), hr=V(-2.6, .6, 4.4), jaw=V(30, 0, 0))
 	dn = dict(hip=V(0, -2.4, -.8), spine=V(22, 0, 0), chest=V(16, 0, 0), head=V(-26, 0, 0), hl=V(-2.4, -3.4, .2), hr=V(2.4, -3.4, .2), jaw=V(-4, 0, 0), fl=V(0, -1.9, 0), vel=V(0, 1.6, 0))
 	return Biped(f, st, dict(bite=swing(up, dn, back=.55)), dict(stride=1.5, lift=.8, bob=.35, sway=.9, twist=8, arms=.7, lean=2)), P
@@ -753,10 +755,10 @@ def pestmaid():
 	f.cloth(scarf, 'chest', lambda u, q: (1.0 + (u - .5) * 1.6 + .6 * q, 1.0 + 6.5 * q, 14.2 - 2.2 * q + .5 * math.sin(q * 6)), 10, 16, sway(1.2, .3, .3), cutout=tatter(2, .25, 1))
 	f.add(bone, 'head', [ball((0, -.3, z + 1.5), (1.15, 1.3, 1.4)), tube([(0, -1.0, z + 1.3), (0, -2.6, z + 1.0), (0, -4.0, z + .1), (0, -4.6, z - .9)], [.85, .62, .36, .05], ((1, 0, 0), .85)), ball((.6, -1.4, z + 1.8), (.42, .4, .42)).cut(), ball((-.6, -1.4, z + 1.8), (.42, .4, .42)).cut()], .3, .12)
 	f.add(brass, 'head', [ring((s * .62, -1.38, z + 1.8), (s * .35, -1, .1), .44, .14) for s in (1, -1)] + [ring((0, -2.5, z + 1.0), (0, -1, -.25), .6, .12)], 0, .08)
-	eyes(f, glow, z + 1.8, -1.25, .6, (.33, .24, .33))
-	f.add(black, 'head', [cyl((0, 0, z + 2.3), (0, 0, z + 2.65), 3.4, 3.2, .1), cyl((0, .1, z + 2.5), (0, .4, z + 5.0), 1.5, 1.15, .15), tube([(0, .5, z - .4), (0, .5, z + 1.6)], [1.1, 1.35])], .1, .16)
+	eyes(f, glow, z + 1.8, -1.3, .6, (.4, .3, .4))
+	f.add(black, 'head', [cyl((0, .35, z + 2.35), (0, .45, z + 2.7), 2.8, 2.6, .1), cyl((0, .1, z + 2.5), (0, .4, z + 5.0), 1.5, 1.15, .15), tube([(0, .5, z - .4), (0, .5, z + 1.6)], [1.1, 1.35])], .1, .16)
 	f.add(scarf, 'head', [ring((0, .1, z + 2.95), (0, .1, 1), 1.45, .3)], 0, .12)
-	f.zoom(['head'], (0, 0, z), 1.12)
+	f.zoom(['head'], (0, 0, z), 1.25)
 	# Räucherfass an der Kette (eigener Knochen), Besen links
 	h = j['handR'][0] + unit(j['handR'][1] - j['handR'][0]) * .8
 	f.bone('censer', 'handR', h, h + V(0, 0, -4))
@@ -765,7 +767,7 @@ def pestmaid():
 	f.add(brass, 'censer', [ball(c, (1.25, 1.25, .95)), cyl(c + V(0, 0, .5), c + V(0, 0, 1.6), 1.1, .2, .1, 6), cyl(c + V(0, 0, -1.3), c + V(0, 0, -.8), .8, .5)] + [ball(c + V(math.sin(a) * 1.2, math.cos(a) * 1.2, .15), (.36, .36, .45)).cut() for a in np.arange(6) * TAU / 6], .1, .12)
 	f.add(glow, 'censer', [ball(c + V(0, 0, .1), (1.0, 1.0, .65))] , 0, .13)
 	f.add(glow, 'censer', [tube([c + V(x, y, .8), c + V(x * 2.4, y * 2.2 + .4, 2.2), c + V(x * 1.6, y * 2.4 + 1.2, 3.8)], [.42, .4, .05]) for x, y in ((.5, .2), (-.5, .3), (0, .7))], .1, .13, flames)
-	st = dict(spine=V(6, 0, 0), chest=V(8, 0, 8), head=V(-22, 0, -8), hl=V(-1.4, -2.6, 3.4), hr=V(-1.6, -3.4, 4.6), rr=V(0, 0, 0), el=V(1, .3, -.5), er=V(-1, .3, -.5))
+	st = dict(spine=V(6, 0, 0), chest=V(8, 0, 8), head=V(-36, 0, -8), hl=V(-1.4, -2.6, 3.4), hr=V(-1.6, -3.4, 4.6), rr=V(0, 0, 0), el=V(1, .3, -.5), er=V(-1, .3, -.5))
 	up = dict(chest=V(-8, 0, -30), spine=V(-8, 0, 0), head=V(2, 0, 28), hr=V(-2.2, 1.6, 5.0), rr=V(0, 0, 0), b_censer=V(-70, 40, 0), hl=V(1.0, 0, 1.0))
 	sp = dict(spine=V(6, 0, 0), chest=V(6, 0, 30), head=V(-12, 0, -30), hr=V(2.4, -2.2, 4.4), b_censer=V(80, -30, 0), hl=V(2.4, 1.6, -.6), vel=V(0, 1.4, 0))
 	s2 = dict(sp, b_censer=V(70, 60, 0), chest=V(6, 0, -10), head=V(-12, 0, 10))
