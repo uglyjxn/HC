@@ -5,7 +5,6 @@ extends StaticBody2D
 # Der Ursprung liegt in der Mitte der Vorderkante (Fußpunkt für die Y-Sortierung),
 # die Grundfläche reicht nach Norden. Die Vorderseite ist ein Ausschnitt aus wall.png,
 # der Deckel nimmt die Farben der Mauerkrone der Hofwände auf.
-const ART := preload("res://assets/hub/wall.png")
 const TILE := 724.0
 const FADED := 0.35
 # Weltpixel: Breite und Tiefe der Grundfläche.
@@ -62,7 +61,7 @@ func _draw() -> void:
 	var x := -w*0.5
 	while x < w*0.5 - 0.5:
 		var span := minf(piece, w*0.5 - x)
-		draw_texture_rect_region(ART, Rect2(x, -height, span, height), Rect2(TILE*int(kind), TILE - source_height, span*ratio, source_height))
+		draw_texture_rect_region(CourtWall.ART, Rect2(x, -height, span, height), Rect2(TILE*int(kind), TILE - source_height, span*ratio, source_height))
 		x += span
 	draw_rect(Rect2(-w*0.5, -height, w, height), Color("0c1020"), false, 3)
 	# Deckel

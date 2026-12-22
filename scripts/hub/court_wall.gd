@@ -7,8 +7,12 @@ extends StaticBody2D
 enum Kind { GATE, WINDOWS, NICHE }
 const ART := preload("res://assets/hub/wall.png")
 const CRYPT := preload("res://assets/crypt/wall.png")
+# Mauerkrone mit Zinnen, gleiche drei Felder wie wall.png (tools/court/walls.py).
+const CROWN := preload("res://assets/hub/crown.png")
 const TILE := 724.0
 const HEIGHT := 335.0
+# Höhe der Krone über der Wandkante, im Maßstab der Wand.
+const CREST := HEIGHT*3.6/20.4
 @export var kind := Kind.WINDOWS
 @export var length := 340.0
 # Fenster und Tor werfen warmes Licht auf den Boden.
@@ -61,10 +65,4 @@ func _draw() -> void:
 			draw_rect(Rect2(-half-1, -HEIGHT-16*(band+1), length+2, 17), Color("2c241f").darkened(0.18+band*0.17))
 		draw_rect(Rect2(-half-1, -HEIGHT-2, length+2, 3), Color("8a7a5c"))
 		return
-	draw_rect(Rect2(-half, -HEIGHT-8, length, 10), Color("181428"))
-	draw_rect(Rect2(-half, -HEIGHT-10, length, 3), Color("b9ccdc"))
-	for n: int in 6:
-		var x := -half + n*length/6.0
-		draw_rect(Rect2(x, -HEIGHT-27, 27, 19), Color("221d34"))
-		draw_rect(Rect2(x, -HEIGHT-28, 27, 3), Color("a3a6bc"))
-		draw_rect(Rect2(x+3, -HEIGHT-24, 19, 12), Color("423751"))
+	draw_texture_rect_region(CROWN, Rect2(-half-1, -HEIGHT-CREST, length+2, CREST), Rect2(TILE*int(kind), 0, TILE, CROWN.get_height()))
