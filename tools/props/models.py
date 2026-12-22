@@ -753,6 +753,70 @@ def gate():
 	return p
 
 
+
+# ------------------------------------------------------------------ Begegnungen
+def well():
+	"""Ziehbrunnen, aus dem etwas zurückschaut."""
+	p = Prop(81, rim='c04060', height=24)
+	p.floorshadow(0, 6, 13, 8)
+	for row in range(4):
+		for i in range(14):
+			a = TAU * (i + .5 * (row % 2)) / 14
+			x, y = math.cos(a) * 7.2, math.sin(a) * 6.4
+			p.each('dark' if (i * 7 + row * 5) % 6 == 0 else 'stone', [box((x, y + 7, .9 + row * 1.8), (1.55, 1.1, .85), (0, 0, math.degrees(math.atan2(y, x)) + 90), .3)], .18)
+	p.each('pale', [tube([(math.cos(a) * 7.4, 7 + math.sin(a) * 6.6, 7.4) for a in np.linspace(0, TAU, 49)], 1.0, ((0, 0, 1), .75))], .17)
+	p.each('void', [cyl((0, 7, 6.2), (0, 7, 7.0), 6.5, None, .1, flat=.9)], .2)
+	p.each('apple', [ball((s * 1.5, 6.4, 7.1), (.95, .5, .3), (0, s * 12, 0)) for s in (-1, 1)], .1)
+	p.each('ember', [ball((s * 1.5, 6.2, 7.25), (.6, .32, .25)) for s in (-1, 1)], .08)
+	for s in (-1, 1):
+		p.each('wood', [box((s * 8.2, 7.4, 9), (.7, .8, 9), bevel=.15)], .15)
+	p.each('wood', [tube([(-9.4, 7.4, 17.4), (9.4, 7.4, 17.4)], .8)], .15)
+	p.fuse('plank', [tube([(-1.6, 7.4, 17.4), (1.6, 7.4, 17.4)], 1.25)], 0, .14)
+	p.chain((3.9, 6.4, 16.6), (3.9, 6.4, 13.2), 8, .36)
+	p.fuse('wood', [cyl((3.9, 6.4, 9.8), (3.9, 6.4, 12.4), 1.2, 1.55, .1, 12), cyl((3.9, 6.4, 11.8), (3.9, 6.4, 13), 1.25).cut()], 0, .12)
+	p.each('iron', [ring((3.9, 6.4, 10.4), (0, 0, 1), 1.32, .15), ring((3.9, 6.4, 11.9), (0, 0, 1), 1.5, .15)], .1)
+	p.candles(-10.4, 2.4, 0, (3.2, 2.0, 2.6), 1.4)
+	p.candles(10.4, 2.4, 0, (2.2, 3.4), 1.4)
+	p.snow(-5.4, 11, 8.2, 2.0, 1.3, .6)
+	p.snow(-5.6, 7.4, 18.2, 2.4, .8, .5)
+	p.ivy([(-7.6, 2.4, .5), (-6.8, 1.6, 4), (-7.8, 3.4, 7.5), (-8.4, 6.6, 12)], 30)
+	return p
+
+
+def feast():
+	"""Gedeckter Tisch für zwei, mitten im Schnee."""
+	p = Prop(82, rim='ff4a6a', height=20)
+	p.floorshadow(0, 6, 15, 8)
+	for s in (-1, 1):		# Hochlehner
+		p.fuse('dark', [box((s * 11, 7, 3.6), (2.3, 2.6, .6), bevel=.2), box((s * 12.9, 7, 8.4), (.55, 2.6, 7.4), (0, s * 4, 0), .3)] + [box((s * x, y, 1.5), (.4, .4, 1.7), bevel=.1) for x in (9.2, 12.8) for y in (5, 9)], .1, .16)
+		p.each('red', [box((s * 11, 6.9, 4.5), (2.1, 2.4, .5), bevel=.4), box((s * 12.2, 7, 9.4), (.35, 2.0, 5.0), (0, s * 4, 0), .3)], .14)
+		p.each('gold', [spike((s * 13.4, y, 15.6), (s * 13.6, y, 18), .5) for y in (4.6, 9.4)], .11)
+	def cloth(u, v):
+		a = TAU * u
+		c, s = math.cos(a), math.sin(a)
+		q = max(abs(c), abs(s)) ** .55
+		k = min(v / .45, 1)
+		drop = max(0, (v - .45) / .55)
+		f = 1 + .07 * drop * math.sin(a * 11)
+		return (c / q * 8.6 * k * f, 7 + s / q * 5.2 * k * f, 8.6 - drop * 7.4)
+	p.sheet('cream', cloth, 110, 24)
+	p.sheet('red', lambda u, v: (-2.2 + 4.4 * u, 12.4 - 11.2 * min(v / .7, 1) - .3 * max(0, v - .7), 8.85 - 5.4 * max(0, (v - .7) / .3)), 10, 24)
+	for s in (-1, 1):		# Gedecke
+		x = s * 5.7
+		p.each('pale', [cyl((x, 6.6, 8.7), (x, 6.6, 8.95), 1.9, 2.1)], .1)
+		p.each('gold', [ring((x, 6.6, 9.0), (0, 0, 1), 2.0, .13), ball((x, 6.6, 9.2), (.9, .9, .5))], .08)
+		p.each('iron', [tube([(x + q * 2.6, 5.4, 8.9), (x + q * 2.6, 8.2, 8.9)], .16) for q in (-1, 1)], .08)
+		p.fuse('gold', [cyl((x - s * 1.6, 9.6, 8.7), (x - s * 1.6, 9.6, 8.95), .75), cyl((x - s * 1.6, 9.6, 8.9), (x - s * 1.6, 9.6, 10.6), .16), cyl((x - s * 1.6, 9.6, 10.5), (x - s * 1.6, 9.6, 12.0), .45, .85)], .1, .09)
+		p.each('apple', [cyl((x - s * 1.6, 9.6, 11.9), (x - s * 1.6, 9.6, 12.12), .72)], .08)
+	# Armleuchter und Karaffe
+	p.fuse('gold', [cyl((0, 8, 8.7), (0, 8, 9.2), 1.4, .8), cyl((0, 8, 9), (0, 8, 14.4), .32)] + [tube([(0, 8, 11.4), (s * 1.8, 8, 11), (s * 2.7, 8, 12.8)], .25) for s in (-1, 1)], .15, .1)
+	for x, z in ((0, 14.4), (-2.7, 12.9), (2.7, 12.9)):
+		p.candle(x, 8, z, 1.9, .36)
+	p.fuse('red', [cyl((-1.6, 4.4, 8.7), (-1.6, 4.4, 11.0), 1.15, .75, .4), cyl((-1.6, 4.4, 10.8), (-1.6, 4.4, 12.4), .35, .5)], .3, .1)
+	p.each('apple', [ball((1.4 + .8 * i, 4.2 + .4 * (i % 2), 9.4), .62) for i in range(3)], .09)
+	p.snow(-11, 7, 5.1, 1.3, 1.6, .4)
+	return p
+
 # Name: (Funktion, Maßstab, halbe Breite, über Fußpunkt, unter Fußpunkt, Drehung). Maße in Spielpixeln.
 BLOCK = (8.0, 160, 280, 24, 0)
 STATION = (7.6, 160, 280, 24, 0)
@@ -761,6 +825,7 @@ CATALOG = {
 	'district/ruin': (ruin, *BLOCK), 'district/alley': (alley, *BLOCK), 'district/books': (books, *BLOCK),
 	'district/market': (market, *BLOCK), 'district/ossuary': (ossuary, *BLOCK), 'district/grave': (grave, *BLOCK),
 	'district/event': (event, *STATION), 'district/rest': (rest, *STATION), 'district/shop': (shop, *STATION), 'district/treasure': (treasure, *STATION),
+	'district/well': (well, *STATION), 'district/feast': (feast, *STATION),
 	'district/canopy': (canopy, 8.4, 160, 270, 34, 0),
 	'district/wreck': (wreck, *FLOOR), 'district/watch': (watch, 5.0, 104, 56, 41.5, 0), 'district/letters': (letters, *FLOOR), 'district/glass': (glass, *FLOOR), 'district/tracks': (tracks, *FLOOR),
 	'art/tomb': (tomb, 6.5, 126, 220, 32, 0), 'art/brazier': (brazier, 6.5, 126, 220, 32, 0),

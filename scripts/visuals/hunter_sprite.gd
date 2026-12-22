@@ -41,6 +41,9 @@ func _ready() -> void:
 	gun.reloading.connect(func(seconds: float) -> void:
 		if action in ["","shoot","slug","dash_shot"]:
 			perform("reload",0,seconds))
+	var door := (actor.get_node("Attack") as AttackController).door
+	door.swung.connect(on_swung)
+	door.absorbed.connect(func(amount: int) -> void: DoorBlast.absorb(actor,amount))
 	actor.cast_fired.connect(perform.bind("cast"))
 	actor.ultimate_called.connect(perform.bind("ultimate"))
 	actor.ultimate_called.connect(func()->void:
@@ -104,7 +107,8 @@ func perform(clip: String, start := 0, duration := 0.0, toward := Vector2.ZERO) 
 	set_frame_and_progress(start, 0.0)
 
 func on_struck(index: int) -> void:
-	if index == 3 or (actor.get_node("Attack") as AttackController).weapon.gun:
+	var weapon := (actor.get_node("Attack") as AttackController).weapon
+	if index == 3 or weapon.gun or weapon.door:
 		return
 	var clip := COMBO[index]
 	var info: Dictionary = clips[clip]
@@ -117,6 +121,10 @@ func on_struck(index: int) -> void:
 # Schüsse beginnen direkt vor dem Trefferbild, damit Mündungsfeuer und Rückstoß zusammenfallen.
 func on_fired(clip: String) -> void:
 	perform(clip,1)
+
+# Die Stöße der Domtür holen sichtbar aus, der Treffer sitzt auf dem Trefferbild.
+func on_swung(clip: String, seconds: float) -> void:
+	perform(clip,0,seconds,actor.attack.door.rush_direction if clip == "charge" else Vector2.ZERO)
 
 func on_finished() -> void:
 	if action != "death":
@@ -150,6 +158,12 @@ func _process(delta: float) -> void:
 			direction = heading(actor.facing)
 			still_time = 0.0
 			show_clip("aim")
+		elif attack.weapon.door and attack.door.bracing >= 0 and action not in UNINTERRUPTIBLE and action != "dash":
+			action = ""
+			speed_scale = 1.0
+			direction = heading(actor.facing)
+			still_time = 0.0
+			show_clip("brace")
 		elif action == "":
 			if travel > 25:
 				direction = heading(actor.facing)
@@ -159,7 +173,7 @@ func _process(delta: float) -> void:
 			else:
 				still_time += delta
 				direction = heading(actor.facing)
-				var focus := not attack.weapon.returning and not attack.weapon.gun and fmod(still_time,7.0)>5.29
+				var focus := not attack.weapon.returning and not attack.weapon.gun and not attack.weapon.door and fmod(still_time,7.0)>5.29
 				show_clip("focus" if focus else "idle")
 	if actor.dash.remaining>0 and last_position.distance_to(echo_at)>25:
 			echo_at=last_position
@@ -171,4 +185,6 @@ func _process(delta: float) -> void:
 			echo.z_index=0
 	last_flash = actor.flash
 	(material as ShaderMaterial).set_shader_parameter("flash", 1.0 if actor.flash > 0 else 0.0)
-	modulate.a = 0.5 if actor.health.immune > 0 and actor.health.current > 0 else 1.0
+	# Hinter der Tür blinkt Elias nicht, sonst verschwindet der Schild bei jedem gefangenen Treffer.
+	var braced := actor.attack.weapon.door and actor.attack.door.bracing >= 0
+	modulate.a = 0.5 if actor.health.immune > 0 and actor.health.current > 0 and not braced else 1.0

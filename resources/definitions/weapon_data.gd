@@ -18,6 +18,8 @@ func lane(index: int) -> float:
 
 # Schusswaffe: Läufe, Zielen und Nachladen regelt DoubleGun.
 @export var gun := false
+# Schildwaffe: Stöße, Laden und Vergeltung regelt CathedralDoor.
+@export var door := false
 # Eigene Elias-Clips für diese Waffe. Leer = elias.tres mit Säbel- und Lanzen-Clips.
 @export var frames: SpriteFrames
 # Bild für die Rüstkammer.

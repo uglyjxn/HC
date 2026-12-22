@@ -7,6 +7,8 @@ var town: OldTown
 var list := VBoxContainer.new()
 var actions: Dictionary = {}
 var last := ""
+# Begegnungen laufen als Gespräch statt als Liste.
+var talk := EncounterTalk.new()
 
 func setup(room: OldTown) -> void:
 	town = room
@@ -21,17 +23,28 @@ func setup(room: OldTown) -> void:
 	list.custom_minimum_size.x = 608
 	list.add_theme_constant_override("separation",12)
 	add_child(list)
+	add_child(talk)
+	talk.finished.connect(conclude)
 	room.station_requested.connect(open)
 	room.build.changed.connect(resume)
 
 func resume() -> void:
-	if visible:
+	if visible and not talk.visible:
 		refresh()
 
 func open() -> void:
 	if RunManager.cleared:
 		return
 	last = ""
+	var event := RunManager.current.kind == "event"
+	art.visible = not event
+	list.visible = not event
+	talk.visible = false
+	if event:
+		show()
+		talk.open(town)
+		changed.emit()
+		return
 	art.kind=RunManager.current.kind
 	list.position.y=117 if art.kind=="shop" else 190
 	show()
@@ -96,15 +109,6 @@ func refresh() -> void:
 			line("Der vergessene Koffer   ·   Eine Wahl")
 			option("relic","Relikt auswählen",0,available_relics() >= 3)
 			option("coins","80 Gold nehmen")
-		"event":
-			if RunManager.current.event_id == 0:
-				line("Der Blutpfand   ·   Eine Stimme aus dem Brunnen bietet einen Handel an.")
-				option("blood","20 LP für eine Segensauswahl opfern",0,hp.current > 20)
-				option("leave","Den Brunnen umgehen")
-			else:
-				line("Die blinde Münzerin   ·   Sie bietet dir ihren letzten Dukaten an.")
-				option("bargain","10 maximale LP gegen 100 Gold tauschen",0,hp.maximum > 10)
-				option("gift","Das Wechselgeld behalten   +15 Gold")
 	if last:
 		line(last)
 
@@ -115,7 +119,21 @@ func available_relics() -> int:
 			count += 1
 	return count
 
+# Das Gespräch ist zu Ende: Raum abschließen oder das Duell beginnen.
+func conclude(result: Dictionary) -> void:
+	talk.hide()
+	hide()
+	if result.has("duel"):
+		town.start_duel()
+	else:
+		town.service_result = "Entscheidung"
+		town.finish_room(result.get("offer",""))
+	changed.emit()
+
 func choose(id: String) -> void:
+	if talk.visible:
+		talk.choose(id)
+		return
 	if not visible or not actions.has(id) or town.build.choices.size() > 0 or RunManager.cleared:
 		return
 	var price: int = actions[id]
@@ -135,18 +153,9 @@ func choose(id: String) -> void:
 		"power":
 			town.hero.stats.power += 0.15
 			last = "+15 % Schaden"
-		"blood":
-			hp.current -= 20
-			offer = "Segen"
-		"bargain":
-			hp.maximum -= 10
-			hp.current = mini(hp.current,hp.maximum)
-			RunManager.gold += 100
-			last = "+100 Gold"
-		"gift","coins":
-			var amount := 15 if id == "gift" else 80
-			RunManager.gold += amount
-			last = "+%d Gold" % amount
+		"coins":
+			RunManager.gold += 80
+			last = "+80 Gold"
 		"upgrade": offer = "Stufe"
 		"blessing": offer = "Segen"
 		"relic": offer = "Relikt"

@@ -66,11 +66,8 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 		# Der zweite Lauf zählt als Schlusshieb der Combo.
 		scatter(actor,0 if shells == SHELLS else 2)
 
-func tempo(actor: Fighter) -> float:
-	return actor.build.multiplier("haste") + 0.1*actor.status.count(&"rage")*actor.potency(&"rage") if actor.build else 1.0
-
 func load_shells(actor: Fighter) -> void:
-	reload = RELOAD/tempo(actor)
+	reload = RELOAD/owner.tempo(actor)
 	GunBlast.eject(actor,SHELLS-shells)
 	reloading.emit(reload)
 
@@ -78,7 +75,7 @@ func spend(actor: Fighter, index: int, clip: String) -> void:
 	shells -= 1
 	quiet = 0
 	owner.buffer = 0
-	owner.cooldown = owner.weapon.recovery[index]/(1.0 if index == 3 else tempo(actor))
+	owner.cooldown = owner.weapon.recovery[index]/(1.0 if index == 3 else owner.tempo(actor))
 	fired.emit(clip)
 	owner.struck.emit(index)
 
