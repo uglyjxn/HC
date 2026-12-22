@@ -77,12 +77,17 @@ func paint()->void:
 	var hp:=player.health
 	var build:=town.build
 	plate(23,20,266,61)
-	label(36,46,240,stop.title(),21,PAPER,"titel")
-	var info:="Erkundung" if RunManager.cleared else ("Station   ·   E" if stop.peaceful() else "Welle %d / %d   ·   %d Gegner"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size(),town.enemies.size()])
+	label(36,46,240,stop.title(),21 if stop.title().length()<21 else 18,PAPER,"titel")
+	var info:="Erkundung" if RunManager.cleared else (("Duell   ·   noch %d s"%ceili(town.duel) if town.duel>0 else "Station   ·   E") if stop.peaceful() else "Welle %d / %d   ·   %d Gegner"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size(),town.enemies.size()])
 	label(36,66,240,info,14,GOLD)
 	if not RunManager.cleared and not stop.peaceful():
 		plate(1027,89,230,34)
 		label(1038,111,208,"Lohn   ·   "+stop.prize(),14,GOLD)
+	var omens:=RunManager.omens()
+	for i in omens.size():
+		var y:=131+i*30
+		plate(967,y,290,26,Color("b9a2ff"))
+		label(977,y+18,270,omens[i],13,Color("d9ccff"))
 	plate(1027,20,230,61)
 	label(1040,44,204,"ALTSTADT   ·   %02d / %02d"%[stop.depth+1,RunManager.rows.size()],15)
 	label(1040,66,204,"%d Gold    ·    +%d Erinnerung"%[RunManager.gold,RunManager.payout()],14,GOLD)

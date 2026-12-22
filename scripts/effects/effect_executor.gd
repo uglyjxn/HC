@@ -199,7 +199,7 @@ func inflict_area(at: Vector2, radius: float, kind: String, amount: int, duratio
 func lightning(target: Fighter, amount: int) -> void:
 	if target.health.current <= 0:
 		return
-	var scale := build.hero.stats.power * (1.0 + build.stat("rage_lightning")*0.01*build.hero.status.count(&"rage"))
+	var scale := build.hero.stats.force() * (1.0 + build.stat("rage_lightning")*0.01*build.hero.status.count(&"rage"))
 	if target.status.count(&"poison"):
 		scale *= build.multiplier("poison_lightning")
 	target.receive(roundi(amount*scale),Vector2.ZERO,false,true,build.multiplier("armor_break"))
@@ -240,7 +240,7 @@ func pulse(at: Vector2, radius: float, amount: int, force := 0.0) -> void:
 	show_area(at,radius,0.22,Color("ffcc7466"))
 	for foe: Revenant in build.town.enemies.duplicate():
 		if at.distance_to(foe.position) <= radius:
-			foe.receive(roundi(amount*build.hero.stats.power),at.direction_to(foe.position)*force,false,force == 0)
+			foe.receive(roundi(amount*build.hero.stats.force()),at.direction_to(foe.position)*force,false,force == 0)
 
 func show_area(at: Vector2, radius: float, seconds: float, tint: Color) -> void:
 	var shape := Polygon2D.new()
@@ -301,7 +301,7 @@ func front(target: Fighter, amount: int) -> void:
 func shards(target: Fighter, amount: int) -> void:
 	for foe: Revenant in nearest(target,2,260):
 		streak(target.position,foe.position,Color("e27f9c"),0.18)
-		foe.receive(roundi(amount*build.hero.stats.power),Vector2.ZERO,false,true)
+		foe.receive(roundi(amount*build.hero.stats.force()),Vector2.ZERO,false,true)
 
 # Kerzenweihe: ein steckender Silberkeil brennt.
 func candle(at: Vector2) -> void:
@@ -316,7 +316,7 @@ func freeze(foe: Revenant) -> void:
 	foe.status.stacks.erase(&"frost")
 	flare(foe.position,"Perchta",70)
 	if not foe.data.second.is_empty():
-		foe.receive(roundi(build.stat("freeze")*build.hero.stats.power),Vector2.ZERO,false,true)
+		foe.receive(roundi(build.stat("freeze")*build.hero.stats.force()),Vector2.ZERO,false,true)
 		return
 	foe.stagger(1.0)
 	foe.modulate = Color("8fdcff")
@@ -477,4 +477,4 @@ func ride(amount: int, side: int) -> void:
 		tween.tween_property(rider,"position:x",box.end.x if side > 0 else box.position.x,0.35)
 		tween.tween_callback(rider.queue_free)
 	for foe: Revenant in build.town.enemies.duplicate():
-		foe.receive(roundi(amount*build.hero.stats.power),Vector2(360*side,0))
+		foe.receive(roundi(amount*build.hero.stats.force()),Vector2(360*side,0))

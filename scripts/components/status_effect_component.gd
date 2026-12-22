@@ -39,7 +39,7 @@ func _physics_process(delta: float) -> void:
 		if fighter.build and fighter.collision_layer == 4:
 			if count(&"frost"):
 				poison *= fighter.build.multiplier("frost_poison")
-			amount = (amount + poison) * fighter.build.hero.stats.power
+			amount = (amount + poison) * fighter.build.hero.stats.force()
 		else:
 			amount += poison
 		if amount > 0:

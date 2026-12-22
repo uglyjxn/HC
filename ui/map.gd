@@ -187,7 +187,7 @@ func draw_side() -> void:
 func draw_detail() -> void:
 	var stop := hover if hover else RunManager.current
 	var here := stop == RunManager.current
-	var status := "Du bist hier" if here else ("Schon besucht" if stop.visited else ("Nächste Tür" if stop in RunManager.current.exits else ("Erreichbar" if reach.has(stop) else "Nicht mehr erreichbar")))
+	var status := "Du bist hier" if here else ("Schon besucht" if stop.visited else ("Nächste Tür" if stop in RunManager.routes() else ("Erreichbar" if reach.has(stop) else "Nicht mehr erreichbar")))
 	write(stop.title(),Vector2(COLUMN,520),25,MINT if here else HUES[stop.kind],"titel")
 	write(status,Vector2(COLUMN,545),15,SOFT)
 	side.draw_multiline_string(UiStyle.font("text"),Vector2(COLUMN,573),"Ende der Nacht" if stop.kind == "boss" else stop.prize(),HORIZONTAL_ALIGNMENT_LEFT,256,17,2,TEXT)
@@ -243,7 +243,7 @@ func draw_stop(stop: MapGenerator.Stop) -> void:
 	# Verdeckt die Wege unter dem Zeichen, auch wenn es selbst blass ist
 	marks.draw_circle(p,r+3,MapGround.SHADOW if stop.kind == "boss" else MapGround.FLOOR)
 	badge(marks,stop.kind,p,r,fade)
-	if stop in RunManager.current.exits:
+	if stop in RunManager.routes():
 		marks.draw_arc(p,r+2,0,TAU,40,Color(GOLD,fade),2.5,true)
 	if stop == hover:
 		marks.draw_arc(p,r+5,0,TAU,48,TEXT,2,true)

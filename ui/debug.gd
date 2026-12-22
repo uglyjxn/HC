@@ -37,6 +37,15 @@ func setup(main: Node, room: Node) -> void:
 			jump.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			quick.add_child(jump)
 			jump.pressed.connect(jump_to.bind(main,room,id))
+		# Jede Begegnung direkt ansehen, egal ob sie auf dieser Karte liegt.
+		var talks := OptionButton.new()
+		talks.add_item("Begegnung")
+		for entry: Dictionary in Encounters.LIST:
+			talks.add_item(entry.title)
+		talks.item_selected.connect(func(index: int) -> void:
+			talks.selected = 0
+			if index > 0:
+				open_talk(main,room,index-1))
 		var money := Button.new()
 		money.text = "+100 Gold"
 		quick.add_child(money)
@@ -45,8 +54,13 @@ func setup(main: Node, room: Node) -> void:
 			RunManager.base_memories += 100
 			title.text = "   Erinnerungen im Lauf   +%d" % RunManager.payout())
 		button("Nacht beenden und abrechnen", main.end_duel)
+		var picks := HBoxContainer.new()
+		list.add_child(picks)
+		picks.add_child(talks)
 		var items := OptionButton.new()
-		list.add_child(items)
+		items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		items.clip_text = true
+		picks.add_child(items)
 		for item: BuildItem in room.build.catalog:
 			items.add_item(item.title+"   /   "+item.slot)
 		button("Auswahl geben",func() -> void:
@@ -89,6 +103,19 @@ func jump_to(main: Node, room: OldTown, kind: String) -> void:
 			if node.kind == kind:
 				RunManager.current = node
 				node.visited = true
+				RunManager.cleared = false
+				room.enter()
+				hide()
+				main.sync_pause()
+				return
+
+func open_talk(main: Node, room: OldTown, event_id: int) -> void:
+	for row: Array in RunManager.rows:
+		for node: MapGenerator.Stop in row:
+			if node.kind == "event":
+				node.event_id = event_id
+				node.visited = true
+				RunManager.current = node
 				RunManager.cleared = false
 				room.enter()
 				hide()
