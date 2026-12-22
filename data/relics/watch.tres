@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BuildItem" format=3]
 [ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
 [ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/relics/watch.png" id="3"]
 [sub_resource type="Resource" id="effect0"]
 script = ExtResource("2")
 trigger = "stat"
@@ -24,4 +25,5 @@ patron = ""
 slot = "Relikt"
 description = "+1 Dash, −20 Max-LP."
 requires = PackedStringArray()
+icon = ExtResource("3")
 effects = Array[ExtResource("2")]([SubResource("effect0"),SubResource("effect1")])
