@@ -4,6 +4,9 @@ const TONES:=["53efd8","ffdb68","ce92ff","98dfff","b1ed65","ff8244"]
 var patron:=""
 var icon:Texture2D
 var sweep:=0.0
+func _init()->void:
+	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
 func _process(dt:float)->void:
 	sweep=fmod(sweep+dt*.3,TAU)
 	queue_redraw()
