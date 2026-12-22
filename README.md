@@ -4,7 +4,7 @@ Ein 2D-Action-Roguelike in Godot 4.8 und GDScript. Im Februar 1880 steht die Uhr
 
 ## Start
 
-Öffne project.godot in Godot 4.8 Standard und starte mit F5. Es sind keine zusätzlichen Plugins nötig. Im Glockenturm kannst du Stationen anklicken oder mit WASD und E benutzen. „Nacht beginnen“ führt in die Altstadt. Aktuell endet die spielbare Strecke nach dem Domtor. Grafik, Zeiten und Werte sind vorläufig.
+Öffne project.godot in Godot 4.8 Standard und starte mit F5. Es sind keine zusätzlichen Plugins nötig. Im Glockenturm kannst du Stationen anklicken oder mit WASD und E benutzen. „Nacht beginnen“ führt in die Altstadt. Hinter dem Domtor geht es hinab in die Katakomben, die Nacht ist erst mit Meister Veit gewonnen. Grafik, Zeiten und Werte sind vorläufig.
 
 | Aktion | Tastatur und Maus | Gamepad |
 |---|---|---|
@@ -17,7 +17,7 @@ Ein 2D-Action-Roguelike in Godot 4.8 und GDScript. Im Februar 1880 steht die Uhr
 
 ## Phase 6 · Die Altstadt
 
-Ein Run hat zwölf Stationen plus Endkampf. Die erste Begegnung gibt Gold. Nach der letzten Welle zeigen die Türen den nächsten Raum und seine Prämie an. In friedlichen Räumen gehst du zur goldenen oder grünen Markierung in der Mitte und drückst E oder A. Mit der Entscheidung oder dem Verlassen des Shops öffnen sich die Türen.
+Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Gold. Nach der letzten Welle zeigen die Türen den nächsten Raum und seine Prämie an. In friedlichen Räumen gehst du zur goldenen oder grünen Markierung in der Mitte und drückst E oder A. Mit der Entscheidung oder dem Verlassen des Shops öffnen sich die Türen.
 
 | Station | Ablauf |
 |---|---|
@@ -32,6 +32,19 @@ Ein Run hat zwölf Stationen plus Endkampf. Die erste Begegnung gibt Gold. Nach 
 | Domtor | Graf Severin von Rabenau mit Teleport, dreifachen Klauenhieben und Projektilfächern. Ab 50 % LP kommen Schwarm, Beschwörungen, Projektilspiralen und Bodenexplosionen hinzu. |
 
 Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Der Glockenschlag „Unruhige Gräber“ fügt Kampfräumen eine Vorwelle hinzu. „Zorn der Alten“ verkürzt die Warnzeiten der beiden Bosse. Vor dem Domtor liegt immer eine Zuflucht.
+
+### Katakomben
+
+Nach Severin steht die Treppe in die Tiefe offen, davor liegt ein Relikt. Das zweite Gebiet hat eine eigene Karte mit neun Stationen plus Endkampf (`MapGenerator.AREAS`). Kreide und Markierungen beginnen neu, Werte und Funde bleiben. Mit „Kurze Nacht“ läuft unten eine neue Frist.
+
+| Was | Inhalt |
+|---|---|
+| Räume | Gebeinkammer, Kerzengang, Versunkene Zisterne, Gruft der Domherren, dazu Kapelle, Rattennest und Gussgrube unter scenes/rooms/catacombs |
+| Gegner | Aufhocker, Nachzehrer, Basilisk, Weiße Frau, Pestmaid und Lehmgolem. Sie kommen nur hier vor, von Pestmaid und Lehmgolem höchstens je einer pro Welle. |
+| Rattenkönig | Zwischenboss, einmal hinter dem Grundwasser auf der Karte und umgehbar |
+| Gussgrube | Meister Veit, der Glockengießer: Hammerschlag mit Schallring, Geläut, Bahnen aus flüssiger Bronze und Ansturm. Ab 50 % LP fallen Glocken, der Ansturm hinterlässt Bronze und Aufhocker kommen dazu. Durch Schallringe kann man hindurchspringen. |
+
+Kutsche und Severins Einladung kommen unten nicht vor. Ein Echo merkt sich die Tiefe über beide Gebiete. Veits Angriffe stehen in scripts/enemies/founder_pattern.gd, eigene Muster hängt man über `brain` an die EnemyData. F1, „Katakomben“ springt direkt hinab, danach führen „Zwischenboss“ und „Boss“ zu Rattenkönig und Veit. tests/content/catacombs.tscn prüft das Gebiet, tools/capture_catacombs.tscn macht Screenshots.
 
 ### Begegnungen
 
@@ -55,7 +68,7 @@ Neue Blätter in assets/turns, assets/elias und assets/foes im Import-Dock auf �
 
 ## Schnelltests
 
-F1 öffnet in der Altstadt die Entwicklungswerkzeuge. „+100 Gold“ und „Shop“ ermöglichen einen schnellen Handelstest. „Kirchengrimm“ und „Domtor“ springen direkt in die jeweilige Arena. Debug-Sprünge umgehen Zwischenräume. Siege und Erinnerungen zählen bei einem über den Hub gestarteten Lauf auch mit Debug-Hilfen. Zum Testen ohne dauerhafte Änderung am Profil starte scenes/main/old_town.tscn separat mit F6.
+F1 öffnet in der Altstadt die Entwicklungswerkzeuge. „+100 Gold“ und „Shop“ ermöglichen einen schnellen Handelstest. „Zwischenboss“ und „Boss“ springen direkt in die jeweilige Arena. Debug-Sprünge umgehen Zwischenräume. Siege und Erinnerungen zählen bei einem über den Hub gestarteten Lauf auch mit Debug-Hilfen. Zum Testen ohne dauerhafte Änderung am Profil starte scenes/main/old_town.tscn separat mit F6.
 
 Die Testszenen können einzeln per F6 gestartet werden. Erfolgreiche Tests melden PASS in der Ausgabe. tests/content/encounters.tscn prüft die neuen Gegner, Angriffsmuster, Stationspreise und beide Bossphasen. tests/generation/old_town.tscn vergleicht 100 Seeds und spielt einen Pfad mit simulierten Kills. Die vollständigen Projektdateien dieses Stands stehen in QUELLTEXT_6.md.
 
@@ -64,11 +77,19 @@ Die Testszenen können einzeln per F6 gestartet werden. Erfolgreiche Tests melde
 Die Welt wird über `WorldView` (scripts/main/world_view.gd) mit `PROJECTION = 0.65` in Y gestaucht. Das Artwork ist für diesen Wert gerendert. Kampfräume und Glockenturm nutzen denselben Helfer. Die Kamera folgt dem Jäger kritisch gedämpft, bleibt in `world_bounds` des Raums und zentriert Räume, die kleiner als der Bildschirm sind. Der Screenshake wird in dieselbe Transformation eingerechnet. HUD und Menüs liegen auf CanvasLayern und bleiben pixelgenau.
 
 - Elias (Jägerhut-Fassung): assets/elias, gesteuert von scripts/visuals/hunter_sprite.gd. 8 Richtungen, Clips nach Zustand. Die Hitbox-Zeiten sind unverändert, timing.json bestimmt nur das Abspieltempo.
-- Gegner: assets/foes. Die Modelle stehen in tools/bestiary (Python mit numpy, numba, Pillow, scikit-image, imagequant). `python tools/bestiary/build.py <modell>` rendert Blätter und SpriteFrames, `--data` schreibt danach timing.json, Importeinstellungen und die Werte neuer Gegner. tools/capture_foes.tscn fotografiert alle im Spiel. Die 15 neuen Gegner sind nur als Modelle in tools/bestiary enthalten, ihre fertigen Blätter und Werte liegen auf dem Branch gegner-neu. scripts/visuals/enemy_sprite.gd streckt das Ausholen auf die echte Warnzeit und spielt danach mit 20 fps, wie die Bewegungsstudie im Bestiarium.
+- Gegner: assets/foes. Die Modelle stehen in tools/bestiary (Python mit numpy, numba, Pillow, scikit-image, imagequant). `python tools/bestiary/build.py <modell>` rendert Blätter und SpriteFrames, `--data` schreibt danach timing.json, Importeinstellungen und die Werte neuer Gegner. tools/capture_foes.tscn fotografiert alle im Spiel. Von den 15 neuen Gegnern sind sieben in den Katakomben eingebaut. Die übrigen acht sind nur als Modelle in tools/bestiary enthalten, ihre fertigen Blätter und Werte liegen auf dem Branch gegner-neu. scripts/visuals/enemy_sprite.gd streckt das Ausholen auf die echte Warnzeit und spielt danach mit 20 fps, wie die Bewegungsstudie im Bestiarium.
 - Glockenturm als Laternenhof: Module unter scenes/hub/modules (Boden, Zifferblatt, Wandsegmente mit Tor, Fenstern und Nische, Eckpfeiler, Gitter, Laterne, Wasserspeier, Brunnen, Kutsche). `python tools/build_court.py` baut daraus scenes/hub/clock_tower.tscn neu. Gitter und Requisiten blenden auf 35 % aus, wenn Elias dahinter steht.
 - Kampfräume der Altstadt: `RoomLayout` (scripts/rooms/room_layout.gd) baut jeden Raum aus einem Grundriss-Polygon mit den Hof-Modulen. Kanten mit Boden darunter werden Wände, liegt ein Door-Marker darauf, wird das Segment zum Tor. Alle übrigen Kanten werden Gitter. Abgründe sind `AbyssPit`-Knoten (Kollisionsebene 6, Wert 32): Sie sperren Elias auch im Dash und laufende Gegner. Weggeschleuderte Gegner fliegen darüber und stürzen ab, Bosse nicht. Vier Formen: Domplatz (Kreuz), Eingestürzte Gasse (Abgrund mit Brücke), Einsturzmarkt (Ring um ein Loch), Friedhofsgasse (L-Form). Die Sonderräume nutzen eine gemeinsame Halle. Raum, Requisiten und Figuren werden zusammen y-sortiert, die Kamera bekommt beim Raumwechsel die neuen Grenzen.
+- Katakomben: `python tools/crypt/build.py` rendert Wand, Boden und Gewölbe nach assets/crypt, die Requisiten stehen in tools/props/catacombs.py. Die Räume erzeugt tools/gen_rooms.py. Ausstattung und Licht: district/crypt_dress.gd, Staub und Tropfen: art/crypt_air.gd.
 - Die Sprite-Sheets werden als VRAM-komprimierte Texturen (BPTC) importiert, die Hof-Bilder verlustfrei.
 - Screenshots aus dem laufenden Spiel: `<godot> --path . res://tools/capture.tscn` (mit Fenster) schreibt nach art_preview_ingame/.
+
+## Ton und Musik
+
+- autoload/sound.gd macht allen Ton. Der Knoten beobachtet das Spiel über Signale und Zustände, nur effect_executor.gd ruft ihn direkt. Neues Geräusch: Datei nach assets/sound (Varianten als name_1, name_2), Pegel in `LEVEL`. Neue Gegnerangriffe bekommen ihren Klang in `ATTACKS`, neue Waffen in `SWINGS`.
+- Geräusche: `python tools/sound/effects.py [name]` berechnet sie (numpy, scipy, soundfile).
+- Musik: `python tools/sound/music.py [court|night|severin|stings]` komponiert und rendert sie mit fluidsynth und dem Soundfont MuseScore General (S. Christian Collins, Frank Wen u. a., MIT-Lizenz). Jedes Stück hat zwei gleich lange Spuren: a läuft immer, b kommt im Hof, im Kampf und mit Severins Akten dazu.
+- Regler für Gesamt, Musik und Geräusche stehen in den Einstellungen. tests/audio/sound.tscn prüft den Ton, tools/capture_sound.tscn spielt eine Runde zum Aufnehmen vor.
 
 ## Frühere Entwicklungsstände
 

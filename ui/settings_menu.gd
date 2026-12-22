@@ -6,13 +6,15 @@ extends CanvasLayer
 signal closed
 const PATH := "user://settings.cfg"
 const DEFAULTS: Dictionary[String, Variant] = {
-	"fullscreen": false, "shake": 1.0, "hitstop": true, "volume": 0.8,
+	"fullscreen": false, "shake": 1.0, "hitstop": true, "volume": 0.8, "music": 0.75, "effects": 0.9,
 }
 const ROWS := [
 	["fullscreen", "Vollbild", "Spiel im Vollbild oder im Fenster"],
 	["shake", "Bildschirmwackeln", "Stärke des Wackelns bei Treffern"],
 	["hitstop", "Trefferpause", "Kurze Zeitlupe bei harten Treffern"],
-	["volume", "Lautstärke", "Gesamtlautstärke aller Geräusche"],
+	["volume", "Lautstärke", "Alles zusammen"],
+	["music", "Musik", "Nur die Musik"],
+	["effects", "Geräusche", "Treffer, Schritte, Wind und Glocken"],
 ]
 const RECT := Rect2(340, 90, 600, 520)
 
@@ -47,8 +49,8 @@ static func apply() -> void:
 	var window := DisplayServer.WINDOW_MODE_FULLSCREEN if value("fullscreen") else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.get_name() != "headless" and DisplayServer.window_get_mode() != window:
 		DisplayServer.window_set_mode(window)
-	var bus := AudioServer.get_bus_index("Master")
-	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(0.0001, float(value("volume")))))
+	for pair: Array in [["Master", "volume"], ["Music", "music"], ["Effects", "effects"], ["Ambience", "effects"]]:
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(pair[0]), linear_to_db(maxf(0.0001, float(value(pair[1])))))
 
 func _ready() -> void:
 	layer = 9
@@ -65,7 +67,7 @@ func open() -> void:
 	controls.clear()
 	for i: int in ROWS.size():
 		var row: Array = ROWS[i]
-		var y := RECT.position.y + 120 + i * 62
+		var y := RECT.position.y + 120 + i * 49
 		var name := UiStyle.button(page, row[1], Vector2(RECT.position.x + 40, y), 250, toggle.bind(row[0]), 22, HORIZONTAL_ALIGNMENT_LEFT)
 		name.focus_entered.connect(func() -> void: info.text = str(row[2]).to_upper())
 		name.mouse_entered.connect(name.grab_focus)

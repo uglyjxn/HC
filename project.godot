@@ -21,6 +21,7 @@ RNG="*res://autoload/rng.gd"
 SaveManager="*res://autoload/save_manager.gd"
 GameState="*res://autoload/game_state.gd"
 RunManager="*res://autoload/run_manager.gd"
+Sound="*res://autoload/sound.gd"
 
 [display]
 

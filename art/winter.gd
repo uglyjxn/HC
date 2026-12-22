@@ -41,6 +41,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	time += delta
 	shader.set_shader_parameter("origin",get_viewport().canvas_transform.origin)
+	shader.set_shader_parameter("zoom",WorldView.ZOOM)
 	shader.set_shader_parameter("moon",flags[0])
 	shader.set_shader_parameter("mist",flags[3])
 	for a in ash: a.visible = flags[1]
