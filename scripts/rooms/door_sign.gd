@@ -1,0 +1,60 @@
+class_name DoorSign
+extends RefCounted
+
+# Schild an einem Raumausgang: Name und Lohn des nächsten Raums.
+# Ein Medaillon ersetzt die Uhr über dem Tor und zeigt den Lohn. Der Name erscheint erst, wenn
+# Elias davorsteht. Maße in Bildschirmpixeln vor dem Kamera-Zoom, Ursprung = Torschwelle.
+# Grafiken aus tools/props/signs.py, Schilder dort mit zwei Bildpunkten je Spielpunkt.
+
+const ART := "res://assets/signs/%s.png"
+const CREAM := Color("ffeccb")
+const LOCKED := Color(0.5,0.49,0.62)
+const REWARDS: Array[String] = ["gold","life","blade"]
+const BONUS: Dictionary[String,String] = {"Segen":"boon","Relikt":"relic","Stufe":"step"}
+# Hält die Bilder fest, sonst sind sie vor dem Zeichnen schon wieder entladen.
+static var cache: Dictionary[String,Texture2D] = {}
+# Mitte der Uhr über dem Tor
+const CLOCK := Vector2(0,-180)
+
+# Kampfräume zeigen ihren Lohn, alle anderen ihr eigenes Zeichen.
+static func icon(stop: MapGenerator.Stop) -> String:
+	if stop.peaceful() or stop.kind in ["mini","boss"]:
+		return stop.kind
+	return REWARDS[stop.reward]
+
+# Warnzeichen für gefährliche Räume.
+static func danger(stop: MapGenerator.Stop) -> String:
+	return {"elite":"skull","curse":"curse"}.get(stop.kind,"")
+
+static func put(c: CanvasItem, id: String, at: Vector2, light: Color, size := 0.0) -> void:
+	if not cache.has(id):
+		cache[id] = load(ART % id)
+	var art := cache[id]
+	var area := art.get_size()*0.5 if size <= 0 else Vector2.ONE*size
+	c.draw_texture_rect(art,Rect2(at-area*0.5,area),false,light)
+
+# Zeichen in color, Breite wird bei langen Namen eingehalten.
+static func write(c: CanvasItem, value: String, font: Font, size: int, at: Vector2, width: float, color: Color, edge := 0) -> void:
+	while size > 10 and font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x > width:
+		size -= 1
+	var from := at-Vector2(width*0.5,0)
+	if edge > 0:
+		c.draw_string_outline(font,from,value,HORIZONTAL_ALIGNMENT_CENTER,width,size,edge,Color("0b0814"))
+	c.draw_string(font,from,value,HORIZONTAL_ALIGNMENT_CENTER,width,size,color)
+
+static func draw(c: CanvasItem, stop: MapGenerator.Stop, open: bool, near: bool, time: float) -> void:
+	var light := Color.WHITE if open else LOCKED
+	if open:
+		var pulse := 0.5+0.5*sin(time*2.4)
+		for i: int in 5:
+			c.draw_circle(CLOCK,54+i*7+pulse*4,Color(1.0,0.78,0.36,0.075))
+	put(c,"medal",CLOCK,light)
+	put(c,icon(stop),CLOCK+Vector2(0,sin(time*2.4)*1.5 if open else 0.0),light,70)
+	if danger(stop):
+		put(c,danger(stop),CLOCK+Vector2(0,-50),light,46)
+	if BONUS.has(stop.bonus):
+		put(c,"coinlet",CLOCK+Vector2(41,34),light)
+		put(c,BONUS[stop.bonus],CLOCK+Vector2(41,34),light,37)
+	if near and open:
+		write(c,stop.title(),UiStyle.font("menu_fett"),30,Vector2(0,-86),300,Color.WHITE,9)
+		write(c,stop.prize(),UiStyle.font("fett"),22,Vector2(0,-60),300,CREAM,8)
