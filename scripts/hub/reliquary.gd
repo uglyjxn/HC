@@ -8,6 +8,8 @@ var kind:=0
 var time:=0.0
 var viewer:Hunter
 var illustration:=false
+# Waffenbild statt der gekreuzten Klingen.
+var picture:Texture2D
 func _process(delta:float)->void:
 	time+=delta
 	if viewer:
@@ -82,6 +84,9 @@ func _draw()->void:
 		draw_arc(Vector2.ZERO,86,0,TAU,64,metal,3,true)
 	draw_set_transform(Vector2(0,-64 if not illustration else 0))
 	if kind==2:bell()
+	elif kind==1 and picture:
+		var wide:=picture.get_size()*(212.0/picture.get_width())
+		draw_texture_rect(picture,Rect2(-wide*.5,wide),false)
 	elif kind==1:
 		if not illustration:
 			for x in [-49,49]:beam(Vector2(x,50),Vector2(x,-39),7)

@@ -11,6 +11,11 @@ var cooldown := 0.0
 var buffer := 0.0
 var special_buffer := 0.0
 var windup := 0.0
+var gun := DoubleGun.new(self)
+
+# Zielen bremst, alles andere nicht.
+func pace() -> float:
+	return gun.pace() if weapon.gun else 1.0
 
 func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	timeout -= dt
@@ -24,6 +29,9 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	# Special wird gepuffert, damit es während der Erholung nicht verloren geht.
 	if Input.is_action_just_pressed("special"):
 		special_buffer = 0.15
+	if weapon.gun:
+		gun.update(actor,dash,dt)
+		return
 	if windup > 0:
 		windup -= dt
 		if windup <= 0:

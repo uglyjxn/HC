@@ -2,6 +2,11 @@ extends Node2D
 
 const GOLD := Color("e8c689")
 const MINT := Color("77e1cc")
+const WEAPON_LINES := {
+	"sabre":"Jägersäbel   ·   Breite Hiebe und Rundumschlag",
+	"spear":"Silberlanze   ·   Lange Stiche und Rückwurf",
+	"gun":"Bockbüchse   ·   Zwei Läufe Silberschrot, gezielte Vollkugel"
+}
 const STATIONS := ["Talente","Waffen","Glockenschläge","Nacht beginnen"]
 @onready var markers: Array[Marker2D] = [$Clock,$Rack,$Bells,$Gate]
 @onready var hero: Hunter = $World/Hunter
@@ -192,6 +197,7 @@ func open(index: int, focus := 0) -> void:
 		list.remove_child(node)
 		node.queue_free()
 	icon.kind=index
+	icon.picture=GameState.weapon_data().picture if index==1 else null
 	panel.queue_redraw()
 	panel.show()
 	line(STATIONS[index].to_upper()+"     /     %d Erinnerungen" % GameState.memories,24)
@@ -208,9 +214,8 @@ func open(index: int, focus := 0) -> void:
 			action(("Bestätigen" if reset_pending else "Alle Talente zurücksetzen")+"   ·   +%d Erinnerungen" % refund,reset_talents,refund == 0)
 		1:
 			line("Die Auswahl gilt ab der nächsten Nacht.")
-			for id: String in ["sabre","spear"]:
-				var title := "Jägersäbel   ·   Breite Hiebe und Rundumschlag" if id == "sabre" else "Silberlanze   ·   Lange Stiche und Rückwurf"
-				action(("Aktiv   /   " if GameState.weapon == id else "")+title,select.bind(id))
+			for id: String in GameState.WEAPONS:
+				action(("Aktiv   /   " if GameState.weapon == id else "")+String(WEAPON_LINES[id]),select.bind(id))
 		2:
 			line("Bonus auf Erinnerungen   +%d %%" % (GameState.points()*10) if GameState.wins > 0 else "Nach dem ersten Sieg am Domtor verfügbar")
 			for key: String in GameState.modifiers:
@@ -246,7 +251,7 @@ func reset_talents() -> void:
 func select(id: String) -> void:
 	GameState.select_weapon(id)
 	GameState.apply_to(hero)
-	open(1,int(id == "spear"))
+	open(1,GameState.WEAPONS.keys().find(id))
 
 func ring(key: String) -> void:
 	GameState.toggle(key)

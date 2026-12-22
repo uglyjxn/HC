@@ -119,6 +119,50 @@
       "fps": 20,
       "loop": false,
       "event": null
+    },
+    "shoot": {
+      "start": 89,
+      "length": 10,
+      "fps": 24,
+      "loop": false,
+      "event": [
+        2,
+        3
+      ]
+    },
+    "aim": {
+      "start": 99,
+      "length": 8,
+      "fps": 12,
+      "loop": true,
+      "event": null
+    },
+    "slug": {
+      "start": 107,
+      "length": 14,
+      "fps": 24,
+      "loop": false,
+      "event": [
+        2,
+        3
+      ]
+    },
+    "reload": {
+      "start": 121,
+      "length": 18,
+      "fps": 24,
+      "loop": false,
+      "event": null
+    },
+    "dash_shot": {
+      "start": 139,
+      "length": 10,
+      "fps": 31,
+      "loop": false,
+      "event": [
+        2,
+        3
+      ]
     }
   }
 }

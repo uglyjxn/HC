@@ -14,3 +14,11 @@ extends Resource
 
 func lane(index: int) -> float:
 	return width[index] if index < width.size() else 0.0
+
+
+# Schusswaffe: Läufe, Zielen und Nachladen regelt DoubleGun.
+@export var gun := false
+# Eigene Elias-Clips für diese Waffe. Leer = elias.tres mit Säbel- und Lanzen-Clips.
+@export var frames: SpriteFrames
+# Bild für die Rüstkammer.
+@export var picture: Texture2D

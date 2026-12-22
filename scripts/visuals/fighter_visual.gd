@@ -45,6 +45,15 @@ func _draw() -> void:
 				draw_line(Vector2.ZERO,front*hero.attack.weapon.reach[3],Color("7ef6d4"),2)
 			else:
 				draw_circle(Vector2.ZERO, 154, Color("7ef6d4"), false, 2)
+		var gun := hero.attack.gun
+		if hero.attack.weapon.gun and gun.aiming >= 0:
+			# Die Kimme verengt sich, bis die Vollkugel voll geladen ist.
+			var ready := gun.focus()
+			var line := Color("bcd8ff").lerp(Color("ffcf6b"),float(ready >= 1.0))
+			for edge: int in [-1,1]:
+				var ray := front.rotated(edge*(1.0-ready)*0.3)
+				var shift := side*edge*7
+				draw_line(ray*58+shift,ray*lerpf(190,420,ready)+shift,Color(line,0.85),2.5,true)
 
 
 # Gezeichnet in Bildschirmpixeln, damit Schrift und Balken nicht gestaucht werden.
@@ -56,7 +65,9 @@ func draw_overlay() -> void:
 		color = Color.WHITE
 	if actor.build and actor.build.town:
 		if actor is Revenant and not actor.data.second.is_empty():return
-		if actor is Hunter:return
+		if actor is Hunter:
+			shells(top)
+			return
 	if actor is Revenant:
 		var data: EnemyData = actor.data
 		if data.title != "Wiedergänger" or data.elite:
@@ -76,6 +87,23 @@ func draw_overlay() -> void:
 	bar(top, float(hp.current)/hp.maximum, color)
 	if hp.max_armor > 0:
 		bar(top-7, float(hp.armor)/hp.max_armor, Color("ffce68"))
+
+# Zwei Patronen über dem Hut, beim Nachladen füllen sie sich.
+func shells(top: float) -> void:
+	var attack := (actor as Hunter).attack
+	if not attack.weapon.gun:
+		return
+	var gun := attack.gun
+	for i: int in DoubleGun.SHELLS:
+		var box := Rect2(-10+i*12,top-8,8,15)
+		overlay.draw_rect(box.grow(2),Color("0c0d13"))
+		if i < gun.shells and gun.reload <= 0:
+			overlay.draw_rect(box,Color("d8323f"))
+			overlay.draw_rect(Rect2(box.position+Vector2(0,10),Vector2(8,5)),Color("ffce68"))
+			overlay.draw_rect(Rect2(box.position+Vector2(1,1),Vector2(2,8)),Color("ff8d7a"))
+		elif gun.reload > 0:
+			var part := 1.0-clampf(gun.reload/DoubleGun.RELOAD,0,1)
+			overlay.draw_rect(Rect2(box.position+Vector2(0,15*(1-part)),Vector2(8,15*part)),Color("8a8fa8"))
 
 func bar(y: float, ratio: float, color: Color) -> void:
 	overlay.draw_rect(Rect2(-23,y,46,5),Color("0c0d13"))

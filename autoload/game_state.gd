@@ -1,5 +1,11 @@
 extends Node
 
+# Reihenfolge wie in der Rüstkammer.
+const WEAPONS: Dictionary[String,String] = {
+	"sabre":"res://data/weapons/hunter_sabre.tres",
+	"spear":"res://data/weapons/silver_spear.tres",
+	"gun":"res://data/weapons/double_gun.tres"
+}
 var talents: Dictionary[String,MetaOption] = {}
 var modifiers: Dictionary[String,MetaOption] = {}
 var ranks: Dictionary[String,int] = {}
@@ -96,12 +102,12 @@ func points() -> int:
 	return total
 
 func select_weapon(id: String) -> void:
-	if id in ["sabre","spear"]:
+	if id in WEAPONS:
 		weapon = id
 		persist()
 
 func weapon_data() -> WeaponData:
-	return preload("res://data/weapons/silver_spear.tres") if weapon == "spear" else preload("res://data/weapons/hunter_sabre.tres")
+	return load(WEAPONS[weapon]) as WeaponData
 
 func apply_to(hero: Hunter) -> void:
 	hero.attack.weapon = weapon_data()

@@ -116,7 +116,7 @@ func paint()->void:
 		var rest:=int(RunManager.remaining)
 		label(108,683,250,"Restzeit   %d:%02d"%[rest/60,rest%60],15,Color("ff8a80") if rest<60 else GOLD)
 	else:
-		label(108,682,250,"Silberlanze" if player.attack.weapon.returning else "Jägersäbel",14,GOLD)
+		label(108,682,250,player.attack.weapon.title,14,GOLD)
 	if low:
 		var k:=.22+.12*sin(pulse*7)
 		for i in 10:

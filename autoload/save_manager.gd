@@ -16,7 +16,7 @@ func read_file(file: String) -> Dictionary:
 	for key: String in ["memories","wins","runs","best"]:
 		if typeof(data.get(key)) not in [TYPE_INT,TYPE_FLOAT] or data[key] < 0:
 			return {}
-	if data.get("weapon") not in ["sabre","spear"]:
+	if data.get("weapon") not in GameState.WEAPONS:
 		return {}
 	return data
 

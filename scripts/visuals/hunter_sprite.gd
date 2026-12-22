@@ -23,6 +23,7 @@ var last_windup := 0.0
 var last_dash := 0.0
 var echo_at:=Vector2.ZERO
 var travel := 0.0
+@onready var standard := sprite_frames
 
 static var shader: Shader = preload("res://scripts/visuals/flash.gdshader")
 
@@ -35,6 +36,11 @@ func _ready() -> void:
 	material = ShaderMaterial.new()
 	material.shader = shader
 	(actor.get_node("Attack") as AttackController).struck.connect(on_struck)
+	var gun := (actor.get_node("Attack") as AttackController).gun
+	gun.fired.connect(on_fired)
+	gun.reloading.connect(func(seconds: float) -> void:
+		if action in ["","shoot","slug","dash_shot"]:
+			perform("reload",0,seconds))
 	actor.cast_fired.connect(perform.bind("cast"))
 	actor.ultimate_called.connect(perform.bind("ultimate"))
 	actor.ultimate_called.connect(func()->void:
@@ -58,6 +64,10 @@ func heading(vector: Vector2) -> int:
 
 func clip_name(clip: String) -> StringName:
 	var attack := actor.get_node("Attack") as AttackController
+	var wanted := attack.weapon.frames if attack.weapon and attack.weapon.frames else standard
+	if sprite_frames != wanted:
+		sprite_frames = wanted
+		play()
 	var prefix := "lance_" if attack.weapon and attack.weapon.returning else ""
 	return StringName(prefix + clip + "_" + DIRECTIONS[direction])
 
@@ -94,7 +104,7 @@ func perform(clip: String, start := 0, duration := 0.0, toward := Vector2.ZERO) 
 	set_frame_and_progress(start, 0.0)
 
 func on_struck(index: int) -> void:
-	if index == 3:
+	if index == 3 or (actor.get_node("Attack") as AttackController).weapon.gun:
 		return
 	var clip := COMBO[index]
 	var info: Dictionary = clips[clip]
@@ -103,6 +113,10 @@ func on_struck(index: int) -> void:
 	var hit: int = info.event[0] if info.event is Array else 0
 	var attack := actor.get_node("Attack") as AttackController
 	perform(clip, maxi(0, hit - 1), maxf(0.12, attack.cooldown))
+
+# Schüsse beginnen direkt vor dem Trefferbild, damit Mündungsfeuer und Rückstoß zusammenfallen.
+func on_fired(clip: String) -> void:
+	perform(clip,1)
 
 func on_finished() -> void:
 	if action != "death":
@@ -129,7 +143,14 @@ func _process(delta: float) -> void:
 			perform("hit")
 		last_windup = attack.windup
 		last_dash = dash.remaining
-		if action == "":
+		var gun := attack.gun
+		if attack.weapon.gun and gun.aiming >= 0 and action not in UNINTERRUPTIBLE and action != "dash":
+			action = ""
+			speed_scale = 1.0
+			direction = heading(actor.facing)
+			still_time = 0.0
+			show_clip("aim")
+		elif action == "":
 			if travel > 25:
 				direction = heading(actor.facing)
 				still_time = 0.0
@@ -138,7 +159,7 @@ func _process(delta: float) -> void:
 			else:
 				still_time += delta
 				direction = heading(actor.facing)
-				var focus := not attack.weapon.returning and fmod(still_time,7.0)>5.29
+				var focus := not attack.weapon.returning and not attack.weapon.gun and fmod(still_time,7.0)>5.29
 				show_clip("focus" if focus else "idle")
 	if actor.dash.remaining>0 and last_position.distance_to(echo_at)>25:
 			echo_at=last_position

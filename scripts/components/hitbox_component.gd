@@ -79,7 +79,7 @@ func swing()->void:
 func paint()->void:
 	if not is_instance_valid(source) or not is_inside_tree():return
 	var player:=source as Hunter
-	var thrust:bool=player!=null and player.attack.weapon.returning
+	var thrust:bool=player!=null and (player.attack.weapon.returning or player.attack.weapon.gun)
 	var full:=angle_fx>=TAU-.01
 	var strong:=force>=400 or full
 	var color:=Color("ff3855")

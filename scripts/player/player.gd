@@ -23,7 +23,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var movement := Input.get_vector("move_left","move_right","move_up","move_down")
 	facing = controls.aim(self)
-	travel(dash.update(self, movement, delta), delta)
+	travel(dash.update(self, movement * attack.pace(), delta), delta)
 	attack.update(self, dash, delta)
 	if build and Input.is_action_just_pressed("ultimate"):
 		var ready := build.charge >= 100
