@@ -54,6 +54,10 @@ func _ready() -> void:
 		hud.town = $Room
 		$Room.remark.connect(func(text: String) -> void: hud.say(text,4))
 	EventBus.finished.connect(end_duel)
+	if $Room is OldTown:
+		var bark := BossBark.new()
+		add_child(bark)
+		$Room.bark.connect(bark.say)
 	EventBus.impact.connect(impact)
 	add_child(view)
 	view.setup($Room.hero, $Room.world_bounds)

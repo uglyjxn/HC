@@ -221,6 +221,12 @@ const TOAST_HP := 25
 static func at(event_id: int) -> Dictionary:
 	return LIST[clampi(event_id,0,LIST.size()-1)]
 
+static func by_id(id: String) -> Dictionary:
+	for entry: Dictionary in LIST:
+		if entry.id == id:
+			return entry
+	return {}
+
 static func portrait(file: String) -> Texture2D:
 	return load("res://assets/portraits/%s.png" % file)
 
@@ -228,6 +234,11 @@ static func portrait(file: String) -> Texture2D:
 static func greet(entry: Dictionary) -> Array:
 	var met: int = GameState.met.get(entry.id,0)
 	GameState.met[entry.id] = met+1
+	# Nach einem Kampf am Domtor kommt Severin zuerst darauf zu sprechen.
+	if entry.id == "severin":
+		var news := SeverinFeud.table_talk()
+		if not news.is_empty():
+			return news
 	return entry.first if met == 0 else entry.again[(met-1) % entry.again.size()]
 
 static func choice(id: String, title: String, note: String, enabled := true, reason := "") -> Dictionary:

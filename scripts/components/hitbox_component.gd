@@ -11,6 +11,9 @@ var power: int
 var force: float
 var source: Fighter
 var warning := false
+# Eigene Zündzeit für Warnungen, die mitten im Angriff entstehen (0 = Warnzeit des Gegners).
+var fuse := 0.0
+var burnt := 0.0
 
 # lane > 0: gerade Stoßbahn dieser Breite statt Kegel, beginnt leicht hinter dem Angreifer.
 static func create(actor: Fighter, direction: Vector2, radius: float, degrees: float, damage: int, strength: float, preview := false, lane := 0.0) -> HitboxComponent:
@@ -103,7 +106,7 @@ func _process(_dt:float)->void:
 func _draw()->void:
 	if not warning or not is_instance_valid(source):return
 	var enemy:=source as Revenant
-	var progress:=clampf(1-enemy.timer/maxf(.01,enemy.data.warning),0,1)
+	var progress:=clampf(1-enemy.timer/maxf(.01,enemy.data.warning),0,1) if fuse<=0 else clampf(burnt/fuse,0,1)
 	if enemy.pattern.kind=="blasts" and not enemy.pattern.points.is_empty():
 		var center:Vector2=enemy.pattern.points.back()
 		var local_center:Vector2=(center-position).rotated(-rotation)

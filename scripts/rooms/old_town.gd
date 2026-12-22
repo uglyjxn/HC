@@ -7,11 +7,15 @@ signal station_requested
 signal layout_changed
 # Kurze Zeile am unteren Bildrand.
 signal remark(text: String)
+# Severin spricht: vor dem Kampf als Gespräch, währenddessen als Einwurf.
+signal parley_requested(lines: Array)
+signal bark(text: String)
 # Duell mit Severin an seiner Tafel.
 const DUEL_TIME := 30.0
 const DUEL_LIFE := 300
 var duel := 0.0
 var boss: Revenant
+var feud: SeverinFeud
 var stock: Array[String] = []
 var service_result := ""
 const SPECIAL := {
@@ -72,6 +76,7 @@ func enter() -> void:
 	doors.clear()
 	enemies.clear()
 	boss = null
+	end_feud()
 	stock.clear()
 	service_result = ""
 	duel = 0
@@ -186,6 +191,17 @@ func spawn_wave() -> void:
 		var plain := RunManager.current.ambush and wave == 1
 		spawn(types[i],at,RunManager.current.kind == "elite" and i == 0 and not plain)
 	foe = enemies.front()
+	if RunManager.current.kind == "boss" and is_instance_valid(boss) and "ancient_vampire" in types:
+		feud = SeverinFeud.new()
+		add_child(feud)
+		feud.start(self,boss)
+		RunManager.feud = feud
+
+func end_feud() -> void:
+	RunManager.feud = null
+	if is_instance_valid(feud):
+		feud.queue_free()
+	feud = null
 
 func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Revenant:
 	var enemy := ENEMY.instantiate() as Revenant
@@ -225,6 +241,7 @@ func start_duel() -> void:
 	foe = spawn("ancient_vampire",layout.get_node("Spawn0").position)
 	# Eine zweite Phase hebt er sich für das Domtor auf.
 	foe.data.second = foe.data.patterns
+	foe.data.third = PackedStringArray()
 	foe.health.setup(DUEL_LIFE)
 
 func end_duel(won: bool) -> void:
@@ -266,6 +283,9 @@ func on_kill(enemy: Revenant) -> void:
 	enemies.erase(enemy)
 	if boss == enemy:
 		boss = null
+		if feud:
+			feud.won()
+			end_feud()
 	build.executor.killed(enemy)
 	if RunManager.cleared:
 		return

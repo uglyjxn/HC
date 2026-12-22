@@ -67,6 +67,16 @@ func open(room: OldTown) -> void:
 	show()
 	play(Encounters.greet(entry))
 
+# Reiner Wortwechsel: Nach der letzten Zeile ist Schluss, es gibt keine Wahl.
+func parley(room: OldTown, who: Dictionary, text: Array) -> void:
+	town = room
+	entry = who
+	guest.texture = Encounters.portrait(entry.portrait)
+	pending = {"parley": true}
+	asked = []
+	show()
+	play(text)
+
 func play(text: Array) -> void:
 	lines = text.duplicate()
 	mode = Mode.LINES
