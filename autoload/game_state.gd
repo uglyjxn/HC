@@ -53,6 +53,14 @@ func load_profile() -> void:
 			bells.append(id)
 	loaded = true
 
+# Neues Spiel: alter Stand wird beiseitegelegt, alles beginnt bei null.
+func start_over() -> bool:
+	if not SaveManager.archive():
+		return false
+	load_profile()
+	persist()
+	return true
+
 func persist() -> void:
 	if loaded:
 		SaveManager.save({"version":1,"memories":memories,"runs":runs,"wins":wins,
