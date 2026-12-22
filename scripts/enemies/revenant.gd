@@ -1,6 +1,9 @@
 class_name Revenant
 extends Fighter
 
+# Ein Boss beginnt seinen nächsten Akt.
+signal act_changed(act: int)
+
 enum State { IDLE, CHASE, TELEGRAPH, ATTACK, STUNNED, DEAD }
 @export var data: EnemyData
 var state := State.IDLE
@@ -9,6 +12,8 @@ var paths: AStarGrid2D
 var target: Hunter
 var pattern := AttackPattern.new()
 var minion := false
+# So lange ist ein großer Boss zwischen zwei Akten unverwundbar.
+const TURN := 1.7
 
 func _ready() -> void:
 	health.setup(data.life, data.armor, data.elite)
@@ -22,6 +27,25 @@ func die() -> void:
 	state = State.DEAD
 	cancel_preview()
 	queue_free()
+
+# Aktwechsel: Severin löst sich auf, steht wieder in der Mitte des Tors und schiebt Elias zurück.
+func turn(act: int) -> void:
+	act_changed.emit(act)
+	if data.third.is_empty():
+		return
+	cancel_preview()
+	state = State.IDLE
+	timer = TURN
+	push = Vector2.ZERO
+	health.immune = TURN
+	if build:
+		position = build.town.layout.get_node("Station").position
+	for shot: Node in get_parent().get_children():
+		if shot is EnemyProjectile:
+			shot.queue_free()
+	preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffc861"),260,.9)
+	if position.distance_to(target.position) < 230:
+		target.push = position.direction_to(target.position)*620
 
 func fall() -> void:
 	if data.second.is_empty():

@@ -16,6 +16,22 @@ var pending_seed := -1
 var chalk: Array[PackedVector2Array] = []
 var marked: Array[MapGenerator.Stop] = []
 const ECHO_MEMORIES := 15
+# Folgen von Begegnungen, die über den Raum hinaus wirken.
+# Kutsche: Die Türen führen am nächsten Raum vorbei.
+var ride := false
+# Koffer: Zwei Alben eröffnen den nächsten Kampfraum.
+var ambush := false
+# Brief: Im nächsten Kampfraum entfällt die erste Welle.
+var foresight := false
+# Engel: So viele Räume lang schlägt Elias noch schwächer zu, der aktuelle eingeschlossen.
+var sorrow := 0
+# Severin hat sein Wort gegeben, am Domtor keine Rüstung zu tragen.
+var toast := false
+# Läuft gerade der Kampf gegen Severin? Danach steht hier sein letzter Satz der Nacht.
+var feud: SeverinFeud
+var parting := ""
+# Segen dieser Nacht (Dateiname -> Seltenheit) für die Briefe der nächsten.
+var finds: Dictionary[String,int] = {}
 
 func begin() -> void:
 	run_seed = pending_seed if pending_seed >= 0 else RNG.seeds.randi()
@@ -42,6 +58,59 @@ func begin() -> void:
 	gold = GameState.level("pocket")*15
 	gold_bonus = 0.0
 	receipt = ""
+	clear_omens()
+
+func clear_omens() -> void:
+	ride = false
+	ambush = false
+	foresight = false
+	sorrow = 0
+	toast = false
+	feud = null
+	parting = ""
+	finds.clear()
+
+# Kurze Hinweise fürs HUD, solange eine Begegnung nachwirkt.
+func omens() -> Array[String]:
+	var found: Array[String] = []
+	if sorrow > 0:
+		found.append("Engelstränen   ·   −20 % Schaden   ·   " + ("nur noch hier" if sorrow == 1 else "noch %d Räume" % mini(sorrow,Encounters.DRINK_ROOMS)))
+	if ambush:
+		found.append("Zwei Alben warten im nächsten Kampf")
+	if foresight:
+		found.append("Im nächsten Kampf entfällt Welle 1")
+	if toast:
+		found.append("Severin kommt ohne Rüstung")
+	return found
+
+# Räume, in die man von hier aus gehen kann. Die Kutsche überspringt eine Reihe.
+func routes() -> Array[MapGenerator.Stop]:
+	if not ride:
+		return current.exits
+	var far: Array[MapGenerator.Stop] = []
+	for near: MapGenerator.Stop in current.exits:
+		for stop: MapGenerator.Stop in near.exits:
+			if stop not in far:
+				far.append(stop)
+	far.sort_custom(func(a: MapGenerator.Stop, b: MapGenerator.Stop) -> bool: return a.lane < b.lane)
+	# Höchstens drei Türen: links, Mitte, rechts.
+	while far.size() > 3:
+		far.remove_at(1 if far.size() % 2 == 0 else far.size()-2)
+	return far
+
+# Beim Betreten eines Kampfraums lösen sich Koffer und Brief ein.
+func settle_omens() -> void:
+	if current.kind not in ["fight","elite","curse"]:
+		return
+	if foresight and current.waves.size() > 1:
+		foresight = false
+		current.waves.remove_at(0)
+		current.roster.remove_at(0)
+	if ambush:
+		ambush = false
+		current.ambush = true
+		current.waves.push_front(PackedInt32Array([1,2]))
+		current.roster.push_front(PackedStringArray(["nightmare","nightmare"]))
 
 # Wo Elias zuletzt fiel, wartet sein Echo. Rührt keinen Run-Zufall an.
 func place_echo() -> void:
@@ -58,8 +127,15 @@ func toggle_mark(stop: MapGenerator.Stop) -> void:
 		marked.append(stop)
 
 func advance(destination: MapGenerator.Stop) -> bool:
-	if not cleared or destination not in current.exits:
+	if not cleared or destination not in routes():
 		return false
+	if ride:
+		ride = false
+		for passed: MapGenerator.Stop in current.exits:
+			if destination in passed.exits:
+				passed.visited = true
+				break
+	parting = ""
 	current = destination
 	current.visited = true
 	cleared = false
@@ -96,6 +172,11 @@ func finish(victory: bool) -> void:
 	if settled:
 		return
 	settled = true
+	if not victory and is_instance_valid(feud):
+		feud.lost()
+	feud = null
+	if not finds.is_empty():
+		GameState.past = finds.duplicate()
 	if victory:
 		base_memories += 25
 		GameState.echo = 0
@@ -114,3 +195,4 @@ func leave() -> void:
 	cleared = false
 	expired = false
 	receipt = ""
+	clear_omens()

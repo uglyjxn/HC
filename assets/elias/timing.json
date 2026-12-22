@@ -163,6 +163,53 @@
         2,
         3
       ]
+    },
+    "bash_a": {
+      "start": 89,
+      "length": 12,
+      "fps": 30,
+      "loop": false,
+      "event": [
+        3,
+        4
+      ]
+    },
+    "bash_b": {
+      "start": 101,
+      "length": 17,
+      "fps": 30,
+      "loop": false,
+      "event": [
+        4,
+        6
+      ]
+    },
+    "brace": {
+      "start": 118,
+      "length": 8,
+      "fps": 16,
+      "loop": true,
+      "event": null
+    },
+    "release": {
+      "start": 126,
+      "length": 14,
+      "fps": 26,
+      "loop": false,
+      "event": [
+        1,
+        3
+      ]
+    },
+    "charge": {
+      "start": 140,
+      "length": 12,
+      "fps": 32,
+      "loop": false,
+      "event": [
+        1,
+        6
+      ]
     }
   }
 }

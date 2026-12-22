@@ -60,6 +60,7 @@ func _ready() -> void:
 	var before := hero.health.current
 	station.open()
 	station.choose("blood")
+	station.talk.skip()
 	accept()
 	assert(hero.health.current == before-20)
 	visit("event")
@@ -67,6 +68,7 @@ func _ready() -> void:
 	before = hero.health.maximum
 	station.open()
 	station.choose("bargain")
+	station.talk.skip()
 	assert(hero.health.maximum == before-10 and RunManager.gold == 100)
 	visit("rest")
 	hero.health.current = 1
@@ -111,14 +113,18 @@ func _ready() -> void:
 	for kind: String in ["mini","boss"]:
 		visit(kind)
 		await frames(55)
+		if kind == "boss":
+			assert(main.station.visible and get_tree().paused)
+			main.station.talk.skip()
+			assert(not get_tree().paused)
 		var boss := room.boss
 		assert(boss.pattern.phase == 1)
-		for phase: int in [1,2]:
-			if phase == 2:
-				boss.health.current = floori(boss.health.maximum*0.5)
+		for phase: int in range(1,AttackPattern.acts(boss.data).size()+1):
+			if phase > 1:
+				boss.health.current = floori(boss.health.maximum*AttackPattern.marks(boss.data)[phase-2])
 				boss.pattern.update_phase(boss)
 			assert(boss.pattern.phase == phase)
-			var sequence := boss.data.patterns if phase == 1 else boss.data.second
+			var sequence := AttackPattern.acts(boss.data)[phase-1]
 			for i: int in sequence.size():
 				boss.position = Vector2(640,260)
 				hero.position = Vector2(640,350)
@@ -135,11 +141,12 @@ func _ready() -> void:
 				boss.cancel_preview()
 		if kind == "boss":
 			assert(room.minions() >= 1)
+			boss.health.immune = 0
 			boss.receive(9999,Vector2.ZERO)
 			assert(not RunManager.cleared)
 			for unit: Revenant in room.enemies.duplicate():
 				unit.receive(9999,Vector2.ZERO)
 			await frames(3)
 			assert(main.get_node("Result").visible)
-	print("PASS: shop stock, event prices, rest, treasure, curse, elite, both boss phases, summons and victory")
+	print("PASS: shop stock, event prices, rest, treasure, curse, elite, all boss phases, summons and victory")
 	get_tree().quit()

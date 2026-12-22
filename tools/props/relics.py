@@ -3,7 +3,7 @@
 python tools/props/relics.py [name ...]     z. B. watch heart, ohne Namen alle
 
 Bildraum: x = rechts, y = oben, z = zum Betrachter, das Bild fasst rund 17 × 17 und wird
-selbst mittig ausgerichtet.
+selbst mittig ausgerichtet, zu Großes wird verkleinert.
 """
 import sys
 from multiprocessing import Pool
@@ -224,7 +224,208 @@ def whistle():
 	return p
 
 
-CATALOG = [ducat, gloves, heart, mirror, rosary, vial, watch, whistle]
+def stand(p, make, tilt=20, turn=0, at=(0, 0, 0), k=1.0):
+	"""Aufrechte Bauteile aus kit.py (z = oben) in den Bildraum stellen, tilt = Blick von oben."""
+	first = len(p.fig.parts)
+	make()
+	R = euler(0, 0, turn) @ euler(tilt - 90)
+	for part in p.fig.parts[first:]:
+		part['v'] = part['v'] @ R.T * k + V(at)
+
+
+def plate(poly, z0, z1):
+	"""Scheibe mit eckigem, konvexem Umriss (gegen den Uhrzeigersinn)."""
+	pts = [V(*q) for q in poly]
+	edges = [(a, unit(V((b - a)[1], -(b - a)[0]))) for a, b in zip(pts, pts[1:] + pts[:1])]
+
+	def fn(P):
+		d = np.maximum(z0 - P[:, 2], P[:, 2] - z1)
+		for a, n in edges:
+			d = np.maximum(d, (P[:, :2] - a) @ n)
+		return d
+	A = np.array(pts)
+	return Prim(fn, (*A.min(0), z0), (*A.max(0), z1))
+
+
+def candle_stub():
+	"""Tropfender Kerzenstummel auf einem Messingteller mit Griff."""
+	p = Prop(11)
+
+	def body():
+		p.fuse('coin', [cyl((0, 0, 0), (0, 0, .8), 4.6, 6.2, .15, 20), cyl((0, 0, .45), (0, 0, 2), 4.9, 5.6).cut()], 0, .13)
+		p.fuse('coin', [ring((0, 0, .95), (0, 0, 1), 6.1, .38)], 0, .1)
+		p.each('coin', [cyl((0, 0, .4), (0, 0, 2.1), 3.0, 2.9, .15, 14)], .12)
+		p.fuse('coin', [ring((7.4, -.8, 1.3), (.2, 1, 0), 1.7, .42)], 0, .1)
+		w = [cyl((0, 0, 1.6), (0, 0, 6.6), 2.45, 2.35, .3), cyl((0, 0, 6.2), (0, 0, 8), 1.6, 1.9).cut()]
+		for a, l, r in ((-150, 3.6, .6), (-112, 2.2, .7), (-75, 4.3, .62), (-35, 2.7, .66), (10, 3.4, .6)):
+			x, y = math.cos(math.radians(a)) * 2.35, math.sin(math.radians(a)) * 2.35
+			w += [tube([(x, y, 6.5), (x * 1.06, y * 1.06, 6.5 - l)], [r * .75, r])]
+		p.fuse('wax', w, .35, .11)
+		p.each('ink', [tube([(0, 0, 6), (.1, 0, 7.4)], .22)], .07)
+		p.flame(0, 0, 6.7, 2.3)
+	stand(p, body, 22)
+	return p
+
+
+def chest_lock():
+	"""Schweres Vorhängeschloss mit Münzschlitz, darin ein Goldstück."""
+	p = Prop(12)
+	p.fuse('silver', [tube([(-3.4, 1.0, -.3), (-3.4, 4.2, -.3)] + [(math.cos(t) * 3.4, 4.2 + math.sin(t) * 3.4, -.3) for t in np.linspace(math.pi, 0, 14)] + [(3.4, 1.0, -.3)], 1.0)], 0, .11)
+	p.fuse('lead', [plate([(-5.6, 1.9), (-5.9, -3.2), (-3.4, -6.6), (0, -7.6), (3.4, -6.6), (5.9, -3.2), (5.6, 1.9)], -1.5, 1.2)], 0, .12)
+	p.each('coin', [box((0, 1.7, 0), (6.0, .8, 1.75), bevel=.2)], .12)
+	p.fuse('coin', [plate([(-3.0, -.2), (-3.2, -2.8), (0, -5.9), (3.2, -2.8), (3.0, -.2)], 1.0, 1.7)], 0, .1)
+	p.fuse('ink', [cyl((0, -2.0, 1.6), (0, -2.0, 1.95), .95), plate([(-.45, -2.2), (-.8, -4.2), (.8, -4.2), (.45, -2.2)], 1.6, 1.95)], 0, .07)
+	p.each('coin', [ball(q, .48) for q in ((-4.6, -.2, 1.2), (4.6, -.2, 1.2), (-4.4, -3.7, 1.2), (4.4, -3.7, 1.2), (0, -6.6, 1.2))], .08)
+	# Münze im Schlitz
+	p.each('ink', [box((0, 2.55, .3), (2.5, .16, .8), bevel=.03)], .07)
+	p.each('coin', [cyl((0, 3.3, -.1), (0, 3.3, .6), 1.95, 1.95, .1, 16)], .09)
+	return p
+
+
+def clock_hand():
+	"""Gotischer Uhrzeiger, an der Nabe abgebrochen, die Spitze glüht nach."""
+	p = Prop(13, rim='3fae9a')
+	T = euler(0, 0, -36)
+	at = lambda x, y, z=0.0: T @ V(x, y, z)
+	n = (0, 0, 1)
+	p.fuse('coin', [ring(at(0, -5.6), n, 1.9, .72, .8), tube([at(0, -3.6), at(0, 1.2)], [.95, .62], (n, .7)), ring(at(0, 2.8), n, 1.55, .5, .8), tube([at(0, 4.2), at(0, 5.6)], [.6, .7], (n, .7)),
+		spike(at(-.9, -7.2), at(-2.4, -9.3), .7), spike(at(.9, -7.2), at(2.4, -9.3), .7)], .3, .1)
+	# Blattspitze mit Seitenranken
+	p.fuse('coin', [tube([at(0, 4.8), at(0, 6.6), at(0, 10.2)], [.5, 1.5, .05], (n, .5))] + [spike(at(s * .3, 4.9), at(s * 2.7, 6.3), .55, at(s * .5, -.5)) for s in (-1, 1)] + [spike(at(s * .5, -1.2), at(s * 2.6, .4), .5, at(s * .5, -.4)) for s in (-1, 1)], .25, .1)
+	p.each('ghost', [tube([at(0, 6.0, .75), at(0, 8.6, .45)], [.42, .05])], .07)
+	p.each('ghost', [ball(at(0, 2.8), .72)], .08)
+	p.each('silver', [cyl(at(0, -5.6, -.5), at(0, -5.6, .6), 1.25, 1.1, .1, 6)], .09)
+	p.each('ink', [cyl(at(0, -5.6, .5), at(0, -5.6, .75), .45)], .07)
+	return p
+
+
+def lantern():
+	"""Handlaterne des Nachtwächters."""
+	p = Prop(14)
+	p.shrink = .9  # Platz für den Lichtschein
+	stand(p, lambda: p.lantern(0, 0, 0, 2.75, 'lamp', 'coin'), 14, 0, (0, -7.5, 0))
+	p.fuse('silver', [tube([(math.cos(t) * 4.5, .9 + math.sin(t) * 7.6, 0) for t in np.linspace(0, math.pi, 24)], .36)], 0, .1)
+	p.each('plank', [tube([(-1.5, 8.2, 0), (0, 8.5, 0), (1.5, 8.2, 0)], .72)], .1)
+	return p
+
+
+def rose_shard():
+	"""Splitter der Fensterrose: Buntglas in Bleiruten, daneben zwei Bruchstücke."""
+	p = Prop(15, rim='8a7ae0')
+	kit.MATS.update({
+		'glassred': ('4a0a24 98142e d42c3c f0584c ff9478 ffd8c0', .55, .35, .8, .3, .22),
+		'glassblue': ('0c2460 1a489c 2c78cc 54acec 9cdcfc e4f8ff', .55, .35, .8, .3, .22),
+		'glassgold': ('6a3008 b86414 eca02c ffcc58 ffe89c fff8dc', .55, .35, .8, .3, .22),
+	})
+	o = (-.4, -8.4)
+	at = lambda r, a: tuple(polar(r, a, 0, o)[:2])
+	angles = (56, 74, 90, 106, 124)
+	# innere Bahn, äußere Bahn mit gebrochenem Rand
+	for i, (m, n, left, right) in enumerate((('glassgold', 'glassblue', 13.2, 10.8), ('glassred', 'violet', 14.4, 16.6), ('glassgold', 'glassred', 16.6, 13.4), ('glassred', 'glassblue', 11.0, 14.2))):
+		q, w = angles[i], angles[i + 1]
+		p.each(m, [plate([at(2.2, q), at(7.6, q), at(7.6, w), at(2.2, w)], -.35, .35)], .1)
+		p.each(n, [plate([at(7.6, q), at(right, q + .5), at(left, w - .5), at(7.6, w)], -.35, .35)], .1)
+	arc = lambda r: tube([(*at(r, a), .15) for a in np.linspace(56, 124, 12)], .42)
+	p.fuse('lead', [arc(7.6)] + [tube([(*at(2, a), .15), (*at(r, a), .15)], .4) for a, r in zip(angles, (11.0, 14.6, 17.0, 11.8, 14.4))], 0, .09)
+	p.fuse('coin', [tube([(*at(2.2, a), .2) for a in np.linspace(50, 130, 8)], .75)] + [ball((*at(7.6, a), .3), .72) for a in angles[1:4]], .1, .09)
+	p.each('glassblue', [plate([(4.6, -5.2), (4.0, -7.8), (6.6, -6.4)], -.3, .3)], .08)
+	p.each('glassred', [plate([(-6.6, -3.6), (-5.4, -6.4), (-4.2, -4.2)], -.3, .3)], .08)
+	return p
+
+
+def sampler():
+	"""Offenes Holzkästchen mit drei Fläschchen."""
+	p = Prop(16)
+	p.each('plank', [box((0, 2.6, -2.2), (7.3, 5.0, .5), bevel=.2)], .13)
+	p.fuse('coin', [box((0, 2.6, -1.9), (6.9, 4.6, .5), bevel=.1), box((0, 2.6, -1.4), (6.3, 4.0, .6), bevel=.05).cut()], 0, .11)
+	p.each('violet', [box((0, 2.6, -1.75), (6.3, 4.0, .3), bevel=.05)], .12)
+	for x, m, h in ((-4.4, 'apple', 0), (0, 'green', .9), (4.4, 'orange', 0)):
+		p.fuse(m, [cyl((x, -4.4, .4), (x, .6 + h, .4), 1.75, 1.75, .3, 8), ball((x, .8 + h, .4), 1.6)], .3, .11)
+		p.fuse('blind', [cyl((x, 1.6 + h, .4), (x, 3.3 + h, .4), .8), cyl((x, 3.0 + h, .4), (x, 3.6 + h, .4), 1.15)], .1, .08)
+		p.each('wood', [cyl((x, 3.5 + h, .4), (x, 4.9 + h, .4), .7, .9, .1, 8)], .08)
+		p.each('cream', [box((x, -.9 + h * .5, 2.0), (1.15, .95, .25), bevel=.08)], .08)
+	p.each('ink', [box((x, -.9 + h * .5 + d, 2.28), (.7, .12, .06), bevel=.02) for x, h in ((-4.4, 0), (0, .9), (4.4, 0)) for d in (.35, -.25)], .05)
+	p.each('wood', [box((0, -4.7, .6), (7.7, 2.5, 2.6), bevel=.25)], .14)
+	p.each('coin', [box((s * 7.0, -4.7, .6), (.95, 2.65, 2.75), bevel=.15) for s in (-1, 1)] + [box((0, -3.4, 3.2), (1.3, 1.4, .3), bevel=.12)], .11)
+	p.each('ink', [ball((0, -3.5, 3.5), (.35, .6, .2))], .06)
+	return p
+
+
+def sealed_letter():
+	"""Vergilbter Brief mit rotem Siegel und Schnur."""
+	p = Prop(17)
+	T = euler(0, 0, 10)
+	at = lambda x, y, z=0.0: T @ V(x, y, z)
+	xy = lambda *q: [tuple(at(*a)[:2]) for a in q]
+	p.each('cream', [box((0, 0, 0), (7.6, 5.4, .35), (0, 0, 10), .1)], .12)
+	p.each('awncream', [plate(xy((-7.3, -5.1), (7.3, -5.1), (0, .9)), .2, .5)], .11)
+	p.each('cream', [plate(xy((7.4, 5.2), (-7.4, 5.2), (0, -1.6)), .5, .85)], .11)
+	p.fuse('red', [tube([at(-7.7, -.6, .95), at(7.7, -.6, .95)], .3), tube([at(-.0, 5.5, .95), at(0, -5.5, .95)], .3)], 0, .09)
+	s = at(0, -.6)
+	p.fuse('red', [ball((*polar(1.9, a, 1.1, s),), (1.15 + .3 * (i % 2), 1.2, .6)) for i, a in enumerate(range(0, 360, 45))] + [cyl((s[0], s[1], .7), (s[0], s[1], 1.6), 2.4), cyl((s[0], s[1], 1.45), (s[0], s[1], 2.2), 1.75).cut()], .3, .1)
+	# Auge im Siegel
+	p.fuse('red', [ring((s[0], s[1], 1.45), (0, 0, 1), .8, .24)] + [spike(polar(.9, a + 10, 1.45, s), polar(1.75, a + 10, 1.45, s), .26) for a in range(0, 360, 90)], .05, .07)
+	p.each('red', [tube([at(.6, -2.6, 1.1), at(1.6, -5.0, 1.1), at(1.3, -7.6, .9)], [.35, .5, .6], ((0, 0, 1), .4)), tube([at(-.6, -2.6, 1.1), at(-1.4, -4.8, 1.1), at(-2.2, -7.0, .9)], [.35, .5, .6], ((0, 0, 1), .4))], .09)
+	return p
+
+
+def sexton_skull():
+	"""Schädel mit Geisterlicht in den Augen und dem Kirchenschlüssel zwischen den Zähnen."""
+	p = Prop(18, rim='3fae9a')
+	p.fuse('bone', [ball((0, 2.4, 0), (5.7, 5.2, 4.6)), box((0, -2.6, .9), (3.5, 2.2, 2.6), bevel=.9), ball((-4.0, -.9, 1.2), (1.5, 1.1, 1.6)), ball((4.0, -.9, 1.2), (1.5, 1.1, 1.6)),
+		ball((-2.25, .7, 4.0), (1.75, 1.6, 2.4)).cut(), ball((2.25, .7, 4.0), (1.75, 1.6, 2.4)).cut(), spike((0, -1.7, 3.9), (0, .3, 4.2), .85).cut()], .8, .13)
+	p.each('ink', [ball((s * 2.25, .7, 2.3), (1.6, 1.45, .7)) for s in (-1, 1)], .1)
+	p.each('ghost', [ball((s * 2.2, .6, 3.0), .72) for s in (-1, 1)], .08)
+	p.each('bone', [box((x, y, (3.6 if y > -5 else 2.9) - abs(x) * .16), (.5, .75, .5), bevel=.2) for x in (-2.7, -1.62, -.54, .54, 1.62, 2.7) for y in (-3.9, -6.3)], .09)
+	p.fuse('bone', [box((0, -7.4, 1.5), (3.0, .8, 1.5), bevel=.5)], 0, .12)
+	p.each('ink', [box((0, -5.1, 1.6), (3.1, .7, 1.0), bevel=.1)], .1)
+	# Riss
+	p.each('ink', [tube([(2.0, 7.0, 2.6), (1.4, 5.6, 3.9), (2.2, 4.8, 4.1), (1.7, 3.9, 4.4)], [.24, .2, .16, .05])], .07)
+	# Schlüssel
+	p.fuse('coin', [tube([(-6.6, -5.1, 3.3), (5.2, -5.1, 3.3)], .48), ring((6.8, -5.1, 3.3), (0, 0, 1), 1.45, .45), box((-5.9, -6.3, 3.3), (.38, 1.1, .35), bevel=.05), box((-4.6, -6.1, 3.3), (.38, .9, .35), bevel=.05)], .1, .09)
+	return p
+
+
+def wheel_cross():
+	"""Steinernes Radkreuz mit goldenem Knauf und Moos."""
+	p = Prop(19)
+	c = V(0, 1.6)
+	p.fuse('statue', [ring((*c, -.3), (0, 0, 1), 4.7, .85, .8)], 0, .12)
+	arm = lambda poly: plate(poly, -.9, .9)
+	p.fuse('pale', [arm([(-1.0, 1.6), (1.0, 1.6), (1.9, 8.2), (-1.9, 8.2)]), arm([(-1.5, -8.2), (1.5, -8.2), (1.0, 1.6), (-1.0, 1.6)]), arm([(0, .6), (6.6, -.3), (6.6, 3.5), (0, 2.6)]), arm([(-6.6, -.3), (0, .6), (0, 2.6), (-6.6, 3.5)])], .15, .12)
+	p.each('statue', [box((0, -8.0, 0), (3.0, .8, 1.5), bevel=.25)], .12)
+	p.fuse('coin', [ring((*c, 1.0), (0, 0, 1), 1.75, .32), ring((*c, 1.0), (0, 0, 1), 4.7, .2)], 0, .09)
+	p.each('coin', [ball((*c, 1.0), 1.0)] + [ball(q, .5) for q in ((0, 6.9, 1.0), (5.3, 1.6, 1.0), (-5.3, 1.6, 1.0), (0, -5.0, 1.0))], .09)
+	p.each('ink', [tube([(.7, -1.2, 1.0), (-.2, -2.2, 1.0), (.4, -3.0, 1.0), (-.5, -3.9, 1.0)], [.05, .15, .13, .04])], .06)
+	for x, y, r in ((-1.9, -7.0, 1.0), (-2.6, -6.9, .7), (1.7, -7.1, .7), (-5.9, 3.5, .8), (-5.0, 3.4, .55)):
+		p.each('moss', [ball((x, y, .9), (r, r * .6, .6))], .09)
+	return p
+
+
+def winter_apples():
+	"""Drei rote Äpfel im Schnee."""
+	p = Prop(20)
+
+	kit.MATS['apple'] = ('2c0818 6c1020 a81e28 d43a30 ec6044 ffa080', .25, .5, .6, .5, 0)
+
+	def apple(x, y, z, r, lean, leaf):
+		T = euler(0, 0, lean)
+		at = lambda a, b, d=0.0: V(x, y, z) + T @ V(a, b, d) * r
+		p.fuse('apple', [ball(at(-.3, .12), (.78 * r, .86 * r, .88 * r)), ball(at(.3, .12), (.78 * r, .86 * r, .88 * r)), ball(at(0, -.3), (.72 * r, .66 * r, .75 * r)), ball(at(0, 1.02, .25), (.34 * r, .26 * r, .4 * r)).cut()], .3 * r, .13)
+		p.each('plank', [tube([at(0, .7, .25), at(.08, 1.15, .25), at(.26, 1.5, .2)], [.09 * r, .08 * r, .12 * r])], .08)
+		if leaf:
+			p.each('green', [tube([at(.1, 1.1, .3), at(.55, 1.42, .35), at(1.05, 1.3, .3)], [.05 * r, .28 * r, .03 * r], ((0, 0, 1), .4))], .08)
+	apple(0, 3.0, -1.6, 3.7, 4, True)
+	apple(-3.9, -2.6, .6, 3.7, 12, False)
+	apple(3.9, -2.7, 1.0, 3.7, -10, True)
+	p.fuse('snow', [ball((x, y, z), (rx, ry, 1.6)) for x, y, z, rx, ry in ((-5.2, -6.6, 1.8, 2.9, 1.2), (-1.4, -6.5, 2.6, 2.8, 1.5), (2.4, -6.8, 2.6, 2.8, 1.2), (5.7, -6.5, 1.8, 2.5, 1.2))], .8, .13)
+	p.fuse('snow', [ball((-1.5, 5.6, .6), (1.3, .6, 1.0)), ball((-2.4, 5.0, .5), (.8, .6, .9))], .4, .1)
+	p.fuse('snow', [ball((-5.7, -.1, 2.6), (1.2, .6, 1.0)), ball((-6.5, -.8, 2.4), (.7, .7, .8))], .4, .1)
+	return p
+
+
+CATALOG = [ducat, gloves, heart, mirror, rosary, vial, watch, whistle,
+	candle_stub, chest_lock, clock_hand, lantern, rose_shard, sampler, sealed_letter, sexton_skull, wheel_cross, winter_apples]
 # Dreht die Bildebene in die Blickrichtung der Spielkamera.
 FACE = euler(math.degrees(math.atan2(UP, GROUND)))
 
@@ -232,9 +433,11 @@ FACE = euler(math.degrees(math.atan2(UP, GROUND)))
 def image(make):
 	p = make()
 	v = np.concatenate([part['v'] for part in p.fig.parts])
+	fit = min(1, 16.8 / (v.max(0) - v.min(0))[:2].max())
+	fit *= getattr(p, 'shrink', 1)
 	mid = (v.min(0) + v.max(0)) / 2 * (1, 1, 0)
 	for part in p.fig.parts:
-		part['v'] = (part['v'] - mid) @ FACE.T + V(0, 0, LIFT)
+		part['v'] = (part['v'] - mid) * fit @ FACE.T + V(0, 0, LIFT)
 	up = LIFT * UP * SCALE
 	return p.image(SCALE, HALF, HALF + up, HALF - up)
 

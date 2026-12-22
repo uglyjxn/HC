@@ -25,13 +25,29 @@ Ein Run hat zwölf Stationen plus Endkampf. Die erste Begegnung gibt Gold. Nach 
 | Elite | Verstärkter Gegner pro Welle, Goldrand und Rüstung, doppelte Grundprämie |
 | Kirchengrimm | Steht einmal pro Nacht hinter dem Fluss auf der Karte und lässt sich umgehen, Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
 | Nachtmarkt | Nachtelixier für 25 Gold, Silberschliff für 45, Segen für 55, Relikt für 75. Jede Ware höchstens einmal. Zum Abschließen „Weiterziehen“ wählen. |
-| Begegnung | Blutpfand oder Münzerin mit freiwilligem Tausch von Leben gegen Segen oder Gold |
+| Begegnung | Gespräch mit Wahl, sieben verschiedene, siehe unten |
 | Zuflucht | 50 % der maximalen LP heilen oder eine Auswahl mit bevorzugten Segensverbesserungen |
 | Schatz | Relikt wählen oder 80 Gold nehmen |
 | Fluch | Zusätzliche Gegnerwelle, doppelte Grundprämie und Reliktauswahl |
 | Domtor | Graf Severin von Rabenau mit Teleport, dreifachen Klauenhieben und Projektilfächern. Ab 50 % LP kommen Schwarm, Beschwörungen, Projektilspiralen und Bodenexplosionen hinzu. |
 
 Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Der Glockenschlag „Unruhige Gräber“ fügt Kampfräumen eine Vorwelle hinzu. „Zorn der Alten“ verkürzt die Warnzeiten der beiden Bosse. Vor dem Domtor liegt immer eine Zuflucht.
+
+### Begegnungen
+
+E, Enter, A oder Linksklick blättern weiter, Esc oder B springt zur Wahl. Jede Begegnung kommt pro Nacht erst wieder vor, wenn alle anderen auf der Karte liegen. Beim Wiedersehen sagt das Gegenüber etwas anderes (`met` im Spielstand).
+
+| Begegnung | Wahl |
+|---|---|
+| Der Blutpfand | −20 LP für eine Segenswahl · weitergehen |
+| Die blinde Münzerin | −10 maximale LP für 100 Gold · 15 Gold |
+| Die schwarze Kutsche | Nächsten Raum samt Belohnung überspringen und 30 % heilen · 80 Gold, aber zwei Alben im nächsten Kampf · weitergehen |
+| Der weinende Engel | Volle Heilung, drei Räume −20 % Schaden · 30 Gold, ein Segen steigt um eine Seltenheit · weitergehen |
+| Briefe an niemanden | Segen aus der letzten Nacht · im nächsten Kampf entfällt die erste Welle · 25 Erinnerungen |
+| Das Gericht der Gebeine | Segen gegen einen von einem anderen Gott, eine Seltenheit höher · Relikt gegen 25 % Schaden · weitergehen |
+| Severins Einladung (ab Raum 5) | −25 maximale LP, am Domtor hat er keine Rüstung · 40 Gold · Duell: 300 LP in 30 s für ein Relikt |
+
+Texte, Wahl und Wirkung stehen in scripts/story/encounters.gd, das Gesprächsfenster in ui/encounter_talk.gd. Neue Begegnungen kommen ans Ende von `LIST`. Die Porträts in assets/portraits rendert `python tools/props/portraits.py <name>`. F1 öffnet jede Begegnung direkt, tests/content/talks.tscn prüft jede Wahl, tools/capture_talk.tscn macht Screenshots.
 
 ## Neue Figurenblätter
 
@@ -41,7 +57,7 @@ Neue Blätter in assets/turns, assets/elias und assets/foes im Import-Dock auf �
 
 F1 öffnet in der Altstadt die Entwicklungswerkzeuge. „+100 Gold“ und „Shop“ ermöglichen einen schnellen Handelstest. „Kirchengrimm“ und „Domtor“ springen direkt in die jeweilige Arena. Debug-Sprünge umgehen Zwischenräume. Siege und Erinnerungen zählen bei einem über den Hub gestarteten Lauf auch mit Debug-Hilfen. Zum Testen ohne dauerhafte Änderung am Profil starte scenes/main/old_town.tscn separat mit F6.
 
-Die sieben Testszenen können einzeln per F6 gestartet werden. Erfolgreiche Tests melden PASS in der Ausgabe. tests/content/encounters.tscn prüft die neuen Gegner, Angriffsmuster, Stationspreise und beide Bossphasen. tests/generation/old_town.tscn vergleicht 100 Seeds und spielt einen Pfad mit simulierten Kills. Die vollständigen Projektdateien dieses Stands stehen in QUELLTEXT_6.md.
+Die Testszenen können einzeln per F6 gestartet werden. Erfolgreiche Tests melden PASS in der Ausgabe. tests/content/encounters.tscn prüft die neuen Gegner, Angriffsmuster, Stationspreise und beide Bossphasen. tests/generation/old_town.tscn vergleicht 100 Seeds und spielt einen Pfad mit simulierten Kills. Die vollständigen Projektdateien dieses Stands stehen in QUELLTEXT_6.md.
 
 ## Grafik-Einbau
 

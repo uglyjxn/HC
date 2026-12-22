@@ -5,7 +5,17 @@ signal completed
 signal station_requested
 # Neuer Raum geladen: Kamera bekommt neue Grenzen.
 signal layout_changed
+# Kurze Zeile am unteren Bildrand.
+signal remark(text: String)
+# Severin spricht: vor dem Kampf als Gespräch, währenddessen als Einwurf.
+signal parley_requested(lines: Array)
+signal bark(text: String)
+# Duell mit Severin an seiner Tafel.
+const DUEL_TIME := 30.0
+const DUEL_LIFE := 300
+var duel := 0.0
 var boss: Revenant
+var feud: SeverinFeud
 var stock: Array[String] = []
 var service_result := ""
 const SPECIAL := {
@@ -66,8 +76,14 @@ func enter() -> void:
 	doors.clear()
 	enemies.clear()
 	boss = null
+	end_feud()
 	stock.clear()
 	service_result = ""
+	duel = 0
+	if RunManager.sorrow > 0:
+		RunManager.sorrow -= 1
+	hero.stats.burden = Encounters.DRINK_FACTOR if RunManager.sorrow > 0 else 1.0
+	RunManager.settle_omens()
 	EnemySprite.prepare(enemy_models())
 	var scene: PackedScene = SPECIAL.get(RunManager.current.kind,LAYOUTS[RunManager.current.layout])
 	layout = scene.instantiate()
@@ -87,14 +103,7 @@ func enter() -> void:
 	hero.attack.buffer = 0
 	hero.attack.combo = 0
 	build.room_entered()
-	var exits := RunManager.current.exits
-	for i: int in exits.size():
-		var door := TownDoor.new()
-		door.target = exits[i]
-		var slot := i if exits.size() == 3 else (1 if exits.size() == 1 else i*2)
-		door.position = layout.get_node("Door%d" % slot).position
-		layout.add_child(door)
-		doors.append(door)
+	place_doors()
 	lamp = GasLamp.new()
 	lamp.position = layout.get_node("Lamp").position
 	layout.add_child(lamp)
@@ -109,6 +118,20 @@ func enter() -> void:
 		lamp.visible = not RunManager.current.kind in ["mini","boss"]
 		announce(0.8)
 	layout_changed.emit()
+
+# Türen zu den nächsten Räumen. Die Kutsche ruft das ein zweites Mal für ihre Ziele auf.
+func place_doors() -> void:
+	for door: TownDoor in doors:
+		door.free()
+	doors.clear()
+	var exits := RunManager.routes()
+	for i: int in exits.size():
+		var door := TownDoor.new()
+		door.target = exits[i]
+		var slot := i if exits.size() == 3 else (1 if exits.size() == 1 else i*2)
+		door.position = layout.get_node("Door%d" % slot).position
+		layout.add_child(door)
+		doors.append(door)
 
 # Alle Gegnermodelle, die in diesem Raum auftreten können.
 func enemy_models() -> Array[String]:
@@ -127,6 +150,8 @@ func enemy_models() -> Array[String]:
 			for id: String in found:
 				if id not in models:
 					models.append(id)
+	if stop.kind == "event" and Encounters.at(stop.event_id).id == "severin":
+		models.append(EnemySprite.model_for(catalog["ancient_vampire"]))
 	# Hirte der Toten ruft auch in fremden Räumen Wiedergänger.
 	var risen := EnemySprite.model_for(catalog["revenant"])
 	if build.find("undead") and risen not in models:
@@ -162,8 +187,21 @@ func spawn_wave() -> void:
 	wave += 1
 	for i: int in slots.size():
 		var at: Vector2 = layout.get_node("Spawn%d" % slots[i]).position
-		spawn(types[i],at,RunManager.current.kind == "elite" and i == 0)
+		# Die Alben aus dem Koffer kommen vor der ersten Elite und bleiben normal.
+		var plain := RunManager.current.ambush and wave == 1
+		spawn(types[i],at,RunManager.current.kind == "elite" and i == 0 and not plain)
 	foe = enemies.front()
+	if RunManager.current.kind == "boss" and is_instance_valid(boss) and "ancient_vampire" in types:
+		feud = SeverinFeud.new()
+		add_child(feud)
+		feud.start(self,boss)
+		RunManager.feud = feud
+
+func end_feud() -> void:
+	RunManager.feud = null
+	if is_instance_valid(feud):
+		feud.queue_free()
+	feud = null
 
 func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Revenant:
 	var enemy := ENEMY.instantiate() as Revenant
@@ -179,6 +217,8 @@ func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Rev
 		data.damage = roundi(data.damage*1.2)
 	if "iron" in GameState.bells:
 		data.armor += 20
+	if id == "ancient_vampire" and RunManager.toast:
+		data.armor = 0
 	if not data.second.is_empty():
 		boss = enemy
 		if "wrath" in GameState.bells:
@@ -194,6 +234,26 @@ func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Rev
 	enemies.append(enemy)
 	enemy.health.died.connect(on_kill.bind(enemy))
 	return enemy
+
+# Severin steht vom Tisch auf: kurzer Kampf auf Zeit statt bis zum Ende.
+func start_duel() -> void:
+	duel = DUEL_TIME
+	foe = spawn("ancient_vampire",layout.get_node("Spawn0").position)
+	# Eine zweite Phase hebt er sich für das Domtor auf.
+	foe.data.second = foe.data.patterns
+	foe.data.third = PackedStringArray()
+	foe.health.setup(DUEL_LIFE)
+
+func end_duel(won: bool) -> void:
+	remark.emit(Encounters.DUEL_WON if won else Encounters.DUEL_LOST)
+	for enemy: Revenant in enemies:
+		enemy.cancel_preview()
+		enemy.queue_free()
+	enemies.clear()
+	foe = null
+	boss = null
+	service_result = "Andenken" if won else "Weg frei"
+	finish_room("Relikt" if won else "")
 
 func minions() -> int:
 	var count := 0
@@ -223,6 +283,9 @@ func on_kill(enemy: Revenant) -> void:
 	enemies.erase(enemy)
 	if boss == enemy:
 		boss = null
+		if feud:
+			feud.won()
+			end_feud()
 	build.executor.killed(enemy)
 	if RunManager.cleared:
 		return
@@ -230,6 +293,9 @@ func on_kill(enemy: Revenant) -> void:
 		foe = enemies.front()
 		return
 	foe = null
+	if duel > 0:
+		end_duel(true)
+		return
 	if wave < RunManager.current.waves.size():
 		announce(1.15)
 	else:
@@ -243,6 +309,7 @@ func finish_room(extra := "") -> void:
 	if service_result != "":
 		RunManager.receipt = service_result
 	delay = 0
+	duel = 0
 	lamp.hide()
 	for door: TownDoor in doors:
 		door.unlocked = true
@@ -289,6 +356,10 @@ func _physics_process(dt: float) -> void:
 			if door.near and Input.is_action_just_pressed("interact") and RunManager.advance(door.target):
 				enter()
 				return
+	elif duel > 0:
+		duel -= dt
+		if duel <= 0:
+			end_duel(false)
 	elif RunManager.current.peaceful():
 		if Input.is_action_just_pressed("interact") and hero.position.distance_to(layout.get_node("Station").position) <= 115:
 			station_requested.emit()

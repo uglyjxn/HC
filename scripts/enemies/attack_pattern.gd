@@ -11,22 +11,52 @@ var phase := 1
 var index := 0
 var timer := 0.0
 var remaining := 0
+# Zählt die Sprünge des Walzers, damit das Bild jeden neu ansetzt.
+var beat := 0
+var bells: Array[TollBell] = []
+const WALTZ_STEP := 0.62
+const TOLL_STEP := 0.42
+const TOLL_FUSE := 0.85
+const TOLL_SIZE := 84.0
+const SWEEP := 3.6
+
+# Angriffsfolgen der Akte und die Lebensanteile, bei denen der nächste beginnt.
+static func acts(data: EnemyData) -> Array[PackedStringArray]:
+	var found: Array[PackedStringArray] = [data.patterns]
+	for sequence: PackedStringArray in [data.second,data.third]:
+		if not sequence.is_empty():
+			found.append(sequence)
+	return found
+
+static func marks(data: EnemyData) -> Array[float]:
+	match acts(data).size():
+		2: return [0.5]
+		3: return [0.7,0.35]
+	return []
 
 func clear() -> void:
 	for warning: Node2D in warnings:
 		if is_instance_valid(warning):
 			warning.queue_free()
 	warnings.clear()
+	bells.clear()
 	remaining = 0
 
 func update_phase(actor: Revenant) -> void:
-	if phase == 1 and not actor.data.second.is_empty() and actor.health.current*2 <= actor.health.maximum:
-		phase = 2
+	if actor.health.current <= 0:
+		return
+	var act := 1
+	for mark: float in marks(actor.data):
+		if actor.health.current <= actor.health.maximum*mark:
+			act += 1
+	if act > phase:
+		phase = act
 		preload("res://district/ink.gd").spawn(actor.get_parent(),actor.position,"ring",Color("ef285e"),185,.66)
 		index = 0
+		actor.turn(phase)
 
 func next(actor: Revenant) -> String:
-	var sequence := actor.data.patterns if phase == 1 else actor.data.second
+	var sequence := acts(actor.data)[phase-1]
 	return sequence[index % sequence.size()]
 
 func range_for(actor: Revenant) -> float:
@@ -87,7 +117,11 @@ func prepare(actor: Revenant) -> void:
 				ray(actor,actor.facing)
 		"charge":
 			ray(actor,actor.facing,46)
-		"leap","blink":
+		"hands":
+			clock(actor,true)
+		"toll":
+			toll(actor,aim)
+		"leap","blink","waltz":
 			area(actor,aim,86)
 		"swarm":
 			area(actor,aim,110)
@@ -133,12 +167,20 @@ func execute(actor: Revenant) -> void:
 			strike(actor)
 		"blink","leap":
 			# Die markierte Landefläche bleibt beim Ausweichen stehen.
-			var goal := points[0]
-			if goal.distance_to(actor.target.position) < 34:
-				goal -= actor.facing*38
-			if not actor.test_move(Transform2D(0.0,goal),Vector2.ZERO,null,0.08,true):
-				actor.position = goal
-			strike(actor)
+			land(actor)
+		"waltz":
+			land(actor)
+			remaining = 2
+			timer = WALTZ_STEP
+			actor.timer = WALTZ_STEP*2+0.6
+			mark_step(actor)
+		"hands":
+			clock(actor,false)
+			actor.timer = SWEEP+0.35
+		"toll":
+			strike_at(actor,actor.target.position if points.is_empty() else points[0],TOLL_SIZE)
+			remaining = 7
+			actor.timer = TOLL_STEP*7+TOLL_FUSE
 		"claws":
 			strike(actor)
 			timer = 0.32
@@ -147,6 +189,45 @@ func execute(actor: Revenant) -> void:
 			area_repeat(actor)
 		_: strike(actor)
 
+# Springt auf die markierte Fläche und schlägt dort zu.
+func land(actor: Revenant) -> void:
+	var goal := points[0]
+	if goal.distance_to(actor.target.position) < 34:
+		goal -= actor.facing*38
+	if not actor.test_move(Transform2D(0.0,goal),Vector2.ZERO,null,0.08,true):
+		actor.position = goal
+	strike(actor)
+
+func strike_at(actor: Revenant, at: Vector2, size: float) -> void:
+	HitboxComponent.create(actor,actor.facing,size,360,actor.data.damage,190).position = at
+
+# Walzer: Der nächste Schritt wird markiert, bevor Severin ihn tanzt.
+func mark_step(actor: Revenant) -> void:
+	points.clear()
+	area(actor,actor.target.position,86)
+	(warnings.back() as HitboxComponent).fuse = WALTZ_STEP
+
+# Uhrzeiger um Severin. Als Vorschau zeigen sie nur, wo sie stehen und wohin sie laufen.
+func clock(actor: Revenant, preview: bool) -> void:
+	var dial := ClockHands.new()
+	dial.setup(actor,-1.0 if index % 2 == 0 else 1.0,preview)
+	actor.get_parent().add_child(dial)
+	warnings.append(dial)
+
+func toll(actor: Revenant, at: Vector2) -> void:
+	var bell := TollBell.new()
+	bell.position = at
+	bell.radius = TOLL_SIZE
+	bell.fuse = TOLL_FUSE
+	# Die erste Glocke fällt mit dem Ende der Warnzeit.
+	if actor.state == Revenant.State.ATTACK:
+		bells.append(bell)
+	else:
+		points.append(at)
+		bell.actor = actor
+	actor.get_parent().add_child(bell)
+	warnings.append(bell)
+
 func area_repeat(actor: Revenant) -> void:
 	var warning := HitboxComponent.create(actor,actor.facing,radius,arc,0,0,true)
 	warning.position = points[0]
@@ -154,6 +235,23 @@ func area_repeat(actor: Revenant) -> void:
 
 func advance(actor: Revenant, dt: float) -> Vector2:
 	timer -= dt
+	if kind == "hands" and not warnings.is_empty():
+		var dial := warnings[0] as ClockHands
+		if dial.sweep(dt) > SWEEP:
+			clear()
+		elif dial.touches(actor.target.position):
+			actor.target.receive(roundi(actor.data.damage*actor.weakness()),dial.shove(actor.target.position)*240)
+		return Vector2.ZERO
+	for bell: TollBell in bells.duplicate():
+		bell.age += dt
+		if bell.age >= bell.fuse:
+			strike_at(actor,bell.position,bell.radius)
+			bells.erase(bell)
+			warnings.erase(bell)
+			bell.queue_free()
+	for warning: Node2D in warnings:
+		if warning is HitboxComponent and warning.fuse > 0:
+			warning.burnt += dt
 	if kind == "charge" and timer > 0:
 		if actor.position.distance_to(actor.target.position) < 46:
 			var hit := HitboxComponent.create(actor,actor.facing,46,360,actor.data.damage,350)
@@ -165,6 +263,19 @@ func advance(actor: Revenant, dt: float) -> Vector2:
 		if kind == "spiral":
 			shoot(actor,headings[headings.size()-remaining])
 			timer = 0.075
+		elif kind == "toll":
+			toll(actor,actor.target.position+actor.target.velocity*0.22)
+			timer = TOLL_STEP
+		elif kind == "waltz":
+			for warning: Node2D in warnings:
+				warning.queue_free()
+			warnings.clear()
+			actor.facing = actor.position.direction_to(points[0])
+			land(actor)
+			beat += 1
+			timer = WALTZ_STEP
+			if remaining > 1:
+				mark_step(actor)
 		elif kind == "claws":
 			for warning: Node2D in warnings:
 				warning.queue_free()

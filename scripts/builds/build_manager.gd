@@ -71,6 +71,8 @@ var hits := 0
 # Combo-Stufe des laufenden Treffers, 2 ist der Schlusshieb.
 var combo_step := -1
 var queue: Array[String] = []
+# Vorbereitete Auswahl einer Begegnung, abgerufen mit offer("Bereit").
+var prepared: Array[Entry] = []
 var stats: Dictionary[String,float] = {}
 var potencies: Dictionary[String,float] = {}
 
@@ -153,6 +155,14 @@ func make_entry(item: BuildItem, tier := 0) -> Entry:
 	return entry
 
 func offer(kind: String) -> void:
+	if kind == "Bereit":
+		if prepared.is_empty():
+			offer("Segen")
+			return
+		choices.assign(prepared)
+		prepared.clear()
+		offer_ready.emit()
+		return
 	var pool: Array[BuildItem] = []
 	var priority: Array[BuildItem] = []
 	for item: BuildItem in catalog:
@@ -210,10 +220,18 @@ func equip(entry: Entry, confirmed := false) -> bool:
 	active.append(entry)
 	choices.clear()
 	rebuild()
+	note_finds()
 	changed.emit()
 	if not queue.is_empty():
 		offer(queue.pop_front())
 	return true
+
+# Merkt sich die Segen dieser Nacht für die Briefe der nächsten.
+func note_finds() -> void:
+	RunManager.finds.clear()
+	for entry: Entry in active:
+		if entry.item.slot != "Relikt":
+			RunManager.finds[entry.item.resource_path.get_file().get_basename()] = entry.tier
 
 func rebuild() -> void:
 	var old_hp := roundi(stat("hp"))

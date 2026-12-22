@@ -13,3 +13,5 @@ extends Resource
 @export var tint := Color("f25d60")
 @export var patterns := PackedStringArray(["bite"])
 @export var second := PackedStringArray()
+# Dritter Akt, nur für große Bosse.
+@export var third := PackedStringArray()

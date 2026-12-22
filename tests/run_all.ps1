@@ -13,12 +13,15 @@ $tests = @(
 	"res://tests/combat/feedback.tscn",
 	"res://tests/combat/lane.tscn",
 	"res://tests/combat/gun.tscn",
+	"res://tests/combat/door.tscn",
 	"res://tests/generation/old_town.tscn",
 	"res://tests/builds/builds.tscn",
 	"res://tests/builds/finds.tscn",
 	"res://tests/meta/profile.tscn",
 	"res://tests/meta/title.tscn",
-	"res://tests/content/encounters.tscn"
+	"res://tests/content/encounters.tscn",
+	"res://tests/content/talks.tscn",
+	"res://tests/content/severin.tscn"
 )
 
 if (-not $Godot -or -not (Test-Path $Godot)) {

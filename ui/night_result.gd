@@ -81,4 +81,6 @@ func _draw() -> void:
 		text_at(x,445,184,["Raum","Besiegt","Segen & Relikte","Erinnerungen"][i],15,GOLD)
 		if i<3:draw_line(Vector2(x+96,390),Vector2(x+96,450),Color("66503b"),1)
 	text_at(640,505,830,("Glockenschläge freigeschaltet" if first_win else "Gold und Funde vergehen")+"    ·    Erinnerungen gesamt  "+str(GameState.memories),18,accent)
+	if RunManager.parting:
+		draw_string(UiStyle.font("text"),Vector2(215,476),RunManager.parting,HORIZONTAL_ALIGNMENT_CENTER,850,18,Color("ff9aac"))
 	text_at(640,633,842,SaveManager.warning if SaveManager.warning else "Saat  "+str(RunManager.run_seed),14,GOLD)

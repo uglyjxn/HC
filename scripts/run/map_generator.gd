@@ -29,8 +29,12 @@ class Stop:
 	# Versatz auf der Karte (−1 bis 1) und Echo der letzten Nacht.
 	var jitter := Vector2.ZERO
 	var echo := false
+	# Die beiden Alben aus dem Koffer eröffnen diesen Raum.
+	var ambush := false
 
 	func title() -> String:
+		if kind == "event" and visited:
+			return Encounters.at(event_id).title
 		return {"elite":"Elite","mini":"Kirchengrimm","boss":"Domtor","shop":"Nachtmarkt","event":"Begegnung","rest":"Zuflucht","treasure":"Schatz","curse":"Fluch"}.get(kind,NAMES[layout])
 
 	func peaceful() -> bool:
@@ -88,6 +92,7 @@ static func generate() -> Array[Array]:
 			node.layout = 0 if node.depth == 0 else (offset + i) % NAMES.size()
 			node.reward = (first + i) % 3
 			fill(node)
+	assign_events(all)
 	return rows
 
 static func stop_at(rows: Array[Array], depth: int, lane: int) -> Stop:
@@ -174,6 +179,20 @@ static func assign_kinds(rows: Array[Array], all: Array[Stop]) -> void:
 		lairs = open.filter(func(n: Stop) -> bool: return n.depth > RIVER)
 	lairs[RNG.map.randi_range(0,lairs.size()-1)].kind = "mini"
 
+# Reihum verteilt: Eine Begegnung kehrt erst wieder, wenn alle anderen auf der Karte liegen.
+static func assign_events(all: Array[Stop]) -> void:
+	var bag: Array[int] = []
+	for node: Stop in all:
+		if node.kind != "event":
+			continue
+		var fits := func(id: int) -> bool: return node.depth >= Encounters.at(id).get("from",0)
+		if not bag.any(fits):
+			for id: int in Encounters.LIST.size():
+				bag.append(id)
+		var pool := bag.filter(fits)
+		node.event_id = pool[RNG.map.randi_range(0,pool.size()-1)]
+		bag.erase(node.event_id)
+
 static func fill(node: Stop) -> void:
 	var depth := node.depth
 	if depth < LAST:
@@ -186,7 +205,6 @@ static func fill(node: Stop) -> void:
 			group.append(slots[pick])
 			slots.remove_at(pick)
 		node.waves.append(group)
-	node.event_id = RNG.map.randi_range(0,1)
 	if depth == 0:
 		node.reward = 0
 	if node.peaceful():
