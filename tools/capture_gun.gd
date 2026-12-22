@@ -48,6 +48,40 @@ func press(action: String, seconds: float) -> void:
 	await wait(seconds)
 	Input.action_release(action)
 
+func blast(action: String, seconds: float, file: String) -> void:
+	await press(action,seconds)
+	await shot(file)
+
+# Gegner relativ zu Elias, stunned Sekunden lang still.
+func stage(places: Array, stunned := 9.0) -> void:
+	for foe: Revenant in room.enemies.duplicate():
+		foe.fall()
+	for i: int in places.size():
+		var at: Vector2 = hero.position+places[i]
+		var foe := room.spawn(["revenant","grave_guard","revenant"][i % 3],at)
+		foe.health.setup(foe.health.maximum)
+		if stunned > 0:
+			foe.stagger(stunned)
+	await wait(0.35)
+
+# Begehbarer Punkt mit möglichst viel freiem Boden ringsum.
+func open_spot() -> Vector2:
+	var best := hero.position
+	var score := -1
+	var area: Rect2 = room.layout.area()
+	for i: int in 400:
+		var at := area.position+Vector2(fmod(i*0.618034,1.0),i/400.0)*area.size
+		var free := 0
+		for x: int in range(-360,300,40):
+			for y: int in [-170,-70,0,70,140]:
+				var cell := Vector2i(((at+Vector2(x,y))/room.paths.cell_size).round())
+				if room.paths.is_in_boundsv(cell) and not room.paths.is_point_solid(cell):
+					free += 1
+		if free > score:
+			score = free
+			best = at
+	return best
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if not runner:
@@ -81,38 +115,59 @@ func _ready() -> void:
 	hero = room.hero
 	hero.stats.crit = 0
 	hero.health.setup(400)
-	await wait(2.0)
-	var step := 0
-	while not room.enemies.is_empty() and step < 14:
-		var foe := nearest()
-		var gap := foe.position.distance_to(hero.position)
-		if gap > 270:
-			await walk(hero.facing,0.35)
-			continue
-		if step % 5 == 2:
-			Input.action_press("special")
-			await wait(0.8)
-			await shot("4_zielen_%d.png" % step)
-			await wait(0.3)
-			Input.action_release("special")
-			await wait(0.05)
-			await shot("5_vollkugel_%d.png" % step)
-			await wait(0.45)
-		elif step % 5 == 4 or gap < 90:
-			Input.action_press("dash")
-			await walk(-hero.facing if gap < 90 else hero.facing.orthogonal(),0.1)
-			Input.action_release("dash")
-			await wait(0.05)
-			await press("attack",0.05)
-			await shot("6_dash_%d.png" % step)
+	# Bühne: Raum leeren, dann Gegner gezielt aufstellen.
+	RunManager.current.bonus = ""
+	room.skip()
+	room.build.choices.clear()
+	get_tree().paused = false
+	for layer: Node in get_tree().current_scene.get_children():
+		if layer is BuildMenu:
+			layer.close()
+		elif layer is Banner:
+			layer.hide()
+	var spot := open_spot()
+	hero.position = spot
+	get_tree().current_scene.view.snap()
+	target = spot+Vector2(400,60)
+	await wait(0.9)
+	await stage([Vector2(105,10),Vector2(230,-60),Vector2(245,70)])
+	for i: int in 4:
+		await blast("attack",0.04,"3_schrot_%d.png" % i)
+		await wait(0.4)
+		if hero.attack.gun.shells == 0:
 			await wait(0.35)
-		else:
-			await press("attack",0.04)
-			await shot("3_schrot_%d.png" % step)
-			await wait(0.38)
-			if hero.attack.gun.shells == 0:
-				await wait(0.35)
-				await shot("7_nachladen_%d.png" % step)
-		step += 1
+			await shot("7_nachladen_%d.png" % i)
+			await wait(0.75)
+	await stage([Vector2(-170,20),Vector2(-250,30),Vector2(-330,40)])
+	target = hero.position+Vector2(-400,48)
+	await wait(0.5)
+	Input.action_press("special")
+	await wait(0.75)
+	await shot("4_zielen_a.png")
+	await wait(0.4)
+	await shot("4_zielen_b.png")
+	Input.action_release("special")
+	await wait(0.04)
+	await shot("5_vollkugel_a.png")
+	await wait(0.03)
+	await shot("5_vollkugel_b.png")
+	await wait(1.2)
+	await stage([Vector2(330,100),Vector2(390,190)])
+	target = hero.position+Vector2(500,190)
+	await wait(1.6)
+	Input.action_press("dash")
+	await walk(Vector2(1,0.4).normalized(),0.1)
+	Input.action_release("dash")
+	await press("attack",0.05)
+	for i: int in 4:
+		await shot("6_dash_%d.png" % i)
+		await wait(0.04)
+	await wait(0.5)
+	target = Vector2.INF
+	await stage([Vector2(-150,-150),Vector2(150,-170),Vector2(-190,90)],0.0)
+	for i: int in 7:
+		await walk(Vector2.from_angle(i*1.9),0.28)
+		await blast("attack",0.04,"8_kampf_%d.png" % i)
+		await wait(0.25)
 	await wait(0.8)
 	get_tree().quit()

@@ -50,10 +50,15 @@ func _draw() -> void:
 			# Die Kimme verengt sich, bis die Vollkugel voll geladen ist.
 			var ready := gun.focus()
 			var line := Color("bcd8ff").lerp(Color("ffcf6b"),float(ready >= 1.0))
+			var far := lerpf(260,560,ready)
+			var rim := PackedVector2Array()
 			for edge: int in [-1,1]:
 				var ray := front.rotated(edge*(1.0-ready)*0.3)
-				var shift := side*edge*7
-				draw_line(ray*58+shift,ray*lerpf(190,420,ready)+shift,Color(line,0.85),2.5,true)
+				var shift := front.orthogonal()*-edge*9
+				rim.append_array([ray*50+shift,ray*far+shift])
+				draw_polyline_colors([ray*50+shift,ray*far+shift],[Color(line,0.95),Color(line,0.1)],3.0,true)
+			var glow := Color(line,0.22+0.25*ready)
+			draw_polygon([rim[0],rim[1],rim[3],rim[2]],[glow,Color(line,0),Color(line,0),glow])
 
 
 # Gezeichnet in Bildschirmpixeln, damit Schrift und Balken nicht gestaucht werden.
