@@ -109,7 +109,7 @@ func _ready() -> void:
 	boss.health.current = 1261
 	await frames(2)
 	check(boss.pattern.phase == 1,"noch erster Akt")
-	hero.position = boss.position+Vector2(0,90)
+	hero.position = room.layout.get_node("Station").position+Vector2(0,90)
 	boss.receive(1,Vector2.ZERO,false,false,1.0)
 	boss.health.current = 1260
 	await frames(2)
