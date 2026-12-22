@@ -96,7 +96,7 @@ static func title(parent: Node, value: String, size: int, at: Vector2, width: fl
 	return label(parent, value.to_upper(), "titel", size, color, at, width, HORIZONTAL_ALIGNMENT_CENTER, roundi(size * 0.42))
 
 # Gerahmte Tafel im Messing-Stil des Grafik-Overhauls. rect ist die Innenfläche.
-static func panel(parent: Node, kind: String, rect: Rect2, tint := Color()) -> Control:
+static func panel(parent: Node, kind: String, rect: Rect2, tint := Color.TRANSPARENT) -> Control:
 	var hue: Color = tint if tint.a > 0 else PANEL_TINTS.get(kind, Brass.GOLD)
 	var board := Control.new()
 	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
