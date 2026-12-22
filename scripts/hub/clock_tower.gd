@@ -24,6 +24,7 @@ var view := WorldView.new()
 var world_bounds := Rect2(-1160,-1163,2320,2132)
 var overlay := Control.new()
 var backdrop := Control.new()
+var pause_menu := PauseMenu.new()
 
 func _ready() -> void:
 	if not GameState.loaded:
@@ -113,6 +114,10 @@ func _ready() -> void:
 	overlay.draw.connect(draw_overlay)
 	$Interface.add_child(overlay)
 	$Interface.move_child(overlay,0)
+	pause_menu.hub = true
+	pause_menu.quit.connect(func() -> void: get_tree().change_scene_to_file.call_deferred("res://scenes/title/title.tscn"))
+	add_child(pause_menu)
+	UiStyle.label($Interface,"Esc  ·  Menü","menu",17,GOLD,Vector2(1166,684))
 	place_buttons()
 	refresh()
 
@@ -131,7 +136,7 @@ func refresh() -> void:
 	overlay.queue_redraw()
 
 func _physics_process(dt: float) -> void:
-	if panel.visible or screen == 3 or not is_inside_tree():
+	if panel.visible or pause_menu.visible or screen == 3 or not is_inside_tree():
 		return
 	var movement := Input.get_vector("move_left","move_right","move_up","move_down")
 	# Wände, Gitter und Requisiten begrenzen den Hof über ihre Kollisionen.
@@ -155,6 +160,12 @@ func _physics_process(dt: float) -> void:
 		open(nearest)
 
 func _input(event: InputEvent) -> void:
+	if pause_menu.visible:
+		return
+	if event.is_action_pressed("pause") and not panel.visible and screen != 3:
+		pause_menu.open()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and not panel.visible:
 		if event.keycode in [KEY_1,KEY_2,KEY_3,KEY_4]:
 			open(event.keycode-KEY_1)
