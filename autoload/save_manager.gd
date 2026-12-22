@@ -20,6 +20,34 @@ func read_file(file: String) -> Dictionary:
 		return {}
 	return data
 
+func exists() -> bool:
+	return FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak")
+
+# Legt den Spielstand als *_alt.json beiseite, danach ist der Platz frei.
+func archive() -> bool:
+	var files: Array[String] = []
+	for suffix: String in ["",".tmp",".bak"]:
+		if FileAccess.file_exists(path+suffix):
+			files.append(path+suffix)
+	if files.is_empty():
+		return true
+	# Der erste lesbare Stand wird aufgehoben, sonst die Hauptdatei.
+	var best := files[0]
+	for file: String in files:
+		if not read_file(file).is_empty():
+			best = file
+			break
+	if DirAccess.copy_absolute(best,path.get_basename()+"_alt.json") != OK:
+		warning = "Der alte Spielstand ließ sich nicht sichern. Nichts wurde geändert."
+		return false
+	# Hauptdatei zuletzt: Bricht das Löschen ab, bleibt der Stand gültig.
+	files.reverse()
+	for file: String in files:
+		if DirAccess.remove_absolute(file) != OK:
+			warning = "Der alte Spielstand ließ sich nicht ersetzen."
+			return false
+	return true
+
 func load_meta() -> Dictionary:
 	warning = ""
 	blocked = false

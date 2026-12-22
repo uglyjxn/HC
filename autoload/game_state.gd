@@ -66,6 +66,14 @@ static func counts(saved: Variant, limit: int) -> Dictionary[String,int]:
 				result[key] = clampi(int(saved[key]),0,limit)
 	return result
 
+# Neues Spiel: alter Stand wird beiseitegelegt, alles beginnt bei null.
+func start_over() -> bool:
+	if not SaveManager.archive():
+		return false
+	load_profile()
+	persist()
+	return true
+
 func persist() -> void:
 	if loaded:
 		SaveManager.save({"version":1,"memories":memories,"runs":runs,"wins":wins,
