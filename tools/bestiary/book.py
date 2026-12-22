@@ -1,0 +1,17 @@
+"""Verzeichnis aller Figuren."""
+import functools
+import models_old as old
+
+MODELS = {
+	'dead': lambda: old.revenant(), 'dead_elite': lambda: old.revenant(True),
+	'wisp': lambda: old.wisp(), 'wisp_elite': lambda: old.wisp(True),
+	'guard': lambda: old.guard(), 'guard_elite': lambda: old.guard(True),
+	'nightmare': lambda: old.nightmare(), 'nightmare_elite': lambda: old.nightmare(True),
+	'dog': lambda: old.dog(), 'count': lambda: old.count(),
+}
+FRAME = {'guard': (105, 165, 75), 'guard_elite': (105, 165, 75), 'nightmare': (80, 150, 40), 'nightmare_elite': (80, 150, 40), 'dog': (110, 150, 65), 'count': (100, 160, 50)}
+
+
+@functools.lru_cache(None)
+def build(name):
+	return MODELS[name]()
