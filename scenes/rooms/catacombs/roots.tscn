@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/room_layout.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/rooms/court_block.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/candelabra.tscn" id="candelabra"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/mourner.tscn" id="mourner"]
+
+[node name="Layout" type="Node2D"]
+script = ExtResource("1")
+outline = PackedVector2Array(0, 300, 420, 60, 880, 0, 1320, 120, 1650, 420, 1720, 850, 1400, 1150, 1000, 1080, 780, 1350, 300, 1320, 60, 1000, -60, 650)
+wall_edges = PackedInt32Array(0, 1, 2, 3)
+
+[node name="PlayerStart" type="Marker2D" parent="."]
+position = Vector2(530, 1240)
+
+[node name="Lamp" type="Marker2D" parent="."]
+position = Vector2(780, 640)
+
+[node name="Spawn0" type="Marker2D" parent="."]
+position = Vector2(170, 580)
+
+[node name="Spawn1" type="Marker2D" parent="."]
+position = Vector2(720, 230)
+
+[node name="Spawn2" type="Marker2D" parent="."]
+position = Vector2(1500, 560)
+
+[node name="Spawn3" type="Marker2D" parent="."]
+position = Vector2(1370, 1040)
+
+[node name="Door0" type="Marker2D" parent="."]
+position = Vector2(210, 180)
+
+[node name="Door1" type="Marker2D" parent="."]
+position = Vector2(650, 30)
+
+[node name="Door2" type="Marker2D" parent="."]
+position = Vector2(1100, 60)
+
+[node name="Station" type="Marker2D" parent="."]
+position = Vector2(560, 1060)
+
+[node name="Pit0" type="StaticBody2D" parent="."]
+script = ExtResource("2")
+outline = PackedVector2Array(1320, 720, 1283, 797, 1188, 838, 1080, 824, 1010, 761, 1010, 679, 1080, 616, 1188, 602, 1283, 643)
+
+[node name="Block0" type="StaticBody2D" parent="."]
+script = ExtResource("3")
+position = Vector2(480, 540)
+size = Vector2(240, 130)
+height = 160.0
+kind = 2
+
+[node name="Block1" type="StaticBody2D" parent="."]
+script = ExtResource("3")
+position = Vector2(1080, 420)
+size = Vector2(220, 120)
+height = 150.0
+kind = 2
+
+[node name="Block2" type="StaticBody2D" parent="."]
+script = ExtResource("3")
+position = Vector2(320, 930)
+size = Vector2(220, 120)
+height = 150.0
+kind = 2
+
+[node name="Candelabra1" parent="." instance=ExtResource("candelabra")]
+position = Vector2(420, 160)
+
+[node name="Candelabra2" parent="." instance=ExtResource("candelabra")]
+position = Vector2(1310, 230)
+
+[node name="Candelabra3" parent="." instance=ExtResource("candelabra")]
+position = Vector2(20, 780)
+
+[node name="Candelabra4" parent="." instance=ExtResource("candelabra")]
+position = Vector2(1620, 840)
+
+[node name="Mourner1" parent="." instance=ExtResource("mourner")]
+position = Vector2(840, 980)

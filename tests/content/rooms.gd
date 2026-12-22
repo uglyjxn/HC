@@ -1,0 +1,40 @@
+extends Node
+
+# Kampfräume der Altstadt: Jeder lädt, alle wichtigen Punkte sind frei und vom Start aus erreichbar,
+# jedes Tor hat davor Platz zum Stehen. Die Katakomben prüft catacombs.gd.
+var room: OldTown
+
+func cell(at: Vector2) -> Vector2i:
+	return Vector2i((at/room.paths.cell_size).round())
+
+func _ready() -> void:
+	RunManager.pending_seed = 18800217
+	var main := preload("res://scenes/main/old_town.tscn").instantiate()
+	add_child(main)
+	room = main.get_node("Room")
+	room.hero.health.invincible = true
+	assert(OldTown.LAYOUTS.size() == MapGenerator.NAMES.size())
+	for area: int in 2:
+		if area == 1:
+			main.menu.go_down(main,room)
+		for i: int in MapGenerator.AREAS[area].names.size():
+			var stop := RunManager.current
+			stop.layout = i
+			RunManager.cleared = false
+			room.enter()
+			var file := room.layout.scene_file_path
+			var start: Vector2 = room.layout.get_node("PlayerStart").position
+			var spots := {}
+			for spot: String in ["Lamp","Station","Spawn0","Spawn1","Spawn2","Spawn3"]:
+				spots[spot] = room.layout.get_node(spot).position
+			for slot: int in 3:
+				spots["Door%d" % slot] = room.layout.get_node("Door%d" % slot).position+Vector2(0,60)
+			for spot: String in spots:
+				assert(not room.paths.is_point_solid(cell(spots[spot])),file+" "+spot)
+				assert(not room.paths.get_id_path(cell(start),cell(spots[spot])).is_empty(),file+" Weg zu "+spot)
+			for slot: int in 4:
+				assert(start.distance_to(spots["Spawn%d" % slot]) > 300,file+" Spawn%d zu nah" % slot)
+			for frame: int in 3:
+				await get_tree().physics_frame
+	print("PASS: rooms, layouts=",OldTown.LAYOUTS.size()+OldTown.BELOW.size())
+	get_tree().quit()

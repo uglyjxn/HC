@@ -46,6 +46,38 @@ func signature(value: int, area := 0) -> String:
 	assert(kinds.size() == 9 and kinds.mini == 1 and kinds.shop >= region.minimum.shop and kinds.event >= region.minimum.event)
 	return result
 
+# Auf zufälligen Wegen durch viele Nächte: Jeder Raum kommt vor, Wiederholungen bleiben selten,
+# und nie liegt derselbe Grundriss hinter zwei Türen nebeneinander.
+func check_layouts() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 13
+	for area: int in MapGenerator.AREAS.size():
+		var names: Array = MapGenerator.AREAS[area].names
+		var used := {}
+		var fights := 0
+		var repeats := 0
+		for value: int in 200:
+			RNG.reset(value)
+			var node: MapGenerator.Stop = MapGenerator.generate(area)[0][0]
+			var path := {}
+			while true:
+				if node.kind in ["fight","elite","curse"]:
+					fights += 1
+					repeats += int(path.has(node.layout))
+					path[node.layout] = true
+					used[node.layout] = true
+				if node.exits.is_empty():
+					break
+				var ahead := {}
+				for next: MapGenerator.Stop in node.exits:
+					if next.kind in ["fight","elite","curse"]:
+						assert(not ahead.has(next.layout))
+						ahead[next.layout] = true
+				node = node.exits[dice.randi_range(0,node.exits.size()-1)]
+		assert(used.size() == names.size())
+		print("Gebiet %d: %.1f Kampfräume je Nacht, %.2f Wiederholungen" % [area,fights/200.0,repeats/200.0])
+		assert(names.size() < 10 or repeats < fights*0.1)
+
 func frames(n: int) -> void:
 	for i: int in n:
 		await get_tree().physics_frame
@@ -55,6 +87,7 @@ func _ready() -> void:
 		assert(signature(i) == signature(i))
 		assert(signature(i,1) == signature(i,1))
 	assert(signature(5) != signature(6))
+	check_layouts()
 	RunManager.pending_seed = 18800217
 	var main := preload("res://scenes/main/old_town.tscn").instantiate()
 	add_child(main)

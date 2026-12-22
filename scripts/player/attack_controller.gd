@@ -22,7 +22,7 @@ func pace() -> float:
 
 # Angriffstempo aus Segen und Wut.
 func tempo(actor: Fighter) -> float:
-	return actor.build.multiplier("haste") + 0.1*actor.status.count(&"rage")*actor.potency(&"rage") if actor.build else 1.0
+	return actor.build.multiplier("haste") + 0.1*actor.status.count(&"rage")*actor.potency(&"rage") + actor.build.powers.tempo() if actor.build else 1.0
 
 func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	timeout -= dt

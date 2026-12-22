@@ -63,9 +63,12 @@ func _ready() -> void:
 	main.chart.hide()
 	assert(not room.doors.is_empty() and room.doors.size() == RunManager.current.exits.size())
 	# Jeder Raum lädt, alle wichtigen Punkte sind frei und vom Start aus erreichbar.
-	for kind: String in ["fight","fight","fight","fight","mini","boss","rest","shop","event","treasure"]:
-		var layout := RunManager.current.layout+1 if kind == "fight" and RunManager.current.kind == "fight" else 0
-		enter(kind,layout % 4)
+	var stops: Array = range(OldTown.BELOW.size()).map(func(i: int) -> Array: return ["fight",i])
+	for kind: String in ["mini","boss","rest","shop","event","treasure"]:
+		stops.append([kind,0])
+	assert(OldTown.BELOW.size() == MapGenerator.AREAS[1].names.size())
+	for stop: Array in stops:
+		enter(stop[0],stop[1])
 		assert("/catacombs/" in room.layout.scene_file_path)
 		var start: Vector2 = room.layout.get_node("PlayerStart").position
 		for spot: String in ["Lamp","Spawn0","Spawn1","Spawn2","Spawn3"]:

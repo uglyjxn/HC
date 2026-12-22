@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "ultimate"
+operation = "meteors"
+amount = 35
+duration = 0
+radius = 95
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Himmelsschmiede"
+patron = "Perun + Brigid"
+slot = "Duo"
+description = "Deine Anrufung lässt sieben glühende Steine auf Gegner fallen: je {a} Schaden im Umkreis und viel Wucht."
+requires = PackedStringArray("Perun","Brigid")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

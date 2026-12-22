@@ -1,9 +1,11 @@
 extends Node2D
+# Welches Bild jeder Deckungsblock der neueren Kampfräume trägt, der Reihe nach.
+const COVERS := {"fountain":["books","market"],"gallows":["gallows","alley","ruin"],"brewery":["kegs","kegs","alley","kegs","alley"],"timber":["timber"],"bridge":["ruin","alley","ruin"],"stage":["puppets","market","alley"]}
 var layout: RoomLayout
 var key: String
 var rng := RandomNumberGenerator.new()
 var tex := {}
-const TINT := {"alley":"15324c74","market":"692f1c52","churchyard":"0a453f69","graveyard":"0c554f77","cathedral_gate":"50133188","shop":"75372350","rest":"0c465f67","event":"46184f73","treasure":"5e421751"}
+const TINT := {"alley":"15324c74","market":"692f1c52","churchyard":"0a453f69","fountain":"0f4a5c5c","gallows":"4a162452","brewery":"6e3f164a","timber":"4d3a1c4c","bridge":"1b3a6a66","stage":"51205a5c","graveyard":"0c554f77","cathedral_gate":"50133188","shop":"75372350","rest":"0c465f67","event":"46184f73","treasure":"5e421751"}
 
 func sprite(id:String,at:Vector2,size:Vector2,layer:int,center:=true) -> Sprite2D:
 	var node := Sprite2D.new()
@@ -47,6 +49,12 @@ func _ready() -> void:
 		"alley":[["wreck",421,1087],["glass",165,750],["tracks",530,788],["watch",612,760]],
 		"market":[["wreck",430,1260],["letters",960,1210],["glass",1124,491]],
 		"churchyard":[["watch",346,757],["tracks",346,867],["glass",753,820]],
+		"fountain":[["letters",560,560],["watch",1010,1130],["tracks",330,700]],
+		"gallows":[["tracks",690,1180],["letters",1010,420],["glass",1560,700]],
+		"brewery":[["glass",860,560],["wreck",330,760],["tracks",980,960]],
+		"timber":[["wreck",1240,640],["tracks",640,640],["watch",860,1270]],
+		"bridge":[["glass",880,330],["tracks",300,740],["letters",1720,760]],
+		"stage":[["letters",1080,660],["tracks",250,960],["glass",1420,620]],
 		"graveyard":[["tracks",347,502],["watch",935,517]],
 		"cathedral_gate":[["glass",383,237],["letters",952,404]],
 		"event":[["letters",413,230],["watch",799,492]],
@@ -62,10 +70,16 @@ func _ready() -> void:
 	if RunManager.current.kind in ["elite","curse"]:rug=RunManager.current.kind
 	if rug!="":
 		var hall := rug==key
-		var at := Vector2(640,415) if hall else (Vector2(350,825) if key=="alley" else Vector2(850,413))
+		var at: Vector2 = Vector2(640,415) if hall else (Vector2(350,825) if key=="alley" else (layout.get_node("Lamp").position if key in COVERS else Vector2(850,413)))
 		sprite("district/rug_"+rug,at,Vector2(1120,830) if hall else Vector2(770,570),1).modulate.a=.86
+	var covered := 0
 	for n in layout.get_children():
-		if n is CourtBlock:
+		if n is CourtBlock and key in COVERS:
+			var pictures: Array = COVERS[key]
+			n.set_meta("cover",load("res://district/"+pictures[covered % pictures.size()]+".png"))
+			n.queue_redraw()
+			covered += 1
+		elif n is CourtBlock:
 			var what := "grave" if key=="churchyard" else key
 			if n.name in [&"Block0",&"Block3"]:
 				what = {"alley":"ruin","market":"books","churchyard":"ossuary"}[key]
@@ -92,7 +106,7 @@ func _draw() -> void:
 		var size := Vector2(114,66)*rng.randf_range(.45,1.3)
 		if i%4==0 and Geometry2D.is_point_in_polygon(p+size,layout.outline):
 			draw_texture_rect(tex["pool"+str(i%3)],Rect2(p,size),false,Color(1,1,1,.6))
-		if key=="market" or key=="alley":
+		if key in ["market","alley","brewery","timber","stage"]:
 			for j in 6:
 				var pos := p+Vector2(rng.randf_range(-18,18),rng.randf_range(-24,24))
 				draw_line(pos,pos+Vector2(rng.randf_range(3,14),-5),Color("8a736170"),3)

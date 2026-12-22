@@ -15,5 +15,5 @@ title = "Schlachtgewitter"
 patron = "Perun + Morrígan"
 slot = "Duo"
 description = "Stirbt ein geschwächter Gegner, schlägt an seiner Stelle ein Blitz mit {a} Schaden ein."
-requires = PackedStringArray("Donnerstahl|Himmelszorn|Gewitterruf|Donnerkeil|Wetterleuchten|Kugelblitz|Gewitterfront","Schwarze Schwingen|Krähenschnabel|Unheilsruf")
+requires = PackedStringArray("Donnerstahl|Himmelszorn|Gewitterruf|Donnerkeil|Wetterleuchten|Kugelblitz|Gewitterfront|Donnergrollen|Kreisende Äxte|Blitzschritt","Schwarze Schwingen|Krähenschnabel|Unheilsruf")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

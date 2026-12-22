@@ -424,8 +424,74 @@ def winter_apples():
 	return p
 
 
+def spring():
+	"""Sprungfeder aus einem Uhrwerk, oben schnellt ein Stiefelabsatz weg."""
+	p = Prop(21, rim='3fae9a')
+	coil = [(3.7 * math.cos(t), -5.2 + t * .43, 3.0 * math.sin(t)) for t in np.linspace(0, math.tau * 4, 60)]
+	p.fuse('coin', [tube(coil, .72)], 0, .12)
+	p.each('lead', [cyl((0, -7.9, 0), (0, -5.8, 0), 5.6, 5.0, .25, 10, .8), cyl((0, 5.6, 0), (0, 7.2, 0), 4.6, 5.2, .25, 10, .8)], .12)
+	p.each('coin', [ball((x, -6.9, 4.1 - abs(x) * .18), .5) for x in (-3.4, 0, 3.4)] + [ball((x, 6.4, 3.9 - abs(x) * .16), .45) for x in (-2.9, 0, 2.9)], .08)
+	p.each('ghost', [tube([(x, 2.4, 0), (x * 1.12, 6.0, 0)], [.05, .34]) for x in (-6.6, 6.6)] + [tube([(x, -2.0, 0), (x, 1.4, 0)], [.05, .28]) for x in (-6.2, 6.2)], .08)
+	return p
+
+
+def glass_heart():
+	"""Herz aus rotem Glas in Bleiruten, unten rechts ist eine Ecke herausgebrochen."""
+	p = Prop(22, rim='b04a6a')
+	kit.MATS.update({
+		'heartred': ('4a0a24 98142e d42c3c f0584c ff9478 ffd8c0', .55, .35, .8, .3, .24),
+		'heartdeep': ('300824 6a1034 a01c3c cc3848 f07060 ffc0a8', .55, .35, .8, .3, .18),
+		'heartrose': ('6a1438 b42c4c e85868 ff8c88 ffc0b0 fff0e4', .55, .35, .8, .3, .28),
+	})
+	o = (0, 1.0)
+	rim = [(0, 4.4), (2.6, 7.2), (5.9, 7.0), (7.9, 4.2), (7.2, .6), (4.6, -3.0), (0, -8.4), (-4.6, -3.0), (-7.2, .6), (-7.9, 4.2), (-5.9, 7.0), (-2.6, 7.2)]
+	mats = ('heartrose', 'heartred', 'heartdeep', 'heartred', None, 'heartdeep', 'heartred', 'heartdeep', 'heartrose', 'heartred', 'heartrose', 'heartred')
+	for i, m in enumerate(mats):
+		if m:
+			a, b = rim[i], rim[(i + 1) % len(rim)]
+			tri = [o, a, b] if (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]) > 0 else [o, b, a]
+			p.each(m, [plate(tri, -.5, .6)], .11)
+	z = .7
+	p.fuse('lead', [tube([(*o, z), (*q, z)], .36) for i, q in enumerate(rim) if i % 2 == 0 or i == 5] + [tube([(*rim[i], z), (*rim[(i + 1) % 12], z)], .48) for i in range(12) if i != 4], 0, .1)
+	p.each('coin', [ball((*q, z + .2), .62) for i, q in enumerate(rim) if i % 2 == 0 and i != 4] + [ball((*o, z + .3), .95)], .08)
+	p.each('heartrose', [plate([(5.6, -5.4), (7.2, -6.8), (7.9, -4.0)], -.3, .4)], .08)
+	p.each('heartred', [plate([(3.6, -7.0), (4.1, -8.6), (5.2, -6.9)], -.3, .4)], .08)
+	return p
+
+
+def tuning_fork():
+	"""Stimmgabel aus Silber, zwischen den Zinken steht der Ton."""
+	p = Prop(23, rim='3fae9a')
+	T = euler(0, 0, -24)
+	at = lambda x, y, z=0.0: T @ V(x, y, z)
+	p.fuse('silver', [tube([at(-2.3, 8.6), at(-2.3, 1.4), at(-1.7, -.9), at(0, -2.0), at(1.7, -.9), at(2.3, 1.4), at(2.3, 8.6)], .82), tube([at(0, -1.8), at(0, -7.0)], [.95, .7])], .3, .11)
+	p.each('coin', [ball(at(0, -7.9), 1.25), cyl(at(0, -3.0), at(0, -2.2), 1.35, 1.35, .15, 10)], .1)
+	for k, r in enumerate((4.6, 6.4)):
+		for s in (-1, 1):
+			p.each('ghost', [tube([at(s * (r + .9 * math.cos(b)) - s * .6, 5.4 + (2.2 + k * .9) * math.sin(b), .1) for b in np.linspace(-1.2, 1.2, 9)], [.06, .2, .3, .36, .38, .36, .3, .2, .06])], .08)
+	p.each('ghost', [tube([at(0, 2.2), at(0, 7.6)], [.12, .3])], .07)
+	return p
+
+
+def metronome():
+	"""Metronom aus dunklem Holz, das Pendel steht im Ausschlag."""
+	p = Prop(24, rim='b05a3a')
+	p.each('plank', [plate([(-5.6, -6.2), (5.6, -6.2), (2.5, 7.6), (-2.5, 7.6)], -1.8, 1.4)], .13)
+	p.each('ink', [plate([(-3.7, -4.6), (3.7, -4.6), (1.6, 6.0), (-1.6, 6.0)], 1.3, 1.75)], .1)
+	p.each('coin', [box((0, -7.2, 0), (6.6, 1.0, 2.6), bevel=.25), box((0, 8.1, -.2), (2.9, .6, 2.0), bevel=.2)], .12)
+	p.each('cream', [box((0, y, 1.85), (w, .13, .1), bevel=.02) for y, w in ((-2.6, 2.4), (-.6, 2.0), (1.4, 1.6), (3.4, 1.2))], .06)
+	a, b = V(-.6, -4.4, 2.5), V(4.9, 7.0, 2.5)
+	p.fuse('silver', [tube([a, b], [.42, .3])], 0, .08)
+	q = a + (b - a) * .62
+	p.fuse('coin', [box(q, (1.35, 1.1, .7), (0, 0, -26), .2)], 0, .1)
+	p.each('ember', [ball(q + V(0, 0, .75), .5)], .07)
+	p.each('coin', [ball(a, .8)], .08)
+	return p
+
+
 CATALOG = [ducat, gloves, heart, mirror, rosary, vial, watch, whistle,
-	candle_stub, chest_lock, clock_hand, lantern, rose_shard, sampler, sealed_letter, sexton_skull, wheel_cross, winter_apples]
+	candle_stub, chest_lock, clock_hand, lantern, rose_shard, sampler, sealed_letter, sexton_skull, wheel_cross, winter_apples,
+	spring, glass_heart, tuning_fork, metronome]
 # Dreht die Bildebene in die Blickrichtung der Spielkamera.
 FACE = euler(math.degrees(math.atan2(UP, GROUND)))
 

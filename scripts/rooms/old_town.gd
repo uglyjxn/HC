@@ -28,7 +28,7 @@ const SPECIAL := {
 }
 # Räume der Katakomben. Sie laden erst beim Betreten, die meisten Nächte enden vorher.
 const CATACOMBS := "res://scenes/rooms/catacombs/%s.tscn"
-const BELOW := ["ossuary","candles","cistern","canons"]
+const BELOW := ["ossuary","candles","cistern","canons","mill","cellar","roots","belfry","archive","chasm"]
 const BELOW_SPECIAL := {"mini": "nest", "boss": "foundry", "rest": "rest", "treasure": "treasure", "shop": "shop", "event": "event"}
 var catalog: Dictionary[String,EnemyData] = {}
 # Reihenfolge wie MapGenerator.NAMES.
@@ -36,7 +36,13 @@ const LAYOUTS := [
 	preload("res://scenes/rooms/old_town/court.tscn"),
 	preload("res://scenes/rooms/old_town/alley.tscn"),
 	preload("res://scenes/rooms/old_town/market.tscn"),
-	preload("res://scenes/rooms/old_town/churchyard.tscn")
+	preload("res://scenes/rooms/old_town/churchyard.tscn"),
+	preload("res://scenes/rooms/old_town/fountain.tscn"),
+	preload("res://scenes/rooms/old_town/gallows.tscn"),
+	preload("res://scenes/rooms/old_town/brewery.tscn"),
+	preload("res://scenes/rooms/old_town/timber.tscn"),
+	preload("res://scenes/rooms/old_town/bridge.tscn"),
+	preload("res://scenes/rooms/old_town/stage.tscn")
 ]
 var layout: RoomLayout
 var doors: Array[TownDoor] = []

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "special"
+operation = "field_grasp"
+amount = 15
+duration = 0
+radius = 340
+conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "grasp"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Schlingen"
+patron = "Veles"
+slot = "Special"
+description = "Dein Spezial reißt alle Gegner im weiten Umkreis zu dir heran, auch in Abgründe hinein, und macht {a} Schaden."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0"),SubResource("effect1")])

@@ -4,6 +4,7 @@ Alle Requisiten entstehen mit der Figurenschmiede der Gegner (`tools/bestiary/fo
 
 - `kit.py`: Materialien und Bauteile (Mauer, Laterne, Kerze, Rad, Schnee …)
 - `models.py`: die 25 Requisiten und `CATALOG` mit Maßstab und Bildausschnitt
+- `quarters.py`: Deckung der später dazugekommenen Kampfräume (Galgen, Fässer, Holzstapel, Bühne, Knochenmühle, Wurzelstock, Archivregal)
 - `build.py`: rendert die PNG-Dateien an ihren Platz und trägt Höhe und Fuß in `scenes/hub/modules/` ein
 - `relics.py`: Relikt-Symbole in `assets/relics` (176 × 176), eigener Aufruf `python tools/props/relics.py watch heart`, zu Großes wird automatisch eingepasst
 

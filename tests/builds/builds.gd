@@ -26,9 +26,9 @@ func _ready() -> void:
 		assert(not item.effects.is_empty() and not build.make_entry(item).info().contains("{"))
 		if item.slot not in ["Duo","Relikt"]:
 			patrons[item.patron] = patrons.get(item.patron,0)+1
-	assert(items.size() == 76)
-	assert(patrons == {"Wodan":8,"Perun":8,"Morrígan":8,"Veles":7,"Perchta":6,"Brigid":6})
-	for duo: String in ["sleet","hunt","alchemy","thaw","feud","rough_nights","pyre","storm_night","moor_frost","soul_toll","elmo_fire","soul_escort","forge_storm","battle_storm","dead_silence"]:
+	assert(items.size() == 103)
+	assert(patrons == {"Wodan":11,"Perun":11,"Morrígan":11,"Veles":10,"Perchta":10,"Brigid":9})
+	for duo: String in ["sleet","hunt","alchemy","thaw","feud","rough_nights","pyre","storm_night","moor_frost","soul_toll","elmo_fire","soul_escort","forge_storm","battle_storm","dead_silence","thunder_ride","twin_ravens","sky_forge","skittles"]:
 		assert(not build.eligible(items[duo]))
 	for i: int in 60:
 		build.offer("Segen")
@@ -133,7 +133,7 @@ func _ready() -> void:
 	assert(not get_tree().paused)
 	# Der Rückgabewert fehlt, wenn ein Assert die Funktion abbricht.
 	assert(await new_content(foe) == true)
-	print("PASS: 43 blessings, 15 duo gates, potency, secondary power, 18 relics, replacement, levels, stacks, reactions, ultimate, fields, overview")
+	print("PASS: 62 blessings, 19 duo gates, potency, secondary power, 22 relics, replacement, levels, stacks, reactions, ultimate, fields, overview")
 	get_tree().quit()
 
 # Leerer Build und ein einzelnes, gesundes Ziel.

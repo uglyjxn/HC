@@ -17,6 +17,8 @@ var burnt := 0.0
 
 # lane > 0: gerade Stoßbahn dieser Breite statt Kegel, beginnt leicht hinter dem Angreifer.
 static func create(actor: Fighter, direction: Vector2, radius: float, degrees: float, damage: int, strength: float, preview := false, lane := 0.0) -> HitboxComponent:
+	if not preview and actor is Hunter and actor.build:
+		radius *= actor.build.powers.reach()
 	var box := HitboxComponent.new()
 	box.source = actor
 	box.warning = preview
