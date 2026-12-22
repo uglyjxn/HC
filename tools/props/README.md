@@ -7,6 +7,7 @@ Alle Requisiten entstehen mit der Figurenschmiede der Gegner (`tools/bestiary/fo
 - `quarters.py`: Deckung der später dazugekommenen Kampfräume (Galgen, Fässer, Holzstapel, Bühne, Knochenmühle, Wurzelstock, Archivregal)
 - `build.py`: rendert die PNG-Dateien an ihren Platz und trägt Höhe und Fuß in `scenes/hub/modules/` ein
 - `relics.py`: Relikt-Symbole in `assets/relics` (176 × 176), eigener Aufruf `python tools/props/relics.py watch heart`, zu Großes wird automatisch eingepasst
+- `unlocks.py`: Bilder des Freischalt-Menüs in `assets/unlock` (Talente, Glockenschläge, Sockel) sowie Säbel und Lanze in `assets/weapons`
 
 Neu rendern: `python tools/props/build.py market carriage` (ohne Namen alle, rund eine Minute).
 Im Spiel ansehen: `<godot> --path . res://tools/capture_props.tscn`, Bilder in `art_preview_ingame/props/`.

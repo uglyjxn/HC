@@ -1,8 +1,10 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 [ext_resource type="Script" path="res://resources/definitions/weapon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/weapons/silberlanze.png" id="2"]
 [resource]
 script = ExtResource("1")
 title = "Silberlanze"
+picture = ExtResource("2")
 damage = PackedInt32Array(18,23,40,45,32)
 reach = PackedFloat32Array(155,182,214,415,222)
 arc = PackedFloat32Array(36,30,26,0,45)

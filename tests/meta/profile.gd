@@ -4,6 +4,22 @@ func frames(n: int) -> void:
 	for i: int in n:
 		await get_tree().physics_frame
 
+# Zeile wählen und auslösen, wie mit Tastatur oder Gamepad.
+func act(tower: Node, key: String) -> void:
+	tower.panel.rows[key].grab_focus()
+	tower.panel.rows[key].pressed.emit()
+
+func click(at: Vector2) -> void:
+	for down: bool in [true,false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = get_tree().root.get_final_transform() * at
+		event.global_position = event.position
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	await get_tree().process_frame
+
 func return_to_tower(main: Node) -> void:
 	var event := InputEventAction.new()
 	event.action = &"interact"
@@ -27,11 +43,11 @@ func _ready() -> void:
 	GameState.toggle("short")
 	assert(GameState.bells.is_empty())
 	tower.open(0)
-	tower.purchase("blood")
+	act(tower,"blood")
 	assert(GameState.level("blood") == 0)
 	tower.close()
 	tower.open(1)
-	tower.select("spear")
+	act(tower,"spear")
 	tower.close()
 	tower.open(2)
 	tower.close()
@@ -81,14 +97,14 @@ func _ready() -> void:
 	tower = get_tree().current_scene
 	tower.open(0)
 	for id: String in GameState.talents:
-		tower.purchase(id)
-	tower.purchase("blood")
+		act(tower,id)
+	act(tower,"blood")
 	var balance := GameState.memories
 	assert(balance == 750)
 	tower.close()
 	tower.open(2)
 	for id: String in GameState.modifiers:
-		tower.ring(id)
+		act(tower,id)
 	tower.close()
 	GameState.load_profile()
 	assert(GameState.memories == balance and GameState.weapon == "spear" and GameState.points() == 11)
@@ -115,10 +131,34 @@ func _ready() -> void:
 	await return_to_tower(main)
 	tower = get_tree().current_scene
 	tower.open(0)
-	tower.reset_talents()
+	act(tower,"reset")
 	assert(GameState.memories == balance)
-	tower.reset_talents()
+	act(tower,"reset")
 	assert(GameState.memories == 1000 and not "broken" in GameState.bells)
+	# Maus: der erste Klick wählt nur, der zweite kauft, der Knopf rechts ebenso.
+	await click(Vector2(300,150))
+	assert(tower.panel.chosen == "blood" and GameState.memories == 1000)
+	await click(Vector2(300,150))
+	assert(GameState.level("blood") == 1 and tower.hero.health.maximum == 110)
+	await click(Vector2(891,617))
+	assert(GameState.level("blood") == 2 and tower.hero.health.maximum == 120)
+	act(tower,"reset")
+	act(tower,"reset")
+	assert(GameState.memories == 1000)
+	# Tastatur und Gamepad: abwärts wählt, Bestätigen kauft.
+	tower.panel.rows["blood"].grab_focus()
+	for id: StringName in [&"ui_down",&"ui_accept"]:
+		for down: bool in [true,false]:
+			var event := InputEventAction.new()
+			event.action = id
+			event.pressed = down
+			Input.parse_input_event(event)
+			Input.flush_buffered_events()
+	assert(tower.panel.chosen == "aim" and GameState.level("aim") == 1)
+	act(tower,"reset")
+	act(tower,"reset")
+	await click(Vector2(1190,694))
+	assert(not tower.panel.visible)
 	GameState.load_profile()
 	assert(GameState.ranks.is_empty())
 	GameState.persist()

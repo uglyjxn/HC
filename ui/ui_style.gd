@@ -65,6 +65,9 @@ static func font(kind: String, spacing := 0) -> Font:
 		if kind == "titel":
 			variation.variation_opentype = {"wght": 560}
 		variation.spacing_glyph = spacing
+		if spacing > 0:
+			# Gesperrte Schrift ohne verschmolzene Buchstaben (TT, ff).
+			variation.opentype_features = {"liga": 0, "dlig": 0, "clig": 0}
 		result = variation
 	cache[key] = result
 	return result

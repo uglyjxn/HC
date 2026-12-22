@@ -2,24 +2,14 @@ extends Node2D
 
 const GOLD := Color("e8c689")
 const MINT := Color("77e1cc")
-const WEAPON_LINES := {
-	"sabre":"Jägersäbel   ·   Breite Hiebe und Rundumschlag",
-	"spear":"Silberlanze   ·   Lange Stiche und Rückwurf",
-	"gun":"Bockbüchse   ·   Zwei Läufe Silberschrot, gezielte Vollkugel",
-	"door":"Domtür   ·   Schwere Stöße, gefangener Schaden kommt zurück"
-}
 const STATIONS := ["Talente","Waffen","Glockenschläge","Nacht beginnen"]
 @onready var markers: Array[Marker2D] = [$Clock,$Rack,$Bells,$Gate]
 @onready var hero: Hunter = $World/Hunter
 const Art:=preload("res://scripts/hub/reliquary.gd")
-const Brass:=preload("res://district/brass.gd")
-var icon:=Art.new()
 var buttons: Array[Button] = []
-var panel := PanelContainer.new()
-var list := VBoxContainer.new()
+var panel := UnlockMenu.new()
 var nearest := 3
 var screen := -1
-var reset_pending := false
 var view := WorldView.new()
 # Grenzen des Laternenhofs inklusive Wandhöhe, für die Kamera.
 var world_bounds := Rect2(-1160,-1163,2320,2132)
@@ -77,26 +67,11 @@ func _ready() -> void:
 		button.pressed.connect(open.bind(i))
 		$Interface.add_child(button)
 		buttons.append(button)
-	panel.position = Vector2(48,50)
-	panel.custom_minimum_size = Vector2(1184,620)
-	var skin:=StyleBoxFlat.new()
-	skin.bg_color=Color("090f1af9")
-	skin.border_color=Color("bd935c")
-	skin.set_border_width_all(2)
-	panel.add_theme_stylebox_override("panel",skin)
-	panel.draw.connect(paint_menu)
-	icon.illustration=true
-	icon.position=Vector2(189,300)
-	icon.scale=Vector2.ONE*1.35
-	panel.add_child(icon)
+	panel.changed.connect(func() -> void: GameState.apply_to(hero))
+	panel.closed.connect(func() -> void:
+		screen = -1
+		refresh())
 	$Interface.add_child(panel)
-	var margin := MarginContainer.new()
-	for side: String in ["left","right","top","bottom"]:
-		margin.add_theme_constant_override("margin_"+side,359 if side=="left" else 32)
-	panel.add_child(margin)
-	margin.add_child(list)
-	list.add_theme_constant_override("separation",8)
-	panel.hide()
 	add_child(view)
 	view.lookahead = 0
 	view.setup(hero, world_bounds)
@@ -118,7 +93,7 @@ func _ready() -> void:
 	pause_menu.hub = true
 	pause_menu.quit.connect(func() -> void: get_tree().change_scene_to_file.call_deferred("res://scenes/title/title.tscn"))
 	add_child(pause_menu)
-	UiStyle.label($Interface,"Esc  ·  Menü","menu",17,GOLD,Vector2(1166,684))
+	UiStyle.label(overlay,"Esc  ·  Menü","menu",17,GOLD,Vector2(1166,684))
 	place_buttons()
 	refresh()
 
@@ -135,6 +110,7 @@ func refresh() -> void:
 		buttons[i].visible = not panel.visible and i == nearest
 		buttons[i].text = ("E / A   ·   " if i == nearest else "") + STATIONS[i]
 		buttons[i].modulate = MINT if i == nearest else Color.WHITE
+	overlay.visible = not panel.visible
 	overlay.queue_redraw()
 
 func _physics_process(dt: float) -> void:
@@ -178,98 +154,15 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func close() -> void:
-	screen = -1
-	panel.hide()
-	reset_pending = false
-	refresh()
+	panel.close()
 
-func line(value: String, size := 18) -> void:
-	var label := Label.new()
-	label.text = value
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size",size)
-	label.add_theme_color_override("font_color",GOLD)
-	list.add_child(label)
-
-func action(value: String, handler: Callable, disabled := false) -> Button:
-	var button := Button.new()
-	style(button)
-	button.text = value
-	button.disabled = disabled
-	button.custom_minimum_size.y = 42
-	button.pressed.connect(handler)
-	list.add_child(button)
-	return button
-
-func open(index: int, focus := 0) -> void:
+func open(index: int) -> void:
 	screen = index
 	if index == 3:
 		get_tree().change_scene_to_file.call_deferred("res://scenes/main/old_town.tscn")
 		return
-	for node: Node in list.get_children():
-		list.remove_child(node)
-		node.queue_free()
-	icon.kind=index
-	icon.picture=GameState.weapon_data().picture if index==1 else null
-	panel.queue_redraw()
-	panel.show()
-	line(STATIONS[index].to_upper()+"     /     %d Erinnerungen" % GameState.memories,24)
-	match index:
-		0:
-			line("Echos der Vergangenheit   ·   Wirkung je Stufe")
-			for key: String in GameState.talents:
-				var entry := GameState.talents[key]
-				var rank := GameState.level(key)
-				var price := GameState.price(key)
-				var cost := "Maximum" if rank == entry.limit else "%d Erinnerungen" % price
-				action("%s  %d/%d   ·   %s   ·   %s" % [entry.title,rank,entry.limit,entry.detail,cost],purchase.bind(key),rank == entry.limit or price > GameState.memories)
-			var refund := GameState.refund_value()
-			action(("Bestätigen" if reset_pending else "Alle Talente zurücksetzen")+"   ·   +%d Erinnerungen" % refund,reset_talents,refund == 0)
-		1:
-			line("Die Auswahl gilt ab der nächsten Nacht.")
-			for id: String in GameState.WEAPONS:
-				action(("Aktiv   /   " if GameState.weapon == id else "")+String(WEAPON_LINES[id]),select.bind(id))
-		2:
-			line("Bonus auf Erinnerungen   +%d %%" % (GameState.points()*10) if GameState.wins > 0 else "Verfügbar, sobald du eine ganze Nacht gewinnst")
-			for key: String in GameState.modifiers:
-				var option := GameState.modifiers[key]
-				var mark := "AN" if key in GameState.bells else "aus"
-				action("%s    %s   ·   %s   (+%d)" % [mark,option.title,option.detail,option.points],ring.bind(key),not GameState.can_ring(key))
-	if SaveManager.warning:
-		line(SaveManager.warning,15)
-	action("Zurück   ·   Esc / B",close)
-	margin_top(index)
-	var available: Array[Button] = []
-	for child: Node in list.get_children():
-		if child is Button and not child.disabled:
-			available.append(child)
-	available[clampi(focus,0,available.size()-1)].grab_focus()
+	panel.open(index)
 	refresh()
-
-func purchase(key: String) -> void:
-	GameState.buy(key)
-	reset_pending = false
-	GameState.apply_to(hero)
-	open(0)
-
-func reset_talents() -> void:
-	if reset_pending:
-		GameState.refund()
-		GameState.apply_to(hero)
-	reset_pending = not reset_pending
-	open(0)
-	if reset_pending:
-		list.get_child(2+GameState.talents.size()).grab_focus()
-
-func select(id: String) -> void:
-	GameState.select_weapon(id)
-	GameState.apply_to(hero)
-	open(1,GameState.WEAPONS.keys().find(id))
-
-func ring(key: String) -> void:
-	GameState.toggle(key)
-	open(2)
-	list.get_child(2+GameState.modifiers.keys().find(key)).grab_focus()
 
 # Hintergrund hinter dem Hof: Dächer der Domstadt mit leichter Parallaxe.
 func draw_backdrop() -> void:
@@ -282,11 +175,6 @@ func draw_backdrop() -> void:
 		backdrop.draw_colored_polygon(roof, Color("17192a") if j % 3 == 0 else Color("131423"))
 		for k: int in 4:
 			backdrop.draw_rect(Rect2(x-14+9*k,y+16,3,13),Color("efaa4b66"))
-
-func margin_top(i:int)->void:
-	var m:=list.get_parent() as MarginContainer
-	m.add_theme_constant_override("margin_top",180 if i==1 else 43)
-	panel.reset_size()
 
 func style(btn:Button)->void:
 	btn.add_theme_font_size_override("font_size",16)
@@ -302,25 +190,7 @@ func style(btn:Button)->void:
 		box.set_corner_radius_all(4)
 		btn.add_theme_stylebox_override(key,box)
 
-func paint_menu()->void:
-	Brass.frame(panel,Rect2(Vector2.ZERO,panel.size),2.3)
-	var p:=Vector2(189,300)
-	for r in [139,148,155]:
-		panel.draw_arc(p,r,0,TAU,104,Color("947247"),1.4,true)
-	for j in 60:
-		var v:=Vector2.from_angle(j*TAU/60)
-		panel.draw_line(p+v*141,p+v*(153 if j%5==0 else 145),GOLD,1.3,true)
-		if j%5==0:Brass.point(panel,p+v*156,3,MINT)
-	if screen in [0,1,2]:
-		var tag:String=["DAS UHRWERK","DIE RÜSTKAMMER","DAS GELÄUT"][screen]
-		panel.draw_string(ThemeDB.fallback_font,Vector2(37,103),tag,HORIZONTAL_ALIGNMENT_CENTER,304,18,GOLD)
-		var lower:String=["%d Erinnerungen gebunden"%GameState.refund_value(),GameState.weapon_data().title,"%d Glockenschläge"%GameState.points()][screen]
-		panel.draw_string(ThemeDB.fallback_font,Vector2(35,516),lower,HORIZONTAL_ALIGNMENT_CENTER,308,17,MINT)
-
 func draw_overlay()->void:
-	if panel.visible:
-		overlay.draw_rect(Rect2(0,0,1280,720),Color("040916aa"))
-		return
 	for i: int in 24:
 		overlay.draw_rect(Rect2(0,720-i*2,1280,2),Color(.02,.03,.06,.6*(1.0-i/24.0)))
 	hint(36,"%d Erinnerungen"%GameState.memories,16,MINT,HORIZONTAL_ALIGNMENT_RIGHT)

@@ -1,4 +1,6 @@
 extends Node
+
+# Bilder des Freischalt-Menüs nach user://. Aufruf mit Fenster: <godot> --path . res://tools/capture_unlock.tscn
 var runner := false
 func wait(s: float) -> void:
 	await get_tree().create_timer(s, true, false, true).timeout
@@ -11,7 +13,6 @@ func _ready() -> void:
 		copy.runner = true
 		get_tree().root.add_child.call_deferred(copy)
 		return
-	pass
 	SaveManager.path = "res://.godot/capture_%d.json" % OS.get_process_id()
 	GameState.load_profile()
 	GameState.memories = 145
@@ -23,18 +24,12 @@ func _ready() -> void:
 	await wait(1.0)
 	var t: Node = get_tree().current_scene
 	await shot("hof.png")
-	for b in t.buttons:
-		b.hide()
-	t.overlay.hide()
-	for n in t.get_node("Interface").get_children():
-		if n is Label:
-			n.hide()
-	var m := UnlockMenu.new()
-	t.get_node("Interface").add_child(m)
-	for d in [1, 2, 3]:
-		m.design = d
-		for k in 2:
-			m.open(k, "aim" if k == 0 else ["", "spear", "sabre", "gun"][d])
-			await wait(0.25)
-			await shot("d%d_%d.png" % [d, k])
+	for look: Array in [[0,"aim"],[0,"shadow"],[0,"reset"],[1,"door"],[1,"sabre"],[2,"wrath"],[2,"restless"]]:
+		t.open(look[0])
+		t.panel.rows[look[1]].grab_focus()
+		if look[0] == 2:
+			t.panel.use()
+		await wait(0.4)
+		await shot("%d_%s.png" % look)
+		t.close()
 	get_tree().quit()

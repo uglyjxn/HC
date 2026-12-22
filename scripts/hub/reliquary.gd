@@ -9,9 +9,6 @@ const STANDS:={1:[preload("res://assets/hub/rack.png"),40.0],2:[preload("res://a
 var kind:=0
 var time:=0.0
 var viewer:Hunter
-var illustration:=false
-# Waffenbild statt der gekreuzten Klingen.
-var picture:Texture2D
 func _process(delta:float)->void:
 	time+=delta
 	if viewer:
@@ -50,25 +47,11 @@ func blade(spear:bool)->void:
 		Brass.point(self,Vector2(0,29),5,moon)
 
 func _draw()->void:
-	if not illustration:stand(Vector2.ZERO)
-	draw_set_transform(Vector2(0,-64 if not illustration else 0))
-	if kind==2:
-		if illustration:stand(Vector2(0,64))
-	elif kind==1 and picture:
-		var wide:=picture.get_size()*(212.0/picture.get_width())
-		draw_texture_rect(picture,Rect2(-wide*.5,wide),false)
-	elif kind==1:
+	stand(Vector2.ZERO)
+	if kind==1:
 		for i in 2:
-			draw_set_transform(Vector2(0,-50 if not illustration else 0),-.64 if i==0 else .64)
+			draw_set_transform(Vector2(0,-50),-.64 if i==0 else .64)
 			blade(i==1)
-	elif kind==0:
-		for i in 24:draw_circle(Vector2.ZERO,95-i*3,Color(.13,.96,.93,.018))
-		for r in [55,66,79]:
-			draw_arc(Vector2.ZERO,r,0,TAU,80,metal,5,true)
-			draw_arc(Vector2.ZERO,r-2,0,TAU,80,light,1,true)
-		beam(Vector2.ZERO,Vector2(0,-43),3)
-		beam(Vector2.ZERO,Vector2(32,-19),5)
-		for i in 12:Brass.point(self,Vector2.from_angle(i*TAU/12)*67,4,moon)
 	draw_set_transform(Vector2.ZERO)
 	for i in 18:
 		var t:=fposmod(time*.24+i*.137,1)

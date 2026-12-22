@@ -1,4 +1,4 @@
-"""Bilder für das Freischalt-Menü in assets/unlock: Talente, Waffen, Möbel.
+"""Bilder für das Freischalt-Menü in assets/unlock, Waffen in assets/weapons: Talente, Glockenschläge, Waffen, Sockel.
 
 python tools/props/unlocks.py [name ...]     ohne Namen alle
 
@@ -8,13 +8,10 @@ from signs import *  # noqa: F401,F403
 from relics import FACE, LIFT, links, plate, polar, save, stand
 
 kit.MATS.update({
-	'velvet': ('16060f 330b1c 54122a 741c36 92304a b04c60', .1, .9, 1.4, 0, 0),
 	'velvetb': ('070a1c 0e1634 16244e 203468 304a84 4866a0', .1, .9, 1.4, 0, 0),
-	'walnut': ('0e0710 26121a 45221f 673629 8a5136 b27a50', .15, .8, .7, 0, 0),
 	'steel': ('0e1024 2c3860 5c7498 9cb8c8 d8ecec ffffff', .5, .8, .5, .8, 0),
 	'edge': ('2a3a5c 6484a4 a4c4d0 dcf0ee ffffff ffffff', .2, 1, .3, .6, 0),
 	'blood': ('2a0412 6c0a1c a8182a d8343c f87868 ffd0c0', .1, .9, .5, 1.6, .06),
-	'enamel': ('050818 0a1230 101e46 182c5c 26427a 3c62a0', .15, .9, .8, .3, 0),
 	'grip': ('100814 28141e 4a2026 6c3430 8c5040 b07c60', .5, .4, 1.0, .1, 0),
 	'moonlit': ('1c6a70 38a8a0 70dcc8 b0f8e4 e8fffa ffffff', .5, .8, .4, .6, .2),
 })
@@ -196,83 +193,99 @@ def spear():
 	return p
 
 
-# ------------------------------------------------------------ Möbel
-def dial(spokes=8):
-	"""Zifferblatt der Turmuhr: 13 Stundensteine, Emaille, in der Mitte Zahnräder."""
-	p = Prop(41)
-	p.fuse('enamel', [cyl((0, 0, -3), (0, 0, -2), 37.5, 37.5, .1)], 0, .5)
-	p.fuse('brass', [ring((0, 0, -1.4), (0, 0, 1), 37.5, 1.9)], 0, .34)
-	p.fuse('walnut', [ring((0, 0, -1.8), (0, 0, 1), 34.8, 1.1, .7)], 0, .3)
-	p.fuse('brass', [ring((0, 0, -1.7), (0, 0, 1), 33.2, .55)], 0, .22)
-	p.fuse('brass', [ring((0, 0, -1.9), (0, 0, 1), 17.2, .75)], 0, .22)
-	p.fuse('brass', [ring((0, 0, -1.9), (0, 0, 1), 15.8, .3)], 0, .16)
-	for i in range(13):
-		a = 90 + i * 360 / 13
-		p.each('brass', [ball(polar(37.5, a, .2), 1.9)], .16)
-		p.each('jewel', [ball(polar(37.5, a, 1.8), .95)], .12)
-	for i in range(65):
-		a = 90 + i * 360 / 65
-		if i % 5:
-			p.each('brass', [ball(polar(34.9, a, -.8), .42)], .1)
-	# Maßwerk zwischen den Fassungen
-	for i in range(spokes):
-		a = 90 + 180 / spokes + i * 360 / spokes
-		p.fuse('brass', [tube([polar(17.6, a, -1.8), polar(32.8, a, -1.8)], [.42, .42])], 0, .14)
-		p.each('brass', [ball(polar(25, a, -1.6), .95)], .12)
+# ------------------------------------------------------------ Glockenschläge
+def broken():
+	"""Halbe Sonne am Horizont, mitten durchgebrochen."""
+	p = Prop(51, rim='ff9a50')
+	disc = [polar(5.0, a, 0, (0, -2.2))[:2] for a in np.linspace(0, 180, 30)]
+	p.each('ember', [poly([tuple(q) for q in disc], -.6, .8)], .1)
+	p.each('brass', [spike(polar(5.9, a, 0, (0, -2.2)), polar(10.4 if i % 2 == 0 else 8.6, a, 0, (0, -2.2)), .95) for i, a in enumerate(range(6, 180, 24))], .1)
+	p.each('ink', [tube([(1.2, 3.6, 1.0), (-.6, 1.8, 1.2), (.9, .3, 1.2), (-.4, -2.0, 1.1)], [.5, .55, .5, .35])], .08)
+	for i, w in enumerate((8.6, 6.6, 4.2)):
+		p.each('velvetb', [box((0, -3.4 - i * 1.7, .6 + i * .2), (w, .65, .8), bevel=.3)], .11)
 	return p
 
 
-def quarters():
-	"""Zifferblatt der Rüstkammer: vier Viertel für vier Waffen."""
-	return dial(4)
-
-
-def socket():
-	"""Fassung für ein Talent."""
-	p = Prop(42)
-	p.fuse('night', [cyl((0, 0, -1.6), (0, 0, -.8), 7.4, 7.4, .1)], 0, .16)
-	p.fuse('brass', [ring((0, 0, -.4), (0, 0, 1), 7.5, .95)], 0, .13)
-	p.each('brass', [ball(polar(7.6, a, 0), 1.1) for a in (45, 135, 225, 315)], .1)
+def cold():
+	"""Herz aus Eis mit Zapfen."""
+	kit.MATS['ice'] = ('10285c 2c66a8 5ca4d8 9cd8f0 dcf6fc ffffff', .55, .6, .6, 1.0, .06)
+	p = Prop(52, rim='9ce8ff')
+	lobe = lambda q: tube([(q * 2.9, 3.4, 0), (q * 2.6, 1.4, 0), (q * 1.4, -1.8, 0), (0, -5.0, 0)], [3.3, 3.2, 2.2, .5], ((0, 0, 1), .75))
+	p.fuse('ice', [lobe(-1), lobe(1), spike((0, 7.6, 1.2), (0, 3.8, 1.2), 1.0).cut()], .6, .13)
+	p.each('ice', [spike((x, y, .6), (x * 1.04, y - l, .5), .75) for x, y, l in ((-4.4, .2, 4.6), (-2.5, -2.2, 5.0), (2.4, -2.2, 6.0), (4.3, .2, 3.8))], .1)
+	p.each('white', [tube([(-3.9, 4.6, 2.4), (-4.4, 3.0, 2.2)], [.5, .25])], .08)
+	p.each('snow', [ball((x, y, .8), (r, r * .55, r)) for x, y, r in ((-3.0, 6.3, 2.1), (3.0, 6.3, 2.2), (4.6, 5.5, 1.3))], .1)
 	return p
 
 
-def cabinet():
-	"""Schaukasten aus Nussholz: 4 × 2 Fächer mit Samt."""
-	return shelf(4, 2, 12.6, 13.0, 'velvet')
-
-
-def rackwall():
-	"""Waffenwand: vier hohe Felder, darunter je zwei Kästchen."""
-	return shelf(4, 1, 15.2, 21.0, 'velvetb', 7.6)
-
-
-def shelf(cols, rows, w, h, cloth, small=0.0):
-	p = Prop(43)
-	W, H = cols * w / 2, (rows * h + small) / 2
-	p.each(cloth, [box((0, 0, -4), (W, H, .5), bevel=.1)], .5)
-	for x in np.linspace(-W, W, cols + 1):
-		p.each('walnut', [box((x, 0, -1.6), (.62, H, 2.2), bevel=.15)], .2)
-	ys = [-H + small + i * h for i in range(rows + 1)] + ([-H] if small else [])
-	for y in ys:
-		p.each('walnut', [box((0, y, -1.5), (W, .62, 2.3), bevel=.15)], .2)
-	if small:
-		for i in range(cols):
-			p.each('walnut', [box((-W + (i + .5) * w, -H + small / 2, -1.7), (.45, small / 2, 2.0), bevel=.12)], .16)
-	# Rahmen
-	for s in (-1, 1):
-		p.each('walnut', [box((s * (W + 1.3), 0, -.6), (1.6, H + 2.4, 3.0), bevel=.3), box((0, s * (H + 1.3), -.5), (W + 2.8, 1.5, 3.1), bevel=.3)], .28)
-		p.fuse('brass', [tube([(s * (W + .1), -H, 2.0), (s * (W + .1), H, 2.0)], .3)], 0, .14)
-		p.fuse('brass', [tube([(-W, s * (H + .1), 2.2), (W, s * (H + .1), 2.2)], .3)], 0, .14)
-		for t in (-1, 1):
-			c = (s * (W + 1.4), t * (H + 1.4))
-			p.each('brass', [box((*c, 1.4), (1.65, 1.65, 1.6), bevel=.35)], .16)
-			p.each('jewel', [ball((*c, 3.1), .75)], .1)
-	for x in np.linspace(-W, W, cols + 1)[1:-1]:
-		for y in ys[1:-1] if not small else ys[:1]:
-			p.each('brass', [cyl((x, y, .4), (x, y, 1.4), 1.0, .9, .15, 8)], .11)
+def hunger():
+	"""Totenschädel mit aufgerissenem Kiefer und Fängen."""
+	p = Prop(53, rim='ff6a50')
+	p.fuse('bone', [ball((0, 3.4, 0), (5.2, 4.4, 4.0)), box((0, -.4, .4), (3.4, 1.8, 2.6), bevel=.8), ball((-2.1, 2.4, 3.4), (1.5, 1.35, 1.6)).cut(), ball((2.1, 2.4, 3.4), (1.5, 1.35, 1.6)).cut(), spike((0, -.6, 3.2), (0, 1.4, 3.4), .75).cut()], .6, .12)
+	p.each('ink', [ball((s * 2.1, 2.4, 2.0), (1.5, 1.35, .7)) for s in (-1, 1)] + [ball((0, .1, 2.6), (.6, .8, .4))], .09)
+	p.each('ember', [ball((s * 2.0, 2.3, 2.9), .62) for s in (-1, 1)], .07)
+	p.fuse('bone', [tube([(-4.2, -1.0, 0), (-3.9, -5.4, .6), (0, -7.4, 2.0), (3.9, -5.4, .6), (4.2, -1.0, 0)], [.7, 1.05, 1.35, 1.05, .7])], .3, .11)
+	p.each('ink', [box((0, -4.0, -.6), (3.2, 2.2, .5), bevel=.4)], .11)
+	p.each('white', [spike((x, -2.0, 2.4), (x, -2.0 - l, 2.5), .55) for x, l in ((-2.6, 3.0), (-1.3, 1.6), (0, 1.4), (1.3, 1.6), (2.6, 3.0))] + [spike((x, -6.2, 2.2), (x, -6.2 + l, 2.3), .5) for x, l in ((-2.0, 2.2), (-.7, 1.4), (.7, 1.4), (2.0, 2.2))], .08)
 	return p
 
 
+def iron():
+	"""Geschlossener Helm mit Nieten."""
+	p = Prop(54)
+	p.fuse('iron', [ball((0, 2.0, 0), (5.2, 6.2, 4.6)), box((0, -3.6, 0), (4.9, 4.2, 3.9), bevel=1.2)], .8, .13)
+	p.each('ink', [box((s * 2.2, 1.0, 4.1), (1.75, .5, .7), (0, 0, s * 7), .15) for s in (-1, 1)], .09)
+	p.fuse('brass', [box((0, 3.6, 4.0), (.6, 4.0, .9), bevel=.2), box((0, -3.0, 4.2), (.6, 4.0, .7), bevel=.2), box((0, 2.3, 4.2), (4.3, .5, .6), bevel=.15)], .1, .1)
+	p.each('ink', [ball((s * x, y, 4.0), .34) for s in (-1, 1) for x in (1.7, 2.9) for y in (-1.8, -3.2, -4.6)], .06)
+	p.each('brass', [box((0, -7.6, .2), (5.6, .7, 4.4), bevel=.3), spike((0, 7.4, 0), (0, 10.0, 0), .9)], .11)
+	p.each('brass', [ball((s * 4.9, 1.8, 1.6), .7) for s in (-1, 1)], .08)
+	return p
+
+
+def restless():
+	"""Grabstein, vor dem eine Knochenhand aus der Erde greift."""
+	p = Prop(55, rim='60ffd0')
+	p.fuse('stone', [box((0, 1.0, -1.4), (4.9, 5.4, 1.2), bevel=.3), cyl((0, 5.8, -2.6), (0, 5.8, -.2), 4.9, 4.9, .3, 24)], 0, .14)
+	p.fuse('dark', [box((0, 5.6, 0), (.55, 2.6, .5), bevel=.1), box((0, 6.4, 0), (1.9, .55, .5), bevel=.1)], 0, .1)
+	p.each('ink', [tube([(3.9, 9, .1), (2.6, 7.0, .1), (3.4, 5.4, .1), (2.6, 3.8, .1)], [.35, .3, .25, .08])], .07)
+	p.fuse('moss', [ball((x, -6.4, z), (r, r * .5, r)) for x, z, r in ((-5, 0, 3.2), (0, 1.6, 4.4), (5, 0, 3.2))], .6, .14)
+	p.fuse('bone', [tube([(.2, -6.0, 3.6), (0, -2.6, 3.4)], [.85, .8]), ball((0, -1.4, 3.4), (1.9, 1.5, .8))], .4, .1)
+	for x, l, a in ((-1.6, 3.6, 14), (-.5, 4.4, 4), (.7, 4.3, -5), (1.7, 3.4, -16)):
+		e = V(-math.sin(math.radians(a)) * l, math.cos(math.radians(a)) * l, 0)
+		b = V(x, -.6, 3.6)
+		p.each('bone', [tube([b, b + e * .5 + V(0, 0, .4)], [.55, .45]), tube([b + e * .54 + V(0, 0, .4), b + e + V(0, 0, 1.0)], [.48, .3])], .08)
+	p.each('bone', [tube([(-1.7, -2.0, 3.6), (-3.4, -1.0, 4.0), (-3.6, .4, 4.2)], [.55, .48, .3])], .08)
+	return p
+
+
+def short():
+	"""Mond als Zifferblatt, die Zeiger kurz vor Schluss."""
+	p = Prop(56, rim='8a9aff')
+	p.fuse('night', [cyl((0, 0, -1), (0, 0, 0), 7.6, 7.6, .1, 36)], 0, .13)
+	p.fuse('brass', [ring((0, 0, 0), (0, 0, 1), 7.7, .75)], 0, .12)
+	pts = [polar(5.9, a, 0, (-.4, 0))[:2] for a in np.linspace(50, 310, 40)] + [polar(4.9, a, 0, (2.2, 0))[:2] for a in np.linspace(292, 68, 30)]
+	p.each('moonlit', [poly([tuple(q) for q in pts], 0, .8)], .1)
+	p.each('brass', [ball(polar(6.5, a, .4), .38) for a in range(0, 360, 30)], .07)
+	p.each('ember', [spike(polar(-1.0, 90, 1.2), polar(6.0, 90, 1.2), .62, flat=((0, 0, 1), .5)), spike(polar(-1.0, 118, 1.4), polar(4.4, 118, 1.4), .72, flat=((0, 0, 1), .5))], .08)
+	p.each('brass', [ball((0, 0, 1.6), .95)], .08)
+	return p
+
+
+def wrath():
+	"""Brennende Krone."""
+	p = Prop(57, rim='ff8a40')
+	p.shrink = .84
+	for x, h in ((-3.9, 3.6), (-1.4, 5.4), (1.3, 6.4), (3.8, 4.0)):
+		p.fuse('fire', [tube([(x, 0, -1.6), (x + .5, h * .5, -1.6), (x - .3, h + 1.8, -1.6)], [1.9, 1.3, .05])], .3, .1)
+	pts = [(-6.2, -6.4), (6.2, -6.4), (7.6, 2.6), (3.9, -1.6), (0, 4.8), (-3.9, -1.6), (-7.6, 2.6)]
+	p.fuse('brass', [poly(pts, -.5, 1.0)], 0, .13)
+	p.each('brass', [box((0, -6.3, .5), (6.9, 1.1, 1.3), bevel=.3)] + [ball(q, .95) for q in ((-7.6, 3.2, .3), (0, 5.4, .3), (7.6, 3.2, .3))], .1)
+	p.each('jewel', [ball((0, -2.2, 1.2), (1.2, 1.7, .8)), ball((-4.2, -3.8, 1.2), .85), ball((4.2, -3.8, 1.2), .85)], .08)
+	p.each('ink', [ball((x, -6.3, 1.8), .4) for x in (-5, -2.5, 0, 2.5, 5)], .06)
+	return p
+
+
+# ------------------------------------------------------------ Sockel
 def plinth():
 	"""Steinsockel mit Messingrand."""
 	p = Prop(44, rim='60d8d0')
@@ -288,9 +301,8 @@ def plinth():
 
 
 # Name: Maßstab, größte Ausdehnung im Bildraum (0 = nicht einpassen), halbe Breite, halbe Höhe in Spielpunkten
-SIZES = {f: (8.0, 16.8, 70, 70) for f in (aim, blood, breath, lore, pocket, shadow, silver, reset)}
-SIZES.update({sabre: (9.0, 33, 160, 160), spear: (9.0, 33, 160, 160), dial: (8.0, 0, 322, 322), quarters: (8.0, 0, 322, 322), socket: (7.0, 0, 64, 64),
-	cabinet: (13.6, 0, 396, 232), rackwall: (11.8, 0, 408, 218), plinth: (9.0, 0, 170, 80)})
+SIZES = {f: (8.0, 16.8, 70, 70) for f in (aim, blood, breath, lore, pocket, shadow, silver, reset, broken, cold, hunger, iron, restless, short, wrath)}
+SIZES.update({sabre: (9.0, 33, 160, 160), spear: (9.0, 33, 160, 160), plinth: (9.0, 0, 170, 80)})
 
 
 def image(make):
@@ -298,6 +310,7 @@ def image(make):
 	p = make()
 	v = np.concatenate([part['v'] for part in p.fig.parts])
 	fit = min(1, size / (v.max(0) - v.min(0))[:2].max()) if size else 1
+	fit *= getattr(p, 'shrink', 1)  # Platz für den Lichtschein
 	mid = (v.min(0) + v.max(0)) / 2 * (1, 1, 0)
 	for part in p.fig.parts:
 		part['v'] = (part['v'] - mid) * fit @ FACE.T + V(0, 0, LIFT)
@@ -305,12 +318,15 @@ def image(make):
 	return p.image(scale, half, tall + up, tall - up)
 
 
+ARMS = {sabre: 'jaegersaebel', spear: 'silberlanze'}
+
+
 def build(make):
 	im = image(make)
 	a = im[..., 3]
 	if max(a[0].max(), a[-1].max(), a[:, 0].max(), a[:, -1].max()) > 60:
 		print('ACHTUNG angeschnitten', make.__name__)
-	save(im, ROOT / f'assets/unlock/{make.__name__}.png')
+	save(im, ROOT / (f'assets/weapons/{ARMS[make]}.png' if make in ARMS else f'assets/unlock/{make.__name__}.png'))
 	return make.__name__, im.shape
 
 
