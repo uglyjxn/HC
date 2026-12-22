@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Nachzehrer"
+life = 120
+speed = 62.0
+damage = 20
+reach = 105.0
+warning = 0.85
+armor = 0
+elite = false
+tint = Color(0.8118,0.5490,1.0000,1)
+patterns = PackedStringArray("bite")
+second = PackedStringArray()

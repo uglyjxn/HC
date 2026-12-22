@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Aufhocker"
+life = 55
+speed = 112.0
+damage = 15
+reach = 300.0
+warning = 0.8
+armor = 0
+elite = false
+tint = Color(0.9412,0.5412,0.2902,1)
+patterns = PackedStringArray("leap")
+second = PackedStringArray()

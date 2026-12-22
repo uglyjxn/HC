@@ -1,7 +1,7 @@
 extends Node
 
 # Alle Gegner im echten Raum: Aufstellungen und Angriffe nach art_preview_ingame/gegner_neu/.
-# Aufruf (mit Fenster):  <godot> --path . res://tools/capture_foes.tscn
+# Aufruf (mit Fenster):  <godot> --resolution 2560x1440 --path . res://tools/capture_foes.tscn
 # Nutzt ein Wegwerf-Profil, die echte Spielstand-Datei bleibt unberührt.
 const OUT := "res://art_preview_ingame/gegner_neu/"
 const OLD: Array[String] = ["revenant","will_o_wisp","grave_guard","nightmare","church_grim","ancient_vampire"]
@@ -30,23 +30,23 @@ func clear() -> void:
 func line_up(ids: Array[String], file: String, elite := false, gap := 175.0) -> void:
 	clear()
 	var center: Vector2 = room.layout.camera_bounds().get_center()
-	room.hero.position = center + Vector2(0, 150)
+	room.hero.position = center + Vector2(0, 300)
 	room.hero.facing = Vector2(0.4, 1).normalized()
 	main.view.snap()
 	for i: int in ids.size():
-		var enemy := room.spawn(ids[i], center + Vector2((i - (ids.size() - 1) * 0.5) * gap, -60), elite)
+		var enemy := room.spawn(ids[i], center + Vector2((i - (ids.size() - 1) * 0.5) * gap, 120), elite)
 		enemy.target = null
 		enemy.facing = [Vector2(0.75, 1), Vector2(0, 1), Vector2(-0.75, 1)][i % 3].normalized()
-	await wait(0.7)
+	await wait(1.2)
 	await shot(file)
 
 func fight(id: String) -> void:
 	clear()
 	var center: Vector2 = room.layout.camera_bounds().get_center()
-	room.hero.position = center + Vector2(60, 60)
+	room.hero.position = center + Vector2(80, 150)
 	room.hero.health.setup(9999, 0)
 	main.view.snap()
-	var enemy := room.spawn(id, center + Vector2(-90, -40))
+	var enemy := room.spawn(id, center + Vector2(-80, 90))
 	var seen := {}
 	for i: int in 240:
 		await get_tree().process_frame

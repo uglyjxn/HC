@@ -113,6 +113,11 @@ def data():
 	for f in OUT.glob('*.json'):
 		if f.stem != 'timing':
 			f.unlink()
+	# Importeinstellungen wie bei den Elias-Blättern: VRAM-komprimiert, hohe Qualität, keine Mipmaps.
+	for f in OUT.glob('*.png'):
+		target = f.with_name(f.name + '.import')
+		old = target.read_text() if target.exists() else '[remap]\n\nimporter="texture"\n\n[params]\n\ncompress/mode=0\ncompress/high_quality=false\n'
+		target.write_text(old.replace('compress/mode=0', 'compress/mode=2').replace('compress/high_quality=false', 'compress/high_quality=true'))
 	for id_, (title, life, speed, damage, reach, warn, armor, tint, patterns) in catalog.NEW.items():
 		c = [int(tint[i:i + 2], 16) / 255 for i in (0, 2, 4)]
 		(ROOT / 'data' / 'enemies' / f'{id_}.tres').write_text(f'''[gd_resource type="Resource" script_class="EnemyData" format=3]

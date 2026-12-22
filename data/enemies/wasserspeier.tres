@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Wasserspeier"
+life = 80
+speed = 84.0
+damage = 19
+reach = 320.0
+warning = 0.9
+armor = 40
+elite = false
+tint = Color(0.3725,0.8784,0.8157,1)
+patterns = PackedStringArray("leap")
+second = PackedStringArray()

@@ -1,0 +1,845 @@
+{
+ "fps": 20,
+ "models": {
+  "aufhocker": {
+   "head": 66,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 34.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 27.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 33.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 21.0
+    },
+    "leap": {
+     "frames": 39,
+     "strike": 16,
+     "foot": 47.0
+    }
+   }
+  },
+  "basilisk": {
+   "head": 85,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 53.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 58.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 41.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 61.0
+    },
+    "shot": {
+     "frames": 41,
+     "strike": 18,
+     "foot": 46.0
+    }
+   }
+  },
+  "bilwis": {
+   "head": 111,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 95.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 81.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 96.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 70.0
+    },
+    "claws": {
+     "frames": 38,
+     "strike": 13,
+     "foot": 98.0
+    }
+   }
+  },
+  "count": {
+   "head": 145,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 124.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 119.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 133.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 103.0
+    },
+    "blink": {
+     "frames": 40,
+     "strike": 17,
+     "foot": 130.0
+    },
+    "claws": {
+     "frames": 41,
+     "strike": 17,
+     "foot": 128.0
+    },
+    "fan": {
+     "frames": 40,
+     "strike": 17,
+     "foot": 125.0
+    },
+    "shot": {
+     "frames": 40,
+     "strike": 17,
+     "foot": 125.0
+    },
+    "summon": {
+     "frames": 40,
+     "strike": 17,
+     "foot": 136.0
+    },
+    "swarm": {
+     "frames": 40,
+     "strike": 17,
+     "foot": 136.0
+    },
+    "blasts": {
+     "frames": 40,
+     "strike": 17,
+     "foot": 136.0
+    },
+    "spiral": {
+     "frames": 50,
+     "strike": 17,
+     "foot": 140.0
+    }
+   }
+  },
+  "dead": {
+   "head": 66,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 56.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 46.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 49.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 41.0
+    },
+    "bite": {
+     "frames": 23,
+     "strike": 12,
+     "foot": 64.0
+    }
+   }
+  },
+  "dead_elite": {
+   "head": 67,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 65.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 56.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 58.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 50.0
+    },
+    "bite": {
+     "frames": 22,
+     "strike": 11,
+     "foot": 66.0
+    }
+   }
+  },
+  "dog": {
+   "head": 148,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 114.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 102.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 114.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 94.0
+    },
+    "charge": {
+     "frames": 32,
+     "strike": 16,
+     "foot": 104.0
+    },
+    "bite": {
+     "frames": 39,
+     "strike": 16,
+     "foot": 107.0
+    },
+    "leap": {
+     "frames": 39,
+     "strike": 16,
+     "foot": 118.0
+    },
+    "howl": {
+     "frames": 39,
+     "strike": 16,
+     "foot": 110.0
+    }
+   }
+  },
+  "feuermann": {
+   "head": 111,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 103.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 98.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 111.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 94.0
+    },
+    "blasts": {
+     "frames": 44,
+     "strike": 21,
+     "foot": 114.0
+    }
+   }
+  },
+  "guard": {
+   "head": 95,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 99.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 95.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 103.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 82.0
+    },
+    "smash": {
+     "frames": 31,
+     "strike": 20,
+     "foot": 76.0
+    }
+   }
+  },
+  "guard_elite": {
+   "head": 100,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 99.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 95.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 103.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 82.0
+    },
+    "smash": {
+     "frames": 29,
+     "strike": 18,
+     "foot": 76.0
+    }
+   }
+  },
+  "habergeiss": {
+   "head": 91,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 86.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 82.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 84.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 70.0
+    },
+    "charge": {
+     "frames": 39,
+     "strike": 16,
+     "foot": 97.0
+    }
+   }
+  },
+  "kopfloser": {
+   "head": 98,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 91.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 87.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 96.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 62.0
+    },
+    "claws": {
+     "frames": 41,
+     "strike": 16,
+     "foot": 119.0
+    }
+   }
+  },
+  "lehmgolem": {
+   "head": 76,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 61.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 52.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 59.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 41.0
+    },
+    "smash": {
+     "frames": 36,
+     "strike": 22,
+     "foot": 91.0
+    }
+   }
+  },
+  "nachtkrapp": {
+   "head": 76,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 67.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 64.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 62.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 57.0
+    },
+    "charge": {
+     "frames": 38,
+     "strike": 15,
+     "foot": 108.0
+    }
+   }
+  },
+  "nachzehrer": {
+   "head": 74,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 49.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 43.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 51.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 36.0
+    },
+    "bite": {
+     "frames": 31,
+     "strike": 17,
+     "foot": 63.0
+    }
+   }
+  },
+  "nightmare": {
+   "head": 114,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 118.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 121.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 122.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 114.0
+    },
+    "summon": {
+     "frames": 39,
+     "strike": 16,
+     "foot": 137.0
+    },
+    "shot": {
+     "frames": 39,
+     "strike": 16,
+     "foot": 112.0
+    }
+   }
+  },
+  "nightmare_elite": {
+   "head": 114,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 118.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 121.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 122.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 114.0
+    },
+    "summon": {
+     "frames": 37,
+     "strike": 14,
+     "foot": 136.0
+    },
+    "shot": {
+     "frames": 37,
+     "strike": 14,
+     "foot": 112.0
+    }
+   }
+  },
+  "pestmaid": {
+   "head": 106,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 86.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 84.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 95.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 66.0
+    },
+    "spiral": {
+     "frames": 56,
+     "strike": 21,
+     "foot": 116.0
+    }
+   }
+  },
+  "rattenkoenig": {
+   "head": 83,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 41.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 43.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 39.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 44.0
+    },
+    "swarm": {
+     "frames": 43,
+     "strike": 20,
+     "foot": 32.0
+    }
+   }
+  },
+  "roggenmuhme": {
+   "head": 108,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 83.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 78.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 89.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 63.0
+    },
+    "fan": {
+     "frames": 42,
+     "strike": 19,
+     "foot": 109.0
+    }
+   }
+  },
+  "wasserspeier": {
+   "head": 94,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 70.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 62.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 68.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 58.0
+    },
+    "leap": {
+     "frames": 41,
+     "strike": 18,
+     "foot": 85.0
+    }
+   }
+  },
+  "weisse_frau": {
+   "head": 108,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 93.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 96.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 99.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 88.0
+    },
+    "howl": {
+     "frames": 43,
+     "strike": 20,
+     "foot": 111.0
+    }
+   }
+  },
+  "werwolf": {
+   "head": 81,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 67.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 54.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 64.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 50.0
+    },
+    "claws": {
+     "frames": 39,
+     "strike": 14,
+     "foot": 76.0
+    },
+    "leap": {
+     "frames": 37,
+     "strike": 14,
+     "foot": 80.0
+    }
+   }
+  },
+  "wisp": {
+   "head": 85,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 99.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 107.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 106.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 103.0
+    },
+    "shot": {
+     "frames": 39,
+     "strike": 16,
+     "foot": 121.0
+    }
+   }
+  },
+  "wisp_elite": {
+   "head": 85,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 99.0
+    },
+    "walk": {
+     "frames": 12,
+     "strike": 0,
+     "foot": 107.0
+    },
+    "hit": {
+     "frames": 6,
+     "strike": 0,
+     "foot": 106.0
+    },
+    "death": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 103.0
+    },
+    "shot": {
+     "frames": 37,
+     "strike": 14,
+     "foot": 121.0
+    }
+   }
+  }
+ }
+}

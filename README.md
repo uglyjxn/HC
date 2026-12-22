@@ -35,7 +35,7 @@ Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Ra
 
 ## Neue Figurenblätter
 
-Neue Blätter in assets/turns, assets/elias und assets/enemies im Import-Dock auf „VRAM Compressed“ mit „High Quality“ stellen. Breite und Höhe müssen durch 4 teilbar sein. Verlustfrei importierte Blätter laden 10- bis 30-mal langsamer und brauchen viermal so viel Grafikspeicher.
+Neue Blätter in assets/turns, assets/elias und assets/foes im Import-Dock auf „VRAM Compressed“ mit „High Quality“ stellen. Breite und Höhe müssen durch 4 teilbar sein. Verlustfrei importierte Blätter laden 10- bis 30-mal langsamer und brauchen viermal so viel Grafikspeicher.
 
 ## Schnelltests
 
@@ -48,7 +48,7 @@ Die sieben Testszenen können einzeln per F6 gestartet werden. Erfolgreiche Test
 Die Welt wird über `WorldView` (scripts/main/world_view.gd) mit `PROJECTION = 0.65` in Y gestaucht. Das Artwork ist für diesen Wert gerendert. Kampfräume und Glockenturm nutzen denselben Helfer. Die Kamera folgt dem Jäger kritisch gedämpft, bleibt in `world_bounds` des Raums und zentriert Räume, die kleiner als der Bildschirm sind. Der Screenshake wird in dieselbe Transformation eingerechnet. HUD und Menüs liegen auf CanvasLayern und bleiben pixelgenau.
 
 - Elias (Jägerhut-Fassung): assets/elias, gesteuert von scripts/visuals/hunter_sprite.gd. 8 Richtungen, Clips nach Zustand. Die Hitbox-Zeiten sind unverändert, timing.json bestimmt nur das Abspieltempo.
-- Gegner: assets/enemies. `python tools/build_enemy_frames.py` erzeugt aus den Sheets die SpriteFrames und timing.json. scripts/visuals/enemy_sprite.gd streckt das Ausholen auf die echte Warnzeit und spielt danach mit 20 fps, wie die Bewegungsstudie im Bestiarium.
+- Gegner: assets/foes. Die Modelle stehen in tools/bestiary (Python mit numpy, numba, Pillow, scikit-image, imagequant). `python tools/bestiary/build.py <modell>` rendert Blätter und SpriteFrames, `--data` schreibt danach timing.json, Importeinstellungen und die Werte der 15 neuen Gegner. tools/capture_foes.tscn fotografiert alle im Spiel. scripts/visuals/enemy_sprite.gd streckt das Ausholen auf die echte Warnzeit und spielt danach mit 20 fps, wie die Bewegungsstudie im Bestiarium.
 - Glockenturm als Laternenhof: Module unter scenes/hub/modules (Boden, Zifferblatt, Wandsegmente mit Tor, Fenstern und Nische, Eckpfeiler, Gitter, Laterne, Wasserspeier, Brunnen, Kutsche). `python tools/build_court.py` baut daraus scenes/hub/clock_tower.tscn neu. Gitter und Requisiten blenden auf 35 % aus, wenn Elias dahinter steht.
 - Kampfräume der Altstadt: `RoomLayout` (scripts/rooms/room_layout.gd) baut jeden Raum aus einem Grundriss-Polygon mit den Hof-Modulen. Kanten mit Boden darunter werden Wände, liegt ein Door-Marker darauf, wird das Segment zum Tor. Alle übrigen Kanten werden Gitter. Abgründe sind `AbyssPit`-Knoten (Kollisionsebene 6, Wert 32): Sie sperren Elias auch im Dash und laufende Gegner. Weggeschleuderte Gegner fliegen darüber und stürzen ab, Bosse nicht. Vier Formen: Domplatz (Kreuz), Eingestürzte Gasse (Abgrund mit Brücke), Einsturzmarkt (Ring um ein Loch), Friedhofsgasse (L-Form). Die Sonderräume nutzen eine gemeinsame Halle. Raum, Requisiten und Figuren werden zusammen y-sortiert, die Kamera bekommt beim Raumwechsel die neuen Grenzen.
 - Die Sprite-Sheets werden als VRAM-komprimierte Texturen (BPTC) importiert, die Hof-Bilder verlustfrei.

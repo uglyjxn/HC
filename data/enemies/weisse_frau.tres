@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Weiße Frau"
+life = 55
+speed = 88.0
+damage = 15
+reach = 230.0
+warning = 1.0
+armor = 0
+elite = false
+tint = Color(0.7686,0.9255,1.0000,1)
+patterns = PackedStringArray("howl")
+second = PackedStringArray()

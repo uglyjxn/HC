@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Feuermann"
+life = 85
+speed = 72.0
+damage = 15
+reach = 400.0
+warning = 1.05
+armor = 0
+elite = false
+tint = Color(1.0000,0.5412,0.1725,1)
+patterns = PackedStringArray("blasts")
+second = PackedStringArray()

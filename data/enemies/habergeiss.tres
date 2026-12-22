@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Habergeiß"
+life = 65
+speed = 104.0
+damage = 17
+reach = 360.0
+warning = 0.8
+armor = 0
+elite = false
+tint = Color(1.0000,0.8157,0.4392,1)
+patterns = PackedStringArray("charge")
+second = PackedStringArray()

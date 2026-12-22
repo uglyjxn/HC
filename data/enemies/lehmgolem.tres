@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Lehmgolem"
+life = 130
+speed = 58.0
+damage = 26
+reach = 135.0
+warning = 1.1
+armor = 60
+elite = false
+tint = Color(0.3843,0.8471,1.0000,1)
+patterns = PackedStringArray("smash")
+second = PackedStringArray()

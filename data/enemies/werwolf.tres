@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Werwolf"
+life = 105
+speed = 126.0
+damage = 15
+reach = 300.0
+warning = 0.7
+armor = 0
+elite = false
+tint = Color(0.6431,0.7529,1.0000,1)
+patterns = PackedStringArray("claws","leap")
+second = PackedStringArray()

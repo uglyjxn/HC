@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Nachtkrapp"
+life = 40
+speed = 128.0
+damage = 13
+reach = 330.0
+warning = 0.75
+armor = 0
+elite = false
+tint = Color(0.3608,0.7686,1.0000,1)
+patterns = PackedStringArray("charge")
+second = PackedStringArray()
