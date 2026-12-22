@@ -20,6 +20,7 @@ var last_wave:=-1
 var last_stop:Object
 var was_cleared:=false
 var had_boss:=false
+var last_act:=1
 var known:Dictionary={}
 var primed:=false
 
@@ -94,8 +95,10 @@ func paint()->void:
 	if is_instance_valid(town.boss):
 		var b:=town.boss
 		plate(384,19,512,66,Color("d69373"))
-		label(398,46,484,b.data.title+"    ·    "+("II" if b.pattern.phase==2 else "I")+"    ·    "+str(b.health.current)+" LP",19,PAPER,"titel")
+		label(398,46,484,b.data.title+"    ·    "+["I","II","III"][b.pattern.phase-1]+"    ·    "+str(b.health.current)+" LP",19,PAPER,"titel")
 		bar(411,55,458,10,float(b.health.current)/b.health.maximum,Color("c53e57"))
+		for mark:float in AttackPattern.marks(b.data):
+			face.draw_line(Vector2(411+458*mark,52),Vector2(411+458*mark,68),GOLD,2)
 		if b.health.armor>0:bar(411,72,458,4,float(b.health.armor)/b.health.max_armor,GOLD)
 	plate(26,610,356,83)
 	var p:=Vector2(69,651)
@@ -201,10 +204,16 @@ func watch_room()->void:
 		if not stop.peaceful():banner.announce("Raum befreit",RunManager.receipt)
 	elif not RunManager.cleared:
 		was_cleared=false
-	var boss_now:=is_instance_valid(town.boss)
+	# Beim Wortwechsel vor dem Kampf wartet das Banner.
+	var boss_now:=is_instance_valid(town.boss) and not (is_instance_valid(town.feud) and town.feud.talking)
 	if boss_now and not had_boss:
 		banner.announce(town.boss.data.title,"Der Herr der dreizehnten Stunde")
 	had_boss=boss_now
+	if not boss_now:
+		last_act=1
+	elif town.boss.pattern.phase!=last_act:
+		last_act=town.boss.pattern.phase
+		if town.feud:banner.announce(SeverinFeud.ACTS[last_act-1][0],SeverinFeud.ACTS[last_act-1][1])
 	var now:Dictionary={}
 	for entry in town.build.active:
 		now[entry.item.title]=entry.level

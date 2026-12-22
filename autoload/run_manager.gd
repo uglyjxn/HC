@@ -27,6 +27,9 @@ var foresight := false
 var sorrow := 0
 # Severin hat sein Wort gegeben, am Domtor keine Rüstung zu tragen.
 var toast := false
+# Läuft gerade der Kampf gegen Severin? Danach steht hier sein letzter Satz der Nacht.
+var feud: SeverinFeud
+var parting := ""
 # Segen dieser Nacht (Dateiname -> Seltenheit) für die Briefe der nächsten.
 var finds: Dictionary[String,int] = {}
 
@@ -63,6 +66,8 @@ func clear_omens() -> void:
 	foresight = false
 	sorrow = 0
 	toast = false
+	feud = null
+	parting = ""
 	finds.clear()
 
 # Kurze Hinweise fürs HUD, solange eine Begegnung nachwirkt.
@@ -130,6 +135,7 @@ func advance(destination: MapGenerator.Stop) -> bool:
 			if destination in passed.exits:
 				passed.visited = true
 				break
+	parting = ""
 	current = destination
 	current.visited = true
 	cleared = false
@@ -166,6 +172,9 @@ func finish(victory: bool) -> void:
 	if settled:
 		return
 	settled = true
+	if not victory and is_instance_valid(feud):
+		feud.lost()
+	feud = null
 	if not finds.is_empty():
 		GameState.past = finds.duplicate()
 	if victory:

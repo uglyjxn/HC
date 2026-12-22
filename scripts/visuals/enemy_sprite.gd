@@ -15,6 +15,8 @@ const MODELS := {
 	"Graf Severin von Rabenau": "count",
 }
 const BY_PATTERN := {"bite": "dead", "shot": "wisp", "smash": "guard", "summon": "nightmare", "charge": "dog", "blink": "count"}
+# Angriffe ohne eigenes Blatt leihen sich die Bewegung eines anderen.
+const BORROWED := {"waltz": "blink", "hands": "spiral", "toll": "blasts"}
 const BASIC: Array[String] = ["idle","walk","hit","death"]
 
 static var timing: Dictionary = {}
@@ -33,6 +35,7 @@ var clip := "idle"
 var direction := 0
 var clock := 0.0
 var last_state := -1
+var last_beat := 0
 var last_flash := 0.0
 var last_position := Vector2.ZERO
 var travel := 0.0
@@ -109,7 +112,7 @@ func head_height() -> float:
 	return head * HunterSprite.SIZE
 
 func attack_clip() -> String:
-	var kind := actor.pattern.kind
+	var kind: String = BORROWED.get(actor.pattern.kind,actor.pattern.kind)
 	if clips.has(kind):
 		return kind
 	for key: String in clips:
@@ -136,8 +139,9 @@ func _process(delta: float) -> void:
 	last_position = actor.global_position
 	travel = lerpf(travel, moved.length() / maxf(delta, 0.0001), 0.3)
 	var state := actor.state
-	if state != last_state:
+	if state != last_state or actor.pattern.beat != last_beat:
 		last_state = state
+		last_beat = actor.pattern.beat
 		clock = 0.0
 	clock += delta * (actor.build.executor.pace(actor) if actor.build else 1.0)
 	if actor.flash > last_flash + 0.001 and state != Revenant.State.TELEGRAPH and state != Revenant.State.ATTACK:

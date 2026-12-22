@@ -12,4 +12,5 @@ armor = 200
 elite = true
 tint = Color(0.8509803921568627,0.1607843137254902,0.35294117647058826,1)
 patterns = PackedStringArray("blink","claws","fan")
-second = PackedStringArray("swarm","summon","spiral","blasts","blink","claws")
+second = PackedStringArray("swarm","summon","waltz","spiral","blasts","claws")
+third = PackedStringArray("hands","waltz","toll","claws","swarm","toll")

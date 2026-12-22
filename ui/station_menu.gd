@@ -26,6 +26,7 @@ func setup(room: OldTown) -> void:
 	add_child(talk)
 	talk.finished.connect(conclude)
 	room.station_requested.connect(open)
+	room.parley_requested.connect(parley)
 	room.build.changed.connect(resume)
 
 func resume() -> void:
@@ -49,6 +50,14 @@ func open() -> void:
 	list.position.y=117 if art.kind=="shop" else 190
 	show()
 	refresh()
+	changed.emit()
+
+# Wortwechsel vor dem Kampf gegen Severin, ohne Auswahl.
+func parley(lines: Array) -> void:
+	art.hide()
+	list.hide()
+	show()
+	talk.parley(town,Encounters.by_id("severin"),lines)
 	changed.emit()
 
 func line(value: String, size := 18) -> void:
@@ -123,7 +132,9 @@ func available_relics() -> int:
 func conclude(result: Dictionary) -> void:
 	talk.hide()
 	hide()
-	if result.has("duel"):
+	if result.has("parley"):
+		town.feud.ready_to_fight()
+	elif result.has("duel"):
 		town.start_duel()
 	else:
 		town.service_result = "Entscheidung"
