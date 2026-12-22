@@ -172,6 +172,7 @@ func inflict(target: Fighter, kind: String, amount: int, duration: float) -> voi
 		cap = 10 + roundi(build.stat("poison_cap"))
 		amount *= 1 + roundi(build.stat("poison_extra"))
 	target.status.stack(kind,amount,duration,cap)
+	Sound.play({"weak":"curse","vulnerable":"curse"}.get(kind,kind),target.global_position)
 	# Nur neu gesetzte Effekte prüfen, Sekundärschaden löst keine Trefferkette aus.
 	for entry: BuildManager.Entry in build.active:
 		for rule: EffectRule in entry.item.effects:
@@ -203,6 +204,7 @@ func lightning(target: Fighter, amount: int) -> void:
 	if target.status.count(&"poison"):
 		scale *= build.multiplier("poison_lightning")
 	target.receive(roundi(amount*scale),Vector2.ZERO,false,true,build.multiplier("armor_break"))
+	Sound.play("lightning",target.global_position)
 
 func lightning_area(at: Vector2, radius: float, amount: int) -> void:
 	show_area(at,radius,0.22,Color("96ccff99"))
@@ -238,6 +240,7 @@ func chain(origin: Fighter, amount: int, radius: float) -> void:
 
 func pulse(at: Vector2, radius: float, amount: int, force := 0.0) -> void:
 	show_area(at,radius,0.22,Color("ffcc7466"))
+	Sound.play("wave",at)
 	for foe: Revenant in build.town.enemies.duplicate():
 		if at.distance_to(foe.position) <= radius:
 			foe.receive(roundi(amount*build.hero.stats.force()),at.direction_to(foe.position)*force,false,force == 0)
@@ -314,6 +317,7 @@ func candle(at: Vector2) -> void:
 # Starre: fünf Stapel Frost werden zu Eis.
 func freeze(foe: Revenant) -> void:
 	foe.status.stacks.erase(&"frost")
+	Sound.play("freeze",foe.global_position)
 	flare(foe.position,"Perchta",70)
 	if not foe.data.second.is_empty():
 		foe.receive(roundi(build.stat("freeze")*build.hero.stats.force()),Vector2.ZERO,false,true)
@@ -467,6 +471,7 @@ func _physics_process(dt: float) -> void:
 # Geisterreiter fegen quer durch den Raum, side ist die Laufrichtung.
 func ride(amount: int, side: int) -> void:
 	var box: Rect2 = build.town.layout.area()
+	Sound.play("riders")
 	for i: int in 4:
 		var rider := Polygon2D.new()
 		rider.polygon = PackedVector2Array([Vector2(60*side,0),Vector2(-90*side,-34),Vector2(-40*side,0),Vector2(-90*side,34)])

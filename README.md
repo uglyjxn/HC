@@ -70,6 +70,13 @@ Die Welt wird über `WorldView` (scripts/main/world_view.gd) mit `PROJECTION = 0
 - Die Sprite-Sheets werden als VRAM-komprimierte Texturen (BPTC) importiert, die Hof-Bilder verlustfrei.
 - Screenshots aus dem laufenden Spiel: `<godot> --path . res://tools/capture.tscn` (mit Fenster) schreibt nach art_preview_ingame/.
 
+## Ton und Musik
+
+- autoload/sound.gd macht allen Ton. Der Knoten beobachtet das Spiel über Signale und Zustände, nur effect_executor.gd ruft ihn direkt. Neues Geräusch: Datei nach assets/sound (Varianten als name_1, name_2), Pegel in `LEVEL`. Neue Gegnerangriffe bekommen ihren Klang in `ATTACKS`, neue Waffen in `SWINGS`.
+- Geräusche: `python tools/sound/effects.py [name]` berechnet sie (numpy, scipy, soundfile).
+- Musik: `python tools/sound/music.py [court|night|severin|stings]` komponiert und rendert sie mit fluidsynth und dem Soundfont MuseScore General (S. Christian Collins, Frank Wen u. a., MIT-Lizenz). Jedes Stück hat zwei gleich lange Spuren: a läuft immer, b kommt im Hof, im Kampf und mit Severins Akten dazu.
+- Regler für Gesamt, Musik und Geräusche stehen in den Einstellungen. tests/audio/sound.tscn prüft den Ton, tools/capture_sound.tscn spielt eine Runde zum Aufnehmen vor.
+
 ## Frühere Entwicklungsstände
 
 Die folgenden Einträge beschreiben den jeweiligen historischen Stand. Die Angaben zu Shop, Bossen und Raumfolge oben haben Vorrang.
