@@ -63,7 +63,7 @@ func _physics_process(dt: float) -> void:
 		if not bitten and clock*FPS >= int(clips.bite.strike):
 			bitten = true
 			if is_instance_valid(victim) and position.distance_to(victim.position) < 105:
-				victim.receive(roundi(DAMAGE*town.hero.stats.power),Vector2.ZERO,false,true)
+				victim.receive(roundi(DAMAGE*town.hero.stats.force()),Vector2.ZERO,false,true)
 		if clock*FPS < int(clips.bite.frames):
 			pose("bite")
 			return

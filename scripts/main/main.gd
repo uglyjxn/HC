@@ -52,6 +52,7 @@ func _ready() -> void:
 		chart.hide()
 		$Room.completed.connect(end_town)
 		hud.town = $Room
+		$Room.remark.connect(func(text: String) -> void: hud.say(text,4))
 	EventBus.finished.connect(end_duel)
 	EventBus.impact.connect(impact)
 	add_child(view)

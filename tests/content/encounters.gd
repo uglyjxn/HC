@@ -60,6 +60,7 @@ func _ready() -> void:
 	var before := hero.health.current
 	station.open()
 	station.choose("blood")
+	station.talk.skip()
 	accept()
 	assert(hero.health.current == before-20)
 	visit("event")
@@ -67,6 +68,7 @@ func _ready() -> void:
 	before = hero.health.maximum
 	station.open()
 	station.choose("bargain")
+	station.talk.skip()
 	assert(hero.health.maximum == before-10 and RunManager.gold == 100)
 	visit("rest")
 	hero.health.current = 1
