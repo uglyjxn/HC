@@ -13,8 +13,9 @@ from PIL import Image
 
 import catacombs
 import models
+import quarters
 
-CATALOG = {**models.CATALOG, **catacombs.CATALOG}
+CATALOG = {**models.CATALOG, **catacombs.CATALOG, **quarters.CATALOG}
 ROOT = Path(__file__).resolve().parents[2]
 
 

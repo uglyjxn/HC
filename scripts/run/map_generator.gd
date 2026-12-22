@@ -1,7 +1,7 @@
 class_name MapGenerator
 extends RefCounted
 
-const NAMES := ["Domplatz", "Eingestürzte Gasse", "Einsturzmarkt", "Friedhofsgasse"]
+const NAMES := ["Domplatz", "Eingestürzte Gasse", "Einsturzmarkt", "Friedhofsgasse", "Brunnenplatz", "Richtplatz", "Brauhof", "Zimmerplatz", "Alte Brücke", "Gauklerhof"]
 const LANES := 5
 const LAST := 12
 const WALKS := 6
@@ -21,7 +21,7 @@ const AREAS: Array[Dictionary] = [
 		"mini": "church_grim", "mini_title": "Kirchengrimm", "boss": "ancient_vampire", "boss_title": "Domtor", "without": [],
 	},
 	{
-		"name": "Katakomben", "names": ["Gebeinkammer","Kerzengang","Versunkene Zisterne","Gruft der Domherren"],
+		"name": "Katakomben", "names": ["Gebeinkammer","Kerzengang","Versunkene Zisterne","Gruft der Domherren","Knochenmühle","Weinkeller","Wurzelkammer","Glockengrab","Totenarchiv","Klagespalt"],
 		"last": 9, "river": 4, "early": 2, "step": 2, "swell": 6, "minimum": {"shop":1,"elite":2,"event":2,"curse":1},
 		"pool": ["aufhocker","nachzehrer","basilisk","weisse_frau","pestmaid","lehmgolem"], "minion": "aufhocker",
 		"mini": "rattenkoenig_alt", "mini_title": "Rattenkönig", "boss": "glockengiesser", "boss_title": "Gussgrube",
@@ -124,16 +124,52 @@ static func generate(area := 0) -> Array[Array]:
 			node.exits.sort_custom(func(a: Stop, b: Stop) -> bool: return a.lane < b.lane)
 			all.append(node)
 	assign_kinds(rows,all)
+	assign_layouts(rows)
 	for row: Array in rows:
 		var first := RNG.rewards.randi_range(0,2)
-		var shift := RNG.map.randi_range(0,NAMES.size()-1)
 		for i: int in row.size():
 			var node: Stop = row[i]
-			node.layout = 0 if node.depth == 0 else (shift + i) % NAMES.size()
 			node.reward = (first + i) % 3
 			fill(node)
 	assign_events(all)
 	return rows
+
+# Jeder Kampfraum bekommt den Grundriss, den man auf den Wegen dorthin am seltensten gesehen hat.
+# Räume derselben Reihe unterscheiden sich, damit zwei Türen auch zwei Orte sind.
+static func assign_layouts(rows: Array[Array]) -> void:
+	var count: int = AREAS[rows[0][0].area].names.size()
+	# Je Raum: Zahl der Wege dorthin und wie viele davon schon durch welchen Grundriss führten.
+	var ways := {}
+	var seen := {}
+	for row: Array in rows:
+		var taken: Array[int] = []
+		for node: Stop in row:
+			if not ways.has(node):
+				ways[node] = 1
+				seen[node] = PackedInt32Array()
+				seen[node].resize(count)
+			# Sonderräume haben eigene Räume und verbrauchen keinen Grundriss.
+			if not (node.peaceful() or node.kind in ["mini","boss"]):
+				if node.depth > 0:
+					var open: Array[int] = []
+					for id: int in count:
+						if id in taken and taken.size() < count:
+							continue
+						if open.is_empty() or seen[node][id] < seen[node][open[0]]:
+							open = [id]
+						elif seen[node][id] == seen[node][open[0]]:
+							open.append(id)
+					node.layout = open[RNG.map.randi_range(0,open.size()-1)]
+				taken.append(node.layout)
+				seen[node][node.layout] = ways[node]
+			for next: Stop in node.exits:
+				if not ways.has(next):
+					ways[next] = 0
+					seen[next] = PackedInt32Array()
+					seen[next].resize(count)
+				ways[next] += ways[node]
+				for id: int in count:
+					seen[next][id] += seen[node][id]
 
 static func stop_at(rows: Array[Array], depth: int, lane: int, area := 0) -> Stop:
 	for node: Stop in rows[depth]:

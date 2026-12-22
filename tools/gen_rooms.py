@@ -78,6 +78,61 @@ ROOMS["churchyard"] = room("Friedhofsgasse",
     blocks=[(200, 700, 170, 80, 80, 2), (500, 700, 170, 80, 80, 2), (200, 1020, 170, 80, 80, 2), (500, 1020, 170, 80, 80, 2), (1350, 820, 170, 80, 80, 2)],
     props=[("lamp", 90, 90), ("lamp", 810, 90), ("lamp", 1720, 500), ("gargoyle", 950, 380), ("carriage", 1450, 1380)])
 
+# E Brunnenplatz: runder Platz, in der Mitte der Engelsbrunnen
+ROOMS["fountain"] = room("Brunnenplatz",
+    [(0, 500), (250, 180), (560, 0), (1040, 0), (1350, 180), (1600, 500), (1600, 900), (1350, 1220), (1040, 1400), (560, 1400), (250, 1220), (0, 900)],
+    [0, 1, 2, 3, 4],
+    {"PlayerStart": (800, 1300), "Lamp": (800, 420), "Spawn0": (330, 480), "Spawn1": (1270, 480), "Spawn2": (260, 900), "Spawn3": (1340, 900),
+     "Door0": (405, 90), "Door1": (800, 0), "Door2": (1195, 90), "Station": (800, 1080)},
+    blocks=[(480, 1080, 200, 110, 130, 2), (1120, 1080, 200, 110, 130, 2)],
+    props=[("fountain", 800, 740), ("lamp", 480, 180), ("lamp", 1120, 180), ("lamp", 90, 860), ("lamp", 1510, 860), ("carriage", 1090, 620)], probes=())
+
+# F Richtplatz: Kreuz mit dem Galgenpodest in der Mitte
+ROOMS["gallows"] = room("Richtplatz",
+    [(200, 0), (1400, 0), (1400, 250), (1720, 250), (1720, 850), (1450, 850), (1450, 1150), (1050, 1150), (1050, 1400), (550, 1400), (550, 1150), (150, 1150), (150, 850), (-120, 850), (-120, 250), (200, 250)],
+    [0, 2, 14],
+    {"PlayerStart": (800, 1310), "Lamp": (800, 330), "Spawn0": (60, 560), "Spawn1": (1540, 560), "Spawn2": (420, 230), "Spawn3": (1200, 1000),
+     "Door0": (40, 250), "Door1": (800, 0), "Door2": (1560, 250), "Station": (800, 1050)},
+    blocks=[(800, 780, 290, 150, 170, 2), (400, 640, 190, 110, 130, 2), (1200, 640, 190, 110, 130, 2)],
+    props=[("lamp", 290, 90), ("lamp", 1310, 90), ("gargoyle", 270, 1050), ("lamp", 1370, 1070), ("lamp", -40, 770), ("lamp", 1640, 770)], probes=())
+
+# G Brauhof: zwei Höfe über Eck, Fässerstapel lassen nur Gassen frei
+ROOMS["brewery"] = room("Brauhof",
+    [(0, 0), (1000, 0), (1000, 450), (1700, 450), (1700, 1250), (450, 1250), (450, 950), (0, 950)],
+    [0, 2],
+    {"PlayerStart": (620, 1150), "Lamp": (900, 700), "Spawn0": (160, 260), "Spawn1": (780, 230), "Spawn2": (1540, 700), "Spawn3": (1450, 1130),
+     "Door0": (250, 0), "Door1": (720, 0), "Door2": (1400, 450), "Station": (820, 1130)},
+    blocks=[(280, 520, 230, 120, 140, 2), (640, 520, 230, 120, 140, 2), (640, 860, 200, 110, 130, 2), (1230, 820, 230, 120, 140, 2), (1160, 1120, 200, 110, 130, 2)],
+    props=[("lamp", 480, 90), ("lamp", 920, 380), ("lamp", 90, 860), ("lamp", 1610, 1160), ("gargoyle", 1110, 560)], probes=())
+
+# H Zimmerplatz: zwei Höhen mit schräger Wand dazwischen, Holzstapel als lange Deckung
+ROOMS["timber"] = room("Zimmerplatz",
+    [(0, 450), (650, 450), (1050, 50), (1750, 50), (1750, 850), (1400, 1150), (1000, 1150), (1000, 1400), (350, 1400), (0, 1050)],
+    [0, 1, 2],
+    {"PlayerStart": (680, 1310), "Lamp": (850, 720), "Spawn0": (200, 660), "Spawn1": (1200, 260), "Spawn2": (1620, 620), "Spawn3": (1250, 1050),
+     "Door0": (300, 450), "Door1": (850, 250), "Door2": (1400, 50), "Station": (680, 1150)},
+    pits=[ellipse(1350, 790, 140, 90, 10, 14, 41)],
+    blocks=[(420, 850, 260, 110, 110, 2), (1450, 440, 260, 110, 110, 2), (1070, 540, 210, 100, 100, 2), (400, 1130, 210, 100, 100, 2)],
+    props=[("lamp", 580, 540), ("lamp", 1110, 130), ("lamp", 1670, 140), ("lamp", 80, 990), ("carriage", 880, 1010)], probes=())
+
+# I Alte Brücke: zwei Brückenköpfe, dazwischen ein langer Steg über dem Nichts
+ROOMS["bridge"] = room("Alte Brücke",
+    [(0, 0), (700, 0), (700, 260), (1250, 260), (1250, 0), (1900, 0), (1900, 1000), (1250, 1000), (1250, 760), (700, 760), (700, 1000), (0, 1000)],
+    [0, 4],
+    {"PlayerStart": (180, 900), "Lamp": (970, 420), "Spawn0": (560, 860), "Spawn1": (1380, 220), "Spawn2": (1760, 460), "Spawn3": (1400, 900),
+     "Door0": (180, 0), "Door1": (520, 0), "Door2": (1580, 0), "Station": (560, 650)},
+    blocks=[(330, 520, 200, 110, 130, 2), (980, 640, 200, 100, 130, 2), (1570, 620, 200, 110, 130, 2)],
+    props=[("lamp", 350, 80), ("lamp", 1830, 80), ("gargoyle", 640, 330), ("gargoyle", 1310, 700), ("lamp", 80, 930), ("lamp", 1820, 930)], probes=())
+
+# J Gauklerhof: Hufeisen um einen Einbruch, oben die Marionettenbühne
+ROOMS["stage"] = room("Gauklerhof",
+    [(0, 0), (1700, 0), (1700, 1250), (1150, 1250), (1150, 820), (550, 820), (550, 1250), (0, 1250)],
+    [0],
+    {"PlayerStart": (280, 1150), "Lamp": (850, 690), "Spawn0": (350, 260), "Spawn1": (1350, 260), "Spawn2": (1530, 720), "Spawn3": (1420, 1130),
+     "Door0": (320, 0), "Door1": (850, 0), "Door2": (1380, 0), "Station": (600, 620)},
+    blocks=[(850, 470, 290, 150, 170, 2), (280, 720, 200, 110, 130, 2), (1300, 860, 200, 110, 130, 2)],
+    props=[("lamp", 580, 90), ("lamp", 1120, 90), ("lamp", 90, 1160), ("lamp", 1610, 1160), ("carriage", 1530, 460)], probes=())
+
 # Sonderräume: eine Halle mit gestufter Front, ohne Deckung (Bossarena)
 special = room("Halle",
     [(-100, 0), (1380, 0), (1380, 650), (1180, 650), (1180, 850), (100, 850), (100, 650), (-100, 650)],
@@ -136,6 +191,62 @@ CRYPT["foundry"] = room("Gussgrube", rim, [0, 1, 2, 3, 4],
     {"PlayerStart": (800, 1130), "Lamp": (800, 620), "Spawn0": (800, 380), "Spawn1": (1230, 480), "Spawn2": (370, 480), "Spawn3": (1200, 900),
      "Door0": (413, 85), "Door1": (800, 2), "Door2": (1187, 85), "Station": (800, 620)},
     props=[("candelabra", 175, 480), ("candelabra", 1425, 480), ("candelabra", 330, 1000), ("candelabra", 1270, 1000)])
+
+# Knochenmühle: der Mahlstein in der Mitte, links und rechts Schächte
+CRYPT["mill"] = room("Knochenmühle",
+    [(-120, 450), (300, 0), (1300, 0), (1720, 450), (1720, 850), (1250, 1300), (350, 1300), (-120, 850)],
+    [0, 1, 2],
+    {"PlayerStart": (800, 1200), "Lamp": (800, 280), "Spawn0": (380, 330), "Spawn1": (1220, 330), "Spawn2": (480, 1130), "Spawn3": (1120, 1130),
+     "Door0": (90, 225), "Door1": (800, 0), "Door2": (1510, 225), "Station": (800, 1020)},
+    pits=[ellipse(270, 720, 170, 130, 11, 14, 42), ellipse(1330, 720, 170, 130, 11, 14, 43)],
+    blocks=[(800, 760, 300, 160, 170, 2)],
+    props=[("candelabra", 420, 110), ("candelabra", 1180, 110), ("candelabra", -30, 820), ("candelabra", 1630, 820), ("mourner", 560, 480), ("mourner", 1040, 480)], probes=())
+
+# Weinkeller: breites Gewölbe mit zwei Nischen, die Fässer stehen in Reihen
+CRYPT["cellar"] = room("Weinkeller",
+    [(0, 0), (1900, 0), (1900, 800), (1600, 800), (1600, 1050), (1150, 1050), (1150, 800), (750, 800), (750, 1050), (300, 1050), (300, 800), (0, 800)],
+    [0],
+    {"PlayerStart": (525, 960), "Lamp": (950, 690), "Spawn0": (180, 260), "Spawn1": (1720, 260), "Spawn2": (1375, 940), "Spawn3": (950, 200),
+     "Door0": (350, 0), "Door1": (950, 0), "Door2": (1550, 0), "Station": (525, 770)},
+    blocks=[(380, 450, 230, 120, 140, 2), (760, 450, 230, 120, 140, 2), (1140, 450, 230, 120, 140, 2), (1520, 450, 230, 120, 140, 2)],
+    props=[("candelabra", 640, 90), ("candelabra", 1260, 90), ("candelabra", 80, 720), ("candelabra", 1820, 720), ("coffin", 1640, 690)], probes=())
+
+# Wurzelkammer: unregelmäßige Höhle, in die eine Linde hinabgewachsen ist
+CRYPT["roots"] = room("Wurzelkammer",
+    [(0, 300), (420, 60), (880, 0), (1320, 120), (1650, 420), (1720, 850), (1400, 1150), (1000, 1080), (780, 1350), (300, 1320), (60, 1000), (-60, 650)],
+    [0, 1, 2, 3],
+    {"PlayerStart": (530, 1240), "Lamp": (780, 640), "Spawn0": (170, 580), "Spawn1": (720, 230), "Spawn2": (1500, 560), "Spawn3": (1370, 1040),
+     "Door0": (210, 180), "Door1": (650, 30), "Door2": (1100, 60), "Station": (560, 1060)},
+    pits=[ellipse(1160, 720, 160, 120, 9, 24, 44)],
+    blocks=[(480, 540, 240, 130, 160, 2), (1080, 420, 220, 120, 150, 2), (320, 930, 220, 120, 150, 2)],
+    props=[("candelabra", 420, 160), ("candelabra", 1310, 230), ("candelabra", 20, 780), ("candelabra", 1620, 840), ("mourner", 840, 980)], probes=())
+
+# Glockengrab: zwei runde Kammern mit einem Durchlass, voller Fehlgüsse
+CRYPT["belfry"] = room("Glockengrab",
+    [(0, 250), (250, 0), (650, 0), (850, 250), (1000, 250), (1200, 0), (1600, 0), (1850, 250), (1850, 800), (1600, 1050), (1200, 1050), (1000, 800), (850, 800), (650, 1050), (250, 1050), (0, 800)],
+    [0, 1, 2, 3, 4, 5, 6],
+    {"PlayerStart": (450, 960), "Lamp": (925, 530), "Spawn0": (180, 420), "Spawn1": (1400, 220), "Spawn2": (1690, 620), "Spawn3": (1400, 950),
+     "Door0": (125, 125), "Door1": (450, 0), "Door2": (1400, 0), "Station": (450, 800)},
+    blocks=[(450, 580, 250, 130, 150, 2), (1400, 580, 250, 130, 150, 2)],
+    props=[("candelabra", 690, 190), ("candelabra", 1160, 190), ("candelabra", 90, 760), ("candelabra", 1760, 760), ("candelabra", 850, 720), ("candelabra", 1000, 720), ("coffin", 1210, 880)], probes=())
+
+# Totenarchiv: breite Halle mit Regalreihen, wer liest, wird überrascht
+CRYPT["archive"] = room("Totenarchiv",
+    [(100, 0), (1500, 0), (1500, 450), (1720, 450), (1720, 1050), (1100, 1050), (1100, 1320), (500, 1320), (500, 1050), (-120, 1050), (-120, 450), (100, 450)],
+    [0, 2, 10],
+    {"PlayerStart": (800, 1230), "Lamp": (800, 560), "Spawn0": (0, 660), "Spawn1": (1600, 660), "Spawn2": (800, 210), "Spawn3": (1380, 960),
+     "Door0": (350, 0), "Door1": (800, 0), "Door2": (1250, 0), "Station": (800, 1060)},
+    blocks=[(420, 400, 230, 110, 130, 2), (1180, 400, 230, 110, 130, 2), (240, 800, 230, 110, 130, 2), (640, 800, 230, 110, 130, 2), (1040, 800, 230, 110, 130, 2)],
+    props=[("candelabra", 190, 90), ("candelabra", 1410, 90), ("candelabra", -40, 970), ("candelabra", 1640, 970), ("mourner", 1420, 760)], probes=())
+
+# Klagespalt: ein Bogen um den Riss, Schüsse fliegen hinüber, Füße nicht
+CRYPT["chasm"] = room("Klagespalt",
+    [(0, 0), (1700, 0), (1700, 460), (600, 460), (600, 820), (1700, 820), (1700, 1270), (0, 1270)],
+    [0],
+    {"PlayerStart": (1500, 1150), "Lamp": (300, 640), "Spawn0": (200, 220), "Spawn1": (900, 340), "Spawn2": (1560, 260), "Spawn3": (900, 1000),
+     "Door0": (350, 0), "Door1": (850, 0), "Door2": (1350, 0), "Station": (1250, 1130)},
+    blocks=[(560, 340, 200, 110, 130, 1), (1240, 330, 200, 110, 130, 1), (640, 1120, 200, 110, 130, 1), (1180, 980, 200, 110, 130, 1)],
+    props=[("candelabra", 600, 90), ("candelabra", 1100, 90), ("candelabra", 80, 1190), ("candelabra", 1620, 900), ("mourner", 130, 640), ("coffin", 330, 960)], probes=())
 
 # Sonderräume: Kapelle mit runder Apsis nach vorn, das Rattennest als breite Grube
 chapel = room("Kapelle", [(-90, 0), (1370, 0), (1370, 300), (1180, 520), (990, 740), (800, 890), (480, 890), (290, 740), (100, 520), (-90, 300)], special["walls"], special["markers"],

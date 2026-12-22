@@ -1,8 +1,8 @@
 extends Node2D
 # Ausstattung der Katakomben: Gewölbe unter den Kanten, Deckung, Kleinkram, Licht und die Gussgrube.
-const GLOW := {"ossuary": "ff9a3c", "candles": "ffb04a", "cistern": "4fd9c4", "canons": "ff9a3c", "foundry": "ff6a1e", "nest": "9fd06a", "rest": "ffb868", "shop": "ffb868", "event": "c39bff", "treasure": "ffd36a"}
+const GLOW := {"ossuary": "ff9a3c", "candles": "ffb04a", "cistern": "4fd9c4", "canons": "ff9a3c", "mill": "9fd06a", "cellar": "ff8a4a", "roots": "4fd9a4", "belfry": "ffb04a", "archive": "c39bff", "chasm": "5fb4ff", "foundry": "ff6a1e", "nest": "9fd06a", "rest": "ffb868", "shop": "ffb868", "event": "c39bff", "treasure": "ffd36a"}
 # Welches Bild ein Deckungsblock trägt. Fehlt der Raum, stehen dort Schädelmauern.
-const COVER := {"candles": ["pillar"], "cistern": ["pillar"], "canons": ["bishop","bishop","bonewall"], "ossuary": ["bonewall","castoff"]}
+const COVER := {"candles": ["pillar"], "cistern": ["pillar"], "canons": ["bishop","bishop","bonewall"], "ossuary": ["bonewall","castoff"], "mill": ["mill"], "cellar": ["casks"], "roots": ["roots"], "belfry": ["castoff"], "archive": ["archive","archive","archive","bonewall"], "chasm": ["pillar","bonewall"]}
 const LITTER := ["bones","urns","wax","bones","wax"]
 # Die Uhr der Gussgrube hat dreizehn Stunden.
 const HOURS: Array[String] = ["XIII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"]

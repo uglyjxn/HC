@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/room_layout.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/rooms/court_block.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/carriage.tscn" id="carriage"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/fountain.tscn" id="fountain"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/lamp.tscn" id="lamp"]
+
+[node name="Layout" type="Node2D"]
+script = ExtResource("1")
+outline = PackedVector2Array(0, 500, 250, 180, 560, 0, 1040, 0, 1350, 180, 1600, 500, 1600, 900, 1350, 1220, 1040, 1400, 560, 1400, 250, 1220, 0, 900)
+wall_edges = PackedInt32Array(0, 1, 2, 3, 4)
+
+[node name="PlayerStart" type="Marker2D" parent="."]
+position = Vector2(800, 1300)
+
+[node name="Lamp" type="Marker2D" parent="."]
+position = Vector2(800, 420)
+
+[node name="Spawn0" type="Marker2D" parent="."]
+position = Vector2(330, 480)
+
+[node name="Spawn1" type="Marker2D" parent="."]
+position = Vector2(1270, 480)
+
+[node name="Spawn2" type="Marker2D" parent="."]
+position = Vector2(260, 900)
+
+[node name="Spawn3" type="Marker2D" parent="."]
+position = Vector2(1340, 900)
+
+[node name="Door0" type="Marker2D" parent="."]
+position = Vector2(405, 90)
+
+[node name="Door1" type="Marker2D" parent="."]
+position = Vector2(800, 0)
+
+[node name="Door2" type="Marker2D" parent="."]
+position = Vector2(1195, 90)
+
+[node name="Station" type="Marker2D" parent="."]
+position = Vector2(800, 1080)
+
+[node name="Block0" type="StaticBody2D" parent="."]
+script = ExtResource("3")
+position = Vector2(480, 1080)
+size = Vector2(200, 110)
+height = 130.0
+kind = 2
+
+[node name="Block1" type="StaticBody2D" parent="."]
+script = ExtResource("3")
+position = Vector2(1120, 1080)
+size = Vector2(200, 110)
+height = 130.0
+kind = 2
+
+[node name="Fountain1" parent="." instance=ExtResource("fountain")]
+position = Vector2(800, 740)
+
+[node name="Lamp1" parent="." instance=ExtResource("lamp")]
+position = Vector2(480, 180)
+
+[node name="Lamp2" parent="." instance=ExtResource("lamp")]
+position = Vector2(1120, 180)
+
+[node name="Lamp3" parent="." instance=ExtResource("lamp")]
+position = Vector2(90, 860)
+
+[node name="Lamp4" parent="." instance=ExtResource("lamp")]
+position = Vector2(1510, 860)
+
+[node name="Carriage1" parent="." instance=ExtResource("carriage")]
+position = Vector2(1090, 620)

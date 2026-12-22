@@ -33,13 +33,21 @@ Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Go
 
 Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Der Glockenschlag „Unruhige Gräber“ fügt Kampfräumen eine Vorwelle hinzu. „Zorn der Alten“ verkürzt die Warnzeiten der beiden Bosse. Vor dem Domtor liegt immer eine Zuflucht.
 
+### Kampfräume
+
+Jedes Gebiet hat zehn Kampfräume. `MapGenerator.assign_layouts` gibt jedem Kampf, jeder Elite und jedem Fluch den Grundriss, den man auf den Wegen dorthin am seltensten gesehen hat, und nie zweimal denselben in einer Reihe.
+
+Altstadt: Domplatz, Eingestürzte Gasse, Einsturzmarkt, Friedhofsgasse, Brunnenplatz, Richtplatz, Brauhof, Zimmerplatz, Alte Brücke und Gauklerhof.
+
+Neuer Raum: Eintrag in `tools/gen_rooms.py` (prüft Tore, Startpunkte und Deckung), Szene nach scenes/rooms kopieren, Name in `MapGenerator.AREAS`, Datei in `OldTown.LAYOUTS` oder `BELOW` an derselben Stelle, Farbe und Deckung in district/dress.gd (`TINT`, `traces`, `COVERS`) oder crypt_dress.gd (`GLOW`, `COVER`). Die Sonderräume der Altstadt sind von Hand geändert, nicht mit dem Generator überschreiben. tests/content/rooms.tscn prüft alle Räume, tools/capture_newrooms.tscn macht Screenshots.
+
 ### Katakomben
 
 Nach Severin steht die Treppe in die Tiefe offen, davor liegt ein Relikt. Das zweite Gebiet hat eine eigene Karte mit neun Stationen plus Endkampf (`MapGenerator.AREAS`). Kreide und Markierungen beginnen neu, Werte und Funde bleiben. Mit „Kurze Nacht“ läuft unten eine neue Frist.
 
 | Was | Inhalt |
 |---|---|
-| Räume | Gebeinkammer, Kerzengang, Versunkene Zisterne, Gruft der Domherren, dazu Kapelle, Rattennest und Gussgrube unter scenes/rooms/catacombs |
+| Räume | Gebeinkammer, Kerzengang, Versunkene Zisterne, Gruft der Domherren, Knochenmühle, Weinkeller, Wurzelkammer, Glockengrab, Totenarchiv und Klagespalt, dazu Kapelle, Rattennest und Gussgrube unter scenes/rooms/catacombs |
 | Gegner | Aufhocker, Nachzehrer, Basilisk, Weiße Frau, Pestmaid und Lehmgolem. Sie kommen nur hier vor, von Pestmaid und Lehmgolem höchstens je einer pro Welle. |
 | Rattenkönig | Zwischenboss, einmal hinter dem Grundwasser auf der Karte und umgehbar |
 | Gussgrube | Meister Veit, der Glockengießer: Hammerschlag mit Schallring, Geläut, Bahnen aus flüssiger Bronze und Ansturm. Ab 50 % LP fallen Glocken, der Ansturm hinterlässt Bronze und Aufhocker kommen dazu. Durch Schallringe kann man hindurchspringen. |
