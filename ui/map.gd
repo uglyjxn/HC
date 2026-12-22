@@ -23,45 +23,32 @@ const LEGEND: Dictionary[String,String] = {
 	"shop": "Nachtmarkt", "treasure": "Schatz", "rest": "Zuflucht", "echo": "Echo",
 }
 const VIEW := Rect2(0,0,960,720)
-const RADIUS := 23.0
+const RADIUS := 15.0
+const BIG := 28.0
 const LEGEND_TOP := 150.0
 const LEGEND_STEP := 34.0
 const COLUMN := 1000.0
 
-var window := Control.new()
-var sheet := Node2D.new()
 var ground := MapGround.new()
 var marks := Node2D.new()
 var side := Node2D.new()
 var hover: MapGenerator.Stop
 var highlight := ""
 var reach: Dictionary[MapGenerator.Stop,bool] = {}
-var scroll := 0.0
-var goal := 0.0
 var drawing := false
-var dragging := false
-var drag_start := Vector2.ZERO
-var drag_goal := 0.0
-var drag_moved := false
 var drawn_seed := -1
 var shown := false
 
 func _ready() -> void:
-	window.position = VIEW.position
-	window.size = VIEW.size
-	window.clip_contents = true
-	window.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(window)
-	window.add_child(sheet)
-	sheet.add_child(ground)
+	add_child(ground)
 	marks.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	marks.draw.connect(draw_marks)
-	sheet.add_child(marks)
+	add_child(marks)
 	side.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	side.draw.connect(draw_side)
 	add_child(side)
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if not is_visible_in_tree():
 		shown = false
 		return
@@ -69,9 +56,6 @@ func _process(delta: float) -> void:
 		return
 	if not shown:
 		open()
-	goal = clampf(goal + Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y)*620*delta if absf(Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y)) > 0.25 else goal,0,limit())
-	scroll = goal if drag_moved else lerpf(scroll,goal,1-exp(-delta*14))
-	sheet.position.y = -scroll
 	marks.queue_redraw()
 	side.queue_redraw()
 
@@ -80,20 +64,12 @@ func open() -> void:
 	hover = null
 	highlight = ""
 	drawing = false
-	dragging = false
-	drag_moved = false
 	reach.clear()
 	spread(RunManager.current)
 	if drawn_seed != RunManager.run_seed:
 		drawn_seed = RunManager.run_seed
 		ground.refresh()
-	goal = clampf(MapGround.at(RunManager.current).y - 480,0,limit())
-	scroll = goal
-	sheet.position.y = -scroll
 	queue_redraw()
-
-func limit() -> float:
-	return MapGround.SIZE.y - VIEW.size.y
 
 func spread(stop: MapGenerator.Stop) -> void:
 	for next: MapGenerator.Stop in stop.exits:
@@ -103,16 +79,10 @@ func spread(stop: MapGenerator.Stop) -> void:
 
 # ---------- Eingabe ----------
 
-func on_sheet(p: Vector2) -> Vector2:
-	return p - VIEW.position + Vector2(0,scroll)
-
 func pick(p: Vector2) -> MapGenerator.Stop:
-	if not VIEW.has_point(p):
-		return null
-	var q := on_sheet(p)
 	for row: Array in RunManager.rows:
 		for stop: MapGenerator.Stop in row:
-			if MapGround.at(stop).distance_to(q) < (50.0 if stop.kind == "boss" else RADIUS*1.4):
+			if MapGround.at(stop).distance_to(p) < (BIG if stop.kind == "boss" else RADIUS)+6:
 				return stop
 	return null
 
@@ -140,37 +110,20 @@ func _input(event: InputEvent) -> void:
 
 func press(event: InputEventMouseButton) -> void:
 	match event.button_index:
-		MOUSE_BUTTON_WHEEL_UP:
-			if event.pressed: goal = clampf(goal-90,0,limit())
-		MOUSE_BUTTON_WHEEL_DOWN:
-			if event.pressed: goal = clampf(goal+90,0,limit())
 		MOUSE_BUTTON_RIGHT:
 			drawing = event.pressed and VIEW.has_point(event.position)
 			if drawing:
-				RunManager.chalk.append(PackedVector2Array([on_sheet(event.position)]))
+				RunManager.chalk.append(PackedVector2Array([event.position]))
 			elif not event.pressed and not RunManager.chalk.is_empty() and RunManager.chalk.back().size() < 3:
 				RunManager.chalk.pop_back()
 		MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				dragging = VIEW.has_point(event.position)
-				drag_moved = false
-				drag_start = event.position
-				drag_goal = goal
-			else:
-				if dragging and not drag_moved:
-					var stop := pick(event.position)
-					if stop and not stop.visited:
-						RunManager.toggle_mark(stop)
-				dragging = false
-				drag_moved = false
+			var stop := pick(event.position)
+			if event.pressed and stop and not stop.visited:
+				RunManager.toggle_mark(stop)
 
 func move(p: Vector2) -> void:
 	if drawing:
-		sketch(on_sheet(p.clamp(VIEW.position,VIEW.end)))
-		return
-	if dragging and (drag_moved or absf(p.y-drag_start.y) > 6):
-		drag_moved = true
-		goal = clampf(drag_goal - p.y + drag_start.y,0,limit())
+		sketch(p.clamp(VIEW.position,VIEW.end))
 		return
 	hover = pick(p)
 	highlight = ""
@@ -208,9 +161,6 @@ func walk(direction: Vector2) -> void:
 			if cost < best:
 				best = cost
 				hover = stop
-	if hover:
-		goal = clampf(goal,MapGround.at(hover).y-560,MapGround.at(hover).y-110)
-		goal = clampf(goal,0,limit())
 
 # ---------- Zeichnen: Seitenleiste ----------
 
@@ -260,9 +210,9 @@ func draw_marks() -> void:
 			if stop != RunManager.current:
 				draw_stop(stop)
 	var p := MapGround.at(RunManager.current)
-	marks.draw_circle(p,33,MapGround.FLOOR)
-	marks.draw_texture_rect(FACE,Rect2(p-Vector2(28,28),Vector2(56,56)),false)
-	marks.draw_arc(p,29,0,TAU,56,MINT,3,true)
+	marks.draw_circle(p,22,MapGround.FLOOR)
+	marks.draw_texture_rect(FACE,Rect2(p-Vector2(18,18),Vector2(36,36)),false)
+	marks.draw_arc(p,19,0,TAU,48,MINT,2.5,true)
 	draw_chalk()
 
 func draw_way(from: MapGenerator.Stop, to: MapGenerator.Stop, layer: int) -> void:
@@ -271,34 +221,34 @@ func draw_way(from: MapGenerator.Stop, to: MapGenerator.Stop, layer: int) -> voi
 	var fade := 0.4 if highlight != "" else 1.0
 	if from.visited and to.visited:
 		if layer == 2:
-			marks.draw_line(a,b,Color(MINT,fade),4,true)
+			marks.draw_line(a,b,Color(MINT,fade),3,true)
 	elif from == RunManager.current:
 		if layer == 2:
-			marks.draw_line(a,b,Color(GOLD,fade),4,true)
+			marks.draw_line(a,b,Color(GOLD,fade),3,true)
 	elif reach.has(from):
 		if layer == 1:
-			marks.draw_line(a,b,Color(PATH,0.75*fade),2.5,true)
+			marks.draw_line(a,b,Color(PATH,0.75*fade),2,true)
 	elif layer == 0:
-		marks.draw_line(a,b,Color(PATH,0.16*fade),2,true)
+		marks.draw_line(a,b,Color(PATH,0.16*fade),1.5,true)
 
 func draw_stop(stop: MapGenerator.Stop) -> void:
 	var p := MapGround.at(stop)
-	var r := 44.0 if stop.kind == "boss" else RADIUS
+	var r := BIG if stop.kind == "boss" else RADIUS
 	var fade := 1.0 if reach.has(stop) else 0.25
 	if highlight != "":
 		fade = 1.0 if highlight == stop.kind or highlight == "echo" and stop.echo else 0.15
 	if stop.visited:
-		marks.draw_circle(p,8,MINT,true,-1,true)
+		marks.draw_circle(p,5,MINT,true,-1,true)
 		return
 	# Verdeckt die Wege unter dem Zeichen, auch wenn es selbst blass ist
-	marks.draw_circle(p,r+4,MapGround.SHADOW if stop.kind == "boss" else MapGround.FLOOR)
+	marks.draw_circle(p,r+3,MapGround.SHADOW if stop.kind == "boss" else MapGround.FLOOR)
 	badge(marks,stop.kind,p,r,fade)
 	if stop in RunManager.current.exits:
-		marks.draw_arc(p,r+3,0,TAU,48,Color(GOLD,fade),3,true)
+		marks.draw_arc(p,r+2,0,TAU,40,Color(GOLD,fade),2.5,true)
 	if stop == hover:
-		marks.draw_arc(p,r+8,0,TAU,48,TEXT,2,true)
+		marks.draw_arc(p,r+5,0,TAU,48,TEXT,2,true)
 	if stop.echo:
-		badge(marks,"echo",p+Vector2(20,-20),10,fade)
+		badge(marks,"echo",p+Vector2(14,-14),8,fade)
 
 # Flache Scheibe mit Zeichen. Nur der Kirchengrimm ist gefüllt, er kommt einmal pro Nacht vor.
 func badge(on: CanvasItem, kind: String, p: Vector2, r: float, fade := 1.0) -> void:
@@ -309,7 +259,7 @@ func badge(on: CanvasItem, kind: String, p: Vector2, r: float, fade := 1.0) -> v
 		var s := r*0.42
 		on.draw_polyline(PackedVector2Array([p+Vector2(-s,-s),p+Vector2(s,-s),p+Vector2(-s,s),p+Vector2(s,s),p+Vector2(-s,-s)]),ink,1.6,true)
 	else:
-		Brass.emblem(on,kind,p,r/25.0,ink)
+		Brass.emblem(on,kind,p,r/23.0,ink)
 
 func draw_chalk() -> void:
 	for line: PackedVector2Array in RunManager.chalk:
@@ -317,4 +267,4 @@ func draw_chalk() -> void:
 			marks.draw_polyline(line,CHALK,3,true)
 	for stop: MapGenerator.Stop in RunManager.marked:
 		if not stop.visited:
-			marks.draw_arc(MapGround.at(stop),54.0 if stop.kind == "boss" else 33.0,0,TAU,48,CHALK,3.5,true)
+			marks.draw_arc(MapGround.at(stop),(BIG if stop.kind == "boss" else RADIUS)+7,0,TAU,48,CHALK,3,true)

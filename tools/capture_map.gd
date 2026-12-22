@@ -34,7 +34,7 @@ func _ready() -> void:
 	for i: int in 3:
 		var to: MapGenerator.Stop = from.exits.back()
 		for k: int in range(3 if i == 0 else 0,11):
-			line.append(MapGround.at(from).lerp(MapGround.at(to),k/11.0) + Vector2(7+sin(k*1.7)*1.5,5))
+			line.append(MapGround.at(from).lerp(MapGround.at(to),k/11.0) + Vector2(4+sin(k*1.7),3))
 		from = to
 	RunManager.chalk.append(line)
 	RunManager.marked.append(from)
@@ -45,12 +45,6 @@ func _ready() -> void:
 	map.highlight = "elite"
 	await shot("3_legende.png")
 	map.highlight = ""
-	map.goal = 0.0
-	await get_tree().create_timer(0.6,true,false,true).timeout
-	await shot("4_dom.png")
-	map.goal = map.limit()
-	await get_tree().create_timer(0.6,true,false,true).timeout
-	await shot("5_start.png")
 	main.chart.hide()
 	main.sync_pause()
 	room.skip()
@@ -58,5 +52,5 @@ func _ready() -> void:
 	room.build.choices.clear()
 	room.hero.position = room.doors.back().position + Vector2(0,150)
 	await get_tree().create_timer(2.5,true,false,true).timeout
-	await shot("6_tuer.png")
+	await shot("4_tuer.png")
 	get_tree().quit()
