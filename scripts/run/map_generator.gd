@@ -12,12 +12,32 @@ const WEIGHTS := {"fight":42.0,"event":24.0,"elite":15.0,"shop":9.0,"curse":6.0,
 const MINIMUM := {"shop":2,"elite":3,"event":4,"curse":1}
 # Diese Räume folgen nie direkt auf ihresgleichen.
 const UNIQUE := ["shop","rest","elite","treasure","curse"]
+# Die beiden Gebiete einer Nacht. Hinter dem Domtor führt die Treppe in die Katakomben.
+# "early": bis zu dieser Tiefe weder Elite noch Zuflucht noch Fluch. "swell" macht die Wellen größer.
+const AREAS: Array[Dictionary] = [
+	{
+		"name": "Altstadt", "names": NAMES, "last": LAST, "river": RIVER, "early": 4, "step": 5, "swell": 0, "minimum": MINIMUM,
+		"pool": ["revenant","will_o_wisp","grave_guard","nightmare"], "minion": "revenant",
+		"mini": "church_grim", "mini_title": "Kirchengrimm", "boss": "ancient_vampire", "boss_title": "Domtor", "without": [],
+	},
+	{
+		"name": "Katakomben", "names": ["Gebeinkammer","Kerzengang","Versunkene Zisterne","Gruft der Domherren"],
+		"last": 9, "river": 4, "early": 2, "step": 2, "swell": 6, "minimum": {"shop":1,"elite":2,"event":2,"curse":1},
+		"pool": ["aufhocker","nachzehrer","basilisk","weisse_frau","pestmaid","lehmgolem"], "minion": "aufhocker",
+		"mini": "rattenkoenig_alt", "mini_title": "Rattenkönig", "boss": "glockengiesser", "boss_title": "Gussgrube",
+		# Kutsche und Severins Tafel gehören nach oben.
+		"without": ["kutsche","severin"],
+	},
+]
+# Von diesen steht höchstens einer in jeder Welle.
+const SOLO := ["pestmaid","lehmgolem"]
 const REWARDS := ["+40 Gold", "+15 Max-LP", "+10 % Schaden"]
 
 class Stop:
 	var kind := "fight"
 	var event_id := 0
 	var roster: Array[PackedStringArray] = []
+	var area := 0
 	var depth: int
 	var lane: int
 	var layout: int
@@ -35,7 +55,10 @@ class Stop:
 	func title() -> String:
 		if kind == "event" and visited:
 			return Encounters.at(event_id).title
-		return {"elite":"Elite","mini":"Kirchengrimm","boss":"Domtor","shop":"Nachtmarkt","event":"Begegnung","rest":"Zuflucht","treasure":"Schatz","curse":"Fluch"}.get(kind,NAMES[layout])
+		var region := AREAS[area]
+		if area > 0 and depth == 0 and not visited:
+			return "Treppe in die Tiefe"
+		return {"elite":"Elite","mini":region.mini_title,"boss":region.boss_title,"shop":"Nachtmarkt","event":"Begegnung","rest":"Zuflucht","treasure":"Schatz","curse":"Fluch"}.get(kind,region.names[layout])
 
 	func peaceful() -> bool:
 		return kind in ["shop","event","rest","treasure"]
@@ -55,24 +78,41 @@ class Stop:
 	func prize() -> String:
 		return base_prize() + (" · " + bonus if bonus != "" else "")
 
-static func generate() -> Array[Array]:
+static func last(area: int) -> int:
+	return AREAS[area].last
+
+# Räume, die vor diesem Gebiet liegen. Damit zählt eine ganze Nacht durch.
+static func offset(area: int) -> int:
+	var total := 0
+	for i: int in area:
+		total += last(i)+1
+	return total
+
+# Feste Reihen: Anfang, Schatz vor dem Fluss, Zuflucht vor dem Boss.
+static func fixed(area: int) -> Dictionary:
+	if area == 0:
+		return FIXED
+	return {0:"fight",1:"fight",AREAS[area].river:"treasure",last(area)-1:"rest",last(area):"boss"}
+
+static func generate(area := 0) -> Array[Array]:
+	var final := last(area)
 	var rows: Array[Array] = []
 	var starts := [0,1,2,3,4]
 	while starts.size() > 3:
 		starts.remove_at(RNG.map.randi_range(0,starts.size()-1))
-	for depth: int in LAST + 1:
+	for depth: int in final + 1:
 		rows.append([])
-	var start := stop_at(rows,0,2)
+	var start := stop_at(rows,0,2,area)
 	# Sechs Spaziergänge vom Domplatz zum Domtor ergeben das Wegenetz.
 	for walk: int in WALKS:
 		var from := start
-		for depth: int in range(1,LAST + 1):
+		for depth: int in range(1,final + 1):
 			var lane := 2
 			if depth == 1:
 				lane = starts[walk % starts.size()]
-			elif depth < LAST:
+			elif depth < final:
 				lane = next_lane(rows[depth-1],from)
-			var to := stop_at(rows,depth,lane)
+			var to := stop_at(rows,depth,lane,area)
 			if to not in from.exits:
 				from.exits.append(to)
 			from = to
@@ -86,20 +126,21 @@ static func generate() -> Array[Array]:
 	assign_kinds(rows,all)
 	for row: Array in rows:
 		var first := RNG.rewards.randi_range(0,2)
-		var offset := RNG.map.randi_range(0,NAMES.size()-1)
+		var shift := RNG.map.randi_range(0,NAMES.size()-1)
 		for i: int in row.size():
 			var node: Stop = row[i]
-			node.layout = 0 if node.depth == 0 else (offset + i) % NAMES.size()
+			node.layout = 0 if node.depth == 0 else (shift + i) % NAMES.size()
 			node.reward = (first + i) % 3
 			fill(node)
 	assign_events(all)
 	return rows
 
-static func stop_at(rows: Array[Array], depth: int, lane: int) -> Stop:
+static func stop_at(rows: Array[Array], depth: int, lane: int, area := 0) -> Stop:
 	for node: Stop in rows[depth]:
 		if node.lane == lane:
 			return node
 	var node := Stop.new()
+	node.area = area
 	node.depth = depth
 	node.lane = lane
 	node.jitter = Vector2(RNG.map.randf_range(-1,1),RNG.map.randf_range(-1,1))
@@ -127,9 +168,9 @@ static func neighbours(all: Array[Stop], node: Stop) -> Array[Stop]:
 	return found
 
 static func allowed(all: Array[Stop], node: Stop, kind: String) -> bool:
-	if node.depth < 4 and kind in ["elite","rest","curse"]:
+	if node.depth < AREAS[node.area].early and kind in ["elite","rest","curse"]:
 		return false
-	if kind == "rest" and node.depth >= LAST-2:
+	if kind == "rest" and node.depth >= last(node.area)-2:
 		return false
 	if kind in UNIQUE:
 		for other: Stop in neighbours(all,node):
@@ -139,8 +180,12 @@ static func allowed(all: Array[Stop], node: Stop, kind: String) -> bool:
 
 static func assign_kinds(rows: Array[Array], all: Array[Stop]) -> void:
 	var open: Array[Stop] = []
+	var area := all[0].area
+	var river: int = AREAS[area].river
+	var least: Dictionary = AREAS[area].minimum
+	var set_rows := fixed(area)
 	for node: Stop in all:
-		node.kind = FIXED.get(node.depth,"")
+		node.kind = set_rows.get(node.depth,"")
 		if node.kind == "":
 			open.append(node)
 	for node: Stop in open:
@@ -163,20 +208,20 @@ static func assign_kinds(rows: Array[Array], all: Array[Stop]) -> void:
 			if roll < 0:
 				node.kind = kind
 				break
-	for kind: String in MINIMUM:
+	for kind: String in least:
 		var have := all.filter(func(n: Stop) -> bool: return n.kind == kind).size()
-		while have < MINIMUM[kind]:
+		while have < least[kind]:
 			var spots := open.filter(func(n: Stop) -> bool: return n.kind == "fight" and allowed(all,n,kind))
 			if spots.is_empty():
 				break
 			spots[RNG.map.randi_range(0,spots.size()-1)].kind = kind
 			have += 1
-	# Genau ein Elite-Raum hinter dem Fluss wird zum Kirchengrimm.
-	var lairs := open.filter(func(n: Stop) -> bool: return n.kind == "elite" and n.depth > RIVER)
+	# Genau ein Elite-Raum hinter dem Fluss wird zum Zwischenboss.
+	var lairs := open.filter(func(n: Stop) -> bool: return n.kind == "elite" and n.depth > river)
 	if lairs.is_empty():
-		lairs = open.filter(func(n: Stop) -> bool: return n.kind == "fight" and n.depth > RIVER)
+		lairs = open.filter(func(n: Stop) -> bool: return n.kind == "fight" and n.depth > river)
 	if lairs.is_empty():
-		lairs = open.filter(func(n: Stop) -> bool: return n.depth > RIVER)
+		lairs = open.filter(func(n: Stop) -> bool: return n.depth > river)
 	lairs[RNG.map.randi_range(0,lairs.size()-1)].kind = "mini"
 
 # Reihum verteilt: Eine Begegnung kehrt erst wieder, wenn alle anderen auf der Karte liegen.
@@ -185,7 +230,7 @@ static func assign_events(all: Array[Stop]) -> void:
 	for node: Stop in all:
 		if node.kind != "event":
 			continue
-		var fits := func(id: int) -> bool: return node.depth >= Encounters.at(id).get("from",0)
+		var fits := func(id: int) -> bool: return node.depth >= Encounters.at(id).get("from",0) and Encounters.at(id).id not in AREAS[node.area].without
 		if not bag.any(fits):
 			for id: int in Encounters.LIST.size():
 				bag.append(id)
@@ -195,12 +240,16 @@ static func assign_events(all: Array[Stop]) -> void:
 
 static func fill(node: Stop) -> void:
 	var depth := node.depth
-	if depth < LAST:
-		node.bonus = "Relikt" if node.kind == "elite" else ("Stufe" if depth == 5 else "Segen")
-	for wave: int in (3 if depth == LAST else 2):
+	var region := AREAS[node.area]
+	var final: int = region.last
+	# Unten sind die Wellen von Anfang an so groß wie oben kurz vor dem Domtor.
+	var level: int = depth + region.swell
+	if depth < final:
+		node.bonus = "Relikt" if node.kind == "elite" else ("Stufe" if depth == region.step else "Segen")
+	for wave: int in (3 if depth == final else 2):
 		var slots := PackedInt32Array([0,1,2,3])
 		var group := PackedInt32Array()
-		for i: int in mini(4,2 + wave + floori(depth / 4.0)):
+		for i: int in mini(4,2 + wave + floori(level / 4.0)):
 			var pick := RNG.encounters.randi_range(0,slots.size()-1)
 			group.append(slots[pick])
 			slots.remove_at(pick)
@@ -215,20 +264,24 @@ static func fill(node: Stop) -> void:
 	if node.kind in ["mini","boss"]:
 		node.waves.clear()
 		node.waves.append(PackedInt32Array([0]))
-		node.roster.append(PackedStringArray(["church_grim" if node.kind == "mini" else "ancient_vampire"]))
-		if node.kind == "mini":
+		node.roster.append(PackedStringArray([region[node.kind]]))
+		# Nach dem letzten Boss endet die Nacht, sonst lässt er ein Relikt zurück.
+		if node.kind == "mini" or node.area < AREAS.size()-1:
 			node.bonus = "Relikt"
 		return
 	if node.kind == "curse":
 		node.waves.append(PackedInt32Array([0,1,2,3]))
 		node.bonus = "Relikt"
-	elif node.kind == "fight" and depth >= 4:
+	elif node.kind == "fight" and level >= 4:
 		# Spätere Kampfräume bekommen eine Zwischenwelle aus normalen Gegnern.
 		node.waves.insert(1,PackedInt32Array([0,2,3]))
 	for wave: PackedInt32Array in node.waves:
 		var types := PackedStringArray()
 		for slot: int in wave:
-			var pool := ["revenant","will_o_wisp","grave_guard","nightmare"]
+			var pool: Array = region.pool
+			if node.area > 0:
+				types.append(delve(pool,types,level))
+				continue
 			var pick := RNG.encounters.randi_range(0,mini(3,depth))
 			# Schwere Gegner werden seltener, damit die Masse aus normalen besteht.
 			if pick >= 2 and RNG.encounters.randf() < 0.35:
@@ -237,3 +290,8 @@ static func fill(node: Stop) -> void:
 				pick = 0
 			types.append(pool[pick])
 		node.roster.append(types)
+
+# Unten gibt es keine Rangfolge, nur bleiben die Einzelgänger je Welle allein.
+static func delve(pool: Array, group: PackedStringArray, level: int) -> String:
+	var open := pool.filter(func(id: String) -> bool: return id not in SOLO or id not in group and level > AREAS[1].swell)
+	return open[RNG.encounters.randi_range(0,open.size()-1)]

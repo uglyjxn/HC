@@ -4,6 +4,8 @@ extends Fighter
 # Ein Boss beginnt seinen nächsten Akt.
 signal act_changed(act: int)
 
+# Nur Schützen weichen nach dem Angriff zurück. Stürmer und Springer bleiben dran.
+const RANGED: Array[String] = ["shot","fan","summon","spiral","blasts","swarm"]
 enum State { IDLE, CHASE, TELEGRAPH, ATTACK, STUNNED, DEAD }
 @export var data: EnemyData
 var state := State.IDLE
@@ -16,6 +18,8 @@ var minion := false
 const TURN := 1.7
 
 func _ready() -> void:
+	if data.brain:
+		pattern = data.brain.new()
 	health.setup(data.life, data.armor, data.elite)
 	stats.speed = data.speed
 	health.died.connect(die)
@@ -31,6 +35,8 @@ func die() -> void:
 # Aktwechsel: Severin löst sich auf, steht wieder in der Mitte des Tors und schiebt Elias zurück.
 func turn(act: int) -> void:
 	act_changed.emit(act)
+	if build and data.barks.size() > 1:
+		build.town.bark.emit(data.barks[1])
 	if data.third.is_empty():
 		return
 	cancel_preview()
@@ -97,7 +103,7 @@ func _physics_process(dt: float) -> void:
 				state = State.ATTACK
 				timer = 0.54 if data.reach < 200 else 1.15
 				pattern.execute(self)
-	if state == State.ATTACK and data.second.is_empty() and data.reach > 200 and position.distance_to(target.position) < 225:
+	if state == State.ATTACK and data.second.is_empty() and data.reach > 200 and pattern.kind in RANGED and position.distance_to(target.position) < 225:
 		motion = -facing*stats.speed
 	travel(motion*pace,dt)
 

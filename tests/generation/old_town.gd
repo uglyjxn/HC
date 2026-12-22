@@ -1,14 +1,21 @@
 extends Node
 
-func signature(value: int) -> String:
+func signature(value: int, area := 0) -> String:
 	RNG.reset(value)
-	var rows := MapGenerator.generate()
-	assert(rows.size() == 13)
+	var rows := MapGenerator.generate(area)
+	var region := MapGenerator.AREAS[area]
+	assert(rows.size() == [13,10][area])
 	var result := ""
 	var kinds := {}
 	for row: Array in rows:
 		for node: MapGenerator.Stop in row:
-			assert(node.exits.size() <= 3)
+			assert(node.exits.size() <= 3 and node.area == area)
+			# Kein Gegner verirrt sich ins andere Gebiet.
+			for types: PackedStringArray in node.roster:
+				for id: String in types:
+					assert(id in region.pool or id in [region.mini,region.boss])
+				for solo: String in MapGenerator.SOLO:
+					assert(types.count(solo) <= 1)
 			assert(node.exits.is_empty() == (node.depth == rows.size()-1))
 			if node.depth > 0:
 				var reachable := false
@@ -33,9 +40,10 @@ func signature(value: int) -> String:
 		for node: MapGenerator.Stop in row:
 			if node.kind == "event":
 				assert(node.depth >= Encounters.at(node.event_id).get("from",0))
-				assert(node.event_id not in talks or talks.size() >= Encounters.LIST.size()-1)
+				assert(Encounters.at(node.event_id).id not in region.without)
+				assert(node.event_id not in talks or talks.size() >= Encounters.LIST.size()-1-region.without.size())
 				talks.append(node.event_id)
-	assert(kinds.size() == 9 and kinds.mini == 1 and kinds.shop >= 2 and kinds.event >= 4)
+	assert(kinds.size() == 9 and kinds.mini == 1 and kinds.shop >= region.minimum.shop and kinds.event >= region.minimum.event)
 	return result
 
 func frames(n: int) -> void:
@@ -45,6 +53,7 @@ func frames(n: int) -> void:
 func _ready() -> void:
 	for i: int in 100:
 		assert(signature(i) == signature(i))
+		assert(signature(i,1) == signature(i,1))
 	assert(signature(5) != signature(6))
 	RunManager.pending_seed = 18800217
 	var main := preload("res://scenes/main/old_town.tscn").instantiate()
@@ -64,9 +73,10 @@ func _ready() -> void:
 	var gold := 0
 	var hp := 100
 	var power := 1.0
-	for depth: int in RunManager.rows.size():
+	# Eine ganze Nacht: durch das Domtor und die Katakomben bis zur Gussgrube.
+	for depth: int in MapGenerator.offset(MapGenerator.AREAS.size()):
 		var node := RunManager.current
-		assert(node.depth == depth and room.hero == hero and hero.ammo == hero.max_ammo)
+		assert(RunManager.reached() == depth and room.hero == hero and hero.ammo == hero.max_ammo)
 		assert(not RunManager.cleared)
 		if node.peaceful():
 			hero.position = room.layout.get_node("Station").position
@@ -91,6 +101,8 @@ func _ready() -> void:
 			assert(not room.warnings.is_empty())
 		for index: int in node.waves.size():
 			await frames(76)
+			if main.station.visible:
+				main.station.talk.skip()
 			assert(room.warnings.is_empty())
 			assert(room.wave == index+1 and room.enemies.size() == node.waves[index].size())
 			for door: TownDoor in room.doors:
@@ -106,7 +118,7 @@ func _ready() -> void:
 			2: power += 0.1*node.factor()
 		assert(RunManager.gold == gold and hero.health.maximum == hp and is_equal_approx(hero.stats.power,power))
 		if room.doors.is_empty():
-			assert(main.get_node("Result").visible)
+			assert(main.get_node("Result").visible and RunManager.final_boss() and RunManager.parting != "")
 			break
 		if not node.peaceful() or node.kind == "rest":
 			assert(room.build.choices.size() == 3)
@@ -124,5 +136,5 @@ func _ready() -> void:
 		await frames(2)
 		Input.action_release("interact")
 		assert(RunManager.current == dest)
-	print("PASS: 100 seeds, map, locked doors, waves, single rewards, transitions, victory, rooms=",RunManager.rows.size())
+	print("PASS: 100 seeds, map, locked doors, waves, single rewards, transitions, victory, rooms=",RunManager.reached()+1)
 	get_tree().quit()

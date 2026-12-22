@@ -6,6 +6,8 @@ var expired := false
 var settled := false
 var run_seed := RNG.RUN_SEED
 var rows: Array[Array] = []
+# Karte des nächsten Gebiets. Sie entsteht, sobald Elias vor dessen Treppe steht.
+var deeper: Array[Array] = []
 var current: MapGenerator.Stop
 var gold := 0
 var gold_bonus := 0.0
@@ -38,20 +40,15 @@ func begin() -> void:
 	pending_seed = -1
 	RNG.reset(run_seed)
 	rows = MapGenerator.generate()
+	deeper.clear()
 	chalk.clear()
 	marked.clear()
-	place_echo()
+	place_echo(rows)
 	base_memories = 0
 	remaining = 480.0
 	expired = false
 	settled = false
-	if "restless" in GameState.bells:
-		for row: Array in rows:
-			for stop: MapGenerator.Stop in row:
-				if stop.peaceful():
-					continue
-				stop.waves.push_front(PackedInt32Array([1,2]))
-				stop.roster.push_front(PackedStringArray(["revenant","will_o_wisp"]))
+	unrest(rows)
 	current = rows[0][0]
 	current.visited = true
 	cleared = false
@@ -59,6 +56,40 @@ func begin() -> void:
 	gold_bonus = 0.0
 	receipt = ""
 	clear_omens()
+
+# Glockenschlag „Unruhige Gräber“: eine kleine Welle mehr in jedem Kampfraum.
+func unrest(plan: Array[Array]) -> void:
+	if "restless" not in GameState.bells:
+		return
+	for row: Array in plan:
+		for stop: MapGenerator.Stop in row:
+			if stop.peaceful():
+				continue
+			var pool: Array = MapGenerator.AREAS[stop.area].pool
+			stop.waves.push_front(PackedInt32Array([1,2]))
+			stop.roster.push_front(PackedStringArray([pool[0],pool[1]]))
+
+# Gebiet, in dem Elias gerade steht, und seine Beschreibung.
+func area() -> int:
+	return current.area if current else 0
+
+func region() -> Dictionary:
+	return MapGenerator.AREAS[area()]
+
+# Wie viele Räume tief Elias in dieser Nacht ist, über beide Gebiete gezählt.
+func reached() -> int:
+	return MapGenerator.offset(current.area)+current.depth
+
+# Erster Raum des nächsten Gebiets. Beim ersten Aufruf wird es ausgelost.
+func below() -> MapGenerator.Stop:
+	if deeper.is_empty():
+		deeper = MapGenerator.generate(current.area+1)
+		unrest(deeper)
+		place_echo(deeper)
+	return deeper[0][0]
+
+func final_boss() -> bool:
+	return current.kind == "boss" and current.area == MapGenerator.AREAS.size()-1
 
 func clear_omens() -> void:
 	ride = false
@@ -85,6 +116,8 @@ func omens() -> Array[String]:
 
 # Räume, in die man von hier aus gehen kann. Die Kutsche überspringt eine Reihe.
 func routes() -> Array[MapGenerator.Stop]:
+	if current.kind == "boss" and not final_boss():
+		return [below()]
 	if not ride:
 		return current.exits
 	var far: Array[MapGenerator.Stop] = []
@@ -113,9 +146,12 @@ func settle_omens() -> void:
 		current.roster.push_front(PackedStringArray(["nightmare","nightmare"]))
 
 # Wo Elias zuletzt fiel, wartet sein Echo. Rührt keinen Run-Zufall an.
-func place_echo() -> void:
-	for depth: int in range(mini(GameState.echo,rows.size()-2),0,-1):
-		var spots: Array = rows[depth].filter(func(n: MapGenerator.Stop) -> bool: return n.kind in ["fight","elite","curse"])
+func place_echo(plan: Array[Array]) -> void:
+	var fallen := GameState.echo - MapGenerator.offset(plan[0][0].area)
+	if fallen < 0 or fallen > plan.size()-1 or GameState.echo == 0:
+		return
+	for depth: int in range(clampi(fallen,1,plan.size()-2),0,-1):
+		var spots: Array = plan[depth].filter(func(n: MapGenerator.Stop) -> bool: return n.kind in ["fight","elite","curse"])
 		if not spots.is_empty():
 			spots[run_seed % spots.size()].echo = true
 			return
@@ -136,6 +172,13 @@ func advance(destination: MapGenerator.Stop) -> bool:
 				passed.visited = true
 				break
 	parting = ""
+	if destination.area != current.area:
+		# Die Treppe hinab: neue Karte, die Kreide gehört zur alten.
+		rows = deeper
+		deeper = []
+		chalk.clear()
+		marked.clear()
+		remaining = 480.0
 	current = destination
 	current.visited = true
 	cleared = false
@@ -180,13 +223,14 @@ func finish(victory: bool) -> void:
 	if victory:
 		base_memories += 25
 		GameState.echo = 0
-	elif current and current.depth > 0:
-		GameState.echo = current.depth
+	elif current and reached() > 0:
+		GameState.echo = reached()
 	GameState.settle(payout(),victory)
 
 func leave() -> void:
 	current = null
 	rows.clear()
+	deeper.clear()
 	chalk.clear()
 	marked.clear()
 	gold = 0

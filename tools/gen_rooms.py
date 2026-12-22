@@ -1,9 +1,9 @@
-"""Erzeugt die Raum-Szenen der Altstadt nach dem Hades-Prinzip (Plateau, Wände hinten, Blöcke als Deckung)."""
+"""Erzeugt die Raum-Szenen der Altstadt und der Katakomben (Unterordner catacombs) nach dem Hades-Prinzip (Plateau, Wände hinten, Blöcke als Deckung)."""
 import math, random, os, sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/ignore"
 GATE = 300
-RADIUS = {"lamp": 22, "gargoyle": 42, "carriage": 88, "fountain": 84}
+RADIUS = {"lamp": 22, "gargoyle": 42, "carriage": 88, "fountain": 84, "candelabra": 22, "mourner": 40, "coffin": 76}
 
 def jag(pts, amp, step, seed):
     rnd = random.Random(seed); out = []
@@ -89,6 +89,63 @@ special = room("Halle",
 for k in ["rest", "shop", "event", "treasure", "graveyard", "cathedral_gate"]:
     ROOMS[k] = special
 
+# ---------- Katakomben ----------
+CRYPT = {}
+# Gebeinkammer: Oktogon unter dem Domtor, vier Mauern aus Schädeln um die Mitte
+CRYPT["ossuary"] = room("Gebeinkammer",
+    [(0, 350), (350, 0), (1250, 0), (1600, 350), (1600, 1050), (1350, 1300), (1050, 1300), (1050, 1450), (550, 1450), (550, 1300), (250, 1300), (0, 1050)],
+    [0, 1, 2],
+    {"PlayerStart": (800, 1370), "Lamp": (800, 800), "Spawn0": (330, 520), "Spawn1": (1270, 520), "Spawn2": (800, 380), "Spawn3": (1330, 1090),
+     "Door0": (175, 175), "Door1": (800, 0), "Door2": (1425, 175), "Station": (800, 1150)},
+    blocks=[(520, 620, 210, 110, 120, 2), (1080, 620, 210, 110, 120, 2), (520, 1080, 210, 110, 120, 2), (1080, 1080, 210, 110, 120, 2)],
+    props=[("candelabra", 420, 150), ("candelabra", 1180, 150), ("candelabra", 120, 1000), ("candelabra", 1480, 1000), ("mourner", 200, 760), ("coffin", 1420, 790)])
+
+# Kerzengang: langer Gang mit Pfeilern, in der Mitte ein Knick über der Tiefe
+CRYPT["candles"] = room("Kerzengang",
+    [(0, 0), (1100, 0), (1100, 330), (2000, 330), (2000, 1000), (1250, 1000), (1250, 1130), (750, 1130), (750, 850), (0, 850)],
+    [0, 2],
+    {"PlayerStart": (1000, 1030), "Lamp": (1050, 700), "Spawn0": (250, 350), "Spawn1": (1750, 560), "Spawn2": (800, 250), "Spawn3": (1650, 900),
+     "Door0": (300, 0), "Door1": (750, 0), "Door2": (1600, 330), "Station": (1000, 900)},
+    pits=[ellipse(330, 600, 150, 100, 10, 14, 31)],
+    blocks=[(560, 360, 190, 100, 130, 1), (820, 690, 190, 100, 130, 1), (1330, 640, 190, 100, 130, 1)],
+    props=[("candelabra", 80, 90), ("candelabra", 520, 80), ("candelabra", 1020, 90), ("candelabra", 1200, 420), ("candelabra", 1920, 420), ("candelabra", 1180, 1040), ("candelabra", 70, 770), ("mourner", 1880, 880)], probes=())
+
+# Versunkene Zisterne: Steg rund um zwei Becken, in der Mitte bleibt eine Brücke
+CRYPT["cistern"] = room("Versunkene Zisterne",
+    [(0, 200), (200, 0), (1500, 0), (1700, 200), (1700, 1100), (1500, 1300), (200, 1300), (0, 1100)],
+    [0, 1, 2],
+    {"PlayerStart": (850, 1210), "Lamp": (850, 640), "Spawn0": (260, 230), "Spawn1": (1440, 230), "Spawn2": (850, 260), "Spawn3": (200, 1080),
+     "Door0": (400, 0), "Door1": (850, 0), "Door2": (1300, 0), "Station": (850, 1060)},
+    pits=[ellipse(480, 700, 250, 230, 12, 16, 32), ellipse(1220, 700, 250, 230, 12, 16, 33)],
+    blocks=[(850, 480, 170, 90, 120, 1), (850, 960, 170, 90, 120, 1)],
+    props=[("candelabra", 110, 330), ("candelabra", 1590, 330), ("candelabra", 620, 80), ("candelabra", 1080, 80), ("mourner", 1560, 1060)],
+    probes=((850, 760), (850, 700)))
+
+# Gruft der Domherren: gestufte Halle, steinerne Bischöfe liegen im Weg
+CRYPT["canons"] = room("Gruft der Domherren",
+    [(300, 0), (1300, 0), (1300, 300), (1700, 300), (1700, 950), (1400, 950), (1400, 1250), (900, 1250), (900, 1400), (450, 1400), (450, 1150), (0, 1150), (0, 300), (300, 300)],
+    [0, 2, 12],
+    {"PlayerStart": (680, 1320), "Lamp": (820, 700), "Spawn0": (170, 520), "Spawn1": (1500, 480), "Spawn2": (800, 200), "Spawn3": (1180, 1130),
+     "Door0": (150, 300), "Door1": (800, 0), "Door2": (1500, 300), "Station": (680, 1180)},
+    blocks=[(520, 480, 200, 110, 90, 2), (1120, 480, 200, 110, 90, 2), (380, 900, 200, 110, 90, 2), (820, 960, 200, 110, 90, 2), (1220, 840, 200, 110, 90, 2)],
+    props=[("candelabra", 390, 90), ("candelabra", 1210, 90), ("candelabra", 80, 1060), ("candelabra", 1610, 860), ("coffin", 150, 780), ("mourner", 1590, 660)], probes=())
+
+# Gussgrube: runde Halle, in der Veit seine Glocken goss
+rim = [(round(800 + 800 * math.cos(math.radians(a))), round(620 + 640 * math.sin(math.radians(a)))) for a in range(195, 555, 30)]
+CRYPT["foundry"] = room("Gussgrube", rim, [0, 1, 2, 3, 4],
+    {"PlayerStart": (800, 1130), "Lamp": (800, 620), "Spawn0": (800, 380), "Spawn1": (1230, 480), "Spawn2": (370, 480), "Spawn3": (1200, 900),
+     "Door0": (413, 85), "Door1": (800, 2), "Door2": (1187, 85), "Station": (800, 620)},
+    props=[("candelabra", 175, 480), ("candelabra", 1425, 480), ("candelabra", 330, 1000), ("candelabra", 1270, 1000)])
+
+# Sonderräume: Kapelle mit runder Apsis nach vorn, das Rattennest als breite Grube
+chapel = room("Kapelle", [(-90, 0), (1370, 0), (1370, 300), (1180, 520), (990, 740), (800, 890), (480, 890), (290, 740), (100, 520), (-90, 300)], special["walls"], special["markers"],
+    props=[("candelabra", 0, 100), ("candelabra", 1280, 100), ("candelabra", 330, 690), ("candelabra", 950, 690)], probes=special["probes"])
+for k in ["rest", "shop", "event", "treasure"]:
+    CRYPT[k] = chapel
+CRYPT["nest"] = room("Rattennest", [(-100, 0), (1380, 0), (1380, 260), (1510, 390), (1510, 670), (1190, 990), (90, 990), (-230, 670), (-230, 390), (-100, 260)],
+    special["walls"], special["markers"],
+    props=[("candelabra", 0, 100), ("candelabra", 1280, 100), ("coffin", -20, 640), ("coffin", 1310, 640), ("mourner", 250, 900), ("mourner", 1030, 900)], probes=special["probes"])
+
 def block_rect(b):
     x, y, w, d = b[:4]
     return (x - w / 2, y - d, x + w / 2, y)
@@ -161,9 +218,9 @@ def write(key, r):
     open(os.path.join(OUT, key + ".tscn"), "w", newline="\n").write("\n".join(s).rstrip() + "\n")
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.join(OUT, "catacombs"), exist_ok=True)
     ok = True
-    for key, r in ROOMS.items():
+    for key, r in [*ROOMS.items(), *(("catacombs/" + k, r) for k, r in CRYPT.items())]:
         e = check(key, r)
         if e: ok = False; print(key, e)
         write(key, r)

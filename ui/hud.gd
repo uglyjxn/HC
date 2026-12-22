@@ -21,6 +21,7 @@ var last_stop:Object
 var was_cleared:=false
 var had_boss:=false
 var last_act:=1
+var last_area:=0
 var known:Dictionary={}
 var primed:=false
 
@@ -91,12 +92,12 @@ func paint()->void:
 		plate(967,y,290,26,Color("b9a2ff"))
 		label(977,y+18,270,omens[i],13,Color("d9ccff"))
 	plate(1027,20,230,61)
-	label(1040,44,204,"ALTSTADT   ·   %02d / %02d"%[stop.depth+1,RunManager.rows.size()],15)
+	label(1040,44,204,"%s   ·   %02d / %02d"%[(RunManager.region().name as String).to_upper(),stop.depth+1,RunManager.rows.size()],15)
 	label(1040,66,204,"%d Gold    ·    +%d Erinnerung"%[RunManager.gold,RunManager.payout()],14,GOLD)
 	if is_instance_valid(town.boss):
 		var b:=town.boss
 		plate(384,19,512,66,Color("d69373"))
-		label(398,46,484,b.data.title+"    ·    "+["I","II","III"][b.pattern.phase-1]+"    ·    "+str(b.health.current)+" LP",19,PAPER,"titel")
+		label(398,46,484,b.data.title+"    ·    "+["I","II","III"][b.pattern.phase-1]+"    ·    "+str(b.health.current)+" LP",19 if b.data.title.length()<26 else 16,PAPER,"titel")
 		bar(411,55,458,10,float(b.health.current)/b.health.maximum,Color("c53e57"))
 		for mark:float in AttackPattern.marks(b.data):
 			face.draw_line(Vector2(411+458*mark,52),Vector2(411+458*mark,68),GOLD,2)
@@ -195,6 +196,8 @@ func watch_room()->void:
 	if stop==null:return
 	if stop!=last_stop:
 		last_stop=stop
+		if stop.area>last_area:banner.announce(RunManager.region().name,"Unter dem Dom, wo die Stadt ihre Toten stapelt")
+		last_area=stop.area
 		last_wave=-1
 		was_cleared=RunManager.cleared
 	if not stop.peaceful() and stop.waves.size()>1 and town.wave!=last_wave and town.wave>0 and not RunManager.cleared:
@@ -208,13 +211,14 @@ func watch_room()->void:
 	# Beim Wortwechsel vor dem Kampf wartet das Banner.
 	var boss_now:=is_instance_valid(town.boss) and not (is_instance_valid(town.feud) and town.feud.talking)
 	if boss_now and not had_boss:
-		banner.announce(town.boss.data.title,"Der Herr der dreizehnten Stunde")
+		banner.announce(town.boss.data.title,town.boss.data.line)
 	had_boss=boss_now
 	if not boss_now:
 		last_act=1
 	elif town.boss.pattern.phase!=last_act:
 		last_act=town.boss.pattern.phase
 		if town.feud:banner.announce(SeverinFeud.ACTS[last_act-1][0],SeverinFeud.ACTS[last_act-1][1])
+		elif town.boss.data.fury.size()==2:banner.announce(town.boss.data.fury[0],town.boss.data.fury[1])
 	var now:Dictionary={}
 	for entry in town.build.active:
 		now[entry.item.title]=entry.level

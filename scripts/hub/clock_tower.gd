@@ -229,7 +229,7 @@ func open(index: int, focus := 0) -> void:
 			for id: String in GameState.WEAPONS:
 				action(("Aktiv   /   " if GameState.weapon == id else "")+String(WEAPON_LINES[id]),select.bind(id))
 		2:
-			line("Bonus auf Erinnerungen   +%d %%" % (GameState.points()*10) if GameState.wins > 0 else "Nach dem ersten Sieg am Domtor verfügbar")
+			line("Bonus auf Erinnerungen   +%d %%" % (GameState.points()*10) if GameState.wins > 0 else "Verfügbar, sobald du eine ganze Nacht gewinnst")
 			for key: String in GameState.modifiers:
 				var option := GameState.modifiers[key]
 				var mark := "AN" if key in GameState.bells else "aus"

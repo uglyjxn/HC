@@ -31,6 +31,10 @@ func _ready() -> void:
 		below.z_index = -12
 		add_child(below)
 		add_child(preload("res://art/winter.gd").new())
+	elif "/catacombs/" in scene_file_path:
+		set_meta("district","crypt_"+scene_file_path.get_file().get_basename())
+		floor_tint = Color("1d120a3d")
+		add_child(preload("res://art/crypt_air.gd").new())
 	else:
 		set_meta("district",scene_file_path.get_file().get_basename())
 		add_child(preload("res://art/winter.gd").new())
@@ -44,7 +48,8 @@ func _ready() -> void:
 	floor_art.tint = floor_tint
 	ground.add_child(floor_art)
 	if has_meta("district"):
-		add_child(preload("res://district/dress.gd").new())
+		var crypt := (get_meta("district") as String).begins_with("crypt")
+		add_child(preload("res://district/crypt_dress.gd").new() if crypt else preload("res://district/dress.gd").new())
 	var cliffs := Node2D.new()
 	cliffs.name = "Cliffs"
 	cliffs.z_index = -9

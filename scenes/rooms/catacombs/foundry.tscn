@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/room_layout.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/rooms/court_block.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/candelabra.tscn" id="candelabra"]
+
+[node name="Layout" type="Node2D"]
+script = ExtResource("1")
+outline = PackedVector2Array(27, 454, 234, 167, 593, 2, 1007, 2, 1366, 167, 1573, 454, 1573, 786, 1366, 1073, 1007, 1238, 593, 1238, 234, 1073, 27, 786)
+wall_edges = PackedInt32Array(0, 1, 2, 3, 4)
+
+[node name="PlayerStart" type="Marker2D" parent="."]
+position = Vector2(800, 1130)
+
+[node name="Lamp" type="Marker2D" parent="."]
+position = Vector2(800, 620)
+
+[node name="Spawn0" type="Marker2D" parent="."]
+position = Vector2(800, 380)
+
+[node name="Spawn1" type="Marker2D" parent="."]
+position = Vector2(1230, 480)
+
+[node name="Spawn2" type="Marker2D" parent="."]
+position = Vector2(370, 480)
+
+[node name="Spawn3" type="Marker2D" parent="."]
+position = Vector2(1200, 900)
+
+[node name="Door0" type="Marker2D" parent="."]
+position = Vector2(413, 85)
+
+[node name="Door1" type="Marker2D" parent="."]
+position = Vector2(800, 2)
+
+[node name="Door2" type="Marker2D" parent="."]
+position = Vector2(1187, 85)
+
+[node name="Station" type="Marker2D" parent="."]
+position = Vector2(800, 620)
+
+[node name="Candelabra1" parent="." instance=ExtResource("candelabra")]
+position = Vector2(175, 480)
+
+[node name="Candelabra2" parent="." instance=ExtResource("candelabra")]
+position = Vector2(1425, 480)
+
+[node name="Candelabra3" parent="." instance=ExtResource("candelabra")]
+position = Vector2(330, 1000)
+
+[node name="Candelabra4" parent="." instance=ExtResource("candelabra")]
+position = Vector2(1270, 1000)

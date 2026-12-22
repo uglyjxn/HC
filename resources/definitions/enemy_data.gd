@@ -15,3 +15,10 @@ extends Resource
 @export var second := PackedStringArray()
 # Dritter Akt, nur für große Bosse.
 @export var third := PackedStringArray()
+# Eigene Angriffsmuster (Skript, das AttackPattern erweitert).
+@export var brain: Script
+# Unterzeile des Banners, wenn der Boss erscheint, und Titel samt Unterzeile seines zweiten Akts.
+@export var line := "Der Herr der dreizehnten Stunde"
+@export var fury := PackedStringArray()
+# Sätze im Kampf: Auftritt, zweiter Akt, Tod. Leer = er schweigt.
+@export var barks := PackedStringArray()

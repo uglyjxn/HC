@@ -147,6 +147,9 @@ func _ready() -> void:
 			for unit: Revenant in room.enemies.duplicate():
 				unit.receive(9999,Vector2.ZERO)
 			await frames(3)
-			assert(main.get_node("Result").visible)
-	print("PASS: shop stock, event prices, rest, treasure, curse, elite, all boss phases, summons and victory")
+			# Hinter dem Domtor geht es weiter: Relikt nehmen, die Treppe steht offen.
+			assert(not main.get_node("Result").visible)
+			accept()
+			assert(room.doors.size() == 1 and room.doors[0].unlocked and room.doors[0].target.area == 1)
+	print("PASS: shop stock, event prices, rest, treasure, curse, elite, all boss phases, summons and the stairs down")
 	get_tree().quit()

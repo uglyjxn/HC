@@ -43,7 +43,7 @@ func load_profile() -> void:
 	wins = int(data.get("wins",0))
 	best = int(data.get("best",0))
 	var trace: Variant = data.get("echo",0)
-	echo = clampi(int(trace),0,MapGenerator.LAST) if typeof(trace) in [TYPE_INT,TYPE_FLOAT] else 0
+	echo = clampi(int(trace),0,MapGenerator.offset(MapGenerator.AREAS.size())-1) if typeof(trace) in [TYPE_INT,TYPE_FLOAT] else 0
 	past = counts(data.get("past"),BuildManager.TIERS.size()-1)
 	met = counts(data.get("met"),9999)
 	weapon = data.get("weapon","sabre")

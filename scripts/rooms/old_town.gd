@@ -26,6 +26,10 @@ const SPECIAL := {
 	"shop": preload("res://scenes/rooms/old_town/shop.tscn"),
 	"event": preload("res://scenes/rooms/old_town/event.tscn")
 }
+# Räume der Katakomben. Sie laden erst beim Betreten, die meisten Nächte enden vorher.
+const CATACOMBS := "res://scenes/rooms/catacombs/%s.tscn"
+const BELOW := ["ossuary","candles","cistern","canons"]
+const BELOW_SPECIAL := {"mini": "nest", "boss": "foundry", "rest": "rest", "treasure": "treasure", "shop": "shop", "event": "event"}
 var catalog: Dictionary[String,EnemyData] = {}
 # Reihenfolge wie MapGenerator.NAMES.
 const LAYOUTS := [
@@ -85,8 +89,7 @@ func enter() -> void:
 	hero.stats.burden = Encounters.DRINK_FACTOR if RunManager.sorrow > 0 else 1.0
 	RunManager.settle_omens()
 	EnemySprite.prepare(enemy_models())
-	var scene: PackedScene = SPECIAL.get(RunManager.current.kind,LAYOUTS[RunManager.current.layout])
-	layout = scene.instantiate()
+	layout = room_scene().instantiate()
 	add_child(layout)
 	move_child(layout,0)
 	paths = layout.navigation()
@@ -119,6 +122,12 @@ func enter() -> void:
 		announce(0.8)
 	layout_changed.emit()
 
+func room_scene() -> PackedScene:
+	var stop := RunManager.current
+	if stop.area > 0:
+		return load(CATACOMBS % BELOW_SPECIAL.get(stop.kind,BELOW[stop.layout]))
+	return SPECIAL.get(stop.kind,LAYOUTS[stop.layout])
+
 # Türen zu den nächsten Räumen. Die Kutsche ruft das ein zweites Mal für ihre Ziele auf.
 func place_doors() -> void:
 	for door: TownDoor in doors:
@@ -144,9 +153,9 @@ func enemy_models() -> Array[String]:
 				data = data.duplicate() as EnemyData
 				data.elite = true
 			var found: Array[String] = [EnemySprite.model_for(data)]
-			# Alb und Graf Severin beschwören Wiedergänger.
+			# Alb und die Bosse beschwören, was in ihrem Gebiet umgeht.
 			if "summon" in data.patterns or "summon" in data.second:
-				found.append(EnemySprite.model_for(catalog["revenant"]))
+				found.append(EnemySprite.model_for(catalog[RunManager.region().minion]))
 			for id: String in found:
 				if id not in models:
 					models.append(id)
@@ -191,6 +200,8 @@ func spawn_wave() -> void:
 		var plain := RunManager.current.ambush and wave == 1
 		spawn(types[i],at,RunManager.current.kind == "elite" and i == 0 and not plain)
 	foe = enemies.front()
+	if is_instance_valid(boss) and not boss.data.barks.is_empty():
+		bark.emit(boss.data.barks[0])
 	if RunManager.current.kind == "boss" and is_instance_valid(boss) and "ancient_vampire" in types:
 		feud = SeverinFeud.new()
 		add_child(feud)
@@ -277,12 +288,14 @@ func summon_point() -> Vector2:
 
 func summon(at: Vector2) -> void:
 	if not RunManager.cleared and minions() < 3:
-		spawn("revenant",at,false,true)
+		spawn(RunManager.region().minion,at,false,true)
 
 func on_kill(enemy: Revenant) -> void:
 	enemies.erase(enemy)
 	if boss == enemy:
 		boss = null
+		if enemy.data.barks.size() > 2:
+			RunManager.parting = enemy.data.barks[2]
 		if feud:
 			feud.won()
 			end_feud()

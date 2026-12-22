@@ -5,6 +5,7 @@ extends Node2D
 # wie in court.js um 45° gedreht, auf 48 % verkleinert und endlos wiederholt.
 # Die Weltprojektion staucht den Boden, daher braucht er keine eigene Y-Skalierung.
 const ART := preload("res://assets/hub/floor.png")
+const CRYPT := preload("res://assets/crypt/floor.png")
 const TILE_SCALE := 0.48
 @export var outline := PackedVector2Array()
 @export var tint := Color("21183161")
@@ -21,7 +22,8 @@ func _draw() -> void:
 	var uvs := PackedVector2Array()
 	for point: Vector2 in outline:
 		uvs.append(uv(point))
-	draw_colored_polygon(outline, Color.WHITE, uvs, ART)
+	var crypt := (get_parent().get_parent().get_meta("district","") as String).begins_with("crypt")
+	draw_colored_polygon(outline, Color.WHITE, uvs, CRYPT if crypt else ART)
 	draw_colored_polygon(outline, tint)
 	if get_parent().get_parent().has_meta("district"): return
 	if get_parent().get_parent().has_meta("dom"):

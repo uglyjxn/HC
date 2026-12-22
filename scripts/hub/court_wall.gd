@@ -6,6 +6,7 @@ extends StaticBody2D
 # mit cos(asin(PROJECTION)) projiziert, wie in court.js.
 enum Kind { GATE, WINDOWS, NICHE }
 const ART := preload("res://assets/hub/wall.png")
+const CRYPT := preload("res://assets/crypt/wall.png")
 const TILE := 724.0
 const HEIGHT := 335.0
 @export var kind := Kind.WINDOWS
@@ -52,7 +53,14 @@ func _draw() -> void:
 			draw_rect(Rect2(-half,y,length,10),Color("141723"))
 			draw_rect(Rect2(-half,y,length,2),Color("788982"))
 		return
-	draw_texture_rect_region(ART, Rect2(-half-1, -HEIGHT, length+2, HEIGHT), Rect2(TILE*int(kind), 0, TILE, TILE))
+	var crypt := id.begins_with("crypt")
+	draw_texture_rect_region(CRYPT if crypt else ART, Rect2(-half-1, -HEIGHT, length+2, HEIGHT), Rect2(TILE*int(kind), 0, TILE, TILE))
+	if crypt:
+		# Unter der Erde gibt es keine Zinnen: Die Wand verliert sich im Gewölbe.
+		for band: int in 5:
+			draw_rect(Rect2(-half-1, -HEIGHT-16*(band+1), length+2, 17), Color("2c241f").darkened(0.18+band*0.17))
+		draw_rect(Rect2(-half-1, -HEIGHT-2, length+2, 3), Color("8a7a5c"))
+		return
 	draw_rect(Rect2(-half, -HEIGHT-8, length, 10), Color("181428"))
 	draw_rect(Rect2(-half, -HEIGHT-10, length, 3), Color("b9ccdc"))
 	for n: int in 6:

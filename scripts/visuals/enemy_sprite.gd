@@ -13,6 +13,14 @@ const MODELS := {
 	"Alb": "nightmare",
 	"Kirchengrimm": "dog",
 	"Graf Severin von Rabenau": "count",
+	"Aufhocker": "aufhocker",
+	"Basilisk": "basilisk",
+	"Lehmgolem": "lehmgolem",
+	"Weiße Frau": "weisse_frau",
+	"Rattenkönig": "rattenkoenig",
+	"Nachzehrer": "nachzehrer",
+	"Pestmaid": "pestmaid",
+	"Meister Veit, der Glockengießer": "glockengiesser",
 }
 const BY_PATTERN := {"bite": "dead", "shot": "wisp", "smash": "guard", "summon": "nightmare", "charge": "dog", "blink": "count"}
 # Angriffe ohne eigenes Blatt leihen sich die Bewegung eines anderen.
@@ -112,6 +120,8 @@ func head_height() -> float:
 	return head * HunterSprite.SIZE
 
 func attack_clip() -> String:
+	if clips.has(actor.pattern.kind):
+		return actor.pattern.kind
 	var kind: String = BORROWED.get(actor.pattern.kind,actor.pattern.kind)
 	if clips.has(kind):
 		return kind

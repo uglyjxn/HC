@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/founder_pattern.gd" id="2"]
+[resource]
+script = ExtResource("1")
+title = "Meister Veit, der Glockengießer"
+life = 2400
+speed = 95.0
+damage = 26
+reach = 520.0
+warning = 1.0
+armor = 250
+elite = true
+tint = Color(1,0.67,0.32,1)
+patterns = PackedStringArray("smash","toll","pour","charge")
+second = PackedStringArray("bells","smash","toll","charge","pour","summon","bells")
+brain = ExtResource("2")
+line = "Er goss die dreizehnte Glocke"
+fury = PackedStringArray("Die Form ist gesprungen","Jetzt läutet er selbst")
+barks = PackedStringArray("Zwölf Glocken hängen oben im Dom. Rate, in wessen Gussform du gerade stehst.", "Ein Riss! Weißt du, wie lange so etwas abkühlen muss? Du wirst es gleich nicht wissen wollen.", "Veit: „Dreizehn Schläge. Na endlich. Und jetzt Ruhe da oben.“")

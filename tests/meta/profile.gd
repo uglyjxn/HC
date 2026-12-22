@@ -65,7 +65,7 @@ func _ready() -> void:
 	await get_tree().scene_changed
 	main = get_tree().current_scene
 	town = main.get_node("Room")
-	for row: Array in RunManager.rows:
+	for room: int in MapGenerator.offset(MapGenerator.AREAS.size()):
 		town.skip()
 		if town.doors.is_empty():
 			break
@@ -75,7 +75,7 @@ func _ready() -> void:
 			main.builds.confirm()
 		assert(RunManager.advance(town.doors[0].target))
 		town.enter()
-	assert(GameState.wins == 1 and GameState.memories == 30 + 5*RunManager.rows.size())
+	assert(GameState.wins == 1 and GameState.memories == 30 + 5*MapGenerator.offset(MapGenerator.AREAS.size()))
 	await return_to_tower(main)
 	GameState.memories = 1000
 	tower = get_tree().current_scene

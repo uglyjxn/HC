@@ -19,7 +19,7 @@ const HUES: Dictionary[String,Color] = {
 	"boss": Color("ff6a70"), "echo": Color("b9a2ff"),
 }
 const LEGEND: Dictionary[String,String] = {
-	"fight": "Kampf", "elite": "Elite", "curse": "Fluch", "mini": "Kirchengrimm", "event": "Begegnung",
+	"fight": "Kampf", "elite": "Elite", "curse": "Fluch", "mini": "Zwischenboss", "event": "Begegnung",
 	"shop": "Nachtmarkt", "treasure": "Schatz", "rest": "Zuflucht", "echo": "Echo",
 }
 const VIEW := Rect2(0,0,960,720)
@@ -37,6 +37,7 @@ var highlight := ""
 var reach: Dictionary[MapGenerator.Stop,bool] = {}
 var drawing := false
 var drawn_seed := -1
+var drawn_area := -1
 var shown := false
 
 func _ready() -> void:
@@ -66,8 +67,10 @@ func open() -> void:
 	drawing = false
 	reach.clear()
 	spread(RunManager.current)
-	if drawn_seed != RunManager.run_seed:
+	if drawn_seed != RunManager.run_seed or drawn_area != RunManager.area():
 		drawn_seed = RunManager.run_seed
+		drawn_area = RunManager.area()
+		ground.area = drawn_area
 		ground.refresh()
 	queue_redraw()
 
@@ -173,13 +176,13 @@ func write(value: String, p: Vector2, size: int, tint: Color, kind := "fett") ->
 func draw_side() -> void:
 	if not RunManager.current:
 		return
-	write("Altstadt",Vector2(COLUMN,62),30,TEXT,"titel")
+	write(RunManager.region().name,Vector2(COLUMN,62),30,TEXT,"titel")
 	write("Raum %d von %d" % [RunManager.current.depth+1,RunManager.rows.size()],Vector2(COLUMN,90),17,SOFT)
 	var y := LEGEND_TOP
 	for kind: String in LEGEND:
 		var fade := 0.35 if highlight != "" and highlight != kind else 1.0
 		badge(side,kind,Vector2(COLUMN+13,y),13,fade)
-		write(LEGEND[kind],Vector2(COLUMN+40,y+6),17,Color(TEXT,fade),"text")
+		write(RunManager.region().mini_title if kind == "mini" else LEGEND[kind],Vector2(COLUMN+40,y+6),17,Color(TEXT,fade),"text")
 		y += LEGEND_STEP
 	draw_detail()
 	write("Klick: Ziel   ·   Rechts: Kreide   ·   C: Wischen",Vector2(COLUMN,690),13,Color(SOFT,0.7),"text")
@@ -190,7 +193,7 @@ func draw_detail() -> void:
 	var status := "Du bist hier" if here else ("Schon besucht" if stop.visited else ("Nächste Tür" if stop in RunManager.routes() else ("Erreichbar" if reach.has(stop) else "Nicht mehr erreichbar")))
 	write(stop.title(),Vector2(COLUMN,520),25,MINT if here else HUES[stop.kind],"titel")
 	write(status,Vector2(COLUMN,545),15,SOFT)
-	side.draw_multiline_string(UiStyle.font("text"),Vector2(COLUMN,573),"Ende der Nacht" if stop.kind == "boss" else stop.prize(),HORIZONTAL_ALIGNMENT_LEFT,256,17,2,TEXT)
+	side.draw_multiline_string(UiStyle.font("text"),Vector2(COLUMN,573),("Treppe in die Katakomben" if stop.area == 0 else "Ende der Nacht") if stop.kind == "boss" else stop.prize(),HORIZONTAL_ALIGNMENT_LEFT,256,17,2,TEXT)
 	if stop.echo:
 		write("Echo: +%d Erinnerungen" % RunManager.ECHO_MEMORIES,Vector2(COLUMN,622),15,ECHO)
 
@@ -250,7 +253,7 @@ func draw_stop(stop: MapGenerator.Stop) -> void:
 	if stop.echo:
 		badge(marks,"echo",p+Vector2(14,-14),8,fade)
 
-# Flache Scheibe mit Zeichen. Nur der Kirchengrimm ist gefüllt, er kommt einmal pro Nacht vor.
+# Flache Scheibe mit Zeichen. Nur der Zwischenboss ist gefüllt, er kommt einmal pro Nacht vor.
 func badge(on: CanvasItem, kind: String, p: Vector2, r: float, fade := 1.0) -> void:
 	var hue := HUES[kind]
 	on.draw_circle(p,r,Color(hue if kind == "mini" else DISC,fade),true,-1,true)

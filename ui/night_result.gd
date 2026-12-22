@@ -71,10 +71,10 @@ func _draw() -> void:
 		for j in 9:
 			var p := start+Vector2(side*(21+j*20),0)
 			Brass.point(self,p,1.7+sin(j+elapsed*2),accent)
-	text_at(640,302,800,"03:00   ·   ALTSTADT" if victory else "02:00   ·   FALKENBRÜCK",16,accent)
-	var title := "Das Domtor ist frei" if victory else ("Die Stunde ist verstrichen" if RunManager.expired else "Die Uhr schlägt wieder zwei")
+	text_at(640,302,800,"03:00   ·   KATAKOMBEN" if victory else "02:00   ·   FALKENBRÜCK",16,accent)
+	var title := "Die dreizehnte Glocke schweigt" if victory else ("Die Stunde ist verstrichen" if RunManager.expired else "Die Uhr schlägt wieder zwei")
 	text_at(640,354,840,title,35,CREAM)
-	var values := [str(RunManager.current.depth+1)+" / "+str(RunManager.rows.size()),str(kills),str(finds),"+"+str(RunManager.payout())]
+	var values := [str(RunManager.reached()+1)+" / "+str(MapGenerator.offset(MapGenerator.AREAS.size())),str(kills),str(finds),"+"+str(RunManager.payout())]
 	for i in 4:
 		var x := 352+i*192
 		text_at(x,417,184,values[i],25,accent if i==3 else CREAM)

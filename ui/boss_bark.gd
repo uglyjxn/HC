@@ -4,12 +4,14 @@ extends CanvasLayer
 # Einwurf im laufenden Kampf: kleines Porträt und ein Satz, ohne das Spiel anzuhalten.
 const BOX := Rect2(300,516,680,84)
 const TINT := Color("ff6d86")
+const VEIT := preload("res://assets/portraits/glockengiesser.png")
 const SHOW := 0.18
 const FADE := 0.35
 
 var page := Control.new()
 var face := TextureRect.new()
 var body: Label
+var tint := TINT
 var left := 0.0
 var age := 0.0
 
@@ -48,6 +50,13 @@ func _ready() -> void:
 func say(text: String) -> void:
 	body.text = text
 	left = seconds_for(text)
+	# Unten spricht der Glockengießer, oben Severin.
+	var veit := RunManager.area() > 0
+	tint = Color("ffab52") if veit else TINT
+	face.texture = VEIT if veit else Encounters.portrait("severin")
+	face.size = Vector2(104,106) if veit else Vector2(1080,1120)*0.226
+	face.position = Vector2.ZERO if veit else Vector2(-75,-58)
+	page.queue_redraw()
 	age = 0
 
 func _process(dt: float) -> void:
@@ -58,6 +67,6 @@ func _process(dt: float) -> void:
 
 func paint() -> void:
 	page.draw_rect(BOX,Color("0b0f1ae8"))
-	page.draw_rect(BOX,Color(TINT,0.8),false,1.5)
-	page.draw_rect(Rect2(BOX.position,Vector2(4,BOX.size.y)),TINT)
-	UiStyle.Brass.point(page,Vector2(BOX.end.x,BOX.get_center().y),7,TINT)
+	page.draw_rect(BOX,Color(tint,0.8),false,1.5)
+	page.draw_rect(Rect2(BOX.position,Vector2(4,BOX.size.y)),tint)
+	UiStyle.Brass.point(page,Vector2(BOX.end.x,BOX.get_center().y),7,tint)

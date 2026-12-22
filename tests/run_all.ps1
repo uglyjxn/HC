@@ -21,7 +21,8 @@ $tests = @(
 	"res://tests/meta/title.tscn",
 	"res://tests/content/encounters.tscn",
 	"res://tests/content/talks.tscn",
-	"res://tests/content/severin.tscn"
+	"res://tests/content/severin.tscn",
+	"res://tests/content/catacombs.tscn"
 )
 
 if (-not $Godot -or -not (Test-Path $Godot)) {

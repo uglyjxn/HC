@@ -117,8 +117,11 @@ def build(model, pool=None):
 
 
 def data():
-	models = {f.stem: json.loads(f.read_text()) for f in sorted(OUT.glob('*.json')) if f.stem != 'timing'}
-	(OUT / 'timing.json').write_text(json.dumps({'fps': 20, 'models': models}, indent=1), encoding='utf-8', newline='\n')
+	timing = OUT / 'timing.json'
+	# Eingebaute Modelle bleiben stehen, neu gerenderte kommen dazu.
+	models = json.loads(timing.read_text(encoding='utf-8'))['models'] if timing.exists() else {}
+	models |= {f.stem: json.loads(f.read_text()) for f in sorted(OUT.glob('*.json')) if f.stem != 'timing'}
+	timing.write_text(json.dumps({'fps': 20, 'models': models}, indent=1), encoding='utf-8', newline='\n')
 	for f in OUT.glob('*.json'):
 		if f.stem != 'timing':
 			f.unlink()

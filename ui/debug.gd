@@ -15,7 +15,7 @@ func setup(main: Node, room: Node) -> void:
 	title.text = "   ÜBUNGSHOF     /     Seed %d" % RNG.RUN_SEED
 	list.add_child(title)
 	if room is OldTown:
-		title.text = "   ALTSTADT     /     Seed %d" % RunManager.run_seed
+		title.text = "   NACHT     /     Seed %d" % RunManager.run_seed
 		var field := LineEdit.new()
 		field.text = str(RunManager.run_seed)
 		field.max_length = 10
@@ -33,10 +33,15 @@ func setup(main: Node, room: Node) -> void:
 		list.add_child(quick)
 		for id: String in ["mini","boss","shop"]:
 			var jump := Button.new()
-			jump.text = {"mini":"Kirchengrimm","boss":"Domtor","shop":"Shop"}[id]
+			jump.text = {"mini":"Zwischenboss","boss":"Boss","shop":"Shop"}[id]
 			jump.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			quick.add_child(jump)
 			jump.pressed.connect(jump_to.bind(main,room,id))
+		var descend := Button.new()
+		descend.text = "Katakomben"
+		descend.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		quick.add_child(descend)
+		descend.pressed.connect(go_down.bind(main,room))
 		# Jede Begegnung direkt ansehen, egal ob sie auf dieser Karte liegt.
 		var talks := OptionButton.new()
 		talks.add_item("Begegnung")
@@ -96,6 +101,20 @@ func setup(main: Node, room: Node) -> void:
 	button("Weiter    F1", func() -> void:
 		hide()
 		main.sync_pause())
+
+# Durch das Domtor in die Katakomben, ohne Severin zu schlagen.
+func go_down(main: Node, room: OldTown) -> void:
+	if RunManager.area() > 0:
+		return
+	for row: Array in RunManager.rows:
+		for node: MapGenerator.Stop in row:
+			if node.kind == "boss":
+				RunManager.current = node
+	RunManager.cleared = true
+	RunManager.advance(RunManager.below())
+	room.enter()
+	hide()
+	main.sync_pause()
 
 func jump_to(main: Node, room: OldTown, kind: String) -> void:
 	for row: Array in RunManager.rows:
