@@ -27,6 +27,8 @@ var settings: SettingsMenu
 var can_give_up := true
 # Im Glockenturm: kein Aufgeben, Beenden führt ins Hauptmenü.
 var hub := false
+# In einer gesicherten Nacht: Beenden führt ins Hauptmenü, die Zeile sagt, wo es weitergeht.
+var leave_note := ""
 # Im Hauptmenü wird nur die Tastenübersicht gebraucht.
 var only_controls := false
 
@@ -52,6 +54,8 @@ func open(focus := 0) -> void:
 			continue
 		if hub and i == 5:
 			item = ["Hauptmenü", "Der Fortschritt ist gespeichert"]
+		if leave_note and i == 5:
+			item = ["Hauptmenü", leave_note]
 		if hub and i == 0:
 			item = ["Fortsetzen", "Zurück in den Hof"]
 		if item[0] == "":

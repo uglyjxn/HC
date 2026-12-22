@@ -166,12 +166,18 @@ func finish_run(victory: bool) -> void:
 	menu.hide()
 	sync_pause.call_deferred()
 
-# Beenden aus dem Pausemenü: die Nacht zählt als verloren, danach zum Glockenturm.
+# Aus dem Pausemenü ins Hauptmenü, die Nacht wartet dort. Lässt sie sich nicht sichern, zählt sie als verloren.
 func quit_run() -> void:
 	if $Room is OldTown:
-		RunManager.finish(false)
+		if RunManager.cleared and $Room.doors.is_empty():
+			# Der letzte Gegner ist gefallen, nur das Ergebnis steht noch aus.
+			finish_run(true)
+			return
+		var kept: bool = $Room.keep()
+		if not kept:
+			RunManager.finish(false)
 		get_tree().paused = false
-		get_tree().change_scene_to_file.call_deferred("res://scenes/hub/clock_tower.tscn")
+		get_tree().change_scene_to_file.call_deferred("res://scenes/title/title.tscn" if kept else "res://scenes/hub/clock_tower.tscn")
 	else:
 		get_tree().quit()
 
@@ -192,6 +198,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("pause") and not $Result.visible and not (chart and chart.visible) and not menu.visible:
 		pause_menu.can_give_up = $Room is OldTown
+		pause_menu.leave_note = ""
+		if $Room is OldTown and $Room.keep():
+			pause_menu.leave_note = "Später geht es genau hier weiter" if $Room.steady() else "Dieser Raum beginnt dann von vorn"
 		pause_menu.open()
 		get_viewport().set_input_as_handled()
 		return

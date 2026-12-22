@@ -54,12 +54,17 @@ var build := BuildManager.new()
 var wave := 0
 var delay := 0.0
 var lamp: GasLamp
+# Eine Sicherung steht für das Ende des Bilds an.
+var due := false
 
 func _ready() -> void:
 	for file: String in ResourceLoader.list_directory("res://data/enemies/"):
 		if file.ends_with(".tres"):
 			catalog[file.get_basename()] = load("res://data/enemies/"+file)
-	RunManager.begin()
+	var saved := RunManager.resumed
+	RunManager.resumed = {}
+	if saved.is_empty():
+		RunManager.begin()
 	# Raum, Requisiten und Figuren werden gemeinsam nach Fußpunkt sortiert.
 	y_sort_enabled = true
 	var sky := CanvasLayer.new()
@@ -75,9 +80,13 @@ func _ready() -> void:
 	GameState.apply_to(hero)
 	add_child(build)
 	build.setup(self)
-	enter()
+	build.changed.connect(checkpoint)
+	if not saved.is_empty():
+		NightSave.dress(self,saved)
+	enter(saved)
 
-func enter() -> void:
+# Mit saved geht es in einem gesicherten Raum weiter, dessen Eintritt schon abgerechnet ist.
+func enter(saved := {}) -> void:
 	clear_warnings()
 	build.executor.reset_room()
 	if layout:
@@ -92,10 +101,11 @@ func enter() -> void:
 	stock.clear()
 	service_result = ""
 	duel = 0
-	if RunManager.sorrow > 0:
+	if RunManager.sorrow > 0 and saved.is_empty():
 		RunManager.sorrow -= 1
 	hero.stats.burden = Encounters.DRINK_FACTOR if RunManager.sorrow > 0 else 1.0
-	RunManager.settle_omens()
+	if saved.is_empty():
+		RunManager.settle_omens()
 	EnemySprite.prepare(enemy_models())
 	layout = room_scene().instantiate()
 	add_child(layout)
@@ -113,7 +123,8 @@ func enter() -> void:
 	hero.attack.windup = 0
 	hero.attack.buffer = 0
 	hero.attack.combo = 0
-	build.room_entered()
+	if saved.is_empty():
+		build.room_entered()
 	place_doors()
 	var wheel := layout.get_node_or_null("Sluice1") as CourtProp
 	if wheel:
@@ -128,10 +139,52 @@ func enter() -> void:
 		station.position = layout.get_node("Station").position
 		layout.add_child(station)
 		delay = 0
+	elif RunManager.cleared:
+		lamp.hide()
+		delay = 0
 	else:
 		lamp.visible = not RunManager.current.kind in ["mini","boss"]
 		announce(0.8)
+	if saved.is_empty():
+		store()
+	else:
+		stock.assign(saved.stock)
+		if RunManager.cleared:
+			unlock()
+		if not build.choices.is_empty():
+			# Die Auswahl hört erst zu, wenn auch die Oberfläche steht.
+			build.offer_ready.emit.call_deferred()
 	layout_changed.emit()
+
+# Hält die Nacht fest. Ohne geladenes Profil (Testszenen, F6) bleibt die Festplatte unberührt.
+func store() -> void:
+	if GameState.loaded:
+		SaveManager.save_night(NightSave.capture(self))
+
+# Im Kampf und im Gespräch gilt weiter der Stand vom Eingang des Raums.
+func steady() -> bool:
+	return RunManager.cleared or RunManager.current.kind == "shop"
+
+# Sichert am Ende des Bilds, damit Lohn und folgende Auswahl zusammen im Stand landen.
+func checkpoint() -> void:
+	if not due:
+		due = true
+		settle_checkpoint.call_deferred()
+
+func settle_checkpoint() -> void:
+	due = false
+	if is_inside_tree() and RunManager.current and not RunManager.settled and not doors.is_empty() and hero.health.current > 0 and steady():
+		store()
+
+# Vor dem Weg ins Hauptmenü. False, wenn diese Nacht nicht gesichert ist.
+func keep() -> bool:
+	settle_checkpoint()
+	return GameState.loaded and not SaveManager.load_night().is_empty()
+
+func unlock() -> void:
+	for door: TownDoor in doors:
+		door.unlocked = true
+		door.queue_redraw()
 
 func room_scene() -> PackedScene:
 	var stop := RunManager.current
@@ -340,9 +393,7 @@ func finish_room(extra := "") -> void:
 	delay = 0
 	duel = 0
 	lamp.hide()
-	for door: TownDoor in doors:
-		door.unlocked = true
-		door.queue_redraw()
+	unlock()
 	if not doors.is_empty():
 		var offer := extra if extra else RunManager.current.bonus
 		var offers: Array[String] = []
@@ -351,6 +402,7 @@ func finish_room(extra := "") -> void:
 		if build.letter_opened():
 			offers.append("Siegel")
 		build.offer_all(offers)
+		checkpoint()
 	else:
 		completed.emit()
 

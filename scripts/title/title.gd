@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const Brass := preload("res://district/brass.gd")
 const TOWER := "res://scenes/hub/clock_tower.tscn"
+const NIGHT := "res://scenes/main/old_town.tscn"
 const LEFT := 92.0
 const TOP := 306.0
 const STEP := 46.0
@@ -20,12 +21,15 @@ var settings := SettingsMenu.new()
 var controls := PauseMenu.new()
 var leaving := false
 var time := 0.0
+# Die gesicherte Nacht, leer ohne eine.
+var night: Dictionary = {}
 
 func _ready() -> void:
 	get_tree().paused = false
 	SettingsMenu.apply()
 	GameState.load_profile()
 	RunManager.leave()
+	night = SaveManager.load_night()
 	shade()
 	page = UiStyle.root(self)
 	build_title()
@@ -76,12 +80,19 @@ func build_title() -> void:
 	page.add_child(line)
 
 func has_save() -> bool:
-	return SaveManager.exists()
+	return SaveManager.exists() or not night.is_empty()
+
+# Wo „Fortsetzen“ hinführt.
+func whereabouts() -> String:
+	if night.is_empty():
+		return "Zurück in den Glockenturm"
+	var region := MapGenerator.AREAS[int(night.rows[0][0].area)]
+	return "%s, Raum %d von %d" % [region.name,int(night.current[0])+1,night.rows.size()]
 
 func entries() -> Array[Array]:
 	var list: Array[Array] = []
 	if has_save():
-		list.append(["Fortsetzen", "Zurück in den Glockenturm", start])
+		list.append(["Fortsetzen", whereabouts(), start])
 	list.append(["Neues Spiel", "Ganz von vorn beginnen" if has_save() else "Die erste Nacht in Falkenbrück", new_game])
 	list.append(["Einstellungen", "Bild, Ton und Trefferpause", open_settings])
 	list.append(["Steuerung", "Tasten und Knöpfe", open_controls])
@@ -175,7 +186,7 @@ func new_game() -> void:
 	UiStyle.veil(ask, 0.55)
 	UiStyle.panel(ask, "pause", ASK)
 	UiStyle.title(ask, "Von vorn?", 30, Vector2(ASK.position.x, ASK.position.y + 30), ASK.size.x)
-	UiStyle.label(ask, "Erinnerungen, Talente und Siege beginnen bei null.", "text", 19, UiStyle.SOFT, ASK.position + Vector2(40, 92), ASK.size.x - 80, HORIZONTAL_ALIGNMENT_CENTER)
+	UiStyle.label(ask, "Erinnerungen, Talente und Siege beginnen bei null." if night.is_empty() else "Dein Fortschritt und diese Nacht enden hier.", "text", 19, UiStyle.SOFT, ASK.position + Vector2(40, 92), ASK.size.x - 80, HORIZONTAL_ALIGNMENT_CENTER)
 	var no := UiStyle.button(ask, "Lieber nicht", ASK.position + Vector2(20, 142), 230, cancel, 24)
 	var yes := UiStyle.button(ask, "Neu beginnen", ASK.position + Vector2(250, 142), 230, confirm, 24)
 	for button: Button in [no, yes]:
@@ -192,6 +203,7 @@ func cancel() -> void:
 
 func confirm() -> void:
 	if GameState.start_over():
+		night = {}
 		ask.queue_free()
 		ask = null
 		page.show()
@@ -210,7 +222,7 @@ func start() -> void:
 	create_tween().tween_property(page, "modulate:a", 0.0, 0.4)
 	var tween := create_tween()
 	tween.tween_property(curtain, "color:a", 1.0, 0.6).set_delay(0.6)
-	tween.tween_callback(func() -> void: get_tree().change_scene_to_file(TOWER))
+	tween.tween_callback(func() -> void: get_tree().change_scene_to_file(NIGHT if RunManager.resume() else TOWER))
 
 func _input(event: InputEvent) -> void:
 	if ask and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):

@@ -14,6 +14,8 @@ var gold_bonus := 0.0
 var receipt := ""
 var cleared := false
 var pending_seed := -1
+# Gesicherte Nacht, die der nächste Raum fortsetzt.
+var resumed: Dictionary = {}
 # Kreide auf der Karte: freie Striche und markierte Ziele. Gilt für eine Nacht.
 var chalk: Array[PackedVector2Array] = []
 var marked: Array[MapGenerator.Stop] = []
@@ -56,6 +58,14 @@ func begin() -> void:
 	gold_bonus = 0.0
 	receipt = ""
 	clear_omens()
+
+# Setzt die gesicherte Nacht fort. False, wenn es keine brauchbare gibt.
+func resume() -> bool:
+	var saved := SaveManager.load_night()
+	if saved.is_empty() or not NightSave.restore(saved):
+		return false
+	resumed = saved
+	return true
 
 # Glockenschlag „Unruhige Gräber“: eine kleine Welle mehr in jedem Kampfraum.
 func unrest(plan: Array[Array]) -> void:
@@ -230,8 +240,11 @@ func finish(victory: bool) -> void:
 	elif current and reached() > 0:
 		GameState.echo = reached()
 	GameState.settle(payout(),victory)
+	if GameState.loaded:
+		SaveManager.drop_night()
 
 func leave() -> void:
+	resumed = {}
 	current = null
 	rows.clear()
 	deeper.clear()

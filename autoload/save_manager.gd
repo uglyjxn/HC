@@ -23,8 +23,44 @@ func read_file(file: String) -> Dictionary:
 func exists() -> bool:
 	return FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak")
 
+# Die laufende Nacht liegt neben dem Fortschritt, damit ältere Spielstände unverändert gelten.
+func night_path() -> String:
+	return path.get_basename()+"_nacht.json"
+
+func save_night(data: Dictionary) -> bool:
+	if blocked:
+		return false
+	var temp := night_path()+".tmp"
+	var file := FileAccess.open(temp,FileAccess.WRITE)
+	if not file:
+		return false
+	var written := file.store_string(JSON.stringify(data,"",true,true))
+	file.close()
+	return written and DirAccess.rename_absolute(temp,night_path()) == OK
+
+# Leer, wenn keine Nacht läuft oder sie nicht mehr zum Fortschritt passt.
+func load_night() -> Dictionary:
+	if blocked or not FileAccess.file_exists(night_path()):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(night_path())) != OK or not json.data is Dictionary:
+		return {}
+	return json.data if NightSave.usable(json.data) else {}
+
+func drop_night() -> void:
+	if FileAccess.file_exists(night_path()):
+		DirAccess.remove_absolute(night_path())
+
 # Legt den Spielstand als *_alt.json beiseite, danach ist der Platz frei.
 func archive() -> bool:
+	if not archive_profile():
+		return false
+	if FileAccess.file_exists(night_path()) and DirAccess.rename_absolute(night_path(),path.get_basename()+"_alt_nacht.json") != OK:
+		warning = "Die laufende Nacht ließ sich nicht beiseitelegen."
+		return false
+	return true
+
+func archive_profile() -> bool:
 	var files: Array[String] = []
 	for suffix: String in ["",".tmp",".bak"]:
 		if FileAccess.file_exists(path+suffix):

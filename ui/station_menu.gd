@@ -175,6 +175,7 @@ func choose(id: String) -> void:
 		refresh()
 		if offer:
 			town.build.offer(offer)
+		town.checkpoint()
 		return
 	town.service_result = offer if offer else (last if last else "Weg frei")
 	hide()
