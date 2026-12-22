@@ -1,22 +1,17 @@
-"""Türschilder in assets/signs: Belohnungszeichen und die vier Schildfassungen.
+"""Türschilder in assets/signs: Belohnungszeichen und Medaillon.
 
-python tools/props/signs.py [name ...]     z. B. gold board, ohne Namen alle
+python tools/props/signs.py [name ...]     z. B. gold medal, ohne Namen alle
 
 Bildraum wie in relics.py: x = rechts, y = oben, z = zum Betrachter. Zehn Bildpunkte je Einheit bei
 Schildern (zwei je Spielpunkt), sieben bei Zeichen. Die Bildmitte ist der Nullpunkt.
 """
 from relics import *  # noqa: F401,F403  setzt auch die matten Metalle
-from relics import FACE, ROOT, links, plate, polar, save
+from relics import FACE, ROOT, plate, polar, save
 
 kit.MATS.update({
 	'brass': ('2a1210 643414 a86a1e dca038 ffdc80 fffbe0', .3, .6, .5, 1.0, 0),
 	'night': ('07071a 0d1030 141a44 1c2658 2a3a74 4460a0', .2, .9, .5, .3, 0),
-	'enamel': ('08123a 10246a 14307e 183a92 2244a0 7ca4e8', .06, 1, .1, .5, 0),
 	'white': ('3a3a58 74789a c4c8d4 e4e4e2 f2efe6 ffffff', .06, 1, .1, .4, 0),
-	'paper': ('3a2028 7c5a48 c4a272 e0c694 ead2a2 fff4d4', .12, .8, .5, 0, 0),
-	'paperback': ('2c1820 5c3e34 8c6a4c b08e62 ccae7c e4cc9c', .2, .8, .8, 0, 0),
-	'rust': ('140a14 3a1c1c 6a3424 9a5430 c4804c e8b480', .7, .5, 1.6, .2, 0),
-	'oak': ('150b16 2a1418 442020 5a2c22 6c3826 a06a40', .3, .5, 1.0, 0, 0),
 	'jewel': ('3a0818 80101e cc2434 f04a4c ff9080 ffe0d0', .1, .8, .4, 1.4, .1),
 })
 
@@ -38,11 +33,6 @@ def poly(pts, z0, z1):
 				inside ^= cross & (q[:, 0] < a[0] + (q[:, 1] - a[1]) * d[0] / d[1])
 		return np.maximum(np.where(inside, -best, best), np.maximum(z0 - P[:, 2], P[:, 2] - z1))
 	return Prim(fn, (*A.min(0), z0), (*A.max(0), z1))
-
-
-def outline(p, pts, mat, z, r, res=.1):
-	q = [(*a, z) for a in pts]
-	p.fuse(mat, [tube(q + q[:1], r)], 0, res)
 
 
 def scroll(x, y, r, turn, start, z=0.0, n=16, side=1):
@@ -206,7 +196,7 @@ ICONS = [gold, life, blade, boon, relic, step, shop, event, rest, treasure, mini
 
 # ------------------------------------------------------------ Schilder (Einheit = 5 Spielpunkte)
 def medal():
-	"""Fassung 1: Messingmedaillon mit dunklem Glas, sitzt auf der Toruhr."""
+	"""Messingmedaillon mit dunklem Glas, sitzt auf der Toruhr."""
 	p = Prop(21)
 	p.fuse('night', [cyl((0, 0, -1), (0, 0, 0), 9.4, 9.4, .1, 40)], 0, .16)
 	for i in range(24):
@@ -228,108 +218,8 @@ def coinlet():
 	return p
 
 
-def board():
-	"""Fassung 2: Wirtshausschild an Ketten. Mitte des runden Aufsatzes bei y = 6."""
-	p = Prop(23)
-	arc = [(6.6 * math.cos(t), 5.4 + 6.6 * math.sin(t)) for t in np.linspace(.12, math.pi - .12, 18)]
-	body = [(-19, 1.6), (-19.6, .2), (-19, -8.6), (-16.6, -10.6), (-6, -10.6), (-3, -12.2), (3, -12.2), (6, -10.6), (16.6, -10.6), (19, -8.6), (19.6, .2), (19, 1.6), (17, 3.0), (8.6, 3.0)]
-	shape = body + arc + [(-8.6, 3.0), (-17, 3.0)]
-	p.fuse('oak', [poly(shape, -1.2, 0)], 0, .18)
-	# Bretterfugen
-	for y in (-.7, -4.2, -7.7):
-		p.fuse('ink', [tube([(-18.6, y, .02), (-6, y + .1, .02), (6, y - .1, .02), (18.6, y, .02)], .11)], 0, .08)
-	outline(p, shape, 'brass', .1, .62, .13)
-	p.fuse('night', [cyl((0, 6.0, -.5), (0, 6.0, .3), 5.3, 5.3, .1, 30)], 0, .13)
-	p.fuse('brass', [ring((0, 6.0, .4), (0, 0, 1), 5.3, .42)], 0, .1)
-	p.each('brass', [ball(q, .7) for q in ((-17.4, 1.0, .5), (17.4, 1.0, .5), (-17.2, -8.6, .5), (17.2, -8.6, .5))], .1)
-	# Kragbalken und Ketten
-	p.fuse('iron', [tube([(-18.5, 16, -.5), (18.5, 16, -.5)], .62)], 0, .12)
-	for s in (-1, 1):
-		p.fuse('iron', [tube(scroll(s * 18.6, 14.2, 1.8, 420, 90, -.4, 22, -s), .4)], 0, .1)
-		p.fuse('iron', [tube(scroll(s * 9.4, 13.7, 1.7, 400, 90, -.4, 22, -s), .34)], 0, .1)
-		links(p, [(s * 14, 15.6 - i * 1.55, 0) for i in range(9)], 'iron', .95, .27)
-	p.fuse('snow', [ball((x, y, .2), (a, b, 1.0)) for x, y, a, b in ((-13, 3.3, 3.4, .75), (-10.6, 3.2, 2.0, .6), (-15.4, 3.1, 1.6, .5))], .5, .12)
-	p.fuse('snow', [ball((x, y, .2), (a, b, 1.0)) for x, y, a, b in ((14.2, 3.2, 2.6, .7), (12.2, 3.2, 1.8, .5))], .5, .12)
-	p.fuse('snow', [ball((x, 16.7, -.3), (a, .55, .8)) for x, a in ((-4, 3), (-1, 2.2), (2, 1.4))], .4, .11)
-	return p
-
-
-def rounded(w, h, r, n=5):
-	return [(sx * (w - r) + r * math.cos(a), sy * (h - r) + r * math.sin(a)) for sx, sy, o in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for a in np.radians(np.linspace(o, o + 90, n))]
-
-
-def enamelled(p, pts, mat, edge, screws, chips):
-	p.fuse('iron', [poly([(x * 1.0, y) for x, y in pts], -1.0, -.1)], 0, .16)
-	k = lambda d: [(x - math.copysign(d, x), y - math.copysign(d, y)) for x, y in pts]
-	p.fuse(edge, [poly(k(.35), -.3, .25)], 0, .14)
-	p.fuse(mat, [poly(k(1.0), 0, .5)], 0, .14)
-	for x, y in screws:
-		p.each('brass', [ball((x, y, .6), .62)], .09)
-		p.each('ink', [box((x, y, 1.15), (.42, .09, .12), (0, 0, 35), .02)], .05)
-	# Abgeplatzte Stellen mit Rost
-	for x, y, r in chips:
-		q = [tuple(polar(r * p.u(.6, 1.2), a, 0, (x, y))[:2]) for a in range(0, 360, 45)]
-		p.fuse('rust', [poly(q, .3, .62)], 0, .08)
-
-
-def street():
-	"""Fassung 3: blaues Straßenschild aus Emaille."""
-	p = Prop(24, rim='8fb8ff')
-	enamelled(p, rounded(22, 4.6, 1.6), 'enamel', 'white', ((-19.6, 0), (19.6, 0)), ((-20.4, 3.3, .9), (20.6, -3.4, 1.1), (8.5, -4.0, .6)))
-	p.fuse('snow', [ball((x, 4.7, .1), (a, b, 1.0)) for x, a, b in ((-9, 4.4, .7), (-5, 3, .55), (-12.6, 2, .45))], .5, .12)
-	p.fuse('snow', [ball((x, 4.7, .1), (a, b, 1.0)) for x, a, b in ((13, 2.6, .6), (15.4, 1.6, .45))], .5, .12)
-	return p
-
-
-def tag():
-	"""Weißes Zusatzschild für den Lohn."""
-	p = Prop(25, rim='8fb8ff')
-	enamelled(p, rounded(16, 3.2, 1.2), 'white', 'enamel', ((-14.0, 0), (14.0, 0)), ((14.6, 2.0, .7), (-14.8, -2.2, .6)))
-	return p
-
-
-def number():
-	"""Rundes Emailleschild wie eine Hausnummer, trägt das Zeichen."""
-	p = Prop(26, rim='8fb8ff')
-	p.fuse('iron', [cyl((0, 0, -1), (0, 0, -.1), 7.2, 7.2, .1, 36)], 0, .15)
-	p.fuse('white', [cyl((0, 0, -.3), (0, 0, .25), 6.9, 6.9, .1, 36)], 0, .14)
-	p.fuse('enamel', [cyl((0, 0, 0), (0, 0, .5), 6.1, 6.1, .1, 36)], 0, .14)
-	p.fuse('rust', [poly([tuple(polar(.9 * p.u(.6, 1.2), a, 0, (4.6, -4.7))[:2]) for a in range(0, 360, 45)], .3, .62)], 0, .08)
-	return p
-
-
-def notice():
-	"""Fassung 4: angenagelter Aushang mit eingerissenem Rand."""
-	p = Prop(27, rim='c0a070')
-	w, h = 16.5, 12.5
-	pts = []
-	for a, b, n in (((-w, h), (w, h), 9), ((w, h), (w, -h), 8), ((w, -h), (-w, -h), 13), ((-w, -h), (-w, h), 8)):
-		for i in range(n):
-			t = i / n
-			j = .75 if n == 13 else .3
-			pts.append((a[0] + (b[0] - a[0]) * t + p.u(-.3, .3), a[1] + (b[1] - a[1]) * t + p.u(-j, j)))
-	p.fuse('paperback', [poly([(x * 1.01 + .5, y - .6) for x, y in pts], -1.0, -.6)], 0, .18)
-	p.fuse('paper', [poly(pts, -.5, 0)], 0, .16)
-	# Umgeschlagene Ecke unten links
-	p.fuse('paperback', [plate([(-w - .2, -h + 4.0), (-w + 4.4, -h - .2), (-w + 3.6, -h + 3.4)], 0, .5)], 0, .11)
-	for x in (-14.6, 14.6):
-		p.each('iron', [ball((x, h - 1.7, .4), (.95, .95, .6))], .09)
-	return p
-
-
-def seal():
-	"""Siegel aus rotem Lack, trägt die zweite Belohnung."""
-	p = Prop(28)
-	p.each('red', [tube([(-1.4, -3, -.6), (-2.6, -6, -.6), (-2.2, -8.8, -.6)], [.9, 1.2, 1.2], ((0, 0, 1), .3)), tube([(1.6, -3, -.5), (2.4, -5.6, -.5), (3.4, -8.0, -.5)], [.9, 1.2, 1.2], ((0, 0, 1), .3))], .1)
-	p.fuse('red', [ball(tuple(polar(3.6, a, 0)), (1.5 + .35 * (i % 2), 1.5, .8)) for i, a in enumerate(range(0, 360, 40))] + [cyl((0, 0, -.5), (0, 0, .7), 4.3), cyl((0, 0, .45), (0, 0, 2), 3.5).cut()], .4, .12)
-	return p
-
-
-# Helligkeit, unter der eine Fläche im Holzschnitt schwarz wird
-INK_LEVEL = {'life': 92, 'boon': 185, 'curse': 170, 'rest': 165, 'gold': 150, 'step': 170, 'relic': 135}
-
 # Schild: halbe Breite und halbe Höhe des Bildes in Einheiten
-SIGNS = {medal: (15, 14), coinlet: (6, 6), board: (22, 19), street: (23.5, 6.5), tag: (17.5, 4.5), number: (8, 8), notice: (18.5, 15), seal: (7, 10)}
+SIGNS = {medal: (15, 14), coinlet: (6, 6)}
 
 
 def picture(p, scale, half, height, fit=False):
@@ -348,12 +238,6 @@ def picture(p, scale, half, height, fit=False):
 def make(fn):
 	im = picture(fn(), 3.5, 10, 10, True) if fn in ICONS else picture(fn(), 5.0, *SIGNS[fn])
 	save(im, ROOT / f'assets/signs/{fn.__name__}.png')
-	if fn in ICONS:
-		# Holzschnitt für den Aushang: nur die dunklen Stufen als Druckfarbe.
-		light = im[..., :3].astype(np.float32) @ np.float32([.3, .59, .11])
-		solid = np.clip((im[..., 3].astype(np.float32) - 200) / 40, 0, 1)
-		cut = np.clip((INK_LEVEL.get(fn.__name__, 125) - light) / 24 + .5, 0, 1) * solid
-		save(np.dstack([np.full(im.shape[:2] + (3,), (36, 20, 30), np.uint8), (cut * 255).astype(np.uint8)]), ROOT / f'assets/signs/{fn.__name__}_ink.png')
 	return fn.__name__, im.shape
 
 

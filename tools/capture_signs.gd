@@ -1,10 +1,9 @@
 extends Node
 
-# Alle Fassungen der Türschilder im Spiel, Bilder nach art_preview_ingame/schilder/.
+# Die Türschilder im Spiel, Bilder nach art_preview_ingame/schilder/.
 # Aufruf (mit Fenster, nicht headless):  <godot> --path . res://tools/capture_signs.tscn
 # Nutzt ein Wegwerf-Profil, die echte Spielstand-Datei bleibt unberührt.
 const OUT := "res://art_preview_ingame/schilder/"
-const LOOKS := ["1_medaillon","2_wirtshausschild","3_strassenschild","4_aushang"]
 var main: Node
 var room: OldTown
 
@@ -56,10 +55,8 @@ func _ready() -> void:
 	var middle: Vector2 = room.layout.get_node("Door1").position
 	dress([["fight",3,0,"Segen"],["elite",0,1,"Relikt"],["event",0,-1,""]])
 	place(middle+Vector2(-150,330))
-	for i: int in 4:
-		DoorSign.look = i as DoorSign.Look
-		await wait(0.2)
-		await shot(LOOKS[i]+"_zu")
+	await wait(0.2)
+	await shot("zu")
 	room.skip()
 	if not room.build.choices.is_empty():
 		main.builds.choose(room.build.choices.front())
@@ -69,14 +66,12 @@ func _ready() -> void:
 	for set: int in 2:
 		if set == 1:
 			dress([["shop",0,-1,""],["fight",1,2,"Stufe"],["curse",0,0,"Relikt"]])
-		for i: int in 4:
-			DoorSign.look = i as DoorSign.Look
-			place(middle+Vector2(-150,330))
-			await wait(0.2)
-			await shot("%s_offen%d" % [LOOKS[i],set+1])
-			place(room.doors[set].position+Vector2(0,84))
-			await wait(0.2)
-			await shot("%s_nah%d" % [LOOKS[i],set+1])
+		place(middle+Vector2(-150,330))
+		await wait(0.2)
+		await shot("offen%d" % (set+1))
+		place(room.doors[set].position+Vector2(0,84))
+		await wait(0.2)
+		await shot("nah%d" % (set+1))
 	# Dieselben Schilder unter der Erde
 	main.menu.go_down(main,room)
 	await wait(1.2)
@@ -87,8 +82,10 @@ func _ready() -> void:
 			main.builds.confirm()
 	await wait(7.0)
 	place(room.doors[0].position+Vector2(120,260))
-	for i: int in 4:
-		DoorSign.look = i as DoorSign.Look
+	await wait(0.2)
+	await shot("katakomben")
+	if room.doors.size() == 3:
+		place(room.doors[1].position+Vector2(0,84))
 		await wait(0.2)
-		await shot(LOOKS[i]+"_katakomben")
+		await shot("katakomben_nah")
 	get_tree().quit()
