@@ -4,6 +4,9 @@ extends AnimatedSprite2D
 # Elias mit Jägerhut. Wählt Clip und Richtung aus dem Zustand des Jägers.
 # Die Spiellogik bleibt unberührt: Treffer und Schaden kommen weiter aus AttackController.
 const DIRECTIONS: Array[String] = ["S","SE","E","NE","N","NW","W","SW"]
+# Laufclips nach Laufrichtung relativ zum Blick, in Achteldrehungen zu Elias' linker Seite.
+# Oberkörper und Waffe bleiben beim Blick, nur die Beine folgen dem Weg.
+const GAITS: Array[String] = ["run","run_l45","run_l90","run_l135","run_back","run_r135","run_r90","run_r45"]
 const TIMING := "res://assets/elias/timing.json"
 # Gesamtgröße der Figur auf dem Bildschirm (Elias ist so etwa 100 px hoch).
 const SIZE := 1.1
@@ -27,6 +30,9 @@ var last_windup := 0.0
 var last_dash := 0.0
 var echo_at:=Vector2.ZERO
 var travel := 0.0
+var way := Vector2.ZERO
+var gait := "run"
+var gait_time := 0.0
 # Ausfallschritt beim Schlag, Rückstoß beim Schuss, Nachfedern beim Treffer. Verschiebt nur das Bild.
 const LUNGE: Array[float] = [11.0,13.0,22.0,0.0,16.0]
 var step := Vector2.ZERO
@@ -102,15 +108,24 @@ func show_clip(clip: String) -> void:
 	var next := clip_name(clip)
 	if animation == next:
 		return
-	var keep := animation.begins_with(clip + "_")
-	if clip in ["run","left","right","back"]:
-		for gait in ["run","left","right","back"]:
-			if String(animation).contains(gait+"_"):keep=true
+	# Alle Laufclips teilen denselben Takt: beim Wechsel läuft der Schritt weiter.
+	var keep := animation.begins_with(clip + "_") or (clip in GAITS and String(animation).trim_prefix("lance_").begins_with("run"))
 	var index := frame
 	var progress := frame_progress
 	play(next)
 	if keep:
 		set_frame_and_progress(index, progress)
+
+# Passender Schritt zur Laufrichtung. Ein neuer Schritt muss kurz anliegen, damit nichts flackert.
+func stride(delta: float) -> String:
+	var wanted := GAITS[posmod(heading(way) - direction, 8)]
+	if not sprite_frames.has_animation(StringName(wanted + "_S")):
+		wanted = "run"
+	gait_time = gait_time + delta if wanted != gait else 0.0
+	if gait_time > 0.05 or not String(animation).trim_prefix("lance_").begins_with("run"):
+		gait = wanted
+		gait_time = 0.0
+	return gait
 
 # Einmal-Animation. start überspringt das Ausholen, duration staucht den Rest bei Bedarf.
 # toward: Richtung des Clips, sonst die Blickrichtung (Maus).
@@ -186,6 +201,7 @@ func _process(delta: float) -> void:
 	var moved := actor.global_position - last_position
 	last_position = actor.global_position
 	travel = lerpf(travel, moved.length() / maxf(delta, 0.0001), 0.35)
+	way = way.lerp(moved / maxf(delta, 0.0001), 0.35)
 	if actor.health.current <= 0:
 		if action != "death":
 			perform("death")
@@ -222,8 +238,8 @@ func _process(delta: float) -> void:
 			if travel > 25:
 				direction = heading(actor.facing)
 				still_time = 0.0
-				# Immer derselbe Laufclip: Die Laufrichtung (WASD) darf die Haltung nicht drehen.
-				show_clip("run")
+				# Die Laufrichtung (WASD) wählt nur den Schritt, der Blick bleibt bei der Maus.
+				show_clip(stride(delta))
 			else:
 				still_time += delta
 				direction = heading(actor.facing)

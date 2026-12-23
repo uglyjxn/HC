@@ -82,7 +82,7 @@ func _ready() -> void:
 	room.delay = 0
 	origin = open_spot()
 	home()
-	if form != "forged":
+	if form not in ["forged","gait","gait_old"]:
 		wear(form)
 	get_tree().current_scene.view.snap()
 	look(400,60)
