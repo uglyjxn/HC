@@ -112,6 +112,10 @@ def solve(self, pose):
 	R, H = _solve(self, pose)
 	for b, (at, e) in pose.get('feet', {}).items():
 		R[b], H[b] = euler(*e), V(at)
+		if pose.get('snap'):	# Reicht das Bein nicht so weit, bleibt der Fuß trotzdem dran.
+			low = b.replace('hand', 'farm').replace('foot', 'shin')
+			_, h, t = self.bones[low]
+			H[b] = H[low] + R[low] @ (t - h)
 	return R, H
 
 

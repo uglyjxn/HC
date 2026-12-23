@@ -529,60 +529,6 @@ def weisse_frau():
 	return Biped(f, st, dict(howl=[(-1, {}), (-.5, up), (-.08, up), (.05, how), (.5, how), (1.1, {})]), dict(lean=14), float_=1.8), P
 
 
-def rattenkoenig():
-	"""Rattenkönig: ein gekröntes Riesentier, an dessen verknotetem Schwanz die Brut hängt."""
-	f = Figure(6.8)
-	f.height = 13
-	P = Palette(rim='ff9ab0', dissolve='ffb0c0')
-	fur = P.mat('fur', '120a18 34202c 604040 926a58 c49c7c f0d4b0', .6, .5, 1.7)
-	fur2 = P.mat('fur2', '0c0816 221a30 40324c 685468 98848c d0bcb4', .6, .5, 1.6)
-	pink = P.mat('pink', '30101e 742c40 b85860 ec9088 ffc8b4 fff0e0', .4, .6)
-	bone = P.mat('bone', BONE, .3, .7)
-	gold = P.mat('gold', GOLD, .3, .6, .6, 1.4)
-	eye = P.mat('eye', 'e01838 ff3c50 ff8088 ffd8d0 ffffff ffffff', 0, 1, .4, 0, 1.0)
-	j = quadruped(f, rear=V(0, 3.2, 5.0), front=V(0, -2.4, 5.0), neck=V(0, -4.0, 6.2), head=V(0, -5.2, 7.2), nose=3.2, hw=1.8, fw=1.5, paw=.8,
-		tail=[V(0, 5.0, 4.4), V(-.6, 7.4, 3.0), V(.6, 9.4, 2.4), V(-.4, 11.2, 3.2), V(.6, 12.4, 4.6)])
-	tufts = [spike((math.sin(a) * 2.2, y, 6.0 + math.cos(a) * 1.9), (math.sin(a) * 2.9, y + 1.9, 6.4 + math.cos(a) * 3.0), .62) for y in (-2.6, -1.0, .8, 2.4) for a in np.linspace(-1.5, 1.5, 6)]
-	f.add(fur, ['hips', 'spine', 'chest', 'neck'], [tube([(0, 3.6, 4.9), (0, .6, 5.7), (0, -2.4, 5.4), (0, -4.2, 6.4)], [2.4, 2.9, 2.1, 1.5])] + tufts, .4, .2)
-	T = [f.joints[f'tail{i}'] for i in range(f.tail)]
-	f.add(pink, ['hips'] + [f'tail{i}' for i in range(f.tail)], [tube([T[0][0] - V(0, .6, 0)] + [t[0] for t in T] + [T[-1][1]], [.7, .62, .5, .4, .3, .08])], .1, .15)
-	# Brut: kleine Ratten auf Rücken und Schwanz
-	def rat(mat, bone_, c, yaw, k=1.0):
-		R = euler(0, 0, yaw)
-		q = lambda x, y, z: V(c) + R @ V(x, y, z) * k
-		f.add(mat, bone_, [tube([q(0, 1.1, 0), q(0, -.2, .2), q(0, -1.2, .15)], [.75 * k, .9 * k, .62 * k]), tube([q(0, -1.2, .15), q(0, -2.2, -.15)], [.55 * k, .2 * k])], .2, .13)
-		f.add(pink, bone_, [ball(q(s * .5, -1.0, .75), .36 * k) for s in (1, -1)] + [ball(q(0, -2.3, -.1), .2 * k), tube([q(0, 1.7, 0), q(.6, 2.8, -.4), q(-.4, 3.8, -.2)], [.2 * k, .16 * k, .05]) ], 0, .1)
-		f.add(eye, bone_, [ball(q(s * .34, -1.62, .35), .17 * k) for s in (1, -1)], 0, .07)
-	rat(fur2, 'spine', (1.3, .2, 8.5), 25, 1.0)
-	rat(fur2, 'hips', (-1.4, 2.6, 7.7), -60, .95)
-	rat(fur, 'chest', (-1.5, -1.8, 7.9), -20, .85)
-	rat(fur2, 'tail1', (1.5, 8.2, 2.6), 100, .95)
-	rat(fur, 'tail2', (-1.4, 10.0, 2.6), -130, .9)
-	for s, n in ((1, 'L'), (-1, 'R')):
-		a, b = j['uarm' + n]
-		c = j['farm' + n][1]
-		f.add(fur, ['uarm' + n, 'farm' + n], [tube([a, b, c], [1.1, .75, .45])], .3, .17)
-		g, k = j['thigh' + n]
-		m = j['shin' + n][1]
-		f.add(fur, ['thigh' + n, 'shin' + n], [tube([g, k, m], [1.7, 1.0, .5])], .3, .18)
-		for bn, q in (('hand' + n, c), ('foot' + n, m)):
-			e = V(q[0], q[1] - .5, .4)
-			f.add(pink, bn, [tube([q, e], [.42, .46])] + [tube([e, e + V(x, -1.2, -.1)], [.34, .24]) for x in (-.7, 0, .7)], .15, .13)
-			f.add(bone, bn, [spike(e + V(x, -1.1, -.1), e + V(x * 1.4, -2.1, -.3), .2) for x in (-.7, 0, .7)], 0, .09)
-	h = j['head'][0]
-	f.add(fur, 'head', [ball(h + V(0, -.2, .1), (1.6, 1.6, 1.4)), tube([h + V(0, -1.2, 0), h + V(0, -3.6, -.6)], [1.15, .5]), ball(h + V(.85, -1.6, .55), (.4, .45, .35)).cut(), ball(h + V(-.85, -1.6, .55), (.4, .45, .35)).cut()], .4, .14)
-	f.add(pink, 'head', [ball(h + V(s * 1.55, .3, 1.3), (1.05, .35, 1.15), (0, s * 25, s * -20)) for s in (1, -1)] + [ball(h + V(0, -4.0, -.6), .4)], 0, .13)
-	f.add(bone, 'head', [box(h + V(s * .24, -3.5, -1.5), (.2, .16, .75), bevel=.05) for s in (1, -1)], 0, .08)
-	f.add(fur, 'jaw', [tube([h + V(0, -.8, -.9), h + V(0, -2.8, -1.3)], [.7, .35])], .1, .12)
-	f.add(eye, 'head', [ball(h + V(s * .85, -1.55, .55), (.34, .34, .3)) for s in (1, -1)], 0, .09)
-	f.add(gold, 'head', [ring(h + V(0, .0, 1.35), (0, -.15, 1), 1.05, .24)] + [spike(h + V(math.sin(a) * 1.05, math.cos(a) * 1.05, 1.4), h + V(math.sin(a) * 1.4, math.cos(a) * 1.4, 3.1), .36) for a in np.arange(6) * TAU / 6], .05, .11)
-	f.zoom(['head', 'jaw'], h, 1.28)
-	st = dict(neck=V(0, 0, 0), head=V(-6, 0, 0), hl=V(.4, -.6, 0), hr=V(-.4, .6, 0))
-	up = dict(hip=V(0, 1.4, 0), hipr=V(-26, 0, 0), chest=V(-14, 0, 0), neck=V(4, 0, 0), head=V(16, 0, 0), jaw=V(20, 0, 0), hl=V(0, -1.4, 4.2), hr=V(0, -.6, 3.4), hpl=V(40, 0, 0), hpr=V(40, 0, 0), tail=V(-10, 0, 10))
-	dn = dict(hip=V(0, -.6, -.9), chest=V(10, 0, 0), neck=V(6, 0, 0), head=V(-20, 0, 0), jaw=V(34, 0, 0), hl=V(.8, -1.4, 0), hr=V(-.8, -1.2, 0), tail=V(-22, 0, -10))
-	return Quad(f, st, dict(swarm=cast(up, dn, .9, .2)), dict(stride=1.9, lift=.9, bob=.35)), P
-
-
 def bilwis():
 	"""Bilwis: dürrer Korndämon mit Sicheln an Händen und Füßen, unter einem Hut aus Laub und Dornen."""
 	f = Figure(6.4)

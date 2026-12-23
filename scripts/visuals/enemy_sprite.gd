@@ -3,9 +3,8 @@ extends AnimatedSprite2D
 
 # Gegnerdarstellung. Blätter, SpriteFrames und Zeiten erzeugt tools/bestiary/build.py.
 # Ausholen: die Bilder bis zum Trefferbild werden über die echte Warnzeit gestreckt.
-# Danach laufen die Bilder mit 20 fps. Sprung und Schattensprung verschieben nur das Bild.
+# Danach laufen die Bilder mit 20 fps, bei den Bossen mit 30 (fps in timing.json). Sprung und Schattensprung verschieben nur das Bild.
 const TIMING := "res://assets/foes/timing.json"
-const FPS := 20.0
 const MODELS := {
 	"Wiedergänger": "dead",
 	"Irrlicht": "wisp",
@@ -47,6 +46,7 @@ var actor: Revenant
 var model := ""
 var clips: Dictionary = {}
 var head := 100.0
+var fps := 20.0
 var clip := "idle"
 var direction := 0
 var clock := 0.0
@@ -124,6 +124,7 @@ func _ready() -> void:
 	var entry: Dictionary = load_timing().models.get(model, {})
 	clips = entry.get("clips", {})
 	head = float(entry.get("head", 100))
+	fps = float(entry.get("fps", 20))
 	sprite_frames = frames_for(model)
 	scale = size_for(model)
 	offset = foot_offset(clips, "idle")
@@ -136,6 +137,12 @@ func _ready() -> void:
 
 func head_height() -> float:
 	return head * HunterSprite.SIZE
+
+func clip_time(key: String) -> float:
+	return float(clips.get(key, {}).get("frames", 1)) / fps
+
+func hurt_time() -> float:
+	return clip_time("hit")
 
 func attack_clip() -> String:
 	if clips.has(actor.pattern.kind):
@@ -199,7 +206,7 @@ func _process(delta: float) -> void:
 		clock = 0.0
 	clock += delta * (actor.build.executor.pace(actor) if actor.build else 1.0)
 	if actor.flash > last_flash + 0.001 and state != Revenant.State.TELEGRAPH and state != Revenant.State.ATTACK:
-		hurt = 0.3
+		hurt = hurt_time()
 	last_flash = actor.flash
 	hurt = maxf(0, hurt - delta)
 	position = Vector2.ZERO
@@ -225,18 +232,18 @@ func _process(delta: float) -> void:
 					elif key == "blink" and u > -0.09:
 						position = goal
 			else:
-				pose(key, strike + floori(clock * FPS))
+				pose(key, strike + floori(clock * fps))
 			if key == "blink":
 				alpha = minf(1.0, absf(u + 0.09) * 10.0)
 		Revenant.State.STUNNED:
-			pose("hit", floori(clock * FPS))
+			pose("hit", floori(clock * fps))
 		_:
 			if hurt > 0:
-				pose("hit", floori((0.3 - hurt) * FPS))
+				pose("hit", floori((hurt_time() - hurt) * fps))
 			elif travel > 12:
-				pose("walk", floori(clock * FPS) % int(clips.walk.frames))
+				pose("walk", floori(clock * fps) % int(clips.walk.frames))
 			else:
-				pose("idle", floori(clock * FPS) % int(clips.idle.frames))
+				pose("idle", floori(clock * fps) % int(clips.idle.frames))
 	sunk = move_toward(sunk,float(actor.submerged and state != Revenant.State.ATTACK and position == Vector2.ZERO),delta*5)
 	(material as ShaderMaterial).set_shader_parameter("waterline",sunk*DIP/size_for(model).y)
 	(material as ShaderMaterial).set_shader_parameter("dry",1.0-sunk)
@@ -251,6 +258,7 @@ func _process(delta: float) -> void:
 func leave_corpse() -> void:
 	var parent := actor.get_parent()
 	var actor_fell := actor.fell
+	var lasting := maxf(0.0, clip_time("death") - 0.1)
 	var hurl := throw.bind(actor.blow if actor.data.second.is_empty() else Vector2.ZERO,actor_fell,hot_for_death())
 	if parent == null or not clips.has("death"):
 		return
@@ -268,7 +276,7 @@ func leave_corpse() -> void:
 		corpse.play(corpse.animation)
 		hurl.call(corpse)
 		var fade := corpse.create_tween()
-		fade.tween_interval(0.12 if actor_fell else 0.6)
+		fade.tween_interval(0.12 if actor_fell else lasting)
 		fade.tween_property(corpse, "modulate:a", 0.0, 0.2)
 		fade.tween_callback(corpse.queue_free))
 

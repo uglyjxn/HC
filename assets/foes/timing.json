@@ -2,68 +2,69 @@
  "fps": 20,
  "models": {
   "count": {
-   "head": 145,
-   "density": 2,
+   "head": 165,
+   "density": 1.5,
+   "fps": 30,
    "clips": {
     "idle": {
-     "frames": 24,
+     "frames": 72,
      "strike": 0,
-     "foot": 124.0
+     "foot": 86.5
     },
     "walk": {
-     "frames": 12,
+     "frames": 22,
      "strike": 0,
-     "foot": 119.0
+     "foot": 86.5
     },
     "hit": {
-     "frames": 6,
-     "strike": 0,
-     "foot": 133.0
-    },
-    "death": {
      "frames": 14,
      "strike": 0,
-     "foot": 103.0
+     "foot": 86.5
     },
-    "blink": {
-     "frames": 40,
-     "strike": 17,
-     "foot": 130.0
+    "death": {
+     "frames": 45,
+     "strike": 0,
+     "foot": 86.5
     },
     "claws": {
-     "frames": 41,
-     "strike": 17,
-     "foot": 128.0
+     "frames": 66,
+     "strike": 26,
+     "foot": 86.5
+    },
+    "blink": {
+     "frames": 60,
+     "strike": 26,
+     "foot": 86.5
     },
     "fan": {
-     "frames": 40,
-     "strike": 17,
-     "foot": 125.0
+     "frames": 60,
+     "strike": 26,
+     "foot": 86.5
     },
     "shot": {
-     "frames": 40,
-     "strike": 17,
-     "foot": 125.0
+     "frames": 60,
+     "strike": 26,
+     "foot": 86.5
     },
     "summon": {
-     "frames": 40,
-     "strike": 17,
-     "foot": 136.0
+     "frames": 63,
+     "strike": 26,
+     "foot": 86.5
     },
     "swarm": {
-     "frames": 40,
-     "strike": 17,
-     "foot": 136.0
+     "frames": 63,
+     "strike": 26,
+     "foot": 86.5
     },
     "blasts": {
-     "frames": 40,
-     "strike": 17,
-     "foot": 136.0
+     "frames": 63,
+     "strike": 26,
+     "foot": 86.5
     },
     "spiral": {
-     "frames": 50,
-     "strike": 17,
-     "foot": 140.0
+     "frames": 81,
+     "strike": 26,
+     "foot": 86.5
     }
    }
   },
@@ -130,48 +131,49 @@
    }
   },
   "dog": {
-   "head": 148,
-   "density": 2,
+   "head": 164,
+   "density": 1.5,
+   "fps": 30,
    "clips": {
     "idle": {
-     "frames": 24,
+     "frames": 72,
      "strike": 0,
-     "foot": 114.0
+     "foot": 112.5
     },
     "walk": {
-     "frames": 12,
+     "frames": 20,
      "strike": 0,
-     "foot": 102.0
+     "foot": 112.5
     },
     "hit": {
-     "frames": 6,
-     "strike": 0,
-     "foot": 114.0
-    },
-    "death": {
      "frames": 14,
      "strike": 0,
-     "foot": 94.0
+     "foot": 112.5
+    },
+    "death": {
+     "frames": 45,
+     "strike": 0,
+     "foot": 112.5
     },
     "charge": {
-     "frames": 32,
-     "strike": 16,
-     "foot": 104.0
+     "frames": 54,
+     "strike": 24,
+     "foot": 112.5
     },
     "bite": {
-     "frames": 39,
-     "strike": 16,
-     "foot": 107.0
+     "frames": 56,
+     "strike": 24,
+     "foot": 112.5
     },
     "leap": {
-     "frames": 39,
-     "strike": 16,
-     "foot": 118.0
+     "frames": 51,
+     "strike": 24,
+     "foot": 112.5
     },
     "howl": {
-     "frames": 39,
-     "strike": 16,
-     "foot": 110.0
+     "frames": 63,
+     "strike": 24,
+     "foot": 112.5
     }
    }
   },
@@ -558,89 +560,106 @@
    }
   },
   "rattenkoenig": {
-   "head": 83,
-   "density": 2,
+   "head": 107,
+   "density": 1.5,
+   "fps": 30,
    "clips": {
     "idle": {
-     "frames": 24,
+     "frames": 72,
      "strike": 0,
-     "foot": 41.0
+     "foot": 45.0
     },
     "walk": {
-     "frames": 12,
+     "frames": 19,
      "strike": 0,
-     "foot": 43.0
+     "foot": 45.0
     },
     "hit": {
-     "frames": 6,
-     "strike": 0,
-     "foot": 39.0
-    },
-    "death": {
-     "frames": 14,
-     "strike": 0,
-     "foot": 44.0
-    },
-    "swarm": {
-     "frames": 43,
-     "strike": 20,
-     "foot": 32.0
-    }
-   }
-  },
-  "glockengiesser": {
-   "head": 122,
-   "density": 2,
-   "clips": {
-    "idle": {
-     "frames": 24,
-     "strike": 0,
-     "foot": 94.0
-    },
-    "walk": {
-     "frames": 12,
-     "strike": 0,
-     "foot": 87.0
-    },
-    "hit": {
-     "frames": 6,
-     "strike": 0,
-     "foot": 95.0
-    },
-    "death": {
      "frames": 14,
      "strike": 0,
      "foot": 45.0
     },
-    "smash": {
-     "frames": 42,
-     "strike": 20,
-     "foot": 92.0
+    "death": {
+     "frames": 45,
+     "strike": 0,
+     "foot": 45.0
     },
-    "toll": {
-     "frames": 52,
-     "strike": 20,
-     "foot": 138.0
-    },
-    "bells": {
-     "frames": 52,
-     "strike": 20,
-     "foot": 138.0
-    },
-    "summon": {
-     "frames": 52,
-     "strike": 20,
-     "foot": 138.0
-    },
-    "pour": {
-     "frames": 40,
-     "strike": 18,
-     "foot": 83.0
+    "swarm": {
+     "frames": 61,
+     "strike": 27,
+     "foot": 45.0
     },
     "charge": {
-     "frames": 40,
-     "strike": 18,
-     "foot": 83.0
+     "frames": 57,
+     "strike": 27,
+     "foot": 45.0
+    },
+    "claws": {
+     "frames": 66,
+     "strike": 27,
+     "foot": 45.0
+    },
+    "howl": {
+     "frames": 63,
+     "strike": 27,
+     "foot": 45.0
+    }
+   }
+  },
+  "glockengiesser": {
+   "head": 143,
+   "density": 1.5,
+   "fps": 30,
+   "clips": {
+    "idle": {
+     "frames": 72,
+     "strike": 0,
+     "foot": 90.0
+    },
+    "walk": {
+     "frames": 26,
+     "strike": 0,
+     "foot": 90.0
+    },
+    "hit": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 90.0
+    },
+    "death": {
+     "frames": 45,
+     "strike": 0,
+     "foot": 90.0
+    },
+    "smash": {
+     "frames": 74,
+     "strike": 30,
+     "foot": 90.0
+    },
+    "toll": {
+     "frames": 82,
+     "strike": 30,
+     "foot": 116.5
+    },
+    "bells": {
+     "frames": 82,
+     "strike": 30,
+     "foot": 116.5
+    },
+    "summon": {
+     "frames": 82,
+     "strike": 30,
+     "foot": 116.5
+    },
+    "pour": {
+     "frames": 60,
+     "strike": 27,
+     "foot": 90.0
+    },
+    "charge": {
+     "frames": 61,
+     "strike": 27,
+     "foot": 90.0
     }
    }
   },
@@ -856,89 +875,91 @@
    }
   },
   "hakenmann": {
-   "head": 102,
-   "density": 2,
+   "head": 148,
+   "density": 1.5,
+   "fps": 30,
    "clips": {
     "idle": {
-     "frames": 24,
+     "frames": 72,
      "strike": 0,
-     "foot": 115.0
+     "foot": 82.5
     },
     "walk": {
-     "frames": 12,
+     "frames": 26,
      "strike": 0,
-     "foot": 108.0
+     "foot": 82.5
     },
     "hit": {
-     "frames": 6,
-     "strike": 0,
-     "foot": 119.0
-    },
-    "death": {
      "frames": 14,
      "strike": 0,
-     "foot": 98.0
+     "foot": 82.5
+    },
+    "death": {
+     "frames": 45,
+     "strike": 0,
+     "foot": 82.5
     },
     "hook": {
-     "frames": 48,
-     "strike": 18,
-     "foot": 39.0
+     "frames": 72,
+     "strike": 27,
+     "foot": 82.5
     },
     "claws": {
-     "frames": 43,
-     "strike": 18,
-     "foot": 78.0
+     "frames": 66,
+     "strike": 27,
+     "foot": 82.5
     },
     "smash": {
-     "frames": 38,
-     "strike": 18,
-     "foot": 95.0
+     "frames": 61,
+     "strike": 27,
+     "foot": 105.0
     }
    }
   },
   "wassermann": {
-   "head": 164,
-   "density": 2,
+   "head": 179,
+   "density": 1.5,
+   "fps": 30,
    "clips": {
     "idle": {
-     "frames": 24,
+     "frames": 72,
      "strike": 0,
-     "foot": 144.0
+     "foot": 82.5
     },
     "walk": {
-     "frames": 12,
+     "frames": 26,
      "strike": 0,
-     "foot": 137.0
+     "foot": 82.5
     },
     "hit": {
-     "frames": 6,
-     "strike": 0,
-     "foot": 157.0
-    },
-    "death": {
      "frames": 14,
      "strike": 0,
-     "foot": 130.0
+     "foot": 82.5
+    },
+    "death": {
+     "frames": 45,
+     "strike": 0,
+     "foot": 82.5
     },
     "pour": {
-     "frames": 44,
-     "strike": 20,
-     "foot": 144.0
+     "frames": 68,
+     "strike": 30,
+     "foot": 82.5
     },
     "cups": {
-     "frames": 42,
-     "strike": 20,
-     "foot": 140.0
-    },
-    "flood": {
-     "frames": 50,
-     "strike": 20,
-     "foot": 149.0
+     "frames": 64,
+     "strike": 30,
+     "foot": 82.5
     },
     "smash": {
-     "frames": 40,
-     "strike": 20,
-     "foot": 133.0
+     "frames": 61,
+     "strike": 30,
+     "foot": 82.5
+    },
+    "flood": {
+     "frames": 78,
+     "strike": 30,
+     "foot": 82.5
     }
    }
   }

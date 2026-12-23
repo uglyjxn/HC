@@ -16,6 +16,8 @@ DIRS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW']
 WIDE = 4096
 # Höher darf kein Blatt werden, bei 16384 ist für viele Grafikkarten Schluss.
 TALL = 12000
+# Bosse haben viel mehr Bilder, darum etwas gröber: 1,5 statt 2 Bildpunkte je Einheit reichen bis 1440p.
+BOSS_DENSITY = 1.5
 
 
 def schedule(clip, frames, strike):
@@ -54,12 +56,116 @@ def frame(job):
 	return render(a.fig, P, pose, yaw, half, top, bottom)
 
 
+def still(fig, poses):
+	"""Welche Bilder sich lohnen: Wo sich kaum etwas bewegt, steht ein Bild zwei Takte lang."""
+	from forge import DENSITY
+	kept, last = [0], None
+	for i, pose in enumerate(poses):
+		v = fig.posed(pose, 0)[0]
+		if i == 0:
+			last = v
+			continue
+		moved = np.percentile(np.linalg.norm(v - last, axis=1), 97) * fig.scale * DENSITY if len(v) == len(last) else 99
+		if moved > 3.0 or i - kept[-1] >= 2:
+			kept.append(i)
+			last = v
+	return kept
+
+
+def boss_frame(job):
+	"""Ein Bild eines Bosses, auf den sichtbaren Teil beschnitten: (x, y, Bild, angeschnitten)."""
+	import book, bosses, cv2
+	from forge import DENSITY, render
+	cv2.setNumThreads(1)
+	model, clip, k, yaw = job
+	a, P = book.build(model)
+	im = render(a.fig, P, a.bake(clip)[k], yaw, *bosses.frame(model, clip)).astype(np.float32)
+	im[..., :3] *= im[..., 3:] / 255
+	im = cv2.resize(im, None, fx=BOSS_DENSITY / DENSITY, fy=BOSS_DENSITY / DENSITY, interpolation=cv2.INTER_AREA)
+	im[..., :3] *= 255 / np.maximum(im[..., 3:], 1)
+	im = np.clip(im + .5, 0, 255).astype(np.uint8)
+	al = im[..., 3] > 14
+	im[..., 3][~al] = 0
+	H, W = al.shape
+	ys, xs = np.where(al.any(1))[0], np.where(al.any(0))[0]
+	if not len(ys):
+		return 0, 0, im[:4, :4].copy(), False
+	cut = bool(xs[0] == 0 or ys[0] == 0 or xs[-1] == W - 1 or ys[-1] == H - 1)
+	x, y = max(0, xs[0] - 1), max(0, ys[0] - 1)
+	w, h = -(-(xs[-1] + 2 - x) // 4) * 4, -(-(ys[-1] + 2 - y) // 4) * 4
+	x, y = max(0, min(x, W - w)), max(0, min(y, H - h))
+	return x, y, im[y:y + h, x:x + w].copy(), cut
+
+
+def shelves(tiles, wide):
+	"""Packt verschieden große Bilder in Reihen, hohe zuerst: (Plätze, Breite, Höhe)."""
+	spots, x, y, row, right = {}, 0, 0, 0, 0
+	for i in sorted(range(len(tiles)), key=lambda i: -tiles[i][2].shape[0]):
+		h, w = tiles[i][2].shape[:2]
+		if x + w > wide:
+			x, y, row = 0, y + row, 0
+		spots[i] = (x, y)
+		x, row = x + w, max(row, h)
+		right = max(right, x)
+	return spots, right, y + row
+
+
+def build_boss(model, pool):
+	"""Bosse: 30 Bilder je Sekunde, jedes Bild einzeln beschnitten und dicht gepackt."""
+	import book, bosses
+	from motion import FPS
+	t0, (a, P) = time.time(), book.build(model)
+	head, info, ext, subs, anims, area = 0, {}, [], [], [], 0
+	for clip in ['idle', 'walk', 'hit', 'death', *a.clips]:
+		half, top, bottom = bosses.frame(model, clip)
+		W, H = round(2 * half * BOSS_DENSITY), round((top + bottom) * BOSS_DENSITY)
+		poses = a.bake(clip)
+		frames, strike = len(poses), round(-a.span(clip)[0] * FPS)
+		kept = still(a.fig, poses)
+		tiles = pool.map(boss_frame, [(model, clip, k, d * 45) for d in range(8) for k in kept], 2)
+		if any(t[3] for t in tiles):
+			print('ACHTUNG angeschnitten', model, clip)
+		if clip == 'idle':
+			x, y, im, _ = tiles[0]
+			head = top * BOSS_DENSITY - y - np.where((im[..., 3] > 200).any(1))[0][0]
+		wide = WIDE
+		spots, w, h = shelves(tiles, wide)
+		while h > TALL:
+			wide *= 2
+			spots, w, h = shelves(tiles, wide)
+		sheet = np.zeros((h, w, 4), np.uint8)
+		area += w * h
+		for i, (mx, my, im, _) in enumerate(tiles):
+			x, y = spots[i]
+			th, tw = im.shape[:2]
+			sheet[y:y + th, x:x + tw] = im
+			# margin setzt das beschnittene Bild wieder an seinen Platz im vollen Rahmen.
+			subs.append(f'[sub_resource type="AtlasTexture" id="{clip}{i}"]\natlas = ExtResource("{clip}")\nregion = Rect2({x}, {y}, {tw}, {th})\nmargin = Rect2({mx}, {my}, {W - tw}, {H - th})\nfilter_clip = true\n')
+		quant(Image.fromarray(sheet)).save(OUT / f'{model}_{clip}.png')
+		ext.append(f'[ext_resource type="Texture2D" path="res://assets/foes/{model}_{clip}.png" id="{clip}"]')
+		slot = [max(i for i, k in enumerate(kept) if k <= f) for f in range(frames)]
+		for name in [clip] + [k for k, v in catalog.ALIAS.get(model, {}).items() if v == clip]:
+			for d in range(8):
+				seq = ', '.join(f'{{"duration": 1.0, "texture": SubResource("{clip}{d * len(kept) + s}")}}' for s in slot)
+				anims.append(f'{{"name": &"{name}_{DIRS[d]}", "speed": {FPS}.0, "loop": {"true" if a.loop(clip) else "false"}, "frames": [{seq}]}}')
+			info[name] = {'frames': frames, 'strike': strike, 'foot': top * BOSS_DENSITY - H / 2}
+		print(model, clip, f'{len(kept)}/{frames} Bilder', (w, h), round(time.time() - t0), 's', flush=True)
+	write(model, ext, subs, anims, {'head': round(head / BOSS_DENSITY), 'density': BOSS_DENSITY, 'fps': FPS, 'clips': info})
+	print(model, round(area / 1e6), 'MPix', sum(f.stat().st_size for f in OUT.glob(f'{model}_*.png')) // 1024, 'KB', flush=True)
+
+
+def write(model, ext, subs, anims, entry):
+	text = f'[gd_resource type="SpriteFrames" load_steps={len(ext) + len(subs) + 1} format=3]\n\n' + '\n'.join(ext) + '\n\n' + '\n'.join(subs) + '\n[resource]\nanimations = [' + ',\n'.join(anims) + ']\n'
+	(OUT / f'{model}.tres').write_text(text, encoding='utf-8', newline='\n')
+	(OUT / f'{model}.json').write_text(json.dumps(entry), encoding='utf-8')
+
+
 def build(model, pool=None):
 	import book
 	from forge import DENSITY
 	t0 = time.time()
 	a, P = book.build(model)
-	half, top, bottom = {'dog': (190, 190, 90), 'glockengiesser': (200, 240, 120), 'hakenmann': (200, 230, 150), 'wassermann': (200, 230, 130)}.get(model, (150, 190, 90))
+	half, top, bottom = 150, 190, 90
 	OUT.mkdir(exist_ok=True)
 	specs = {c: (n, 0) for c, n in catalog.BASIC.items()}
 	specs.update(catalog.clips(model))
@@ -114,9 +220,7 @@ def build(model, pool=None):
 				anims.append(f'{{"name": &"{name}_{DIRS[d]}", "speed": 20.0, "loop": {"true" if clip in ("idle", "walk") else "false"}, "frames": [{", ".join(seq)}]}}')
 			# foot: Abstand Bildmitte -> Fußpunkt in Blattpixeln
 			info[name] = {'frames': frames, 'strike': strike, 'foot': fy - (y0 + h / 2)}
-	text = f'[gd_resource type="SpriteFrames" load_steps={len(ext) + len(subs) + 1} format=3]\n\n' + '\n'.join(ext) + '\n\n' + '\n'.join(subs) + '\n[resource]\nanimations = [' + ',\n'.join(anims) + ']\n'
-	(OUT / f'{model}.tres').write_text(text, encoding='utf-8', newline='\n')
-	(OUT / f'{model}.json').write_text(json.dumps({'head': round(head / DENSITY), 'density': DENSITY, 'clips': info}), encoding='utf-8')
+	write(model, ext, subs, anims, {'head': round(head / DENSITY), 'density': DENSITY, 'clips': info})
 	print(model, round(time.time() - t0), 's', sum(f.stat().st_size for f in OUT.glob(f'{model}_*.png')) // 1024, 'KB', flush=True)
 
 
@@ -135,8 +239,8 @@ def data():
 		old = target.read_text() if target.exists() else '[remap]\n\nimporter="texture"\n\n[params]\n\ncompress/mode=0\ncompress/high_quality=false\n'
 		target.write_text(old.replace('compress/mode=0', 'compress/mode=2').replace('compress/high_quality=false', 'compress/high_quality=true'))
 	for id_, (title, life, speed, damage, reach, warn, armor, tint, patterns) in catalog.NEW.items():
-		# Nur Gegner, deren Blätter eingebaut sind.
-		if not (OUT / f'{id_}.tres').exists():
+		# Nur Gegner, deren Blätter eingebaut sind. Vorhandene Werte sind ausbalanciert und bleiben stehen.
+		if not (OUT / f'{id_}.tres').exists() or (ROOT / 'data' / 'enemies' / f'{id_}.tres').exists():
 			continue
 		c = [int(tint[i:i + 2], 16) / 255 for i in (0, 2, 4)]
 		(ROOT / 'data' / 'enemies' / f'{id_}.tres').write_text(f'''[gd_resource type="Resource" script_class="EnemyData" format=3]
@@ -161,6 +265,7 @@ if __name__ == '__main__':
 	if sys.argv[1] == '--data':
 		data()
 	else:
+		import bosses
 		for m in sys.argv[1:]:
 			with Pool(4) as pool:
-				build(m, pool)
+				(build_boss if m in bosses.NEW else build)(m, pool)
