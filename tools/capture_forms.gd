@@ -82,7 +82,7 @@ func _ready() -> void:
 	room.delay = 0
 	origin = open_spot()
 	home()
-	if form != "forged":
+	if form not in ["forged","gait","gait_old"]:
 		wear(form)
 	get_tree().current_scene.view.snap()
 	look(400,60)
@@ -206,7 +206,8 @@ func door() -> void:
 	await press("attack",70)
 	wear("door","church_glass")
 	hoard([Vector2(260,-60),Vector2(300,60)],400)
-	await press("special",90)
+	await hold("attack",80)
+	await wait(60)
 
 func forged() -> void:
 	wear("pair","last_waltz")

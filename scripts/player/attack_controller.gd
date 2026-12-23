@@ -51,8 +51,7 @@ func refresh() -> void:
 	spins = 0
 	lance = null
 	gun.aiming = -1
-	door.rush = 0
-	door.drop()
+	door.recall()
 	forge.reset()
 	renew()
 

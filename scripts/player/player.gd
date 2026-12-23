@@ -21,18 +21,19 @@ func _ready() -> void:
 		if attack.form:
 			attack.form.leave())
 
-# Domtür: Beim Laden trifft nur ein Teil, auch der Rückstoß wird gedämpft.
-func guard(amount: int) -> int:
-	return attack.door.absorb(amount) if attack.weapon.door else amount
-
 func receive(base: int, impulse: Vector2, slam := false, secondary := false, armor_scale := 1.0) -> void:
-	var braced := attack.weapon.door and attack.door.bracing >= 0
 	if build and not secondary and dash.remaining > 0 and health.immune > 0:
 		build.powers.dodged()
+	# Domschild: Von vorn prallt alles ab, Elias rutscht nur etwas zurück.
+	if attack.weapon.door and not secondary and health.immune <= 0 and not health.invincible and attack.door.blocks(impulse):
+		attack.door.absorb(roundi(base*(build.multiplier("incoming") if build else 1.0)))
+		if attack.door.bull <= 0:
+			push = impulse*0.3
+		return
 	# In der Bärenhaut wirft Elias nichts um.
 	if build and build.powers.bear > 0:
 		impulse = Vector2.ZERO
-	super(base,impulse*(CathedralDoor.LEAK if braced else 1.0),slam,secondary,armor_scale)
+	super(base,impulse,slam,secondary,armor_scale)
 
 func _physics_process(delta: float) -> void:
 	if health.current <= 0:

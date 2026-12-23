@@ -62,18 +62,16 @@ func _draw() -> void:
 
 		var door := hero.attack.door
 		if hero.attack.weapon.door and door.bracing >= 0:
-			# Der Stoßkegel wächst mit der Ladung und wird heller, je mehr Schaden gesammelt ist.
+			# Vor Elias der Bogen der Deckung, dahinter wächst die Bahn des Ansturms mit der Ladung.
 			var ready := door.focus()
 			var rage := float(door.stored)/CathedralDoor.STORE
 			var line := Color("d79a5b").lerp(Color("ffd24a"),float(ready >= 1.0))
-			var reach := lerpf(CathedralDoor.TAP_REACH,hero.attack.weapon.reach[3],ready)
-			var half := deg_to_rad(hero.attack.weapon.arc[3])*0.5
-			var cone := PackedVector2Array([Vector2.ZERO])
-			for i: int in 25:
-				cone.append(front.rotated(lerpf(-half,half,i/24.0))*reach)
-			draw_colored_polygon(cone,Color(line,0.1+0.1*ready+0.16*rage))
-			draw_arc(Vector2.ZERO,reach,front.angle()-half,front.angle()+half,32,Color(line,0.9),2.5,true)
-			draw_arc(Vector2.ZERO,reach*maxf(0.2,ready),front.angle()-half,front.angle()+half,32,Color(line,0.45),2,true)
+			var far := CathedralDoor.BULL_SPEED*lerpf(CathedralDoor.BULL_TIME[0],CathedralDoor.BULL_TIME[1],ready)+CathedralDoor.BULL_AHEAD
+			var rim := front.orthogonal()*CathedralDoor.BULL_WIDTH*0.5
+			var glow := Color(line,0.16+0.14*ready+0.2*rage)
+			draw_polygon(PackedVector2Array([front*56-rim,front*far-rim,front*(far+34),front*far+rim,front*56+rim]),[Color(line,0),glow,glow,glow,Color(line,0)])
+			draw_polyline_colors([front*56-rim,front*far-rim,front*(far+34),front*far+rim,front*56+rim],[Color(line,0),Color(line,0.9),Color(line,0.9),Color(line,0.9),Color(line,0)],2.5,true)
+			draw_arc(Vector2.ZERO,60,front.angle()-CathedralDoor.COVER,front.angle()+CathedralDoor.COVER,28,Color(line,0.55),3,true)
 
 # Gezeichnet in Bildschirmpixeln, damit Schrift und Balken nicht gestaucht werden.
 func draw_overlay() -> void:
@@ -145,7 +143,7 @@ func pressure(top: float) -> void:
 	overlay.draw_rect(frame.grow(2),Color("0c0d13"))
 	overlay.draw_rect(Rect2(frame.position,Vector2(52*minf(1,form.gauge()),7)),Color("7f8aa5") if form.get("hot") else Color("d8391c").lerp(Color("ffe08a"),form.gauge()))
 
-# Domtür beim Laden: Die Rose glüht, über dem Hut füllt sich der Speicher.
+# Domschild beim Decken: Die Rose glüht, über dem Hut füllt sich der Speicher.
 func retribution(top: float) -> void:
 	var attack := (actor as Hunter).attack
 	if not attack.weapon.door or (attack.door.bracing < 0 and attack.door.stored == 0):

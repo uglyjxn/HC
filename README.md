@@ -95,7 +95,9 @@ Neue Blätter in assets/turns, assets/elias und assets/foes im Import-Dock auf �
 | Säbelpaar | Jägersäbel | Schnelle Hiebe, Treffer füllen den Takt | Totentanz: gibt den Takt aus und springt von Gegner zu Gegner |
 | Wetterhahn | Silberlanze | Stiche | Halten zielt, Loslassen springt über Gegner und Abgründe |
 | Pechdrache | Bockbüchse | Feuerstrahl, überhitzt bei zu langem Halten | Pech, das bremst und am Feuer in Flammen aufgeht |
-| Drehtür | Domtür | Schläge | Halten dreht Gegner und Geschosse mit, Loslassen wirft sie hinaus |
+| Drehtür | Domschild | Schläge | Halten dreht Gegner und Geschosse mit, Loslassen wirft sie hinaus |
+
+Der Domschild (Code-Schlüssel weiter `door`, Logik in scripts/player/cathedral_door.gd): Klick stößt zu. Halten deckt nach vorn, dort kommt kein Schaden durch. Loslassen stürmt an, 70 % des gefangenen Schadens kommen dazu. Spezial wirft den Schild (scripts/combat/thrown_shield.gd), er springt auf bis zu vier Gegner und kehrt zurück. Bis dahin hat Elias leere Hände (assets/elias/elias_door_bare.tres). Schaden ohne Richtung, etwa Gift, Fallen und Pfützen, geht durch die Deckung.
 
 Augments gibt es hinter Türen mit dem Amboss, höchstens zwei je Nacht. Angeboten wird nur, was zur getragenen Waffe und Form passt. Am Ende der Nacht sind sie weg.
 
