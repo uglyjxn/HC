@@ -102,6 +102,9 @@ func clip_name(clip: String) -> StringName:
 			clips = basis.merged(JSON.parse_string(FileAccess.get_file_as_string(wanted.resource_path.replace(".tres",".json"))),true)
 		play()
 	var prefix := "lance_" if attack.weapon and attack.weapon.returning else ""
+	# Direkt nach einem Waffen- oder Schildwechsel kann der neue Satz den alten Schritt noch nicht kennen.
+	if clip in GAITS and not sprite_frames.has_animation(StringName(prefix + clip + "_S")):
+		clip = "run"
 	return StringName(prefix + clip + "_" + DIRECTIONS[direction])
 
 func show_clip(clip: String) -> void:
