@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dciy27221vmq0"
-path.bptc="res://.godot/imported/hunter_back.png-a726d6375392166d313620c3d951ae07.bptc.ctex"
+uid="uid://bsksnri5ckq77"
+path.bptc="res://.godot/imported/hunter_lance_run_r90.png-58ceba3a0b98c84aeaecfac0f80d9bed.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/turns/hunter_back.png"
-dest_files=["res://.godot/imported/hunter_back.png-a726d6375392166d313620c3d951ae07.bptc.ctex"]
+source_file="res://assets/turns/hunter_lance_run_r90.png"
+dest_files=["res://.godot/imported/hunter_lance_run_r90.png-58ceba3a0b98c84aeaecfac0f80d9bed.bptc.ctex"]
 
 [params]
 

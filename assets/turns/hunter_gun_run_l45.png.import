@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dlw1in8hg3fwa"
-path.bptc="res://.godot/imported/hunter_left.png-a222cd05231ec495a82cee469c9ea0e8.bptc.ctex"
+uid="uid://b4j6kuy2tgltk"
+path.bptc="res://.godot/imported/hunter_gun_run_l45.png-9b626ccfe884b80ce5efbf223f09e752.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/turns/hunter_left.png"
-dest_files=["res://.godot/imported/hunter_left.png-a222cd05231ec495a82cee469c9ea0e8.bptc.ctex"]
+source_file="res://assets/turns/hunter_gun_run_l45.png"
+dest_files=["res://.godot/imported/hunter_gun_run_l45.png-9b626ccfe884b80ce5efbf223f09e752.bptc.ctex"]
 
 [params]
 

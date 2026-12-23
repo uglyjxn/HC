@@ -1,6 +1,6 @@
 extends "res://tools/capture_forms.gd"
 
-# Schritte in alle Richtungen: <godot> --path . --write-movie film.avi --fixed-fps 60 res://tools/capture_gait.tscn -- gait|gait_old
+# Schritte in alle Richtungen: <godot> --path . --write-movie film.avi --fixed-fps 60 res://tools/capture_gait.tscn -- gait|gait_old [Waffe]
 func gait_old() -> void:
 	var sprite: HunterSprite = hero.get_node("Sprite")
 	for name: String in sprite.sprite_frames.get_animation_names():
@@ -9,7 +9,8 @@ func gait_old() -> void:
 	await gait()
 
 func gait() -> void:
-	wear("sabre")
+	var args := OS.get_cmdline_user_args()
+	wear(args[1] if args.size() > 1 else "sabre")
 	origin = room.layout.area().get_center()
 	home()
 	get_tree().current_scene.view.snap()

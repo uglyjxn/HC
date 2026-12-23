@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvvxqaoe5yq0n"
-path.bptc="res://.godot/imported/hunter_lance_left.png-a38211995441d94dad14fd80bb6a758d.bptc.ctex"
+uid="uid://dv0ev7ebebrgs"
+path.bptc="res://.godot/imported/wetterhahn_run_l90.png-c85655d11760a9d39781e7870675e14f.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/turns/hunter_lance_left.png"
-dest_files=["res://.godot/imported/hunter_lance_left.png-a38211995441d94dad14fd80bb6a758d.bptc.ctex"]
+source_file="res://assets/forms/wetterhahn_run_l90.png"
+dest_files=["res://.godot/imported/wetterhahn_run_l90.png-c85655d11760a9d39781e7870675e14f.bptc.ctex"]
 
 [params]
 
