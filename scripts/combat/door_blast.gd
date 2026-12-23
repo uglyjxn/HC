@@ -1,14 +1,14 @@
 class_name DoorBlast
 extends Node2D
 
-# Glassplitter, Staub und Druckwelle der Domtür. Nur Darstellung.
+# Glassplitter, Staub und Druckwelle des Domschilds. Nur Darstellung.
 const Ink := preload("res://district/ink.gd")
 const Seal := preload("res://district/seal.gd")
 const AMBER := Color("ffb63c")
 const RUBY := Color("ff4a32")
 const DARK := Color("111323")
 # Mitte der Fensterrose relativ zum Fußpunkt je Richtung (S, SE, E, …), beim Rendern aus dem 3D-Modell gemessen.
-const ROSE: Array[Vector2] = [Vector2(-1,-49),Vector2(18,-57),Vector2(27,-76),Vector2(20,-95),Vector2(1,-103),Vector2(-18,-96),Vector2(-27,-77),Vector2(-20,-58)]
+const ROSE: Array[Vector2] = [Vector2(1,-32),Vector2(23,-42),Vector2(32,-65),Vector2(22,-87),Vector2(-1,-96),Vector2(-23,-86),Vector2(-32,-63),Vector2(-22,-41)]
 
 var kind := "slam"
 var aim := Vector2.RIGHT
@@ -40,9 +40,9 @@ static func slam(actor: Fighter, power: float) -> void:
 	fx.strength = power
 	actor.get_parent().add_child(fx)
 
-# Loslassen nach dem Laden. rage: gesammelter Schaden als Anteil des vollen Speichers.
+# Loslassen nach dem Decken. rage: gesammelter Schaden als Anteil des vollen Speichers.
 static func burst(actor: Fighter, charge: float, rage: float) -> void:
-	var fx := make(actor,"burst",0.6,"Special")
+	var fx := make(actor,"burst",0.6,"Attack")
 	fx.strength = 0.55+0.45*charge
 	fx.fury = rage
 	actor.get_parent().add_child(fx)
@@ -52,7 +52,7 @@ static func burst(actor: Fighter, charge: float, rage: float) -> void:
 
 # Gefangener Treffer: Splitter ziehen in die Rose.
 static func absorb(actor: Fighter, amount: int) -> void:
-	var fx := make(actor,"absorb",0.34,"Special")
+	var fx := make(actor,"absorb",0.34,"Attack")
 	fx.position += rose(actor)
 	fx.strength = clampf(amount/30.0,0.6,1.6)
 	actor.get_parent().add_child(fx)

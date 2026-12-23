@@ -2,21 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nivibpvaaf6q"
-path="res://.godot/imported/domtuer.png-ec2df2aedea1aaf78052929e00028aa6.ctex"
+uid="uid://frm684kfqhau"
+path.bptc="res://.godot/imported/hunter_door_bare_run.png-e2fafabfd18ffa55be6e4b03b551c43d.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/weapons/domtuer.png"
-dest_files=["res://.godot/imported/domtuer.png-ec2df2aedea1aaf78052929e00028aa6.ctex"]
+source_file="res://assets/turns/hunter_door_bare_run.png"
+dest_files=["res://.godot/imported/hunter_door_bare_run.png-e2fafabfd18ffa55be6e4b03b551c43d.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

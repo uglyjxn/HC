@@ -1,17 +1,17 @@
 [gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
 [ext_resource type="Script" path="res://resources/definitions/weapon_data.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://assets/elias/elias_door.tres" id="2"]
-[ext_resource type="Texture2D" path="res://assets/weapons/domtuer.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/weapons/domschild.png" id="3"]
 [resource]
 script = ExtResource("1")
 family = "door"
-title = "Domtür"
+title = "Domschild"
 door = true
 frames = ExtResource("2")
 picture = ExtResource("3")
-damage = PackedInt32Array(28,28,38,55,26)
-reach = PackedFloat32Array(95,95,105,160,110)
-arc = PackedFloat32Array(100,100,120,110,90)
-recovery = PackedFloat32Array(0.42,0.42,0.62,0.55,0.35)
-push = PackedFloat32Array(420,420,650,900,500)
+damage = PackedInt32Array(28,28,38,18,26)
+reach = PackedFloat32Array(95,95,105,460,110)
+arc = PackedFloat32Array(100,100,120,60,90)
+recovery = PackedFloat32Array(0.36,0.36,0.46,0.2,0.35)
+push = PackedFloat32Array(420,420,650,320,500)
 width = PackedFloat32Array(0,0,0,0,60)

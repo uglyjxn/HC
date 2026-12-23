@@ -391,6 +391,13 @@ func echo(weapon: WeaponData, index: int, power: int) -> void:
 			spear.position = sister.position
 			spear.share = sister_share
 			continue
+		if index == 3 and weapon.door:
+			var shield := ThrownShield.new()
+			build.hero.get_parent().add_child(shield)
+			shield.launch(build.hero,weapon)
+			shield.position = sister.position
+			shield.share = sister_share
+			continue
 		var box := HitboxComponent.create(build.hero,build.hero.facing,weapon.reach[index],weapon.arc[index],roundi(power*sister_share),weapon.push[index],false,weapon.lane(index))
 		box.kind = "echo"
 		box.position = sister.position

@@ -10,6 +10,8 @@ const SIZE := 1.1
 # Höhe vom Fußpunkt bis zur Hutkrempe im 256er-Bild (169 - 79).
 const HEAD := 90.0
 const COMBO: Array[String] = ["slash","reverse","finish","special","dash_attack"]
+# Elias ohne Domschild.
+const BARE: SpriteFrames = preload("res://assets/elias/elias_door_bare.tres")
 const UNINTERRUPTIBLE: Array[String] = ["special","ultimate","death"]
 
 var actor: Hunter
@@ -84,6 +86,9 @@ func heading(vector: Vector2) -> int:
 func clip_name(clip: String) -> StringName:
 	var attack := actor.get_node("Attack") as AttackController
 	var wanted := attack.weapon.frames if attack.weapon and attack.weapon.frames else standard
+	# Solange der Schild fliegt, läuft Elias mit leeren Händen.
+	if attack.weapon and attack.weapon.door and attack.door.away() and BARE.has_animation(clip+"_"+DIRECTIONS[direction]):
+		wanted = BARE
 	if sprite_frames != wanted:
 		sprite_frames = wanted
 		clips = basis
@@ -144,9 +149,9 @@ func on_fired(clip: String) -> void:
 	perform(clip,1)
 	lunge(-18.0 if clip == "slug" else -9.0)
 
-# Die Stöße der Domtür holen sichtbar aus, der Treffer sitzt auf dem Trefferbild.
+# Die Stöße des Domschilds holen sichtbar aus, der Treffer sitzt auf dem Trefferbild.
 func on_swung(clip: String, seconds: float) -> void:
-	perform(clip,0,seconds,actor.attack.door.rush_direction if clip == "charge" else Vector2.ZERO)
+	perform(clip,0,seconds,actor.attack.door.rush_direction if clip in ["charge","release"] else Vector2.ZERO)
 
 func lunge(reach: float) -> void:
 	step = actor.facing*reach
@@ -224,7 +229,7 @@ func _process(delta: float) -> void:
 				direction = heading(actor.facing)
 				var focus := not attack.weapon.returning and not attack.weapon.gun and not attack.weapon.door and not attack.form and fmod(still_time,7.0)>5.29
 				show_clip("focus" if focus else "idle")
-	if actor.dash.remaining>0 and last_position.distance_to(echo_at)>25:
+	if (actor.dash.remaining>0 or actor.attack.door.bull>0) and last_position.distance_to(echo_at)>25:
 			echo_at=last_position
 			var echo=preload("res://district/ink.gd").spawn(actor.get_parent(),actor.position,"echo",Color("49edec"),0,.21)
 			var id:=preload("res://district/seal.gd").for_slot(actor,"Dash")
@@ -236,7 +241,7 @@ func _process(delta: float) -> void:
 	sway(delta)
 	(material as ShaderMaterial).set_shader_parameter("flash_color", Color("ffe9e2") if held < 0.05 else Color("ff4a4f"))
 	(material as ShaderMaterial).set_shader_parameter("flash", clampf(actor.flash/0.06,0.0,1.0)*(1.0 if held < 0.05 else 0.75))
-	# Hinter der Tür blinkt Elias nicht, sonst verschwindet der Schild bei jedem gefangenen Treffer.
+	# Hinter dem Schild blinkt Elias nicht.
 	var form := actor.attack.form
-	var braced := (actor.attack.weapon.door and actor.attack.door.bracing >= 0) or (form != null and (form.bound() or form.stance() != ""))
+	var braced := (actor.attack.weapon.door and actor.attack.door.guarding()) or (form != null and (form.bound() or form.stance() != ""))
 	modulate.a = 0.5 if actor.health.immune > 0 and actor.health.current > 0 and not braced else 1.0

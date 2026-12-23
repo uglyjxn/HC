@@ -358,17 +358,19 @@ func doors() -> void:
 	# Sicherer Riegel: Der Speicher übersteht den Dash.
 	for id: String in ["","latch"]:
 		await stage("door",[Vector2(500,0)],id)
-		Input.action_press("special")
-		await frames(4)
-		hero.receive(100,Vector2.ZERO)
-		assert(hero.attack.door.stored == 70)
+		Input.action_press("attack")
+		await frames(30)
+		hero.receive(100,-hero.facing*190)
+		assert(hero.attack.door.stored == 70 and hero.health.current == hero.health.maximum)
 		await tap("dash")
-		Input.action_release("special")
+		Input.action_release("attack")
 		assert(hero.attack.door.stored == (70 if id else 0))
 		hero.health.current = hero.health.maximum
 	# Kirchenglas: acht Splitter, auch hinter Elias.
 	await stage("door",[Vector2(-70,-29)],"church_glass")
-	await tap("special",24)
+	Input.action_press("attack")
+	await frames(46)
+	Input.action_release("attack")
 	await frames(24)
 	assert(lost() == 18)
 	# Drehtür: nimmt Gegner und Geschosse mit, wirft sie nach vorn.

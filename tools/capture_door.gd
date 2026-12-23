@@ -1,10 +1,10 @@
 extends Node
 
-# Spielt eine Runde mit der Domtür vor und legt Bilder nach art_preview_ingame/domtuer/.
+# Spielt eine Runde mit dem Domschild vor und legt Bilder nach art_preview_ingame/domschild/.
 # Aufruf (mit Fenster): <godot> --path . res://tools/capture_door.tscn
 # Als Film:             <godot> --path . --write-movie film.avi --fixed-fps 30 res://tools/capture_door.tscn
 # Nutzt ein Wegwerf-Profil, der echte Spielstand bleibt unberührt.
-const OUT := "res://art_preview_ingame/domtuer/"
+const OUT := "res://art_preview_ingame/domschild/"
 
 var runner := false
 var room: OldTown
@@ -134,30 +134,37 @@ func _ready() -> void:
 	await stage([Vector2(98,14),Vector2(80,74),Vector2(260,60)])
 	for i: int in 4:
 		Input.action_press("attack")
-		await wait(0.12)
-		await shot("3_stoss_%d.png" % i)
-		await wait(0.1)
-		await shot("3_stoss_%db.png" % i)
+		await wait(0.06)
 		Input.action_release("attack")
-		await wait(0.42)
-	# Laden: drei echte Treffer landen auf der Tür.
-	await stage([Vector2(112,12),Vector2(88,84),Vector2(160,62)])
+		await wait(0.06)
+		await shot("3_stoss_%d.png" % i)
+		await wait(0.36)
+	# Decken: drei echte Treffer landen auf dem Schild, dann der Ansturm durch die Reihe.
+	await stage([Vector2(170,60),Vector2(200,130),Vector2(290,190)])
 	hero.health.setup(400)
-	Input.action_press("special")
-	await wait(0.35)
+	Input.action_press("attack")
+	await wait(0.75)
 	for i: int in 3:
-		hero.health.immune = 0
-		hero.receive(60,Vector2(-90,-70))
+		hero.receive(60,Vector2(-150,-118))
 		await wait(0.1)
-		await shot("4_laden_%d.png" % i)
+		await shot("4_decken_%d.png" % i)
 		await wait(0.25)
 	await wait(0.25)
-	await shot("4_laden_voll.png")
-	Input.action_release("special")
-	for i: int in 5:
-		await wait(0.035)
-		await shot("5_vergeltung_%d.png" % i)
-	await wait(1.1)
+	await shot("4_decken_voll.png")
+	Input.action_release("attack")
+	for i: int in 6:
+		await wait(0.05)
+		await shot("5_ansturm_%d.png" % i)
+	await wait(0.9)
+	# Wurf: von Gegner zu Gegner und zurück.
+	hero.position = spot
+	await stage([Vector2(190,110),Vector2(330,20),Vector2(120,250),Vector2(-60,190)])
+	for round: int in 2:
+		await press("special",0.05)
+		for i: int in 8:
+			await wait(0.08)
+			await shot("6_wurf_%d%d.png" % [round,i])
+		await wait(0.9)
 	await stage([Vector2(-130,70),Vector2(-190,120)])
 	target = hero.position+Vector2(-500,300)
 	await wait(0.4)
@@ -166,7 +173,7 @@ func _ready() -> void:
 	Input.action_release("dash")
 	await press("attack",0.05)
 	for i: int in 5:
-		await shot("6_sturmlauf_%d.png" % i)
+		await shot("7_sturmlauf_%d.png" % i)
 		await wait(0.05)
 	await wait(0.7)
 	# Freier Kampf gegen wache Gegner.
@@ -175,13 +182,12 @@ func _ready() -> void:
 	await stage([Vector2(-150,-110),Vector2(170,-90),Vector2(-190,90),Vector2(180,110)],0.0)
 	for i: int in 3:
 		await walk(Vector2.from_angle(i*1.9),0.25)
-		await press("attack",0.75)
-		Input.action_press("special")
-		await wait(1.25)
-		await shot("7_kampf_%d.png" % i)
-		Input.action_release("special")
-		await wait(0.08)
-		await shot("7_kampf_%db.png" % i)
-		await wait(0.45)
+		await press("attack",1.3)
+		await shot("8_kampf_%d.png" % i)
+		await wait(0.55)
+		await press("special",0.05)
+		await wait(0.25)
+		await shot("8_kampf_%db.png" % i)
+		await wait(0.7)
 	await wait(0.6)
 	get_tree().quit()

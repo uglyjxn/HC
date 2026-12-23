@@ -319,7 +319,7 @@ func follow_hero(actor: Hunter) -> void:
 	actor.attack.struck.connect(swing)
 	actor.attack.gun.fired.connect(func(clip: String) -> void: play("gun_slug" if clip == "slug" else "gun_shot"))
 	actor.attack.gun.reloading.connect(func(_seconds: float) -> void: play("gun_reload"))
-	actor.attack.door.swung.connect(func(clip: String, _seconds: float) -> void: play("door_slam" if clip == "release" else "heavy_swing"))
+	actor.attack.door.swung.connect(func(clip: String, _seconds: float) -> void: play({"release":"door_slam","throw":"spear_throw","catch":"door_guard"}.get(clip,"heavy_swing")))
 	actor.attack.door.absorbed.connect(func(_amount: int) -> void: play("door_guard"))
 	actor.cast_fired.connect(func() -> void: play("cast"))
 	actor.ultimate_called.connect(func() -> void: play("ultimate"))
