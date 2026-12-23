@@ -80,7 +80,7 @@ func _ready() -> void:
 	before = snapshot()
 	await leave_and_continue()
 	assert(snapshot() == before and town.build.choices.size() == 3 and main.builds.visible)
-	assert(RunManager.cleared and town.doors[0].unlocked and not town.lamp.visible)
+	assert(RunManager.cleared and town.doors[0].unlocked and not town.lamp.lit)
 	main.builds.choose(town.build.choices[0])
 	await frames(2)
 	assert(town.build.active.size() == 1 and town.build.queue.is_empty())

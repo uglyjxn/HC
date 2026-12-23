@@ -5,13 +5,18 @@ extends Node2D
 # Den Körper zeichnet das Sprite (HunterSprite bzw. EnemySprite).
 @onready var actor := get_parent() as Fighter
 var overlay := Node2D.new()
+const MARKS := {"poison":"Gift","burn":"Glut","frost":"Frost","vulnerable":"Mal","weak":"Schwäche","rage":"Wut"}
+# So lange steht der Name über einem neuen Gegner.
+const INTRO := 2.6
+var age := 0.0
 
 func _ready() -> void:
 	overlay.z_index = 1
 	overlay.draw.connect(draw_overlay)
 	add_child(overlay)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	age += delta
 	queue_redraw()
 	overlay.queue_redraw()
 
@@ -78,6 +83,8 @@ func draw_overlay() -> void:
 	# Während Godot auf nachgeladene Bilder wartet, zeichnet es schon, bevor die Figur fertig ist.
 	if actor.status == null:
 		return
+	if actor is Revenant and age < EnemySprite.RISE:
+		return
 	overlay.draw_set_transform(Vector2.ZERO, 0, Vector2(1, 1/WorldView.PROJECTION))
 	var top := -head() - 8
 	var color := tint()
@@ -92,23 +99,35 @@ func draw_overlay() -> void:
 			return
 	if actor is Revenant:
 		var data: EnemyData = actor.data
-		if data.title != "Wiedergänger" or data.elite:
-			var title: String = ("Elite · " if data.elite and data.second.is_empty() else "") + data.title
-			overlay.draw_string(ThemeDB.fallback_font,Vector2(-130,top-34),title,HORIZONTAL_ALIGNMENT_CENTER,260,16,data.tint.lightened(0.35))
+		# Eliten tragen ihren Namen dauerhaft, alle anderen stellen sich nur kurz vor.
+		var shown := 1.0 if data.elite else clampf((INTRO-age)*2.0,0,1)
+		if shown > 0 and (data.title != "Wiedergänger" or data.elite):
+			var title := data.title
+			if data.elite and data.second.is_empty():
+				title = "Elite · "+title
+			write(title,top-(32 if marks() == "" else 40),20 if data.elite else 17,Color("ffd77a") if data.elite else data.tint.lightened(0.45),shown)
 	for i: int in actor.status.count(&"mark"):
 		overlay.draw_circle(Vector2(-10+i*10,top-15),4,Color("ffe7a2"))
-	var marks := ""
-	for kind: String in ["poison","burn","frost","vulnerable","weak","rage"]:
-		var n := actor.status.count(kind)
-		if n > 0:
-			var names := {"poison":"Gift","burn":"Glut","frost":"Frost","vulnerable":"Mal","weak":"Schwäche","rage":"Wut"}
-			marks += "%s %d  " % [names[kind],n]
-	if marks != "":
-		overlay.draw_string(ThemeDB.fallback_font,Vector2(-120,top-22),marks,HORIZONTAL_ALIGNMENT_CENTER,240,16,Color("ffe5a0"))
+	var line := marks()
+	if line != "":
+		write(line,top-21,16,Color("ffe5a0"))
 	var hp := actor.health
 	bar(top, float(hp.current)/hp.maximum, color)
 	if hp.max_armor > 0:
 		bar(top-7, float(hp.armor)/hp.max_armor, Color("ffce68"))
+
+func marks() -> String:
+	var parts: PackedStringArray = []
+	for kind: String in MARKS:
+		var n := actor.status.count(kind)
+		if n > 0:
+			parts.append("%s %d" % [MARKS[kind],n])
+	return "  ".join(parts)
+
+func write(value: String, y: float, size: int, color: Color, alpha := 1.0) -> void:
+	var font := UiStyle.font("menu_fett")
+	overlay.draw_string_outline(font,Vector2(-150,y),value,HORIZONTAL_ALIGNMENT_CENTER,300,size,6,Color(0.04,0.03,0.07,0.9*alpha))
+	overlay.draw_string(font,Vector2(-150,y),value,HORIZONTAL_ALIGNMENT_CENTER,300,size,Color(color,alpha))
 
 # Zwei Patronen über dem Hut, beim Nachladen füllen sie sich.
 func shells(top: float) -> void:
@@ -158,7 +177,7 @@ func retribution(top: float) -> void:
 	overlay.draw_rect(frame,Color("8a6236"),false,1)
 	if rage > 0:
 		overlay.draw_rect(Rect2(frame.position+Vector2(2,2),Vector2(58*rage,5)),Color("ffb63c").lerp(Color("ff4a32"),rage))
-		overlay.draw_string(ThemeDB.fallback_font,Vector2(-60,top-15),"+%d" % attack.door.stored,HORIZONTAL_ALIGNMENT_CENTER,120,17,Color("ffe3a0"))
+		overlay.draw_string(UiStyle.font("zahl"),Vector2(-60,top-15),"+%d" % attack.door.stored,HORIZONTAL_ALIGNMENT_CENTER,120,17,Color("ffe3a0"))
 
 func bar(y: float, ratio: float, color: Color) -> void:
 	overlay.draw_rect(Rect2(-23,y,46,5),Color("0c0d13"))

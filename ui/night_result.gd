@@ -1,86 +1,152 @@
 extends Control
+# Ende einer Nacht: wie weit es ging, was Elias bei sich hatte und was bleibt.
 # Die Abrechnung erfolgt ausschließlich im RunManager.
 const Brass := preload("res://district/brass.gd")
-const GOLD := Color("efc889")
-const CREAM := Color("fff0d9")
+const Seal := preload("res://district/seal.gd")
+const DIAL := Vector2(640,132)
+const PATH := Vector2(170,1110)
+const ROAD := 392.0
+const SHELF := 494.0
+# Mehr Funde passen nicht nebeneinander, der Rest steht als Zahl dahinter.
+const SHOWN := 14
 var victory := false
 var first_win := false
 var elapsed := 0.0
 var accent := Color("76dfd1")
 var kills := 0
-var finds := 0
+var finds: Array[BuildManager.Entry] = []
 
 func present(won: bool, first: bool, build: BuildManager) -> void:
 	victory = won
 	first_win = first
 	kills = build.kills
-	finds = build.active.size()
-	accent = GOLD if won else (Color("ceabff") if RunManager.expired else Color("84e5d6"))
+	finds = build.active.duplicate()
+	accent = UiStyle.GOLD if won else (Color("ceabff") if RunManager.expired else Color("84e5d6"))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var back := Button.new()
-	back.position = Vector2(452,546)
-	back.size = Vector2(376,52)
-	back.text = "Zum Glockenturm    ·    Enter / A"
-	back.add_theme_font_size_override("font_size",18)
-	for state in ["normal","focus","hover","pressed"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color("172331") if state=="normal" else Color("304053")
-		box.border_color = accent
-		box.set_border_width_all(1)
-		box.set_corner_radius_all(4)
-		back.add_theme_stylebox_override(state,box)
-	back.pressed.connect(func() -> void:
-		back.disabled = true
-		get_tree().paused = false
-		get_tree().change_scene_to_file("res://scenes/hub/clock_tower.tscn"))
-	add_child(back)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var page := UiStyle.root(self)
+	var heading := "Die dreizehnte Glocke schweigt" if victory else ("Die Stunde ist verstrichen" if RunManager.expired else "Die Uhr schlägt wieder zwei")
+	UiStyle.title(page,heading,30,Vector2(40,246),1200)
+	var place := RunManager.current.title()
+	var under := "Raum %d von %d  ·  %s, %s" % [RunManager.reached()+1,MapGenerator.offset(MapGenerator.AREAS.size()),place,RunManager.region().name]
+	if RunManager.parting:
+		UiStyle.label(page,RunManager.parting,"kursiv",20,Color("ffb3bd"),Vector2(215,300),850,HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		UiStyle.label(page,under,"text",20,UiStyle.SOFT,Vector2(215,300),850,HORIZONTAL_ALIGNMENT_CENTER)
+	var back := UiStyle.button(page,"Zurück zum Glockenturm",Vector2(440,640),400,leave,27)
 	back.grab_focus.call_deferred()
+	if SaveManager.warning:
+		UiStyle.label(page,SaveManager.warning,"text",15,UiStyle.ORANGE,Vector2(215,692),850,HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		UiStyle.label(page,"Saat %d" % RunManager.run_seed,"text",14,UiStyle.MUTED,Vector2(960,690),296,HORIZONTAL_ALIGNMENT_RIGHT)
+
+func leave() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/hub/clock_tower.tscn")
 
 func _process(dt: float) -> void:
 	elapsed += dt
 	queue_redraw()
 
-func text_at(x: float, y: float, width: float, value: String, size: int, tint: Color) -> void:
-	draw_string(ThemeDB.fallback_font,Vector2(x-width/2,y),value,HORIZONTAL_ALIGNMENT_CENTER,width,size,tint)
+func write(x: float, y: float, value: String, kind: String, size: int, tint: Color) -> void:
+	var font := UiStyle.font(kind)
+	draw_string(font,Vector2(x-200,y+1),value,HORIZONTAL_ALIGNMENT_CENTER,400,size,Color(0,0,0,0.8*tint.a))
+	draw_string(font,Vector2(x-200,y),value,HORIZONTAL_ALIGNMENT_CENTER,400,size,tint)
 
 func _draw() -> void:
-	var panel := Rect2(192,62,896,596)
-	draw_rect(panel,Color("0c1220f9"))
-	draw_rect(panel,GOLD,false,1)
-	Brass.frame(self,panel,2.4)
-	var center := Vector2(640,181)
-	for i in 18:
-		draw_circle(center,103-i*4,Color(accent,.012))
-	for r in [64,70,83]:
-		draw_arc(center,r,0,TAU,96,GOLD,1.3,true)
-	for j in 60:
-		var ray := Vector2.from_angle(j*TAU/60)
-		draw_line(center+ray*71,center+ray*(82 if j%5==0 else 76),accent,1.6,true)
-		if j%5==0:Brass.point(self,center+ray*88,2.6,accent)
-	var phase := smoothstep(0.0,1.15,elapsed)
-	var hand := Vector2.UP.rotated(lerpf(TAU,0,phase))*54
-	draw_line(center,center+hand,accent,2.5,true)
-	draw_line(center,center+Vector2.UP.rotated(PI/3+phase*PI/6*int(victory))*37,GOLD,5,true)
-	Brass.point(self,center,5,accent)
-	for side in [-1,1]:
-		var start := center+Vector2(119*side,0)
-		draw_line(start,start+Vector2(side*224,0),Color(GOLD,.65),1)
-		Brass.point(self,start,4)
-		for j in 9:
-			var p := start+Vector2(side*(21+j*20),0)
-			Brass.point(self,p,1.7+sin(j+elapsed*2),accent)
-	text_at(640,302,800,"03:00   ·   DIE SIELE" if victory else "02:00   ·   FALKENBRÜCK",16,accent)
-	var title := "Die dreizehnte Glocke schweigt" if victory else ("Die Stunde ist verstrichen" if RunManager.expired else "Die Uhr schlägt wieder zwei")
-	text_at(640,354,840,title,35,CREAM)
-	var values := [str(RunManager.reached()+1)+" / "+str(MapGenerator.offset(MapGenerator.AREAS.size())),str(kills),str(finds),"+"+str(RunManager.payout())]
-	for i in 4:
-		var x := 352+i*192
-		text_at(x,417,184,values[i],25,accent if i==3 else CREAM)
-		text_at(x,445,184,["Raum","Besiegt","Funde","Erinnerungen"][i],15,GOLD)
-		if i<3:draw_line(Vector2(x+96,390),Vector2(x+96,450),Color("66503b"),1)
-	text_at(640,505,830,("Glockenschläge freigeschaltet" if first_win else "Gold und Funde vergehen")+"    ·    Erinnerungen gesamt  "+str(GameState.memories),18,accent)
-	if RunManager.parting:
-		draw_string(UiStyle.font("text"),Vector2(215,476),RunManager.parting,HORIZONTAL_ALIGNMENT_CENTER,850,18,Color("ff9aac"))
-	text_at(640,633,842,SaveManager.warning if SaveManager.warning else "Saat  "+str(RunManager.run_seed),14,GOLD)
+	draw_rect(Rect2(0,0,1280,720),Color("0a0812b0"))
+	for i: int in 30:
+		draw_rect(Rect2(0,196+i*4,1280,328-i*8),Color(0.03,0.025,0.05,0.022))
+	draw_dial()
+	draw_road()
+	draw_shelf()
+	draw_gain()
+
+func draw_dial() -> void:
+	for i: int in 18:
+		draw_circle(DIAL,112-i*4,Color(accent,0.014))
+	draw_circle(DIAL,78,Color("0d0f1a"))
+	for r: float in [62,68,82]:
+		draw_arc(DIAL,r,0,TAU,96,Brass.GOLD,1.3,true)
+	for i: int in 60:
+		var ray := Vector2.from_angle(i*TAU/60)
+		draw_line(DIAL+ray*70,DIAL+ray*(80 if i % 5 == 0 else 74),Color(accent,1.0 if i % 5 == 0 else 0.5),1.6,true)
+		if i % 5 == 0:
+			Brass.point(self,DIAL+ray*87,2.6,accent)
+	# Der Zeiger läuft zurück auf zwei, nur nach einem Sieg springt er auf drei.
+	var turn := smoothstep(0.0,1.15,elapsed)
+	draw_line(DIAL,DIAL+Vector2.UP.rotated(lerpf(TAU,0,turn))*54,accent,2.5,true)
+	draw_line(DIAL,DIAL+Vector2.UP.rotated(PI/3+turn*PI/6*int(victory))*37,Brass.GOLD,5,true)
+	Brass.point(self,DIAL,5,accent)
+	for side: int in [-1,1]:
+		var from := DIAL+Vector2(116*side,0)
+		draw_line(from,from+Vector2(side*250,0),Color(Brass.GOLD,0.5),1)
+		Brass.point(self,from,4)
+		Brass.point(self,from+Vector2(side*250,0),2.5)
+
+# Der Weg der Nacht: jeder Raum ein Strich, jeder Boss eine Raute.
+func draw_road() -> void:
+	var total := MapGenerator.offset(MapGenerator.AREAS.size())
+	var end := RunManager.reached()
+	var walk := smoothstep(0.4,1.6,elapsed)*end
+	var step := (PATH.y-PATH.x)/(total-1)
+	draw_line(Vector2(PATH.x,ROAD),Vector2(PATH.y,ROAD),Color("4c4350"),2)
+	draw_line(Vector2(PATH.x,ROAD),Vector2(PATH.x+walk*step,ROAD),accent,3,true)
+	for area: int in MapGenerator.AREAS.size():
+		var first := MapGenerator.offset(area)
+		var last := first+MapGenerator.last(area)
+		for i: int in range(first,last+1):
+			var at := Vector2(PATH.x+i*step,ROAD)
+			var lit := i <= walk+0.01
+			if i == last:
+				if lit:
+					Brass.point(self,at,8,accent)
+				else:
+					draw_colored_polygon(PackedVector2Array([at-Vector2(8,0),at-Vector2(0,13),at+Vector2(8,0),at+Vector2(0,13)]),Color("5d5361"))
+			else:
+				draw_line(at-Vector2(0,5),at+Vector2(0,5),accent if lit else Color("5d5361"),2)
+		write(PATH.x+(first+last)*0.5*step,ROAD+34,MapGenerator.AREAS[area].name,"menu_fett",18,UiStyle.TEXT if first <= end else UiStyle.MUTED)
+	var here := Vector2(PATH.x+walk*step,ROAD)
+	var beat := 0.5+0.5*sin(elapsed*3.2)
+	draw_circle(here,13+beat*4,Color(accent,0.16))
+	draw_circle(here,8,Color("100f18"))
+	draw_arc(here,8,0,TAU,24,accent,2,true)
+	draw_circle(here,3,UiStyle.TEXT)
+
+# Was er bei sich trug.
+func draw_shelf() -> void:
+	if finds.is_empty():
+		write(640,SHELF+6,"Mit leeren Taschen","kursiv",18,UiStyle.MUTED)
+		return
+	var count := mini(finds.size(),SHOWN)
+	var gap := 58.0
+	var left := 640-(count-1)*gap*0.5
+	for i: int in count:
+		var k := smoothstep(0.0,0.22,elapsed-1.1-i*0.06)
+		if k <= 0:
+			continue
+		var entry := finds[i]
+		var at := Vector2(left+i*gap,SHELF+(1.0-k)*14)
+		var hue := UiStyle.rarity_color(entry) if entry.item.patron else Brass.GOLD
+		draw_circle(at,24,Color(0.04,0.04,0.075,0.95*k))
+		draw_arc(at,24,0,TAU,40,Color(hue,0.85*k),1.8,true)
+		if entry.item.icon:
+			draw_texture_rect(entry.item.icon,Rect2(at-Vector2(19,19),Vector2(38,38)),false,Color(1,1,1,k))
+		else:
+			var gods := entry.item.patron.split(" + ")
+			for j: int in gods.size():
+				var shift := Vector2.ZERO if gods.size() == 1 else Vector2(-7+j*14,-5+j*10)
+				Seal.glyph(self,gods[j],at+shift,1.0 if gods.size() == 1 else 0.62,Color(Seal.tone(gods[j]),k))
+	if finds.size() > SHOWN:
+		write(left+count*gap,SHELF+6,"+%d" % (finds.size()-SHOWN),"zahl",18,UiStyle.SOFT)
+
+func draw_gain() -> void:
+	var gain := RunManager.payout()
+	var count := roundi(gain*smoothstep(1.2,2.0,elapsed))
+	write(640,574,"+%d Erinnerungen" % count,"zahl",32,accent)
+	var line := "%d besiegt  ·  %d Funde  ·  %d Erinnerungen gesamt" % [kills,finds.size(),GameState.memories]
+	write(640,602,line,"text",17,UiStyle.SOFT)
+	if first_win:
+		write(640,626,"Die Glockenschläge im Hof sind jetzt offen","fett",17,UiStyle.GOLD)

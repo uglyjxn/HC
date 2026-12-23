@@ -188,7 +188,7 @@ func watch_room()->void:
 		was_cleared=RunManager.cleared
 	if not stop.peaceful() and stop.waves.size()>1 and town.wave!=last_wave and town.wave>0 and not RunManager.cleared:
 		last_wave=town.wave
-		banner.announce("Welle %d von %d"%[mini(town.wave,stop.waves.size()),stop.waves.size()],stop.title())
+		banner.announce("Welle %d von %d"%[mini(town.wave,stop.waves.size()),stop.waves.size()],stop.title(),"",2.5 if town.wave==1 else .9)
 	if RunManager.cleared and not was_cleared:
 		was_cleared=true
 		if not stop.peaceful():banner.announce("Raum befreit",RunManager.receipt)

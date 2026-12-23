@@ -16,6 +16,7 @@ $tests = @(
 	"res://tests/combat/door.tscn",
 	"res://tests/combat/hits.tscn",
 	"res://tests/combat/forms.tscn",
+	"res://tests/combat/waves.tscn",
 	"res://tests/generation/old_town.tscn",
 	"res://tests/builds/builds.tscn",
 	"res://tests/builds/finds.tscn",

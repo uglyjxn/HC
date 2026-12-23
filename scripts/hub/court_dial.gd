@@ -13,7 +13,7 @@ func _draw() -> void:
 		ring(radius, 7, Color("161326"))
 		ring(radius, 3, Color("997952"))
 		ring(radius+1, 1, Color("e1c88a"))
-	var font := ThemeDB.fallback_font
+	var font := UiStyle.font("titel")
 	var ray := PackedVector2Array([Vector2(0,-184),Vector2(15,-70),Vector2(0,-43),Vector2(-15,-70)])
 	var outline := ray.duplicate()
 	outline.append(ray[0])

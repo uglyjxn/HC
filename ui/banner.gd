@@ -21,8 +21,9 @@ func _ready() -> void:
 
 # heading wird gesperrt in Versalien gezeigt, icon ist ein Bild aus assets/ui (optional).
 # heading wird gesperrt in Versalien gezeigt. patron zeigt darunter das Götterzeichen (optional).
-func announce(heading: String, name := "", patron := "") -> void:
-	queue.append([heading, name, patron])
+# hold kürzt Meldungen, die mitten im Kampf kommen.
+func announce(heading: String, name := "", patron := "", hold := HOLD) -> void:
+	queue.append([heading, name, patron, hold])
 	if not (tween and tween.is_running()):
 		next()
 
@@ -62,6 +63,6 @@ func next() -> void:
 	tween = create_tween()
 	tween.set_ignore_time_scale(true)
 	tween.tween_property(page, "modulate:a", 1.0, SHOW).from(0.0)
-	tween.tween_interval(HOLD if queue.is_empty() else HOLD * 0.6)
+	tween.tween_interval(item[3] if queue.is_empty() else item[3] * 0.6)
 	tween.tween_property(page, "modulate:a", 0.0, FADE)
 	tween.finished.connect(next)

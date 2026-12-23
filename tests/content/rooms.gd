@@ -27,6 +27,8 @@ func _ready() -> void:
 			var spots := {}
 			for spot: String in ["Lamp","Station","Spawn0","Spawn1","Spawn2","Spawn3"]:
 				spots[spot] = room.layout.get_node(spot).position
+			# Die Laterne selbst steht im Weg, vor ihr muss Platz sein.
+			spots["Lamp"] += Vector2(0,56)
 			for slot: int in 3:
 				spots["Door%d" % slot] = room.layout.get_node("Door%d" % slot).position+Vector2(0,60)
 			for spot: String in spots:

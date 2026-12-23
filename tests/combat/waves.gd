@@ -1,0 +1,88 @@
+extends Node
+
+# Nachrücken der Wellen und die Gaslaterne, die auch Gegner trifft.
+var room: OldTown
+
+func frames(count: int) -> void:
+	for i: int in count:
+		await get_tree().physics_frame
+
+func fight(kind: String) -> void:
+	for row: Array in RunManager.rows:
+		for stop: MapGenerator.Stop in row:
+			if stop.depth >= 5 and stop.kind == kind:
+				RunManager.current = stop
+				RunManager.cleared = false
+				room.enter()
+				return
+
+func freeze() -> void:
+	for foe: Revenant in room.enemies:
+		foe.timer = 60
+		foe.state = Revenant.State.IDLE
+
+func slay(foe: Revenant) -> void:
+	foe.receive(9999,Vector2.ZERO)
+
+func _ready() -> void:
+	RunManager.pending_seed = 18800217
+	var main := preload("res://scenes/main/old_town.tscn").instantiate()
+	add_child(main)
+	main.hitstop_enabled = false
+	room = main.get_node("Room")
+	room.hero.health.invincible = true
+	# Im allerersten Raum kommt die nächste Welle erst, wenn alle liegen.
+	await frames(60)
+	assert(room.wave == 1)
+	while room.enemies.size() > 1:
+		slay(room.enemies[0])
+	assert(room.delay <= 0 and room.warnings.is_empty())
+	# Später rückt sie nach, sobald nur noch einer steht.
+	fight("fight")
+	await frames(60)
+	freeze()
+	var count := RunManager.current.waves[1].size()
+	while room.enemies.size() > 1:
+		slay(room.enemies[0])
+	assert(room.delay > 0 and room.warnings.size() == count and room.wave == 1)
+	await frames(75)
+	assert(room.wave == 2 and room.enemies.size() == count+1)
+	# Fällt der letzte während des Vorlaufs, kommt die Welle trotzdem nur einmal.
+	while room.enemies.size() > 1:
+		slay(room.enemies[0])
+	slay(room.enemies[0])
+	assert(room.warnings.size() == RunManager.current.waves[2].size() and not RunManager.cleared)
+	await frames(75)
+	assert(room.wave == 3 and room.enemies.size() == RunManager.current.waves[2].size())
+	# Die Stichflamme trifft Gegner im Ring, die anderen nicht.
+	freeze()
+	var near := room.enemies[0]
+	var far := room.enemies[1]
+	near.health.setup(500)
+	far.health.setup(500)
+	near.position = room.lamp.position+Vector2(0,60)
+	far.position = room.lamp.position+Vector2(0,GasLamp.REACH+60)
+	room.lamp.timer = 0.01
+	await frames(2)
+	assert(near.health.current == 500-GasLamp.SCORCH and far.health.current == 500)
+	# Früh im Ausholen bricht ein leichter Treffer den Angriff ab, spät nur noch ein schwerer.
+	for case: Array in [[0.9,150.0,true],[0.3,150.0,false],[0.3,520.0,true]]:
+		far.state = Revenant.State.TELEGRAPH
+		far.timer = far.data.warning*case[0]
+		far.health.armor = 0
+		far.receive(5,Vector2(case[1],0))
+		assert((far.state == Revenant.State.STUNNED) == case[2])
+	# Nach dem Kampf bleibt die Laterne stehen, ist aber harmlos.
+	while not room.enemies.is_empty():
+		slay(room.enemies[0])
+	assert(RunManager.cleared and not room.lamp.lit and is_instance_valid(room.lamp.prop))
+	room.build.choices.clear()
+	get_tree().paused = false
+	# Eine Elite darf man erst zu Ende bringen.
+	fight("elite")
+	await frames(60)
+	while room.enemies.size() > 1:
+		slay(room.enemies[-1])
+	assert(room.enemies[0].data.elite and room.delay <= 0)
+	print("PASS: waves close up, last kill counts once, lamp burns foes, late windups hold, elite stays alone")
+	get_tree().quit()

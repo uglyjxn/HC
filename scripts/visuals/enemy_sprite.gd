@@ -67,6 +67,9 @@ var bend := 0.0
 var since := 9.0
 var held := 9.0
 var hot := Color.WHITE
+# Zeit seit dem Erscheinen. So lange steigt er aus dem Boden, nur im Bild.
+var age := 0.0
+const RISE := 0.45
 
 static func load_timing() -> Dictionary:
 	if timing.is_empty():
@@ -250,9 +253,20 @@ func _process(delta: float) -> void:
 	position.y += sunk*DIP
 	modulate = Color(1,0.93,0.72,alpha) if actor.stranded > 0 else Color(1,1,1,alpha)
 	recoil(delta)
+	rise(delta)
 	# Erst weiß, dann in der Farbe des Gegners (Rüstung: Gold) ausglühen.
 	(material as ShaderMaterial).set_shader_parameter("flash_color", Color.WHITE if held < 0.05 else hot)
 	(material as ShaderMaterial).set_shader_parameter("flash", clampf(actor.flash/0.06,0.0,1.0) if held < 0.05 else clampf(actor.flash/0.09,0.0,1.0)*0.75)
+
+# Schnell heraus, mit einem kleinen Satz über den Boden. Bosse haben eigene Auftritte.
+func rise(delta: float) -> void:
+	if age >= RISE or not actor.data.second.is_empty():
+		return
+	age += delta
+	var t := clampf(age/RISE,0,1)
+	var depth := head_height()/WorldView.PROJECTION*pow(1.0-t,2)
+	position.y += depth-sin(PI*t)*9.0
+	(material as ShaderMaterial).set_shader_parameter("buried",depth/size_for(model).y if t < 1 else 0.0)
 
 # Der Gegner verschwindet sofort aus der Logik. Die Todesanimation läuft als eigenes Bild weiter.
 func leave_corpse() -> void:
@@ -267,6 +281,7 @@ func leave_corpse() -> void:
 	corpse.animation = StringName("death_"+HunterSprite.DIRECTIONS[direction])
 	corpse.scale = size_for(model)
 	corpse.material = material
+	(material as ShaderMaterial).set_shader_parameter("buried",0.0)
 	corpse.offset = foot_offset(clips, "death")
 	corpse.flip_h = flip_h
 	corpse.position = actor.position + position

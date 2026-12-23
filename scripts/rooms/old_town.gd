@@ -10,6 +10,8 @@ signal remark(text: String)
 # Severin spricht: vor dem Kampf als Gespräch, währenddessen als Einwurf.
 signal parley_requested(lines: Array)
 signal bark(text: String)
+# Vorlauf der nächsten Welle.
+const GAP := 1.15
 # Duell mit Severin an seiner Tafel.
 const DUEL_TIME := 30.0
 const DUEL_LIFE := 300
@@ -49,7 +51,7 @@ const LAYOUTS := [
 var layout: RoomLayout
 var doors: Array[TownDoor] = []
 var enemies: Array[Revenant] = []
-var warnings: Array[Line2D] = []
+var warnings: Array[SpawnMark] = []
 var build := BuildManager.new()
 var wave := 0
 var delay := 0.0
@@ -110,6 +112,11 @@ func enter(saved := {}) -> void:
 	layout = room_scene().instantiate()
 	add_child(layout)
 	move_child(layout,0)
+	lamp = GasLamp.new()
+	lamp.position = layout.get_node("Lamp").position
+	layout.add_child(lamp)
+	if not (RunManager.current.peaceful() or RunManager.current.kind in ["mini","boss"]):
+		lamp.plant(layout,hero,RunManager.current.area)
 	paths = layout.navigation()
 	world_bounds = layout.camera_bounds()
 	for node: Node in get_tree().get_nodes_in_group(&"court_occluder"):
@@ -127,21 +134,16 @@ func enter(saved := {}) -> void:
 	var wheel := layout.get_node_or_null("Sluice1") as CourtProp
 	if wheel:
 		SluiceWheel.attach(self,wheel)
-	lamp = GasLamp.new()
-	lamp.position = layout.get_node("Lamp").position
-	layout.add_child(lamp)
 	wave = 0
 	if RunManager.current.peaceful():
-		lamp.hide()
 		var station := preload("res://scripts/rooms/station.gd").new()
 		station.position = layout.get_node("Station").position
 		layout.add_child(station)
 		delay = 0
 	elif RunManager.cleared:
-		lamp.hide()
+		lamp.rest()
 		delay = 0
 	else:
-		lamp.visible = not RunManager.current.kind in ["mini","boss"]
 		announce(0.8)
 	if saved.is_empty():
 		store()
@@ -235,33 +237,33 @@ func _exit_tree() -> void:
 
 func announce(seconds: float) -> void:
 	delay = seconds
-	for slot: int in RunManager.current.waves[wave]:
-		var ring := Line2D.new()
-		ring.position = layout.get_node("Spawn%d" % slot).position
-		ring.default_color = Color("ef8169")
-		ring.width = 3
-		ring.closed = true
-		ring.z_index = -2
-		for i: int in 24:
-			ring.add_point(Vector2.from_angle(i * TAU / 24) * 25)
-		layout.add_child(ring)
-		warnings.append(ring)
+	var stop := RunManager.current
+	var slots := stop.waves[wave]
+	for i: int in slots.size():
+		var mark := SpawnMark.create(stop.area,seconds,strong(i,wave),slots[i])
+		mark.position = layout.get_node("Spawn%d" % slots[i]).position
+		layout.add_child(mark)
+		warnings.append(mark)
+
+# Der erste Gegner jeder Welle eines Elite-Raums. Die Alben aus dem Koffer kommen davor und bleiben normal.
+func strong(place: int, turn: int) -> bool:
+	var stop := RunManager.current
+	return stop.kind == "elite" and place == 0 and not (stop.ambush and turn == 0)
 
 func clear_warnings() -> void:
-	for ring: Line2D in warnings:
-		ring.queue_free()
+	for mark: SpawnMark in warnings:
+		mark.close()
 	warnings.clear()
 
 func spawn_wave() -> void:
 	clear_warnings()
 	var slots := RunManager.current.waves[wave]
 	var types := RunManager.current.roster[wave]
+	var turn := wave
 	wave += 1
 	for i: int in slots.size():
 		var at: Vector2 = layout.get_node("Spawn%d" % slots[i]).position
-		# Die Alben aus dem Koffer kommen vor der ersten Elite und bleiben normal.
-		var plain := RunManager.current.ambush and wave == 1
-		spawn(types[i],at,RunManager.current.kind == "elite" and i == 0 and not plain)
+		spawn(types[i],at,strong(i,turn))
 	foe = enemies.front()
 	if is_instance_valid(boss) and not boss.data.barks.is_empty():
 		bark.emit(boss.data.barks[0])
@@ -367,6 +369,8 @@ func on_kill(enemy: Revenant) -> void:
 		return
 	if not enemies.is_empty():
 		foe = enemies.front()
+		if hurry():
+			announce(GAP)
 		return
 	foe = null
 	if duel > 0:
@@ -374,12 +378,20 @@ func on_kill(enemy: Revenant) -> void:
 		end_duel(true)
 		build.savor = false
 		return
+	if delay > 0:
+		# Die nächste Welle ist schon unterwegs.
+		return
 	if wave < RunManager.current.waves.size():
-		announce(1.15)
+		announce(GAP)
 	else:
 		build.savor = true
 		finish_room()
 		build.savor = false
+
+# Steht nur noch ein Gegner, rückt die nächste Welle schon nach. Der allererste Raum einer Nacht
+# bleibt ruhig, und wer eine Elite vor sich hat, darf sie erst zu Ende bringen.
+func hurry() -> bool:
+	return enemies.size() == 1 and delay <= 0 and duel <= 0 and wave < RunManager.current.waves.size() and RunManager.reached() > 0 and not enemies[0].data.elite
 
 func finish_room(extra := "") -> void:
 	if RunManager.cleared or hero.health.current <= 0:
@@ -390,7 +402,7 @@ func finish_room(extra := "") -> void:
 		RunManager.receipt = service_result
 	delay = 0
 	duel = 0
-	lamp.hide()
+	lamp.rest()
 	unlock()
 	if not doors.is_empty():
 		var offer := extra if extra else RunManager.current.lure()
@@ -443,14 +455,13 @@ func _physics_process(dt: float) -> void:
 	elif RunManager.current.peaceful():
 		if Input.is_action_just_pressed("interact") and hero.position.distance_to(layout.get_node("Station").position) <= 115:
 			station_requested.emit()
-	elif delay > 0:
-		delay -= dt
-		for ring: Line2D in warnings:
-			ring.scale = Vector2.ONE * (0.8 + delay * 0.6)
-		if delay <= 0:
-			spawn_wave()
-	elif lamp.visible:
-		lamp.tick(dt,hero)
+	else:
+		if delay > 0:
+			delay -= dt
+			if delay <= 0:
+				spawn_wave()
+		if lamp.lit and not enemies.is_empty():
+			lamp.tick(dt,hero,enemies)
 
 # Rinne und Becken der Siele. Das Wasser steht still, bis die erste Welle da ist, und läuft nach dem Kampf ab.
 func flow(dt: float) -> void:

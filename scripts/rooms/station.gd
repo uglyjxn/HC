@@ -26,7 +26,7 @@ func _draw() -> void:
 			art = load(["res://district/","res://assets/crypt/","res://assets/siele/"][RunManager.area()]+kind+".png")
 			draw_texture_rect(art,Rect2(-144,-252,288,274),false)
 		draw_rect(Rect2(131,-63,174,31),Color("0d0c19dc"))
-		draw_string(ThemeDB.fallback_font,Vector2(131,-42),"E / A   ·   "+("Ansprechen" if kind == "event" else "Benutzen"),HORIZONTAL_ALIGNMENT_CENTER,174,16,tint)
+		draw_string(UiStyle.font("menu_fett"),Vector2(131,-42),"E / A   ·   "+("Ansprechen" if kind == "event" else "Benutzen"),HORIZONTAL_ALIGNMENT_CENTER,174,16,tint)
 		return
 	draw_circle(Vector2.ZERO,110,Color("d4b67016"))
 	draw_circle(Vector2.ZERO,110,tint,false,2)
@@ -39,6 +39,6 @@ func _draw() -> void:
 		draw_line(Vector2(0,-26),Vector2(0,12),tint,8)
 		draw_line(Vector2(-18,-7),Vector2(18,-7),tint,8)
 	else:
-		draw_string(ThemeDB.fallback_font,Vector2(-40,5),"?" if kind == "event" else "G",HORIZONTAL_ALIGNMENT_CENTER,80,34,tint)
-	draw_string(ThemeDB.fallback_font,Vector2(-160,-65),RunManager.current.title(),HORIZONTAL_ALIGNMENT_CENTER,320,26,tint)
-	draw_string(ThemeDB.fallback_font,Vector2(-160,66),"E / A   ·   Benutzen",HORIZONTAL_ALIGNMENT_CENTER,320,21,Color.WHITE)
+		draw_string(UiStyle.font("menu_fett"),Vector2(-40,5),"?" if kind == "event" else "G",HORIZONTAL_ALIGNMENT_CENTER,80,34,tint)
+	draw_string(UiStyle.font("menu_fett"),Vector2(-160,-65),RunManager.current.title(),HORIZONTAL_ALIGNMENT_CENTER,320,26,tint)
+	draw_string(UiStyle.font("menu_fett"),Vector2(-160,66),"E / A   ·   Benutzen",HORIZONTAL_ALIGNMENT_CENTER,320,21,Color.WHITE)

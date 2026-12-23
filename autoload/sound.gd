@@ -457,7 +457,7 @@ func watch_town() -> void:
 		play("chalk")
 	if change("stasis",float(town.build.executor.stasis > 0)) > 0:
 		play("stasis")
-	if is_instance_valid(town.lamp) and town.lamp.visible:
+	if is_instance_valid(town.lamp) and town.lamp.lit:
 		var timer := change("lamp",town.lamp.timer)
 		if timer > 0.5 and settle == 0:
 			play("gas_burst",town.lamp.global_position)

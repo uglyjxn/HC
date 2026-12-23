@@ -102,7 +102,7 @@ func _ready() -> void:
 	room.wave = 99
 	room.delay = 0
 	room.clear_warnings()
-	room.lamp.hide()
+	room.lamp.rest()
 	hero.health.setup(100000)
 	await frames(3)
 	spot = clearing()

@@ -197,5 +197,5 @@ func draw_overlay()->void:
 	hint(704,SaveManager.warning if SaveManager.warning else "WASD   Bewegen      E   Benutzen      1 bis 4   Stationen",14,GOLD,HORIZONTAL_ALIGNMENT_CENTER)
 
 func hint(y: float, value: String, size: int, tint: Color, align: HorizontalAlignment) -> void:
-	overlay.draw_string_outline(ThemeDB.fallback_font,Vector2(28,y),value,align,1224,size,5,Color(0,0,0,.8))
-	overlay.draw_string(ThemeDB.fallback_font,Vector2(28,y),value,align,1224,size,tint)
+	overlay.draw_string_outline(UiStyle.font("menu_fett"),Vector2(28,y),value,align,1224,size,5,Color(0,0,0,.8))
+	overlay.draw_string(UiStyle.font("menu_fett"),Vector2(28,y),value,align,1224,size,tint)

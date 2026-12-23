@@ -124,6 +124,9 @@ func _ready() -> void:
 		var start: Vector2 = room.layout.get_node("PlayerStart").position
 		for spot: String in ["Lamp","Spawn0","Spawn1","Spawn2","Spawn3"]:
 			var goal: Vector2 = room.layout.get_node(spot).position
+			if spot == "Lamp":
+				# Die Laterne selbst steht im Weg, vor ihr muss Platz sein.
+				goal.y += 56
 			assert(walkable(goal),room.layout.scene_file_path+" "+spot)
 			assert(not room.paths.get_id_path(Vector2i((start/16).round()),Vector2i((goal/16).round())).is_empty(),room.layout.scene_file_path+" Weg zu "+spot)
 		# Alle Stege sind begehbar, die Rinne ist bei Ebbe offen.

@@ -23,6 +23,8 @@ const CHAIN := 1.5
 const PLOD := 2.2
 # So lange ist ein großer Boss zwischen zwei Akten unverwundbar.
 const TURN := 1.7
+# Anteil der Warnzeit am Ende, in dem ihn leichte Treffer nicht mehr unterbrechen.
+const COMMIT := 0.5
 
 func _ready() -> void:
 	if data.brain:
@@ -105,9 +107,17 @@ func fall() -> void:
 	if data.second.is_empty():
 		super.fall()
 
+# In der zweiten Hälfte des Ausholens zieht er seinen Schlag durch: Leichte Treffer schaden, halten ihn
+# aber nicht mehr auf. Schwere Hiebe, Wandstöße und Betäubungen brechen den Angriff weiter ab.
+func committed(duration: float) -> bool:
+	return state == State.TELEGRAPH and timer < data.warning*COMMIT and duration < 0.2 and blow.length() <= 400
+
 func stagger(duration: float) -> void:
 	if not data.second.is_empty():
 		push *= 0.1
+		return
+	if committed(duration):
+		push *= 0.25
 		return
 	cancel_preview()
 	# Ein kurzer Treffer verkürzt keine längere Betäubung.
