@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Lehmgolem"
-life = 200
+life = 250
 speed = 64.0
-damage = 26
+damage = 31
 reach = 135.0
 warning = 0.99
 armor = 60

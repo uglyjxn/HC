@@ -32,6 +32,8 @@ var echo := 0
 var past: Dictionary[String,int] = {}
 var met: Dictionary[String,int] = {}
 var loaded := false
+# Gelesene Waffen bleiben im Speicher, sie sind ohne ihre Clips klein.
+var arms: Dictionary[String,WeaponData] = {}
 
 func _ready() -> void:
 	for folder: String in ["talents","modifiers"]:
@@ -151,7 +153,7 @@ func select_weapon(id: String) -> void:
 		persist()
 
 func form_data(id: String) -> WeaponData:
-	return load(FORMS[id]) as WeaponData
+	return arm(FORMS[id])
 
 func can_buy_form(id: String) -> bool:
 	return id in FORMS and id not in forms and memories >= form_data(id).price
@@ -173,7 +175,12 @@ func weapon_data() -> WeaponData:
 	return form_data(form) if form in FORMS else weapon_named(weapon)
 
 func weapon_named(id: String) -> WeaponData:
-	return load(WEAPONS[id]) as WeaponData
+	return arm(WEAPONS[id])
+
+func arm(path: String) -> WeaponData:
+	if not arms.has(path):
+		arms[path] = load(path)
+	return arms[path]
 
 # Für Karten: zu welcher Form ein Augment gehört.
 func form_name(family: String, id: String) -> String:

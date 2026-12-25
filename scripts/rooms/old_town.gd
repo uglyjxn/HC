@@ -12,6 +12,8 @@ signal parley_requested(lines: Array)
 signal bark(text: String)
 # Vorlauf der nächsten Welle.
 const GAP := 1.15
+# Ab dieser Wellengröße rückt die nächste schon bei zwei Übrigen nach.
+const HORDE := 5
 # Duell mit Severin an seiner Tafel.
 const DUEL_TIME := 30.0
 const DUEL_LIFE := 300
@@ -56,6 +58,8 @@ var enemies: Array[Revenant] = []
 var warnings: Array[SpawnMark] = []
 var build := BuildManager.new()
 var wave := 0
+# Acht Plätze, an denen Gegner aufsteigen: die vier Marker des Raums und je einer daneben.
+var spots: Array[Vector2] = []
 var delay := 0.0
 var lamp: GasLamp
 # Eine Sicherung steht für das Ende des Bilds an.
@@ -120,6 +124,7 @@ func enter(saved := {}) -> void:
 	if not (RunManager.current.peaceful() or RunManager.current.kind in ["mini","boss","probe"]):
 		lamp.plant(layout,hero,RunManager.current.area)
 	paths = layout.navigation()
+	settle_spots()
 	world_bounds = layout.camera_bounds()
 	for node: Node in get_tree().get_nodes_in_group(&"court_occluder"):
 		if layout.is_ancestor_of(node):
@@ -237,13 +242,49 @@ func enemy_models() -> Array[String]:
 func _exit_tree() -> void:
 	EnemySprite.prepare([] as Array[String])
 
+# Neben jedem Marker ein zweiter Platz: begehbar, vom Marker aus erreichbar, weg vom Eingang und von den anderen.
+func settle_spots() -> void:
+	spots.clear()
+	for slot: int in 4:
+		var marker := layout.get_node_or_null("Spawn%d" % slot) as Node2D
+		if marker:
+			spots.append(marker.position)
+	if spots.size() < 4:
+		return
+	var start: Vector2 = layout.get_node("PlayerStart").position
+	for slot: int in 4:
+		var base := spots[slot]
+		var best := base
+		var score := 0.0
+		for reach: float in [90.0,130.0,170.0]:
+			for turn: int in 16:
+				var point := base+Vector2.from_angle(turn*TAU/16)*reach
+				if not free_way(base,point) or point.distance_to(start) < 300:
+					continue
+				var room_left := 160.0
+				for other: Vector2 in spots:
+					room_left = minf(room_left,point.distance_to(other))
+				if room_left > score:
+					score = room_left
+					best = point
+		spots.append(best)
+
+# Gerade Strecke ohne Loch, Wand, Requisit oder Rinne.
+func free_way(from: Vector2, to: Vector2) -> bool:
+	for step: int in range(1,13):
+		var point := from.lerp(to,step/12.0)
+		var cell := Vector2i((point/paths.cell_size).round())
+		if not paths.is_in_boundsv(cell) or paths.is_point_solid(cell):
+			return false
+	return layout.channel == null or not layout.channel.holds(to)
+
 func announce(seconds: float) -> void:
 	delay = seconds
 	var stop := RunManager.current
 	var slots := stop.waves[wave]
 	for i: int in slots.size():
 		var mark := SpawnMark.create(stop.area,seconds,strong(i,wave),slots[i])
-		mark.position = layout.get_node("Spawn%d" % slots[i]).position
+		mark.position = spots[slots[i]]
 		layout.add_child(mark)
 		warnings.append(mark)
 
@@ -264,7 +305,7 @@ func spawn_wave() -> void:
 	var turn := wave
 	wave += 1
 	for i: int in slots.size():
-		var at: Vector2 = layout.get_node("Spawn%d" % slots[i]).position
+		var at := spots[slots[i]]
 		spawn(types[i],at,strong(i,turn))
 	foe = enemies.front()
 	if is_instance_valid(boss) and not boss.data.barks.is_empty():
@@ -390,10 +431,13 @@ func on_kill(enemy: Revenant) -> void:
 		finish_room()
 		build.savor = false
 
-# Steht nur noch ein Gegner, rückt die nächste Welle schon nach. Der allererste Raum einer Nacht
+# Steht nur noch ein Gegner, nach einer großen Welle zwei, rückt die nächste schon nach. Der allererste Raum einer Nacht
 # bleibt ruhig, und wer eine Elite vor sich hat, darf sie erst zu Ende bringen.
 func hurry() -> bool:
-	return enemies.size() == 1 and delay <= 0 and duel <= 0 and wave < RunManager.current.waves.size() and RunManager.reached() > 0 and not enemies[0].data.elite
+	return enemies.size() <= rest() and delay <= 0 and duel <= 0 and wave < RunManager.current.waves.size() and RunManager.reached() > 0 and not enemies.any(func(unit: Revenant) -> bool: return unit.data.elite)
+
+func rest() -> int:
+	return 2 if wave > 0 and wave <= RunManager.current.waves.size() and RunManager.current.waves[wave-1].size() >= HORDE else 1
 
 func finish_room(extra := "") -> void:
 	if RunManager.cleared or hero.health.current <= 0:

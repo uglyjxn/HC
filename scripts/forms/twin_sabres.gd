@@ -112,7 +112,7 @@ func dance(dt: float) -> void:
 		hero.health.immune = maxf(hero.health.immune,0.25)
 		act("duo_x")
 		return
-	if near.size() > 1:
+	if near.size() > 1 and is_instance_valid(last):
 		near.erase(last)
 	last = near[RNG.combat.randi_range(0,mini(2,near.size()-1))]
 	from = hero.position
@@ -127,7 +127,14 @@ func dance(dt: float) -> void:
 	hurt(last,owner.weapon.damage[3],way*owner.weapon.push[3],3)
 	echo(3,owner.weapon.damage[3])
 	if double:
-		after(0.06,hurt.bind(last,owner.weapon.damage[3],way*owner.weapon.push[3],3))
+		after(0.06,encore.bind(last.get_instance_id(),way*owner.weapon.push[3]))
+
+# Letzter Walzer: der zweite Hieb. Nur die ID merken, denn der erste kann den Gegner schon besiegt haben,
+# und ein freigegebenes Objekt darf nicht an hurt() übergeben werden.
+func encore(id: int, impulse: Vector2) -> void:
+	var foe := instance_from_id(id) as Fighter
+	if foe:
+		hurt(foe,owner.weapon.damage[3],impulse,3)
 
 # Fester Boden dicht neben dem Gegner, möglichst auf der anderen Seite.
 func spot(foe: Revenant) -> Vector2:

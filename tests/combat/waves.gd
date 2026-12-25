@@ -37,16 +37,20 @@ func _ready() -> void:
 	while room.enemies.size() > 1:
 		slay(room.enemies[0])
 	assert(room.delay <= 0 and room.warnings.is_empty())
-	# Später rückt sie nach, sobald nur noch einer steht.
+	# Später rückt sie nach, sobald nur noch einer steht, nach einer großen Welle schon bei zweien.
 	fight("fight")
 	await frames(60)
 	freeze()
 	var count := RunManager.current.waves[1].size()
-	while room.enemies.size() > 1:
+	var rest := room.rest()
+	assert(rest == (2 if RunManager.current.waves[0].size() >= OldTown.HORDE else 1))
+	while room.enemies.size() > rest+1:
 		slay(room.enemies[0])
+	assert(room.delay <= 0 and room.warnings.is_empty())
+	slay(room.enemies[0])
 	assert(room.delay > 0 and room.warnings.size() == count and room.wave == 1)
 	await frames(75)
-	assert(room.wave == 2 and room.enemies.size() == count+1)
+	assert(room.wave == 2 and room.enemies.size() == count+rest)
 	# Fällt der letzte während des Vorlaufs, kommt die Welle trotzdem nur einmal.
 	while room.enemies.size() > 1:
 		slay(room.enemies[0])

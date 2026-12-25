@@ -21,7 +21,7 @@ Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Go
 
 | Station | Ablauf |
 |---|---|
-| Kampf | Zwei Wellen mit Wiedergängern, Irrlichtern, Grabwächtern und Alben im wachsenden Gegnerpool |
+| Kampf | Zwei Wellen, ab Station 5 drei, mit Wiedergängern, Irrlichtern, Grabwächtern und Alben im wachsenden Gegnerpool |
 | Elite | Verstärkter Gegner pro Welle, Goldrand und Rüstung, doppelte Grundprämie |
 | Kirchengrimm | Steht einmal pro Nacht hinter dem Fluss auf der Karte und lässt sich umgehen, Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
 | Nachtmarkt | Nachtelixier für 25 Gold, Silberschliff für 45, Segen für 55, Relikt für 75. Jede Ware höchstens einmal. Zum Abschließen „Weiterziehen“ wählen. |
@@ -32,6 +32,8 @@ Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Go
 | Domtor | Graf Severin von Rabenau mit Teleport, dreifachen Klauenhieben und Projektilfächern. Ab 50 % LP kommen Schwarm, Beschwörungen, Projektilspiralen und Bodenexplosionen hinzu. |
 
 Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Der Glockenschlag „Unruhige Gräber“ fügt Kampfräumen eine Vorwelle hinzu. „Zorn der Alten“ verkürzt die Warnzeiten der beiden Bosse. Vor dem Domtor liegt immer eine Zuflucht.
+
+Wie groß die Wellen sind, steht oben in `MapGenerator`: `BASE` ist die erste Welle, jede weitere hat einen Gegner mehr, und alle `GROWTH` Stationen kommt einer dazu, bis höchstens `CROWD`. In den Katakomben und Sielen zählt `swell` als zusätzliche Stationen. Höchstens drei Schützen (`SHOOTERS`) stehen in einer Welle. Die ersten vier Gegner steigen an den Markern Spawn0 bis Spawn3 auf, die übrigen an Plätzen daneben, die `OldTown.settle_spots` selbst findet.
 
 ### Kampfräume
 
@@ -296,7 +298,7 @@ Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.
 ## Altstadt testen
 
 1. Drücke Tab oder View für die pausierte Karte. Der Plan zeigt die ganze Nacht auf einen Blick, vom Start unten bis zum Dom oben. Das Porträt von Elias markiert deinen Standort, Türkis den besuchten Weg. Wege, die du nicht mehr erreichst, sind abgedunkelt. Ein Linksklick kreuzt ein Ziel an, das Kreuz erscheint dann auch an der passenden Tür. Rechts ziehen zeichnet mit Kreide, C wischt sie weg. Fahre über die Legende, um eine Raumart hervorzuheben. Wo die letzte Nacht endete, liegt ein Echo mit 15 Erinnerungen.
-2. Besiege zwei Wellen pro Station. Risse im Pflaster zeigen, wo gleich Gegner heraussteigen, bei Eliten in Gold. Ab dem zweiten Raum rückt die nächste Welle nach, sobald nur noch ein Gegner steht (nicht, solange es eine Elite ist). Gegner ziehen ihren Schlag ab der Hälfte der Warnzeit durch, nur schwere Hiebe, Wandstöße und Betäubungen brechen ihn dann noch ab (`COMMIT` in revenant.gd). Die Gaslaterne schlägt im markierten Ring zu und trifft Elias (10) wie Gegner (40). Ihr Intervall verkürzt sich während des Kampfes.
+2. Besiege zwei Wellen pro Station. Risse im Pflaster zeigen, wo gleich Gegner heraussteigen, bei Eliten in Gold. Ab dem zweiten Raum rückt die nächste Welle nach, sobald nur noch ein Gegner steht, nach einer Welle ab fünf Gegnern schon bei zweien (nicht, solange eine Elite lebt). Gegner ziehen ihren Schlag nach dem ersten Drittel der Warnzeit durch, nur schwere Hiebe, Wandstöße und Betäubungen brechen ihn dann noch ab (`COMMIT` in revenant.gd). Die Gaslaterne schlägt im markierten Ring zu und trifft Elias (10) wie Gegner (40). Ihr Intervall verkürzt sich während des Kampfes.
 3. Der Lohn für den aktuellen Raum wird einmalig nach der letzten Welle gutgeschrieben. Türen im Norden zeigen den Lohn des **nächsten** Raums. Gehe nach der Freigabe zur gewünschten Tür und drücke E oder A am Gamepad.
 4. Leben, Boni, Gold und Dash-Ladungen bleiben beim Wechsel erhalten. Silberkeile kommen zurück. Gold hat bis zur Shop-Phase noch keinen Verwendungszweck.
 5. Am Domtor endet der Testlauf nach drei Wellen. Der eigentliche Boss folgt in Phase 6. Enter oder A startet nach Tod oder Abschluss eine neue Nacht.

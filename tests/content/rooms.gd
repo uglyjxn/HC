@@ -36,6 +36,13 @@ func _ready() -> void:
 				assert(not room.paths.get_id_path(cell(start),cell(spots[spot])).is_empty(),file+" Weg zu "+spot)
 			for slot: int in 4:
 				assert(start.distance_to(spots["Spawn%d" % slot]) > 300,file+" Spawn%d zu nah" % slot)
+			# Die Plätze neben den Markern sind frei, erreichbar, nicht am Eingang und nicht aufeinander.
+			assert(room.spots.size() == 8)
+			for slot: int in range(4,8):
+				var at := room.spots[slot]
+				assert(room.free_way(room.spots[slot-4],at) and start.distance_to(at) >= 300,file+" Platz %d" % slot)
+				for other: int in slot:
+					assert(at.distance_to(room.spots[other]) >= 60,file+" Platz %d zu dicht an %d" % [slot,other])
 			for frame: int in 3:
 				await get_tree().physics_frame
 	print("PASS: rooms, layouts=",OldTown.LAYOUTS.size()+OldTown.BELOW.size()+OldTown.SEWERS.size())

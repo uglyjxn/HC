@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Basilisk"
-life = 110
+life = 140
 speed = 99.0
-damage = 14
+damage = 17
 reach = 420.0
 warning = 0.81
 armor = 0

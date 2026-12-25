@@ -1,0 +1,3 @@
+# Textdateien überall mit LF, so wie Godot sie schreibt.
+# Sonst hält Git unter Windows neu gespeicherte .import-Dateien für geändert.
+* text=auto eol=lf

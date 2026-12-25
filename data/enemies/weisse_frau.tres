@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Weiße Frau"
-life = 105
+life = 130
 speed = 97.0
-damage = 15
+damage = 18
 reach = 230.0
 warning = 0.9
 armor = 0
