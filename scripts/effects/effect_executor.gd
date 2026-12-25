@@ -264,6 +264,7 @@ func show_area(at: Vector2, radius: float, seconds: float, tint: Color) -> void:
 
 func killed(foe: Revenant) -> void:
 	build.kills += 1
+	powers.claim(foe)
 	fire("kill",foe)
 
 func streak(from: Vector2, to: Vector2, tint: Color, seconds: float) -> void:

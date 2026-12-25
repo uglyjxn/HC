@@ -186,6 +186,7 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Wodan | [Acht Hufe](data/blessings/eight_hooves.tres) | Passiv |
 | Wodan | [Sturmlauf](data/blessings/stampede.tres) | Dash |
 | Wodan | [Rückruf](data/blessings/recall.tres) | Cast |
+| Wodan | [Sogwind](data/blessings/slipstream.tres) | Passiv |
 | Perun | [Donnerstahl](data/blessings/thunder.tres) | Attack |
 | Perun | [Himmelszorn](data/blessings/sky.tres) | Special |
 | Perun | [Gewitterruf](data/blessings/tempest.tres) | Ultimate |
@@ -197,6 +198,7 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Perun | [Blitzschritt](data/blessings/blink.tres) | Dash |
 | Perun | [Kreisende Äxte](data/blessings/circling_axes.tres) | Special |
 | Perun | [Donnergrollen](data/blessings/rumble.tres) | Attack |
+| Perun | [Geladene Glieder](data/blessings/live_links.tres) | Passiv |
 | Morrígan | [Rabenmal](data/blessings/raven.tres) | Cast |
 | Morrígan | [Schwarze Schwingen](data/blessings/wings.tres) | Dash |
 | Morrígan | [Aaslächeln](data/blessings/carrion.tres) | Passiv |
@@ -208,6 +210,7 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Morrígan | [Blutklinge](data/blessings/blood_edge.tres) | Attack |
 | Morrígan | [Kriegstrommel](data/blessings/war_drum.tres) | Passiv |
 | Morrígan | [Krähenschwarm](data/blessings/murder.tres) | Passiv |
+| Morrígan | [Galgenstrick](data/blessings/gallows.tres) | Passiv |
 | Perchta | [Frostklinge](data/blessings/frost.tres) | Attack |
 | Perchta | [Winteratem](data/blessings/winter.tres) | Special |
 | Perchta | [Eisige Stille](data/blessings/ice.tres) | Cast |
@@ -218,6 +221,7 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Perchta | [Zurückgedreht](data/blessings/rewind.tres) | Ultimate |
 | Perchta | [Eisblüte](data/blessings/ice_bloom.tres) | Special |
 | Perchta | [Um Haaresbreite](data/blessings/hairbreadth.tres) | Passiv |
+| Perchta | [Eiskette](data/blessings/ice_links.tres) | Passiv |
 | Veles | [Schlangenzahn](data/blessings/fang.tres) | Attack |
 | Veles | [Totenhauch](data/blessings/miasma.tres) | Dash |
 | Veles | [Tiefe Wurzeln](data/blessings/roots.tres) | Passiv |
@@ -228,6 +232,7 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Veles | [Schlingen](data/blessings/serpent_grasp.tres) | Special |
 | Veles | [Bärenhaut](data/blessings/bear_skin.tres) | Ultimate |
 | Veles | [Hinterhalt](data/blessings/ambush.tres) | Passiv |
+| Veles | [Natternbrut](data/blessings/brood.tres) | Passiv |
 | Brigid | [Glutkreis](data/blessings/embers.tres) | Special |
 | Brigid | [Herdfeuer](data/blessings/hearth.tres) | Passiv |
 | Brigid | [Sonnenbrand](data/blessings/sun.tres) | Ultimate |
@@ -237,6 +242,7 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Brigid | [Glutkette](data/blessings/ember_wedge.tres) | Cast |
 | Brigid | [Überhitzt](data/blessings/white_heat.tres) | Attack |
 | Brigid | [Feuerrad](data/blessings/fire_wheel.tres) | Special |
+| Brigid | [Ausgeglüht](data/blessings/annealed.tres) | Passiv |
 | Perun + Perchta | [Gewitterfrost](data/blessings/sleet.tres) | Duo |
 | Brigid + Veles | [Alchemistenbrand](data/blessings/alchemy.tres) | Duo |
 | Wodan + Morrígan | [Wilde Krähenjagd](data/blessings/hunt.tres) | Duo |
@@ -256,6 +262,8 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Wodan + Morrígan | [Hugin und Munin](data/blessings/twin_ravens.tres) | Duo |
 | Perun + Brigid | [Himmelsschmiede](data/blessings/sky_forge.tres) | Duo |
 | Wodan + Veles | [Kegelbahn](data/blessings/skittles.tres) | Duo |
+| Morrígan + Veles | [Schicksalsband](data/blessings/fate_bond.tres) | Duo |
+| Wodan + Perun | [Himmelfahrt](data/blessings/sky_ride.tres) | Duo |
 | Fundstück | [Gesprungene Taschenuhr](data/relics/watch.tres) | Relikt |
 | Fundstück | [Schwarzer Rosenkranz](data/relics/rosary.tres) | Relikt |
 | Fundstück | [Phiole des Alchemisten](data/relics/vial.tres) | Relikt |
@@ -278,6 +286,11 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Fundstück | [Gläsernes Herz](data/relics/glass_heart.tres) | Relikt |
 | Fundstück | [Stimmgabel](data/relics/tuning_fork.tres) | Relikt |
 | Fundstück | [Metronom](data/relics/metronome.tres) | Relikt |
+| Fundstück | [Flößerhaken](data/relics/chain_hook.tres) | Relikt |
+| Fundstück | [Enterdraggen](data/relics/grapnel.tres) | Relikt |
+| Fundstück | [Flaschenzug](data/relics/pulley.tres) | Relikt |
+| Fundstück | [Rostige Handschelle](data/relics/shackle.tres) | Relikt |
+| Fundstück | [Gesprungenes Glied](data/relics/broken_link.tres) | Relikt |
 
 ## Aufbau und Tests
 
@@ -289,7 +302,7 @@ Funde, die das Spielgefühl ändern (Tempo, Wucht, Geschosse, eigene Körper auf
 
 Relikte können im Feld icon ein eigenes Bild tragen (assets/relics), sonst erscheint das allgemeine Zeichen.
 
-Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.tscn prüft die Wirkung der 28 Funde vom 21.12.2026, tests/builds/powers.tscn die 27 vom 22.12.2026. QUELLTEXT_4.md enthält alle vollständigen Projektdateien für diesen Stand.
+Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.tscn prüft die Wirkung der 28 Funde vom 21.12.2026, tests/builds/powers.tscn die 27 vom 22.12.2026. tests/builds/chain.tscn prüft die Funde für die Silberkette. QUELLTEXT_4.md enthält alle vollständigen Projektdateien für diesen Stand.
 
 ## Phase 3 · Gassen der Altstadt
 

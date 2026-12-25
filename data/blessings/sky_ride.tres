@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "sky_ride"
+amount = 60
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Himmelfahrt"
+patron = "Wodan + Perun"
+slot = "Duo"
+description = "Zieht dich die Silberkette zu einem schweren Gegner, schlägt bei der Landung ein Blitz ein: {a} Schaden im Umkreis."
+requires = PackedStringArray("Wodan", "Perun")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -1,6 +1,6 @@
 extends Node
 
-# Führt die Silberkette vor. Aufruf mit Szenenname dahinter: pull, big, pit oder finds.
+# Führt die Silberkette vor. Aufruf mit Szenenname dahinter: pull, big, pit, finds, links, ice, bond, sky, grapnel oder cards.
 # Film: <godot> --path . --write-movie film.avi --fixed-fps 60 res://tools/capture_chain.tscn -- pull
 # Nutzt ein Wegwerf-Profil, der echte Spielstand bleibt unberührt.
 var runner := false
@@ -68,8 +68,8 @@ func shores() -> Array[Vector2]:
 			return [at,there]
 	return []
 
-func fund(id: String) -> void:
-	room.build.equip(room.build.make_entry(load("res://data/blessings/%s.tres" % id)),true)
+func fund(id: String, shelf := "blessings") -> void:
+	room.build.equip(room.build.make_entry(load("res://data/%s/%s.tres" % [shelf,id])),true)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -144,6 +144,55 @@ func _ready() -> void:
 			await stage([at+Vector2(230,0),at+Vector2(320,14),at+Vector2(405,-6)],["revenant","revenant","nightmare"],160)
 			await press("cast",60)
 			await combo()
+		"links":
+			fund("live_links")
+			fund("brood")
+			await stage([at+Vector2(390,0),at+Vector2(330,140),at+Vector2(190,34)],["revenant","revenant","will_o_wisp"],260)
+			await press("cast",50)
+			await combo()
+		"ice":
+			fund("ice_links")
+			fund("annealed")
+			await stage([at+Vector2(390,0)],["revenant"],400)
+			await press("cast",36)
+			await combo()
+		"bond":
+			fund("gallows")
+			fund("brood")
+			fund("fate_bond")
+			await stage([at+Vector2(360,0),at+Vector2(330,150)],["revenant","revenant"],400)
+			await press("cast",40)
+			room.enemies[1].position = at+Vector2(330,150)
+			await combo()
+		"sky":
+			fund("slipstream")
+			fund("live_links")
+			fund("sky_ride")
+			await stage([at+Vector2(400,0),at+Vector2(330,95)],["lehmgolem","revenant"],400)
+			await press("cast",30)
+			await combo()
+		"grapnel":
+			fund("grapnel","relics")
+			await stage([at+Vector2(400,0)],["lehmgolem"],600)
+			await press("cast",36)
+			await combo()
+		"cards":
+			var decks := [["live_links","brood","gallows"],["ice_links","annealed","slipstream"],["fate_bond","sky_ride","ember_wedge"],["chain_hook","grapnel","pulley"],["shackle","broken_link","mirror"]]
+			for i: int in decks.size():
+				room.build.choices.clear()
+				for id: String in decks[i]:
+					for shelf: String in ["blessings","relics"]:
+						if ResourceLoader.exists("res://data/%s/%s.tres" % [shelf,id]):
+							room.build.choices.append(room.build.make_entry(load("res://data/%s/%s.tres" % [shelf,id])))
+				room.build.offer_ready.emit()
+				for k: int in 50:
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("user://karten_%d.png" % (i+1))
+				for layer: Node in get_tree().current_scene.get_children():
+					if layer is BuildMenu:
+						layer.close()
+				get_tree().paused = false
 	await wait(25)
 	print("MARK end ",Engine.get_process_frames())
 	get_tree().quit()

@@ -167,7 +167,7 @@ func paint()->void:
 		for j in n:
 			var v:=Vector2(mark,688)
 			var col:Color=(JADE if i==0 else GOLD) if j<amount else Color("524553")
-			if i==1 and j==amount:col=col.lerp(GOLD,.6*player.chain_wait/Hunter.CHAIN_REFILL)
+			if i==1 and j==amount:col=col.lerp(GOLD,.6*player.chain_wait/player.chain_refill())
 			face.draw_polyline(PackedVector2Array([v+Vector2(-6,4),v+Vector2(0,-4),v+Vector2(6,4)]),col,3,true)
 			mark+=18
 		mark+=16

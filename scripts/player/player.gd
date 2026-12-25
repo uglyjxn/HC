@@ -72,9 +72,12 @@ func rewind_chain(delta: float) -> void:
 		chain_wait = 0
 		return
 	chain_wait += delta
-	if chain_wait >= CHAIN_REFILL:
+	if chain_wait >= chain_refill():
 		chain_wait = 0
 		ammo += 1
+
+func chain_refill() -> float:
+	return CHAIN_REFILL/(build.multiplier("chain_speed") if build else 1.0)
 
 func throw_chain() -> void:
 	if not infinite_cast:
