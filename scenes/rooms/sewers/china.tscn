@@ -1,108 +1,50 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/rooms/room_layout.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/rooms/court_block.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/rooms/sluice_channel.gd" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/hub/modules/gaslight.tscn" id="gaslight"]
+[ext_resource type="Script" path="res://district/painted_room.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rooms/sluice_channel.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/hub/modules/sluice.tscn" id="sluice"]
 
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
-outline = PackedVector2Array(0, 0, 1700, 0, 1700, 850, 1500, 1050, 1500, 1250, 1050, 1250, 1050, 1370, 600, 1370, 600, 1250, 200, 1250, 200, 1050, 0, 850)
-wall_edges = PackedInt32Array(0)
+folder = "res://art/raeume/sewers/china"
+outline = PackedVector2Array(635, -391, 1695.7, 669.7, 974.4, 1390.9, 790.6, 1207.1, 620.9, 1376.8, -256, 500)
+wall_edges = PackedInt32Array(0, 5)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(825, 1300)
+position = Vector2(564.3, 1150.5)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(850, 640)
+position = Vector2(479.4, 782.8)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(200, 250)
+position = Vector2(154.2, 429.2)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1500, 250)
+position = Vector2(1328, 782.8)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(850, 230)
+position = Vector2(1002.7, 259.5)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(1500, 660)
+position = Vector2(960.3, 1178.8)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(350, 0)
+position = Vector2(422.9, -178.9)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(850, 0)
+position = Vector2(889.6, -136.4)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(1350, 0)
+position = Vector2(1398.7, 372.7)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(825, 1130)
+position = Vector2(210.7, 768.7)
 
 [node name="Channel" type="Node2D" parent="."]
-script = ExtResource("4")
-path = PackedVector2Array(0, 860, 1700, 860)
-width = 170.0
-bridges = PackedFloat32Array(450, 1250)
-
-[node name="Block0" type="StaticBody2D" parent="."]
 script = ExtResource("3")
-position = Vector2(480, 330)
-size = Vector2(210, 110)
-height = 110.0
-kind = 1
+path = PackedVector2Array(189.5, 54.5, 1250.2, 1115.1)
+width = 240.4
+bridges = PackedFloat32Array(429.9, 1023.9)
 
-[node name="Block1" type="StaticBody2D" parent="."]
-script = ExtResource("3")
-position = Vector2(1220, 330)
-size = Vector2(210, 110)
-height = 110.0
-kind = 1
-
-[node name="Block2" type="StaticBody2D" parent="."]
-script = ExtResource("3")
-position = Vector2(300, 640)
-size = Vector2(210, 110)
-height = 110.0
-kind = 1
-
-[node name="Block3" type="StaticBody2D" parent="."]
-script = ExtResource("3")
-position = Vector2(620, 640)
-size = Vector2(210, 110)
-height = 110.0
-kind = 1
-
-[node name="Block4" type="StaticBody2D" parent="."]
-script = ExtResource("3")
-position = Vector2(1080, 640)
-size = Vector2(210, 110)
-height = 110.0
-kind = 1
-
-[node name="Block5" type="StaticBody2D" parent="."]
-script = ExtResource("3")
-position = Vector2(1330, 640)
-size = Vector2(180, 100)
-height = 110.0
-kind = 1
-
-[node name="Gaslight1" parent="." instance=ExtResource("gaslight")]
-position = Vector2(90, 90)
-
-[node name="Gaslight2" parent="." instance=ExtResource("gaslight")]
-position = Vector2(610, 80)
-
-[node name="Gaslight3" parent="." instance=ExtResource("gaslight")]
-position = Vector2(1090, 80)
-
-[node name="Gaslight4" parent="." instance=ExtResource("gaslight")]
-position = Vector2(1610, 90)
-
-[node name="Gaslight5" parent="." instance=ExtResource("gaslight")]
-position = Vector2(290, 1170)
-
-[node name="Gaslight6" parent="." instance=ExtResource("gaslight")]
-position = Vector2(1410, 1170)
+[node name="Sluice1" parent="." instance=ExtResource("sluice")]
+position = Vector2(380.4, 33.3)

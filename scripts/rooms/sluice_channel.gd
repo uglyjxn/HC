@@ -67,11 +67,16 @@ func _ready() -> void:
 func settle() -> void:
 	var sunk := lerpf(56.0,6.0,level)
 	for i: int in surf.size():
-		surf[i].polygon = PackedVector2Array([rim(i,-1)+Vector2(0,sunk),rim(i+1,-1)+Vector2(0,sunk),rim(i+1,1),rim(i,1)])
+		var way := path[i].direction_to(path[i+1])
+		# An beiden Enden schließt das Wasser quer zur Rinne ab: hinten die Mauer, vorn die Bruchkante.
+		var slant := way*(width-sunk)*way.y
+		var lip := slant if i == surf.size()-1 else Vector2.ZERO
+		var root := slant*0.7 if i == 0 else Vector2.ZERO
+		surf[i].polygon = PackedVector2Array([rim(i,-1)+Vector2(0,sunk),rim(i+1,-1)+Vector2(0,sunk)+lip,rim(i+1,1),rim(i,1)-root])
 		var from := path[0].distance_to(path[i])
 		var to := path[0].distance_to(path[i+1])
 		var near := 1.0-sunk/width
-		surf[i].uv = PackedVector2Array([Vector2(from,0),Vector2(to,0),Vector2(to,near),Vector2(from,near)])
+		surf[i].uv = PackedVector2Array([Vector2(from,0),Vector2(to+lip.length(),0),Vector2(to,near),Vector2(from-root.length(),near)])
 
 # Eckpunkt des Streifens am Wegpunkt index, side = -1 oben, 1 unten.
 func rim(index: int, side: float) -> Vector2:
