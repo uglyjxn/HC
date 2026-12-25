@@ -6,7 +6,7 @@ extends CanvasLayer
 signal closed
 const PATH := "user://settings.cfg"
 const DEFAULTS: Dictionary[String, Variant] = {
-	"fullscreen": false, "shake": 1.0, "hitstop": true, "volume": 0.8, "music": 0.75, "effects": 0.9,
+	"fullscreen": false, "shake": 1.0, "hitstop": true, "volume": 0.8, "music": 0.75, "effects": 0.9, "fps": false,
 }
 const ROWS := [
 	["fullscreen", "Vollbild", "Spiel im Vollbild oder im Fenster"],
@@ -15,8 +15,9 @@ const ROWS := [
 	["volume", "Lautstärke", "Alles zusammen"],
 	["music", "Musik", "Nur die Musik"],
 	["effects", "Geräusche", "Treffer, Schritte, Wind und Glocken"],
+	["fps", "FPS anzeigen", "Bilder pro Sekunde oben links"],
 ]
-const RECT := Rect2(340, 90, 600, 520)
+const RECT := Rect2(340, 66, 600, 569)
 
 static var values: Dictionary = {}
 var page: Control

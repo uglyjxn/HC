@@ -41,6 +41,9 @@ var jolt := Vector2.ZERO
 var since := 9.0
 var held := 9.0
 @onready var standard := sprite_frames
+# Getragene Waffe und ihre Clips. Festgehalten, auch während der Schild fliegt.
+var worn: WeaponData
+var suit: SpriteFrames
 
 static var shader: Shader = preload("res://scripts/visuals/flash.gdshader")
 
@@ -91,7 +94,10 @@ func heading(vector: Vector2) -> int:
 
 func clip_name(clip: String) -> StringName:
 	var attack := actor.get_node("Attack") as AttackController
-	var wanted := attack.weapon.frames if attack.weapon and attack.weapon.frames else standard
+	if worn != attack.weapon:
+		worn = attack.weapon
+		suit = worn.frames if worn else null
+	var wanted := suit if suit else standard
 	# Solange der Schild fliegt, läuft Elias mit leeren Händen.
 	if attack.weapon and attack.weapon.door and attack.door.away() and BARE.has_animation(clip+"_"+DIRECTIONS[direction]):
 		wanted = BARE

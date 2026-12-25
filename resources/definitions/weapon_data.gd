@@ -28,6 +28,10 @@ func lane(index: int) -> float:
 # Preis einer Form in Erinnerungen.
 @export var price := 0
 # Eigene Elias-Clips für diese Waffe. Leer = elias.tres mit Säbel- und Lanzen-Clips.
-@export var frames: SpriteFrames
+# Nur der Pfad: Menüs lesen Name, Preis und Bild, ohne die großen Bilderbögen zu laden.
+@export_file("*.tres") var clips := ""
+# Lädt die Clips. Wer sie zeigt, hält sie auch fest (HunterSprite).
+var frames: SpriteFrames:
+	get: return load(clips) if clips else null
 # Bild für die Rüstkammer.
 @export var picture: Texture2D

@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
 [ext_resource type="Script" path="res://resources/definitions/weapon_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/forms/twin_sabres.gd" id="2"]
-[ext_resource type="SpriteFrames" path="res://assets/forms/saebelpaar.tres" id="3"]
 [ext_resource type="Texture2D" path="res://assets/weapons/saebelpaar.png" id="4"]
 [resource]
 script = ExtResource("1")
@@ -10,7 +9,7 @@ form = ExtResource("2")
 family = "sabre"
 variant = "pair"
 price = 60
-frames = ExtResource("3")
+clips = "res://assets/forms/saebelpaar.tres"
 picture = ExtResource("4")
 damage = PackedInt32Array(13,13,26,24,20)
 reach = PackedFloat32Array(112,112,128,150,125)

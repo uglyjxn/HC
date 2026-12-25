@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
 [ext_resource type="Script" path="res://resources/definitions/weapon_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/forms/revolving_door.gd" id="2"]
-[ext_resource type="SpriteFrames" path="res://assets/forms/drehtuer.tres" id="3"]
 [ext_resource type="Texture2D" path="res://assets/weapons/drehtuer.png" id="4"]
 [resource]
 script = ExtResource("1")
@@ -10,7 +9,7 @@ form = ExtResource("2")
 family = "door"
 variant = "turnstile"
 price = 60
-frames = ExtResource("3")
+clips = "res://assets/forms/drehtuer.tres"
 picture = ExtResource("4")
 damage = PackedInt32Array(26,26,34,42,30)
 reach = PackedFloat32Array(120,120,120,300,120)
