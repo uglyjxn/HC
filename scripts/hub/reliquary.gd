@@ -16,7 +16,7 @@ func _process(delta:float)->void:
 func stand(at:Vector2)->void:
 	var art:Texture2D=STANDS[kind][0]
 	var extent:=art.get_size()*.5
-	draw_texture_rect(art,Rect2(at-Vector2(extent.x*.5,extent.y-STANDS[kind][1]),extent),false)
+	draw_texture_rect(art,Rect2(at-Vector2(extent.x*.5,extent.y-STANDS[kind][1]),extent),false,Color(1.5,1.45,1.55) if kind==1 else Color.WHITE)
 
 func _draw()->void:
 	stand(Vector2.ZERO)
