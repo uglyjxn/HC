@@ -107,7 +107,10 @@ def brazier(c, group='A'):
 		c.g.hull(p + (s.u(-.25, .25), s.u(-.25, .25), .96), pick(s, ['ff7a2a', 'ffb04a', 'c8401c']) if group != 'A' or c.warm else 'aaffd0')
 	for x, y in ((0, 0), (.16, .08), (-.17, .04), (.03, -.17), (-.08, .17)):
 		c.flame(x, y, 1.0 + s.u(0, .05), group, 1.7)
-	c.light(group, 0, 0, 1.5, 300)
+	c.light(group, 0, 0, 1.9, 300)
+	# Schwache Lichter rundum, sonst wirft die Schale eine schwarze Scheibe auf den Boden.
+	for a, b in ((.7, .2), (-.7, -.2), (.2, -.7), (-.2, .7)):
+		c.light(group, a, b, .6, 40)
 	return disc(.45, 8)
 
 
