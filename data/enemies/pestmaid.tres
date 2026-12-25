@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Pestmaid"
-life = 130
+life = 160
 speed = 86.0
-damage = 8
+damage = 10
 reach = 400.0
 warning = 0.95
 armor = 0

@@ -24,7 +24,7 @@ const PLOD := 2.2
 # So lange ist ein großer Boss zwischen zwei Akten unverwundbar.
 const TURN := 1.7
 # Anteil der Warnzeit am Ende, in dem ihn leichte Treffer nicht mehr unterbrechen.
-const COMMIT := 0.5
+const COMMIT := 0.7
 
 func _ready() -> void:
 	if data.brain:
@@ -33,7 +33,7 @@ func _ready() -> void:
 	stats.speed = data.speed
 	# Normale Gegner kommen nach dem Erscheinen schneller in Gang als Bosse.
 	if data.second.is_empty():
-		timer = 0.6
+		timer = 0.35
 	health.died.connect(die)
 
 func cancel_preview() -> void:
@@ -107,7 +107,7 @@ func fall() -> void:
 	if data.second.is_empty():
 		super.fall()
 
-# In der zweiten Hälfte des Ausholens zieht er seinen Schlag durch: Leichte Treffer schaden, halten ihn
+# Nach dem ersten Drittel des Ausholens zieht er seinen Schlag durch: Leichte Treffer schaden, halten ihn
 # aber nicht mehr auf. Schwere Hiebe, Wandstöße und Betäubungen brechen den Angriff weiter ab.
 func committed(duration: float) -> bool:
 	return state == State.TELEGRAPH and timer < data.warning*COMMIT and duration < 0.2 and blow.length() <= 400

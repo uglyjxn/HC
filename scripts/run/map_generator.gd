@@ -38,6 +38,14 @@ const AREAS: Array[Dictionary] = [
 ]
 # Von diesen steht höchstens einer in jeder Welle.
 const SOLO := ["pestmaid","lehmgolem","wasserross","kettenkrebs"]
+# Schützen je Welle. Mehr Geschosse gleichzeitig lassen sich kaum noch lesen.
+const SHOOTERS := ["will_o_wisp","basilisk","nixe"]
+const SHOOTER_LIMIT := 3
+# Größe einer Welle: Grundstock, dazu die Nummer der Welle und je GROWTH Stufen einer mehr. Die Zwischenwelle bleibt kleiner.
+const BASE := 4
+const GROWTH := 4.0
+const CROWD := 8
+const MIDDLE := 5
 const REWARDS := ["+40 Gold", "+15 Max-LP", "+10 % Schaden"]
 
 class Stop:
@@ -294,13 +302,7 @@ static func fill(node: Stop) -> void:
 	if depth < final:
 		node.bonus = "Relikt" if node.kind == "elite" else ("Stufe" if depth == region.step else "Segen")
 	for wave: int in (3 if depth == final else 2):
-		var slots := PackedInt32Array([0,1,2,3])
-		var group := PackedInt32Array()
-		for i: int in mini(4,2 + wave + floori(level / 4.0)):
-			var pick := RNG.encounters.randi_range(0,slots.size()-1)
-			group.append(slots[pick])
-			slots.remove_at(pick)
-		node.waves.append(group)
+		node.waves.append(places(BASE + wave + floori(level / GROWTH)))
 	if depth == 0:
 		node.reward = 0
 	if node.peaceful():
@@ -317,11 +319,11 @@ static func fill(node: Stop) -> void:
 			node.bonus = "Relikt"
 		return
 	if node.kind == "curse":
-		node.waves.append(PackedInt32Array([0,1,2,3]))
+		node.waves.append(places(BASE + 1 + floori(level / GROWTH)))
 		node.bonus = "Relikt"
 	elif node.kind == "fight" and level >= 4:
 		# Spätere Kampfräume bekommen eine Zwischenwelle aus normalen Gegnern.
-		node.waves.insert(1,PackedInt32Array([0,2,3]))
+		node.waves.insert(1,places(MIDDLE + int(level >= 10)))
 	for wave: PackedInt32Array in node.waves:
 		var types := PackedStringArray()
 		for slot: int in wave:
@@ -335,10 +337,31 @@ static func fill(node: Stop) -> void:
 				pick = RNG.encounters.randi_range(0,1)
 			if pick == 3 and "nightmare" in types:
 				pick = 0
+			if pool[pick] in SHOOTERS and crowded(types):
+				pick = 0
 			types.append(pool[pick])
 		node.roster.append(types)
 
+# Zufällige Plätze für eine Welle. Erst die vier Marker des Raums, dann die Plätze daneben (OldTown.settle_spots).
+static func places(count: int) -> PackedInt32Array:
+	var group := PackedInt32Array()
+	var slots := range(4)
+	for i: int in mini(CROWD,count):
+		if slots.is_empty():
+			slots = range(4,8)
+		var pick := RNG.encounters.randi_range(0,slots.size()-1)
+		group.append(slots[pick])
+		slots.remove_at(pick)
+	return group
+
+static func crowded(group: PackedStringArray) -> bool:
+	var count := 0
+	for id: String in group:
+		count += int(id in SHOOTERS)
+	return count >= SHOOTER_LIMIT
+
 # Unten gibt es keine Rangfolge, nur bleiben die Einzelgänger je Welle allein.
 static func delve(pool: Array, group: PackedStringArray, settled: bool) -> String:
-	var open := pool.filter(func(id: String) -> bool: return id not in SOLO or id not in group and settled)
+	var full := crowded(group)
+	var open := pool.filter(func(id: String) -> bool: return (id not in SOLO or id not in group and settled) and not (full and id in SHOOTERS))
 	return open[RNG.encounters.randi_range(0,open.size()-1)]

@@ -124,7 +124,7 @@ func _ready() -> void:
 	assert(RunManager.payout() == 21)
 	RunManager.base_memories = 0
 	assert(RunManager.current.waves.size() == 3 and town.foe.health.armor == 20)
-	assert(town.foe.data.damage == 17 and RunManager.remaining < 480)
+	assert(town.foe.data.damage == 18 and RunManager.remaining < 480)
 	RunManager.remaining = 0.001
 	await frames(4)
 	assert(RunManager.expired and main.get_node("Result").visible)

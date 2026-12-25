@@ -53,10 +53,10 @@ func _ready() -> void:
 	assert(hero.dash.charges == 2)
 	foe = room.foe
 	foe.position = hero.position + Vector2(60,0)
-	await frames(50)
+	await frames(35)
 	assert(foe.state == Revenant.State.TELEGRAPH)
 	await frames(47)
-	assert(hero.health.current == 86)
+	assert(hero.health.current == 85)
 	await frames(620)
 	assert(main.get_node("Result").visible)
 	var retry := InputEventAction.new()

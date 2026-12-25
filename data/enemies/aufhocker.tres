@@ -3,9 +3,9 @@
 [resource]
 script = ExtResource("1")
 title = "Aufhocker"
-life = 105
+life = 130
 speed = 123.0
-damage = 15
+damage = 18
 reach = 300.0
 warning = 0.72
 armor = 0

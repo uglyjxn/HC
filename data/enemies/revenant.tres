@@ -4,7 +4,7 @@
 script = ExtResource("1")
 life = 68
 speed = 109.0
-damage = 14
+damage = 15
 reach = 95.0
 warning = 0.56
 
