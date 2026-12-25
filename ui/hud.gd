@@ -24,6 +24,9 @@ var last_act:=1
 var last_area:=0
 var known:Dictionary={}
 var primed:=false
+# Fund unter dem Mauszeiger, beim Zeichnen der Spalten ermittelt.
+var hovered:BuildManager.Entry
+var hovered_y:=0.0
 
 func setup(actor:Hunter)->void:
 	player=actor
@@ -80,6 +83,35 @@ func bar(x:float,y:float,w:float,h:float,value:float,col:Color,trail:=0.0)->void
 	face.draw_rect(Rect2(x,y,w*value,2),col.lightened(.42))
 	face.draw_rect(Rect2(x-2,y-2,w+4,h+4),Color(GOLD,.65),false,1)
 
+# Eine Spalte Funde mit Überschrift. Gibt zurück, wo die nächste Gruppe beginnen kann.
+func shelf(title:String,entries:Array,x:float,y:float,limit:int)->float:
+	if entries.is_empty():return y
+	note(x,y-7,title,13,GOLD)
+	for i in entries.size():
+		if i==limit:
+			plate(x,y,52,43)
+			label(x,y+27,52,"+%d"%(entries.size()-limit),16,GOLD)
+			return y+48
+		var entry:BuildManager.Entry=entries[i]
+		var ids:=entry.item.patron.split(" + ") if entry.item.patron else PackedStringArray([""])
+		var hue:=Seal.tone(ids[0])
+		plate(x,y,52,43,hue)
+		if entry.item.icon:
+			face.draw_texture_rect(entry.item.icon,Rect2(x+9,y+4,34,34),false)
+		elif ids.size()>1:
+			# Duo: beide Götterzeichen, je in ihrer Farbe.
+			Seal.glyph(face,ids[0],Vector2(x+17,y+15),.7,hue)
+			Seal.glyph(face,ids[1],Vector2(x+35,y+28),.7,Seal.tone(ids[1]))
+		else:
+			Seal.glyph(face,ids[0],Vector2(x+26,y+21),1,hue)
+		if entry.level>1:
+			label(x+34,y+39,18,str(entry.level),12,PAPER,"zahl")
+		if Rect2(x,y,52,43).has_point(get_viewport().get_mouse_position()):
+			hovered=entry
+			hovered_y=y
+		y+=48
+	return y
+
 func paint()->void:
 	if not town or not RunManager.current:return
 	var stop:=RunManager.current
@@ -132,33 +164,18 @@ func paint()->void:
 		mark+=16
 	note(952,678,"F   Anrufung   %d %%"%int(build.charge),14,PAPER,HORIZONTAL_ALIGNMENT_RIGHT)
 	bar(1112,688,140,7,build.charge/100,JADE)
-	var row:=0
-	var hover:=-1
-	for entry in build.active:
-		if row==9:
-			plate(23,99+row*48,52,43)
-			label(23,126+row*48,52,"+%d"%(build.active.size()-9),16,GOLD)
-			break
-		var ids:=entry.item.patron.split(" + ") if entry.item.patron else PackedStringArray([""])
-		var hue:=Seal.tone(ids[0])
-		plate(23,99+row*48,52,43,hue)
-		if entry.item.icon:
-			face.draw_texture_rect(entry.item.icon,Rect2(32,103+row*48,34,34),false)
-		elif ids.size()>1:
-			# Duo: beide Götterzeichen, je in ihrer Farbe.
-			Seal.glyph(face,ids[0],Vector2(40,114+row*48),.7,hue)
-			Seal.glyph(face,ids[1],Vector2(58,127+row*48),.7,Seal.tone(ids[1]))
-		else:
-			Seal.glyph(face,ids[0],Vector2(49,120+row*48),1,hue)
-		if entry.level>1:
-			label(57,138+row*48,18,str(entry.level),12,PAPER,"zahl")
-		if Rect2(23,99+row*48,52,43).has_point(get_viewport().get_mouse_position()):hover=row
-		row+=1
-	if hover>=0:
-		var e:BuildManager.Entry=build.active[hover]
-		var hue2:=Seal.tone(e.item.patron.split(" + ")[0])
-		plate(80,99+hover*48,330,43,hue2)
-		label(95,126+hover*48,300,e.item.title+"   ·   Stufe "+str(e.level),15)
+	# Segen links, Relikte rechts daneben, Augments mit eigener Zeile unter den Relikten.
+	var shelves:={"Segen":[],"Relikt":[],"Augment":[]}
+	for entry in build.active:shelves[build.shelf(entry.item)].append(entry)
+	var augments:int=shelves["Augment"].size()
+	hovered=null
+	shelf("Segen",shelves["Segen"],23,99,9)
+	var below:=shelf("Relikte",shelves["Relikt"],87,99,8-augments if augments else 9)
+	shelf("Augments",shelves["Augment"],87,below+24 if below>99 else 99.0,9)
+	if hovered:
+		var hue:=Seal.tone(hovered.item.patron.split(" + ")[0])
+		plate(147,hovered_y,330,43,hue)
+		label(162,hovered_y+27,300,hovered.item.title+"   ·   Stufe "+str(hovered.level),15)
 	var view:Object=get_parent().get("view")
 	for f in floaters:
 		if view==null:break
