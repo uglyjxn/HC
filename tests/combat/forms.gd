@@ -1,6 +1,12 @@
 extends Node
 
 # Die vier freischaltbaren Formen und jedes Augment einmal in Aktion, im echten Raum.
+class ErrorCount extends Logger:
+	var count := 0
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool, error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != ERROR_TYPE_WARNING:
+			count += 1
+
 var room: OldTown
 var hero: Hunter
 var spot := Vector2.ZERO
@@ -188,6 +194,17 @@ func sabres() -> void:
 	await tap("special")
 	await frames(90)
 	assert(lost() == 2*9*24)
+	# Der erste Hieb besiegt schon: Der zweite darf nicht nach dem verschwundenen Gegner greifen.
+	await stage("pair",[Vector2(80,0),Vector2(110,60),Vector2(120,-60)],"last_waltz")
+	for enemy: Revenant in room.enemies:
+		enemy.health.setup(1 if enemy != foe(2) else 1000,0,false)
+	var errors := ErrorCount.new()
+	OS.add_logger(errors)
+	hero.attack.form.takt = 9
+	await tap("special")
+	await frames(90)
+	OS.remove_logger(errors)
+	assert(room.enemies.size() == 1 and errors.count == 0)
 	# Vorgetanzt: fünf zu Beginn, nichts verfällt.
 	await stage("pair",[Vector2(500,0)],"upbeat")
 	hero.attack.refresh()
