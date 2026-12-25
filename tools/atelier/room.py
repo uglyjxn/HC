@@ -356,7 +356,7 @@ def build(r):
 		out(l, key + '_l', n * 10 + 3)
 		out(g, key + '_g', n * 10 + 2, False)
 		if foot:
-			info.append({'name': f'{key}{n}', 'id': n, 'foot': [world(r, *t) for t in place(foot, a, b, yaw)], 'solid': solid})
+			info.append({'name': f'{key}{n}', 'id': n, 'foot': list(place(foot, a, b, yaw)), 'solid': solid})
 		else:
 			info.append(None)
 	for name, a, b, yaw, kw in plan.items(r):
@@ -652,7 +652,7 @@ def export(r, L, img, ex, info, windows, flames, halos, view, ppu, colors):
 		x0, x1, y0, y1 = max(xs.min() - 3, 0), xs.max() + 4, max(ys.min() - 3, 0), ys.max() + 4
 		m = cv2.dilate(m, np.ones((3, 3), np.uint8))[y0:y1, x0:x1]
 		webp(out / f'v_{q["name"]}.webp', np.dstack([rgb[y0:y1, x0:x1, ::-1], m]), 90)
-		covers.append({'name': q['name'], 'at': [int(x0), int(y0)], 'foot': q['foot'], 'solid': q['solid'], 'flat': q.get('flat', False)})
+		covers.append({'name': q['name'], 'at': [int(x0), int(y0)], 'foot': [world(r, *t) for t in q['foot']], 'solid': q['solid'], 'flat': q.get('flat', False)})
 	ox, oy = r.get('shift', (0, 0))
 	lift = 100 * stage.UP / stage.PROJ
 	num = lambda v: [round(float(x), 1) for x in v]
