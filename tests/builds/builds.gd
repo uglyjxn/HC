@@ -26,9 +26,9 @@ func _ready() -> void:
 		assert(not item.effects.is_empty() and not build.make_entry(item).info().contains("{"))
 		if item.slot not in ["Duo","Relikt","Augment"]:
 			patrons[item.patron] = patrons.get(item.patron,0)+1
-	assert(items.size() == 127)
-	assert(patrons == {"Wodan":11,"Perun":11,"Morrígan":11,"Veles":10,"Perchta":10,"Brigid":9})
-	for duo: String in ["sleet","hunt","alchemy","thaw","feud","rough_nights","pyre","storm_night","moor_frost","soul_toll","elmo_fire","soul_escort","forge_storm","battle_storm","dead_silence","thunder_ride","twin_ravens","sky_forge","skittles"]:
+	assert(items.size() == 140)
+	assert(patrons == {"Wodan":12,"Perun":12,"Morrígan":12,"Veles":11,"Perchta":11,"Brigid":10})
+	for duo: String in ["sleet","hunt","alchemy","thaw","feud","rough_nights","pyre","storm_night","moor_frost","soul_toll","elmo_fire","soul_escort","forge_storm","battle_storm","dead_silence","thunder_ride","twin_ravens","sky_forge","skittles","fate_bond","sky_ride"]:
 		assert(not build.eligible(items[duo]))
 	for i: int in 60:
 		build.offer("Segen")
@@ -84,7 +84,7 @@ func _ready() -> void:
 	give("watch")
 	assert(hero.dash.maximum == 3 and hero.health.maximum == 80)
 	give("mirror")
-	assert(hero.max_ammo == 5 and hero.ammo == 5 and build.stat("haste") == -15)
+	assert(hero.max_ammo == 4 and hero.ammo == 4 and build.stat("haste") == -15)
 	give("vial")
 	give("heart")
 	give("gloves")

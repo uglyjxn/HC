@@ -130,6 +130,7 @@ func enter(saved := {}) -> void:
 	hero.position = layout.get_node("PlayerStart").position
 	hero.push = Vector2.ZERO
 	hero.ammo = hero.max_ammo
+	hero.reeling = 0
 	hero.dash.remaining = 0
 	hero.dash.window = 0
 	hero.attack.refresh()

@@ -23,6 +23,7 @@ GameState="*res://autoload/game_state.gd"
 RunManager="*res://autoload/run_manager.gd"
 Sound="*res://autoload/sound.gd"
 FrameRate="*res://autoload/frame_rate.gd"
+Pointer="*res://autoload/pointer.gd"
 
 [display]
 

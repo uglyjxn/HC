@@ -264,6 +264,7 @@ func show_area(at: Vector2, radius: float, seconds: float, tint: Color) -> void:
 
 func killed(foe: Revenant) -> void:
 	build.kills += 1
+	powers.claim(foe)
 	fire("kill",foe)
 
 func streak(from: Vector2, to: Vector2, tint: Color, seconds: float) -> void:
@@ -312,7 +313,7 @@ func shards(target: Fighter, amount: int) -> void:
 		streak(target.position,foe.position,Color("e27f9c"),0.18)
 		foe.receive(roundi(amount*build.hero.stats.force()),Vector2.ZERO,false,true)
 
-# Kerzenweihe: ein steckender Silberkeil brennt.
+# Kerzenweihe: der Haken der Silberkette zündet beim Zupacken.
 func candle(at: Vector2) -> void:
 	var entry := build.find("candle")
 	if entry:

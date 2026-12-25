@@ -53,6 +53,9 @@ var trample := 0
 var trampled: Array[int] = []
 var dodged_now := false
 var sprung := false
+# Nach einem Zug der Silberkette: Restzeit für Sogwind und Ausgeglüht.
+var tug := 0.0
+var temper := 0.0
 var bowled: Dictionary[int,float] = {}
 
 func setup(manager: BuildManager) -> void:
@@ -88,6 +91,8 @@ func reset_room() -> void:
 	trample = 0
 	drum = 0
 	heat = 0
+	tug = 0
+	temper = 0
 	calm()
 
 func drop(node: Variant) -> void:
@@ -133,7 +138,7 @@ func swiftness() -> float:
 	return value
 
 func tempo() -> float:
-	return drum*build.stat("drum")*0.01 + (heat*HEAT_TEMPO if build.stat("heat") > 0 else 0.0)
+	return drum*build.stat("drum")*0.01 + (build.stat("slipstream")*0.01 if tug > 0 else 0.0) + (heat*HEAT_TEMPO if build.stat("heat") > 0 else 0.0)
 
 func reach() -> float:
 	return 1.4 if bear > 0 else 1.0
@@ -163,6 +168,13 @@ func weigh(target: Fighter, kind: String) -> float:
 			scale *= build.multiplier("metronome")
 			Ink.spawn(build.town.layout,target.position,"ring",Seal.tone(""),80,0.35)
 			Sound.play("bell_small",target.global_position)
+	if weapon and temper > 0 and build.stat("annealed") > 0:
+		# Gilt für alle Ziele desselben Hiebs.
+		if temper > 0.15:
+			temper = 0.15
+			Ink.spawn(build.town.layout,target.position,"ring",Seal.tone("Brigid"),105,0.4).patron = "Brigid"
+			Sound.play("burn",target.global_position)
+		scale *= build.multiplier("annealed")
 	if kind == "attack":
 		scale *= build.multiplier("blood_edge")
 	if bear > 0:
@@ -241,12 +253,40 @@ func dodged() -> void:
 	dodged_now = true
 	build.executor.fire("dodge",hero)
 
-func recall() -> void:
-	if build.stat("recall") <= 0:
+# ---- Silberkette ----
+
+# Zackiger Strahl in der Farbe des Gottes.
+func bolt(patron: String, from: Vector2, to: Vector2) -> void:
+	var arc := body("arc",patron,from)
+	arc.reach = to-from
+	arc.life = 0.3
+
+# Die Kette hat jemanden herangerissen oder Elias hingezogen.
+func hauled() -> void:
+	tug = 2.5
+	temper = 3.0
+
+# Schicksalsband: Ein Teil des Treffers springt auf alle anderen Markierten über.
+func share(target: Fighter, amount: int) -> void:
+	if build.stat("fate_bond") <= 0 or target.status.count(&"mark") == 0:
 		return
-	for child: Node in hero.get_parent().get_children():
-		if child is SilverBolt:
-			child.comeback(scaled(build.stat("recall")))
+	for foe: Revenant in foes():
+		if foe != target and foe.status.count(&"mark") > 0:
+			bolt("Morrígan",target.position,foe.position)
+			foe.receive(roundi(amount*build.stat("fate_bond")*0.01),Vector2.ZERO,false,true)
+
+# Gesprungenes Glied: Der Tod eines Markierten gibt einen Wurf zurück.
+func claim(target: Fighter) -> void:
+	if build.stat("broken_link") > 0 and target.status.count(&"mark") > 0:
+		hero.ammo = mini(hero.max_ammo,hero.ammo+1)
+
+# Eiskette: Der Gepackte kommt als Eisblock an.
+func encase(foe: Fighter, seconds: float) -> void:
+	Sound.play("freeze",foe.global_position)
+	Ink.spawn(build.town.layout,foe.position,"ring",Seal.tone("Perchta"),75,0.4).patron = "Perchta"
+	foe.stagger(seconds)
+	foe.modulate = Color("8fdcff")
+	foe.create_tween().tween_property(foe,"modulate",Color.WHITE,0.2).set_delay(maxf(0,seconds-0.2))
 
 # ---- Auslöser aus den Segen ----
 
@@ -259,6 +299,8 @@ func apply(rule: EffectRule, target: Fighter, amount: int, seconds: float) -> vo
 			blink(amount)
 		"ice_lane":
 			lay_ice(amount*0.01,seconds)
+		"encase":
+			encase(target,seconds)
 		"hairbreadth":
 			var fx := build.executor
 			fx.slow_rate = minf(fx.slow_rate,0.25) if fx.slow_time > 0 else 0.25
@@ -408,6 +450,8 @@ func run(movement: Vector2, dt: float) -> void:
 
 func _physics_process(dt: float) -> void:
 	surge = maxf(0,surge-dt)
+	tug = maxf(0,tug-dt)
+	temper = maxf(0,temper-dt)
 	drum_left -= dt
 	if drum_left <= 0 or build.stat("drum") <= 0:
 		drum = 0

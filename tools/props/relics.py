@@ -489,9 +489,81 @@ def metronome():
 	return p
 
 
+def chain_hook():
+	"""Flößerhaken: Eisenspitze mit seitlichem Haken auf einem umwickelten Stangenende."""
+	p = Prop(31, rim='3fae9a')
+	T = euler(0, 0, -32)
+	at = lambda x, y, z=0.0: T @ V(x, y, z)
+	p.fuse('plank', [tube([at(0, -9.0), at(0, 1.2)], [1.05, .95])], 0, .13)
+	p.each('leather', [ring(at(0, y), T @ V(0, 1, 0), 1.1, .34) for y in (-6.6, -5.9, -5.2, -4.5)], .1)
+	p.fuse('lead', [cyl(at(0, -.6), at(0, 2.6), 1.55, 1.35, .15, 10), spike(at(0, 2.2), at(0, 9.4), 1.25),
+		tube([at(.5, 2.2), at(3.0, 3.1), at(4.6, 1.6), at(4.3, -.9), at(2.9, -2.4)], [1.0, .95, .85, .65, .08])], .3, .12)
+	p.each('coin', [ring(at(0, -.4), T @ V(0, 1, 0), 1.5, .32), ball(at(0, 1.2, 1.3), .5)], .08)
+	return p
+
+
+def grapnel():
+	"""Vierarmiger Enterdraggen mit Ring und Kettenstück."""
+	p = Prop(32, rim='b05a3a')
+	arms = []
+	for a in (0, 90, 180, 270):
+		d = V(math.cos(math.radians(a + 28)), 0, math.sin(math.radians(a + 28)))
+		at = lambda r, y, d=d: V(0, y, 0) + d * r
+		arms += [tube([at(0, -5.6), at(2.8, -6.6), at(5.6, -5.0), at(6.6, -1.8)], [1.0, .95, .8, .6]), spike(at(6.6, -2.3), at(6.2, 1.8), 1.15)]
+	p.fuse('lead', [tube([(0, -6.4, 0), (0, 4.0, 0)], [1.2, .85])] + arms, .35, .12)
+	p.each('coin', [cyl((0, -3.2, 0), (0, -2.2, 0), 1.5, 1.5, .15, 10), cyl((0, 2.4, 0), (0, 3.2, 0), 1.25, 1.25, .15, 10)], .1)
+	p.each('silver', [ring((0, 5.3, 0), (0, 0, 1), 1.5, .42)], .1)
+	links(p, [(0, 6.4, .2), (1.6, 7.7, .2), (3.5, 8.3, .2), (5.4, 8.0, .2)], 'silver', .95, .32)
+	return p
+
+
+def pulley():
+	"""Flaschenzug: zwei Rollen, dazwischen läuft die Silberkette."""
+	p = Prop(33, rim='b05a3a')
+	for y, r in ((4.2, 3.3), (-3.9, 2.7)):
+		p.fuse('plank', [cyl((0, y, -1.0), (0, y, .6), r, r, .15, 20)], 0, .12)
+		p.fuse('lead', [ring((0, y, .7), (0, 0, 1), r, .5)], 0, .1)
+		p.each('lead', [box((0, y, 1.3), (.75, r + 1.2, .35), bevel=.15)], .1)
+		p.each('coin', [ball((0, y, 1.8), .8)], .08)
+	p.each('coin', [ring((0, 9.2, .4), (0, 0, 1), 1.2, .42)], .09)
+	p.fuse('lead', [tube([(0, -7.4, .6), (1.7, -8.4, .6), (1.4, -10.2, .6), (-.4, -10.6, .6), (-1.5, -9.4, .6)], [.75, .7, .62, .5, .1])], 0, .1)
+	links(p, [(-3.3, 3.6 - i * 1.25, .6) for i in range(7)], 'silver', .8, .27)
+	links(p, [(3.3, 3.6 - i * 1.25, .6) for i in range(9)], 'silver', .8, .27)
+	return p
+
+
+def shackle():
+	"""Zwei rostige Handschellen, die rechte steht offen."""
+	p = Prop(34, rim='b05a3a')
+	kit.MATS['rust'] = ('1c0a10 4a1c18 86381e b8602c d89050 f0c488', .85, .4, 1.1, .1, 0)
+	p.fuse('rust', [ring((-4.3, 1.6, 0), (0, 0, 1), 3.5, .95)], 0, .13)
+	open_arc = [polar(3.5, a, 0, (4.5, -1.2)) for a in np.linspace(-150, 95, 16)]
+	p.fuse('rust', [tube(open_arc, .95)], 0, .13)
+	p.each('lead', [box((-4.3, 5.2, .3), (1.5, 1.05, 1.3), bevel=.25), box(open_arc[-1] + V(0, .1, .3), (1.2, .95, 1.2), (0, 0, 8), .25)], .12)
+	p.each('ink', [ball((-4.3, 5.4, 1.6), .42), box((-4.3, 4.8, 1.6), (.18, .5, .15), bevel=.02)], .06)
+	links(p, [(-1.6, -.9, .5), (-.6, -2.6, .5), (.3, -4.1, .5), (1.6, -3.6, .5)], 'silver', .95, .32)
+	return p
+
+
+def broken_link():
+	"""Gesprungenes Kettenglied, aus dem Bruch glüht es."""
+	p = Prop(35, rim='3fae9a')
+	T = euler(0, 0, -28)
+	oval = lambda a: T @ V(3.9 * math.cos(math.radians(a)), 6.4 * math.sin(math.radians(a)), 0)
+	p.fuse('silver', [tube([oval(a) for a in np.linspace(48, 372, 40)], [.75] + [1.35] * 38 + [.75])], 0, .13)
+	for a, s in ((48, -1), (372, 1)):
+		p.each('ember', [ball(oval(a) + V(0, 0, .35), .85)], .08)
+	gap = oval(30)
+	p.each('ember', [spike(gap + polar(1.0, a), gap + polar(l, a), .3) for a, l in ((20, 3.6), (62, 3.1), (-20, 2.7), (100, 2.2))], .06)
+	p.each('silver', [box(gap + polar(3.6, 44), (.55, .4, .35), (0, 0, 20), .1), box(gap + polar(3.3, -4), (.4, .3, .3), (0, 0, 50), .1)], .08)
+	links(p, [oval(236) + V(0, 0, .4), oval(236) + V(-2.3, -1.9, .4)], 'lead', 1.5, .5)
+	return p
+
+
 CATALOG = [ducat, gloves, heart, mirror, rosary, vial, watch, whistle,
 	candle_stub, chest_lock, clock_hand, lantern, rose_shard, sampler, sealed_letter, sexton_skull, wheel_cross, winter_apples,
-	spring, glass_heart, tuning_fork, metronome]
+	spring, glass_heart, tuning_fork, metronome,
+	chain_hook, grapnel, pulley, shackle, broken_link]
 # Dreht die Bildebene in die Blickrichtung der Spielkamera.
 FACE = euler(math.degrees(math.atan2(UP, GROUND)))
 

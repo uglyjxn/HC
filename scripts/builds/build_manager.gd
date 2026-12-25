@@ -9,7 +9,7 @@ var savor := false
 
 const TIERS := ["Gewöhnlich","Selten","Episch","Legendär"]
 const SCALE := [1.0,1.25,1.55,2.0]
-const SLOT_NAMES := {"Attack":"Angriff","Special":"Spezial","Cast":"Silberkeil","Dash":"Dash","Ultimate":"Anrufung"}
+const SLOT_NAMES := {"Attack":"Angriff","Special":"Spezial","Cast":"Silberkette","Dash":"Dash","Ultimate":"Anrufung"}
 # Welche Operation welchen Status setzt. Die Seltenheit verstärkt den Status, nicht seine Dauer.
 const STATUS_OPS: Dictionary[String,String] = {
 	"rage":"rage", "frost":"frost", "poison":"poison", "vulnerable":"vulnerable", "burn":"burn",
@@ -23,15 +23,15 @@ const NEEDS: Dictionary[String,String] = {
 	"weak_power":"weak", "lament":"weak", "extend":"rage", "freeze":"frost",
 	"poison_cap":"poison", "poison_extra":"poison", "armor_break":"lightning"
 }
-const LIGHTNING_OPS: Array[String] = ["chain","bolt","storm","bolt_area","bolt_delayed","field_orb","front","field_axes","blink","rumble"]
+const LIGHTNING_OPS: Array[String] = ["chain","bolt","storm","bolt_area","bolt_delayed","field_orb","front","field_axes","blink","rumble","live_links","sky_ride"]
 # Setzen einen Status nur weiter oder höchstens einmal pro Raum, zählen also nicht als Quelle.
 const WEAK_SOURCES: Array[String] = ["lament","spread_poison","shed"]
 # So viele Karten einer Auswahl dürfen sich um Statuseffekte drehen.
 const MAX_STATUS_CARDS := 2
 # Bei diesen Operationen skaliert die Seltenheit die Dauer.
-const TIMED: Array[String] = ["extend","slow_time","undead","hairbreadth"]
+const TIMED: Array[String] = ["extend","slow_time","undead","hairbreadth","encase"]
 # Duos, die ohne Statuseffekte auskommen.
-const DIRECT_DUOS: Array[String] = ["thunder_ride","twins","meteors","bowling"]
+const DIRECT_DUOS: Array[String] = ["thunder_ride","twins","meteors","bowling","fate_bond","sky_ride"]
 # Bis zu diesem Abstand gilt ein Gegner als nah.
 const NEAR := 170.0
 
@@ -289,7 +289,7 @@ func rebuild() -> void:
 	var extra := roundi(stat("hp"))-old_hp
 	hero.health.maximum += extra
 	hero.health.current = clampi(hero.health.current+extra,1,hero.health.maximum)
-	hero.max_ammo = 3 + roundi(stat("ammo"))
+	hero.max_ammo = maxi(1,2 + roundi(stat("ammo")))
 	hero.ammo += hero.max_ammo-old_ammo
 	hero.dash.maximum = 2 + GameState.level("shadow") + roundi(stat("dash"))
 	hero.dash.charges = clampi(hero.dash.charges+hero.dash.maximum-old_dash,0,hero.dash.maximum)
@@ -329,6 +329,7 @@ func strike(target: Fighter, amount: int, impulse: Vector2, kind: String, step :
 	scale *= powers.weigh(target,kind)
 	target.receive(roundi(amount*scale), powers.shove(target,impulse,kind))
 	powers.landed(target,kind,step)
+	powers.share(target,roundi(amount*scale))
 	var health := target.health
 	if not health.elite and health.current > 0 and health.current < health.maximum*stat("execute")*0.01:
 		target.receive(health.current+health.armor,Vector2.ZERO,false,true)

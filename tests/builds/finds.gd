@@ -94,15 +94,12 @@ func blessings() -> void:
 	await fresh(["spear_rune"])
 	var line: Array[Revenant] = [foe,target(Vector2(130,0)),target(Vector2(200,0)),target(Vector2(270,0))]
 	await frames(2)
-	var bolt := SilverBolt.new()
-	hero.get_parent().add_child(bolt)
-	bolt.launch(hero,false)
-	await frames(45)
+	hero.throw_chain()
+	await frames(50)
 	for i: int in 3:
-		check(line[i].health.current == 975 or i == 2,"Speerrune trifft %d" % i)
-	check(line[2].health.current == 975 and line[3].health.current == 1000,"Speerrune endet im dritten")
-	check(bolt.state == SilverBolt.State.EMBEDDED and bolt.target == line[2],"Speerrune steckt")
-	bolt.queue_free()
+		check(line[i].health.current == 975,"Speerrune trifft %d: %d" % [i,line[i].health.current])
+	check(line[3].health.current == 1000,"Speerrune endet im dritten")
+	check(line[2].position.distance_to(hero.position) < 170,"Speerrune zieht alle")
 	done.append("Speerrune")
 
 	await fresh(["ball_lightning"])
@@ -222,12 +219,9 @@ func blessings() -> void:
 
 	await fresh(["candle_rite"])
 	var near := target(Vector2(60,60))
-	bolt = SilverBolt.new()
-	hero.get_parent().add_child(bolt)
-	bolt.launch(hero,false)
+	hero.throw_chain()
 	await frames(20)
 	check(foe.status.count(&"burn") >= 1 and near.status.count(&"burn") >= 1,"Kerzenweihe")
-	bolt.queue_free()
 	done.append("Kerzenweihe")
 
 	await fresh(["spark_strike"])
