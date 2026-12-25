@@ -1,53 +1,39 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/rooms/room_layout.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/rooms/court_block.gd" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/hub/modules/candelabra.tscn" id="candelabra"]
+[ext_resource type="Script" path="res://district/painted_room.gd" id="1"]
 
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
-outline = PackedVector2Array(27, 454, 234, 167, 593, 2, 1007, 2, 1366, 167, 1573, 454, 1573, 786, 1366, 1073, 1007, 1238, 593, 1238, 234, 1073, 27, 786)
-wall_edges = PackedInt32Array(0, 1, 2, 3, 4)
+folder = "res://art/raeume/catacombs/foundry"
+outline = PackedVector2Array(800, -299, 1761.7, 662.7, 955.6, 1468.8, 800, 1313.2, 644.4, 1468.8, -161.7, 662.7)
+wall_edges = PackedInt32Array(0, 5)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(800, 1130)
+position = Vector2(658.6, 1200.1)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(800, 620)
+position = Vector2(404, 1016.2)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(800, 380)
+position = Vector2(1089.9, 330.3)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1230, 480)
+position = Vector2(276.7, 563.7)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(370, 480)
+position = Vector2(1351.5, 761.7)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(1200, 900)
+position = Vector2(983.8, 1129.4)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(413, 85)
+position = Vector2(305, 196)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(800, 2)
+position = Vector2(1068.7, -30.3)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(1187, 85)
+position = Vector2(1493, 394)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(800, 620)
-
-[node name="Candelabra1" parent="." instance=ExtResource("candelabra")]
-position = Vector2(175, 480)
-
-[node name="Candelabra2" parent="." instance=ExtResource("candelabra")]
-position = Vector2(1425, 480)
-
-[node name="Candelabra3" parent="." instance=ExtResource("candelabra")]
-position = Vector2(330, 1000)
-
-[node name="Candelabra4" parent="." instance=ExtResource("candelabra")]
-position = Vector2(1270, 1000)
+position = Vector2(191.9, 818.2)

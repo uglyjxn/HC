@@ -1,61 +1,39 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/rooms/room_layout.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/rooms/court_block.gd" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/hub/modules/candelabra.tscn" id="candelabra"]
-[ext_resource type="PackedScene" path="res://scenes/hub/modules/coffin.tscn" id="coffin"]
-[ext_resource type="PackedScene" path="res://scenes/hub/modules/mourner.tscn" id="mourner"]
+[ext_resource type="Script" path="res://district/painted_room.gd" id="1"]
 
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
-outline = PackedVector2Array(-100, 0, 1380, 0, 1380, 260, 1510, 390, 1510, 670, 1190, 990, 90, 990, -230, 670, -230, 390, -100, 260)
-wall_edges = PackedInt32Array(0)
+folder = "res://art/raeume/catacombs/nest"
+outline = PackedVector2Array(667, -363, 1692.3, 662.3, 999.3, 1355.3, 780.1, 1136.1, 553.9, 1362.3, -252.2, 556.2)
+wall_edges = PackedInt32Array(0, 5)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(640, 760)
+position = Vector2(525.6, 1136.1)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(790, 365)
+position = Vector2(454.9, 867.4)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(640, 210)
+position = Vector2(242.7, 400.7)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1132, 220)
+position = Vector2(1317.5, 768.4)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(154, 465)
+position = Vector2(964, 358.2)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(1126, 465)
+position = Vector2(978.1, 1107.8)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(160, 0)
+position = Vector2(271, 33)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(640, 0)
+position = Vector2(935.7, -94.3)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(1120, 0)
+position = Vector2(1430.7, 400.7)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(640, 350)
-
-[node name="Candelabra1" parent="." instance=ExtResource("candelabra")]
-position = Vector2(0, 100)
-
-[node name="Candelabra2" parent="." instance=ExtResource("candelabra")]
-position = Vector2(1280, 100)
-
-[node name="Coffin1" parent="." instance=ExtResource("coffin")]
-position = Vector2(-20, 640)
-
-[node name="Coffin2" parent="." instance=ExtResource("coffin")]
-position = Vector2(1310, 640)
-
-[node name="Mourner1" parent="." instance=ExtResource("mourner")]
-position = Vector2(250, 900)
-
-[node name="Mourner2" parent="." instance=ExtResource("mourner")]
-position = Vector2(1030, 900)
+position = Vector2(172, 754.2)
