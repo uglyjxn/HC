@@ -9,7 +9,7 @@ outline = PackedVector2Array(712, -250, 1701.9, 739.9, 1164.5, 1277.4, 966.6, 10
 wall_edges = PackedInt32Array(0, 5)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(598.9, 1079.4)
+position = Vector2(499.9, 980.4)
 
 [node name="Lamp" type="Marker2D" parent="."]
 position = Vector2(648.4, 803.6)

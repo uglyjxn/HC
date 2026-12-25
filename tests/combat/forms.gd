@@ -29,7 +29,8 @@ func clearing() -> Vector2:
 	for x: int in range(int(box.position.x)+100,int(box.end.x)-100,60):
 		for y: int in range(int(box.position.y)+100,int(box.end.y)-100,60):
 			var at := Vector2(x,y)
-			if not Footing.open(hero,at):
+			# Nach rechts stehen Ziele bis 500 entfernt, dort darf keine Wand sein.
+			if not Footing.open(hero,at) or Footing.clear(hero,at,at+Vector2(540,0),1 | AbyssPit.LAYER) < 539:
 				continue
 			var free := 600.0
 			for i: int in 16:
