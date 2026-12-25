@@ -4,6 +4,9 @@ const GOLD:=Color("eac080")
 const PAPER:=Color("fff0d4")
 const DARK:=Color("090d17ed")
 const JADE:=Color("63e3cf")
+# Halbe Breite einer Raute links und Abstand zur nächsten darunter.
+const GEM:=25.0
+const GEM_STEP:=54.0
 var town:OldTown
 var player:Hunter
 var face:=Node2D.new()
@@ -83,34 +86,39 @@ func bar(x:float,y:float,w:float,h:float,value:float,col:Color,trail:=0.0)->void
 	face.draw_rect(Rect2(x,y,w*value,2),col.lightened(.42))
 	face.draw_rect(Rect2(x-2,y-2,w+4,h+4),Color(GOLD,.65),false,1)
 
-# Eine Spalte Funde mit Überschrift. Gibt zurück, wo die nächste Gruppe beginnen kann.
-func shelf(title:String,entries:Array,x:float,y:float,limit:int)->float:
-	if entries.is_empty():return y
-	note(x,y-7,title,13,GOLD)
+# Raute mit Mittelpunkt c, Rahmen in der Farbe des Fundes.
+func gem(c:Vector2,col:Color)->void:
+	var path:=PackedVector2Array([c+Vector2(0,-GEM),c+Vector2(GEM,0),c+Vector2(0,GEM),c+Vector2(-GEM,0),c+Vector2(0,-GEM)])
+	face.draw_colored_polygon(path.slice(0,4),DARK)
+	face.draw_polyline(path,Color(col,.9),1.6,true)
+
+# Eine Reihe Rauten ab Mittelpunkt c nach unten. Gibt zurück, wo die nächste Raute säße.
+func shelf(entries:Array,c:Vector2,limit:int)->Vector2:
 	for i in entries.size():
 		if i==limit:
-			plate(x,y,52,43)
-			label(x,y+27,52,"+%d"%(entries.size()-limit),16,GOLD)
-			return y+48
+			gem(c,GOLD)
+			label(c.x-GEM,c.y+5,GEM*2,"+%d"%(entries.size()-limit),14,GOLD)
+			return c+Vector2(0,GEM_STEP)
 		var entry:BuildManager.Entry=entries[i]
 		var ids:=entry.item.patron.split(" + ") if entry.item.patron else PackedStringArray([""])
 		var hue:=Seal.tone(ids[0])
-		plate(x,y,52,43,hue)
+		gem(c,hue)
 		if entry.item.icon:
-			face.draw_texture_rect(entry.item.icon,Rect2(x+9,y+4,34,34),false)
+			face.draw_texture_rect(entry.item.icon,Rect2(c-Vector2(15,15),Vector2(30,30)),false)
 		elif ids.size()>1:
 			# Duo: beide Götterzeichen, je in ihrer Farbe.
-			Seal.glyph(face,ids[0],Vector2(x+17,y+15),.7,hue)
-			Seal.glyph(face,ids[1],Vector2(x+35,y+28),.7,Seal.tone(ids[1]))
+			Seal.glyph(face,ids[0],c+Vector2(-7,-1),.55,hue)
+			Seal.glyph(face,ids[1],c+Vector2(8,1),.55,Seal.tone(ids[1]))
 		else:
-			Seal.glyph(face,ids[0],Vector2(x+26,y+21),1,hue)
+			Seal.glyph(face,ids[0],c,.8,hue)
 		if entry.level>1:
-			label(x+34,y+39,18,str(entry.level),12,PAPER,"zahl")
-		if Rect2(x,y,52,43).has_point(get_viewport().get_mouse_position()):
+			label(c.x-9,c.y+21,18,str(entry.level),12,PAPER,"zahl")
+		var off:=(get_viewport().get_mouse_position()-c).abs()
+		if off.x+off.y<GEM:
 			hovered=entry
-			hovered_y=y
-		y+=48
-	return y
+			hovered_y=c.y
+		c.y+=GEM_STEP
+	return c
 
 func paint()->void:
 	if not town or not RunManager.current:return
@@ -164,18 +172,19 @@ func paint()->void:
 		mark+=16
 	note(952,678,"F   Anrufung   %d %%"%int(build.charge),14,PAPER,HORIZONTAL_ALIGNMENT_RIGHT)
 	bar(1112,688,140,7,build.charge/100,JADE)
-	# Segen links, Relikte rechts daneben, Augments mit eigener Zeile unter den Relikten.
+	# Segen außen, Relikte um eine halbe Raute versetzt in den Lücken, Augments eine Raute Abstand darunter.
 	var shelves:={"Segen":[],"Relikt":[],"Augment":[]}
 	for entry in build.active:shelves[build.shelf(entry.item)].append(entry)
 	var augments:int=shelves["Augment"].size()
 	hovered=null
-	shelf("Segen",shelves["Segen"],23,99,9)
-	var below:=shelf("Relikte",shelves["Relikt"],87,99,8-augments if augments else 9)
-	shelf("Augments",shelves["Augment"],87,below+24 if below>99 else 99.0,9)
+	shelf(shelves["Segen"],Vector2(50,108),9)
+	var next:=shelf(shelves["Relikt"],Vector2(50+GEM_STEP*.5,108+GEM_STEP*.5),7-augments if augments else 8)
+	if augments:shelf(shelves["Augment"],next+Vector2(0,0.0 if shelves["Relikt"].is_empty() else GEM_STEP),9)
 	if hovered:
 		var hue:=Seal.tone(hovered.item.patron.split(" + ")[0])
-		plate(147,hovered_y,330,43,hue)
-		label(162,hovered_y+27,300,hovered.item.title+"   ·   Stufe "+str(hovered.level),15)
+		var kind:=build.shelf(hovered.item)
+		plate(112,hovered_y-21,330,43,hue)
+		label(127,hovered_y+6,300,hovered.item.title+"   ·   "+("Stufe "+str(hovered.level) if kind=="Segen" else kind),15)
 	var view:Object=get_parent().get("view")
 	for f in floaters:
 		if view==null:break
