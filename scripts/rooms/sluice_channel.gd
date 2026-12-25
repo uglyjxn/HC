@@ -3,7 +3,7 @@ extends Node2D
 
 # Rinne quer durch einen Raum der Siele. Bei Ebbe ist sie begehbar, die Flut reißt alles mit,
 # was nicht auf einem Steg steht. Schwimmer sammeln sich beim Grollen in der Rinne und liegen
-# nach der Flut eine Weile gestrandet da. Der Ertrunkene wird fortgespült, der Kettenkrebs steht fest.
+# nach der Flut eine Weile gestrandet da. Sohle, Ränder und Stege stecken im Raumbild. Der Ertrunkene wird fortgespült, der Kettenkrebs steht fest.
 enum Tide { EBB, SURGE, FLOOD }
 const CALM := 7.5
 const SURGE := 1.6
@@ -15,7 +15,6 @@ const BRIDGE := 132.0
 # Wie weit die Stege auf jeder Seite über die Rinne hinausragen.
 const LAP := 26.0
 const WATER := preload("res://art/siel_water.gdshader")
-const DECK := preload("res://assets/siele/bridge.png")
 # Mittellinie von Kante zu Kante und die Stellen (x), an denen ein Steg liegt.
 @export var path := PackedVector2Array()
 @export var width := 170.0
@@ -26,41 +25,20 @@ var clock := CALM
 var level := 0.0
 var surf: Array[Polygon2D] = []
 var paint := ShaderMaterial.new()
-# In gemalten Räumen stecken Sohle, Ränder und Stege schon im Bild.
-var painted := false
 
 func _ready() -> void:
 	add_to_group(&"channel")
 	z_index = -9
-	var layout := get_parent() as RoomLayout
-	painted = layout is PaintedRoom
 	paint.shader = WATER
-	paint.set_shader_parameter("clear",painted)
+	paint.set_shader_parameter("clear",true)
 	for i: int in path.size()-1:
-		var strip := PackedVector2Array([rim(i,-1),rim(i+1,-1),rim(i+1,1),rim(i,1)])
-		for piece: PackedVector2Array in Geometry2D.intersect_polygons(strip,layout.outline):
-			var water := Polygon2D.new()
-			water.polygon = piece
-			var uv := PackedVector2Array()
-			for point: Vector2 in piece:
-				var spot := locate(point)
-				uv.append(Vector2(spot.x,spot.y/breadth()+0.5))
-			water.uv = uv
-			water.material = paint
-			water.texture = preload("res://assets/siele/floor.png")
-			water.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-			add_child(water)
-			surf.append(water)
-	if painted:
-		settle()
-		return
-	for x: float in bridges:
-		var deck := Sprite2D.new()
-		deck.texture = DECK
-		deck.position = middle(x)
-		deck.scale = Vector2(BRIDGE,width+LAP*2)/DECK.get_size()
-		deck.z_index = 1
-		add_child(deck)
+		var water := Polygon2D.new()
+		water.material = paint
+		water.texture = preload("res://assets/siele/floor.png")
+		water.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		add_child(water)
+		surf.append(water)
+	settle()
 
 # Der Wasserspiegel liegt bei Ebbe unten auf der Sohle und steigt mit der Flut. Von schräg oben gesehen
 # rückt damit nur sein hinterer Rand nach unten, vorn verdeckt ihn die Uferkante.
@@ -174,8 +152,7 @@ func sweep(town: OldTown) -> void:
 func _process(dt: float) -> void:
 	var goal: float = [0.0,0.3,1.0][tide]
 	level = move_toward(level,goal,dt*(3.2 if tide == Tide.FLOOD else 0.9))
-	if painted:
-		settle()
+	settle()
 	paint.set_shader_parameter("level",level)
 	paint.set_shader_parameter("rage",move_toward(paint.get_shader_parameter("rage") if paint.get_shader_parameter("rage") != null else 0.0,float(tide != Tide.EBB),dt*2.0))
 	queue_redraw()
@@ -183,14 +160,10 @@ func _process(dt: float) -> void:
 func _draw() -> void:
 	# Grollen: Der Rand der Rinne leuchtet auf, bevor das Wasser kommt.
 	var beat := 0.5+0.5*sin(clock*16)
-	var warn := Color("ff5a4a") if tide == Tide.SURGE else Color("0a181c")
-	if painted and tide != Tide.SURGE:
+	if tide != Tide.SURGE:
 		return
 	for side: float in [-1.0,1.0]:
 		var line := PackedVector2Array()
 		for i: int in path.size():
 			line.append(rim(i,side))
-		if not painted:
-			draw_polyline(line,Color("071014"),20,true)
-			draw_polyline(line,Color("4d7a72"),12,true)
-		draw_polyline(line,Color("9cc8b0") if tide != Tide.SURGE else warn.lerp(Color("ffe2aa"),beat),3 if tide != Tide.SURGE else 6,true)
+		draw_polyline(line,Color("ff5a4a").lerp(Color("ffe2aa"),beat),6,true)

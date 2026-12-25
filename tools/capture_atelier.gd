@@ -5,7 +5,7 @@ extends Node
 # Film:   <godot> --resolution 1920x1080 --fixed-fps 30 --write-movie film.avi --path . res://tools/capture_atelier.tscn -- film old_town/market
 # Ohne Raumnamen kommen alle dran. Zusatz "hud" lässt die Anzeigen stehen, "ganz" zeigt den ganzen Raum. Nutzt ein Wegwerf-Profil.
 const OUT := "res://art_preview_ingame/atelier/"
-const FOES := {"old_town": ["revenant","church_grim","revenant"], "catacombs": ["nachzehrer","aufhocker","nachzehrer"], "sewers": ["ertrunkener","kettenkrebs","ertrunkener"]}
+const FOES := {"old_town": ["revenant","grave_guard","nightmare"], "catacombs": ["nachzehrer","aufhocker","nachzehrer"], "sewers": ["ertrunkener","kettenkrebs","ertrunkener"]}
 const TOWN: Array[String] = ["court","alley","market","churchyard","fountain","gallows","brewery","timber","bridge","stage"]
 const KINDS := {"graveyard": "mini", "cathedral_gate": "boss", "nest": "mini", "foundry": "boss", "hookyard": "mini", "basin": "boss"}
 var main: Node
@@ -119,7 +119,7 @@ func film(key: String) -> void:
 			left -= 1
 			var near: Revenant = null
 			for enemy: Revenant in room.enemies:
-				if is_instance_valid(enemy) and enemy.position.distance_to(room.hero.position) < 170:
+				if is_instance_valid(enemy) and enemy.position.distance_to(room.hero.position) < 130:
 					near = enemy
 			if near:
 				room.hero.facing = room.hero.position.direction_to(near.position)

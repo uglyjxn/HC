@@ -1,7 +1,7 @@
 class_name TownDoor
 extends Node2D
 
-# Ausgang eines Raums. Die Torgrafik kommt aus der Wand (CourtWall.GATE).
+# Ausgang eines Raums. Das Tor selbst gehört zum Raumbild.
 # Name und Lohn des nächsten Raums zeigt DoorSign.
 var target: MapGenerator.Stop
 var unlocked := false

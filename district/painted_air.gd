@@ -3,7 +3,6 @@ extends Node2D
 
 # Wetter und Luft der gemalten Räume: Schnee über der Altstadt, Staub und Glut in den Katakomben,
 # Dunst und Tropfen in den Sielen. Weiche Punkte gibt es nicht, alles sind kurze Tuschestriche.
-const WINTER := preload("res://art/winter.gd")
 const TONES := {"old_town": Color(0.80,0.90,1.0), "catacombs": Color(1.0,0.72,0.42), "sewers": Color(0.62,1.0,0.84)}
 var region := "old_town"
 var time := randf()*50.0
@@ -18,7 +17,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	time += delta
-	visible = WINTER.flags[4]
 	queue_redraw()
 
 func _draw() -> void:
