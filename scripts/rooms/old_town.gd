@@ -26,7 +26,9 @@ const SPECIAL := {
 	"rest": preload("res://scenes/rooms/old_town/rest.tscn"),
 	"treasure": preload("res://scenes/rooms/old_town/treasure.tscn"),
 	"shop": preload("res://scenes/rooms/old_town/shop.tscn"),
-	"event": preload("res://scenes/rooms/old_town/event.tscn")
+	"event": preload("res://scenes/rooms/old_town/event.tscn"),
+	# Probeszene für den Blender-Stil, kommt in keiner Nacht vor (tools/capture_atelier.tscn).
+	"probe": preload("res://scenes/rooms/atelier/lichthaus.tscn")
 }
 # Räume unter der Erde, je Gebiet: Ordner, Kampfräume, Sonderräume. Sie laden erst beim Betreten, die meisten Nächte enden vorher.
 const BELOW := ["ossuary","candles","cistern","canons","mill","cellar","roots","belfry","archive","chasm"]
@@ -115,7 +117,7 @@ func enter(saved := {}) -> void:
 	lamp = GasLamp.new()
 	lamp.position = layout.get_node("Lamp").position
 	layout.add_child(lamp)
-	if not (RunManager.current.peaceful() or RunManager.current.kind in ["mini","boss"]):
+	if not (RunManager.current.peaceful() or RunManager.current.kind in ["mini","boss","probe"]):
 		lamp.plant(layout,hero,RunManager.current.area)
 	paths = layout.navigation()
 	world_bounds = layout.camera_bounds()
