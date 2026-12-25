@@ -435,7 +435,7 @@ func hurry() -> bool:
 	return enemies.size() <= rest() and delay <= 0 and duel <= 0 and wave < RunManager.current.waves.size() and RunManager.reached() > 0 and not enemies.any(func(unit: Revenant) -> bool: return unit.data.elite)
 
 func rest() -> int:
-	return 2 if wave > 0 and RunManager.current.waves[wave-1].size() >= HORDE else 1
+	return 2 if wave > 0 and wave <= RunManager.current.waves.size() and RunManager.current.waves[wave-1].size() >= HORDE else 1
 
 func finish_room(extra := "") -> void:
 	if RunManager.cleared or hero.health.current <= 0:
