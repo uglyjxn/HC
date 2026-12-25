@@ -28,12 +28,14 @@ func _ready() -> void:
 	y_sort_enabled = true
 	if scene_file_path.ends_with("/court.tscn"):
 		set_meta("dom",true)
-		var below := Sprite2D.new()
-		below.texture = preload("res://art/vault.png")
-		below.centered = false
-		below.position = Vector2(-160,-500)
-		below.z_index = -12
+		var below := preload("res://district/depths.gd").new()
+		below.area = area()
+		below.z_index = -15
 		add_child(below)
+		var flank := Node2D.new()
+		flank.z_index = -10
+		add_child(flank)
+		Carve.flanks(flank,preload("res://art/vault400.png"),outline)
 		add_child(preload("res://art/winter.gd").new())
 	elif "/catacombs/" in scene_file_path:
 		set_meta("district","crypt_"+scene_file_path.get_file().get_basename())

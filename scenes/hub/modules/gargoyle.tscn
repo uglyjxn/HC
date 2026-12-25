@@ -6,7 +6,7 @@
 [node name="Gargoyle" type="StaticBody2D"]
 script = ExtResource("1")
 art = ExtResource("2")
-height = 200.0
-foot = 37.5
+height = 199.5
+foot = 38.0
 radius = 42.0
 plinth = 0

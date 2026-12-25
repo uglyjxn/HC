@@ -6,8 +6,8 @@ extends Node2D
 const WIDTH := 46.0
 const SOURCE := Rect2(724*2 - 56, 0, 112, 724)
 # Die Pfeiler der Katakomben sind schmaler.
-@export var width := 34.0
-const CRYPT_SOURCE := Rect2(724 + 696, 0, 28, 724)
+@export var width := 44.0
+const CRYPT_SOURCE := Rect2(724*2 - 48, 0, 96, 724)
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0, Vector2(1, 1.0/WorldView.PROJECTION))

@@ -41,8 +41,8 @@ func _ready() -> void:
 	add_child(sprite)
 	if lantern:
 		var flame := CourtGlow.new()
-		flame.radius = 77
-		flame.tint = Color(1.0, 0.68, 0.27, 0.7)
+		flame.radius = 92
+		flame.tint = Color(1.0, 0.62, 0.22, 0.34)
 		flame.position = Vector2(0, -height*0.72/WorldView.PROJECTION)
 		flame.upright = true
 		add_child(flame)
@@ -59,9 +59,9 @@ func _process(delta: float) -> void:
 	sprite.modulate.a = move_toward(sprite.modulate.a, goal, delta*3.0)
 
 func draw_ground(ground: Node2D) -> void:
-	ground.draw_set_transform(Vector2(0,35), -0.53, Vector2(radius, radius+52)/64.0)
-	ground.draw_circle(Vector2.ZERO, 64, Color("090c2190"))
-	ground.draw_set_transform(Vector2.ZERO)
+	# Harter, spitz zulaufender Schlagschatten nach rechts unten.
+	var r := radius
+	ground.draw_colored_polygon(PackedVector2Array([Vector2(-r*1.1,-r*0.3),Vector2(r*0.9,-r*0.8),Vector2(r+46,62),Vector2(r+62,104),Vector2(r+22,96),Vector2(r*0.2,r*1.2)]), Color("0a081ab0"))
 	if plinth <= 0:
 		return
 	for layer: Array in [[6.0, Color("151326")], [3.0, Color("827678")], [0.0, Color("383346")]]:

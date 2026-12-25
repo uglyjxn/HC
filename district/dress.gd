@@ -23,23 +23,11 @@ func _ready() -> void:
 	rng.seed = int(RunManager.run_seed) ^ key.hash() ^ RunManager.current.depth
 	z_index = -10
 	var box := layout.area()
-	var sky := ColorRect.new()
-	sky.position = box.position-Vector2(350,550)
-	sky.size = box.size+Vector2(700,1100)
-	sky.color = Color("101321")
-	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sky.z_index = -5
-	add_child(sky)
-	for i in layout.outline.size():
-		var a := layout.outline[i]
-		var b := layout.outline[(i+1)%layout.outline.size()]
-		if b.x>=a.x:continue
-		var n := maxi(1,roundi((a.x-b.x)/390))
-		for j in n:
-			var start := b.lerp(a,float(j)/n)
-			var step := (a-b)/n
-			var node := sprite("art/vault400",start,Vector2(400,324),-2,false)
-			node.transform = Transform2D(step/400.0,Vector2.DOWN,start)
+	var below := preload("res://district/depths.gd").new()
+	below.area = box
+	below.z_index = -5
+	add_child(below)
+	Carve.flanks(self,preload("res://art/vault400.png"),layout.outline)
 	if key=="rest" or key=="shop":
 		for x in [404,882]:
 			sprite("district/"+("books" if key=="shop" else "grave"),Vector2(x,-85),Vector2(149,211),8)
@@ -71,7 +59,7 @@ func _ready() -> void:
 	if rug!="":
 		var hall := rug==key
 		var at: Vector2 = Vector2(640,415) if hall else (Vector2(350,825) if key=="alley" else (layout.get_node("Lamp").position if key in COVERS else Vector2(850,413)))
-		sprite("district/rug_"+rug,at,Vector2(1120,830) if hall else Vector2(770,570),1).modulate.a=.86
+		sprite("district/rug_"+rug,at,Vector2(1120,830) if hall else Vector2(770,570),1)
 	var covered := 0
 	for n in layout.get_children():
 		if n is CourtBlock and key in COVERS:
@@ -100,56 +88,41 @@ func _draw() -> void:
 	rng.seed = int(RunManager.run_seed) ^ key.hash() ^ RunManager.current.depth
 	draw_colored_polygon(layout.outline, Color(TINT[key]))
 	var bounds := layout.area()
-	for i in 105:
+	for i in 70:
 		var p := bounds.position+Vector2(rng.randf(),rng.randf())*bounds.size
 		if not Geometry2D.is_point_in_polygon(p,layout.outline):continue
-		var size := Vector2(114,66)*rng.randf_range(.45,1.3)
+		var size := Vector2(150,86)*rng.randf_range(.6,1.35)
 		if i%4==0 and Geometry2D.is_point_in_polygon(p+size,layout.outline):
-			draw_texture_rect(tex["pool"+str(i%3)],Rect2(p,size),false,Color(1,1,1,.6))
-		if key in ["market","alley","brewery","timber","stage"]:
-			for j in 6:
-				var pos := p+Vector2(rng.randf_range(-18,18),rng.randf_range(-24,24))
-				draw_line(pos,pos+Vector2(rng.randf_range(3,14),-5),Color("8a736170"),3)
-		if key=="churchyard" or key=="graveyard":
-			for j in 7:
-				var pos := p+Vector2(rng.randf_range(-17,17),rng.randf_range(-11,11))
-				draw_circle(pos,rng.randf_range(1,5),Color("64998d65"))
+			draw_texture_rect(tex["pool"+str(i%3)],Rect2(p,size),false,Color(1,1,1,.8))
+		elif i%4==2 and key in ["market","alley","brewery","timber","stage"]:
+			for j in 5:
+				var pos := p+Vector2(rng.randf_range(-24,24),rng.randf_range(-20,20))
+				Carve.shard(self,pos,Vector2(rng.randf_range(8,17),rng.randf_range(-9,3)),2.4,Color("b48c5c"),Color("5c4040"))
+		elif i%4==2 and key in ["churchyard","graveyard"]:
+			for j in 5:
+				var pos := p+Vector2(rng.randf_range(-24,24),rng.randf_range(-18,18))
+				Carve.shard(self,pos,Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(7,15),4.5,Color("4c9c80"),Color("1f5450"))
+	if key=="treasure":
+		for j in 210:
+			var pos := Vector2(640,350)+Vector2.from_angle(j*2.39)*rng.randf_range(225,345)
+			if not Geometry2D.is_point_in_polygon(pos,layout.outline):continue
+			draw_colored_polygon(Carve.ngon(pos,9,8),Color("1c1022"))
+			draw_colored_polygon(Carve.ngon(pos-Vector2(0,1),6.5,8),Color("b87830"))
+			draw_colored_polygon(Carve.ngon(pos-Vector2(1,3),4.5,6),Color("ffd060"))
+	if key=="event":
+		for j in 26:
+			var pos := Vector2(640,338)+Vector2.from_angle(j*2.39)*rng.randf_range(230,390)
+			if not Geometry2D.is_point_in_polygon(pos,layout.outline):continue
+			var axis := Vector2.from_angle(j)*24
+			Carve.shard(self,pos,axis*1.25,13,Color("120c20"),Color("120c20"))
+			Carve.shard(self,pos,axis,9,Color("a684dc"),Color("4c3478"))
 	if key in ["event","shop","rest","treasure","cathedral_gate","graveyard"]:
-		if key=="treasure":
-			for j in 470:
-				var pos := Vector2(640,350)+Vector2.from_angle(j*2.39)*rng.randf_range(70,327)
-				if not Geometry2D.is_point_in_polygon(pos,layout.outline):continue
-				draw_circle(pos,5,Color("3b2334"))
-				draw_circle(pos-Vector2(0,2),4,Color("cea056"))
-		if key=="event":
-			for j in 38:
-				var pos := Vector2(640,338)+Vector2.from_angle(j*2.39)*rng.randf_range(173,375)
-				if not Geometry2D.is_point_in_polygon(pos,layout.outline):continue
-				var axis := Vector2.from_angle(j)*15
-				draw_line(pos-axis,pos+axis,Color("23162e"),18)
-				draw_line(pos-axis,pos+axis,Color("736182"),13)
-				draw_circle(pos,4,Color("ebbf86"))
-		var tint := Color(TINT[key]).lightened(.36)
+		var tint := Color(TINT[key],1).lightened(.36)
 		for side in [-1,1]:
-			for j in 9:
-				var p := Vector2(640+side*405,84+j*82)
+			for j in 6:
+				var p := Vector2(640+side*405,104+j*118)
 				if not Geometry2D.is_point_in_polygon(p+Vector2(42*side,42),layout.outline):continue
-				draw_arc(p,38,0,TAU,16,tint,2,true)
-				draw_arc(p,29,0,TAU,16,tint,1,true)
-				draw_line(p-Vector2(14,0),p+Vector2(14,0),tint,2)
-				draw_line(p-Vector2(0,14),p+Vector2(0,14),tint,2)
-	for i in layout.outline.size():
-		var a := layout.outline[i]
-		var b := layout.outline[(i+1)%layout.outline.size()]
-		var v := a.direction_to(b).orthogonal()*-1
-		var count := ceili(a.distance_to(b)/54)
-		for j in count:
-			var start := a.lerp(b,float(j)/count)
-			var end := a.lerp(b,float(j+1)/count)
-			var d := v*rng.randf_range(20,33)
-			var strip := PackedVector2Array([start,end,end+d,start+d,start])
-			draw_colored_polygon(strip,Color("3b394d"))
-			draw_polyline(strip,Color("121221"),2)
-			draw_line(start+d,end+d,Color("898598"),1.7)
-			if rng.randf()<.4:
-				draw_texture_rect(tex["snow"+str(j%3)],Rect2(start+d-Vector2(25,13),Vector2(60,30)),false)
+				draw_colored_polygon(Carve.ngon(p,46,4),Color("120f20"))
+				draw_colored_polygon(Carve.ngon(p,40,4),tint.darkened(.5))
+				Carve.star(self,p,34,4,tint,tint.darkened(.35),.4)
+	Carve.curb(self,layout.outline,rng,Color("463c60"),Color("100c1e"),Color("8c80ac"),[tex["snow0"],tex["snow1"],tex["snow2"]])

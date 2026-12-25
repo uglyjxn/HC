@@ -7,9 +7,8 @@ func _init() -> void:
 	covers = {"lock": ["pier"], "ferry": ["boat","pipes"], "pipes": ["pipes","pier","pipes"], "china": ["cups","cups","pier"]}
 	litter = ["algae","grate","algae","crockery","algae"]
 	plain = "pier"
-	deep = Color("050d11")
 	muted = Color("9cb0a4")
-	curb = [Color("365a56"),Color("0a181c"),Color("84b09c")]
+	curb = [Color("34645c"),Color("07151a"),Color("7cbca0")]
 
 func accent(tint: Color) -> void:
 	if key == "basin":
@@ -28,18 +27,19 @@ func draw_floor(tint: Color) -> void:
 
 # Der Strudel: dreizehn Arme aus Mosaik laufen auf den Abfluss in der Mitte zu.
 func draw_basin(tint: Color) -> void:
-	draw_circle(BASIN,560,Color("06181c80"))
+	draw_colored_polygon(Carve.ngon(BASIN,566,44),curb[1])
+	draw_colored_polygon(Carve.ngon(BASIN,548,44),Color("0c3038"))
 	for arm: int in 13:
-		var line := PackedVector2Array()
-		for i: int in 34:
-			var t := i/33.0
-			line.append(BASIN+Vector2.from_angle(arm*TAU/13+t*2.3)*lerpf(545,70,t))
-		draw_polyline(line,Color("0a1e22"),24,true)
-		draw_polyline(line,Color("1c6a68") if arm % 2 else Color("2c8c80"),14,true)
-		draw_polyline(line,Color(tint,0.5),2.5,true)
-	for ring: Array in [[556.0,18,Color("0a1a1e")],[556.0,10,Color("88b8a0")],[540.0,3,Color("d8c890")],[72.0,26,Color("0a1a1e")],[72.0,14,Color("b88a48")]]:
-		draw_arc(BASIN,ring[0],0,TAU,128,ring[2],ring[1],true)
-	draw_circle(BASIN,58,Color("031014"))
+		for i: int in 9:
+			var t := i/9.0
+			var from := BASIN+Vector2.from_angle(arm*TAU/13+t*2.3)*lerpf(536,96,t)
+			var to := BASIN+Vector2.from_angle(arm*TAU/13+(t+0.111)*2.3)*lerpf(536,96,t+0.111)
+			var axis := (to-from)*0.49
+			Carve.shard(self,(from+to)*0.5,axis,lerpf(34,11,t),Color("2c8c80") if arm % 2 else Color("1f6c70"),Color("12444c"))
+	Carve.hoop(self,BASIN,552,12,Color("88b8a0"),curb[1],44)
+	Carve.hoop(self,BASIN,533,4,Color("d8c890"),curb[1],44)
+	Carve.hoop(self,BASIN,76,16,Color("c08c48"),curb[1],16)
+	draw_colored_polygon(Carve.ngon(BASIN,64,16),Color("031014"))
 	for i: int in range(-3,4):
-		var half := sqrt(58.0*58.0-i*i*256.0) if absf(i*16) < 58 else 0.0
-		draw_line(BASIN+Vector2(i*16,-half),BASIN+Vector2(i*16,half),Color("5c7c84"),5,true)
+		var half := sqrt(60.0*60.0-i*i*256.0)
+		draw_line(BASIN+Vector2(i*16,-half),BASIN+Vector2(i*16,half),Color("5c7c84"),6)

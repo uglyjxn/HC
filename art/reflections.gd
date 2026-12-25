@@ -20,9 +20,9 @@ func _draw() -> void:
 			draw_line(a+b,a-b+d,Color("14142a4c"),3)
 	# Bewegliche Glanzstriche auf der nassen Prozessionsachse
 	for lamp:Vector2 in [Vector2(330,330),Vector2(1270,330),Vector2(1500,820),Vector2(520,1180),Vector2(1080,1180)]:
-		for i in 47:
+		for i in 26:
 			var y := 9+fposmod(i*31.21,142)
 			var x := sin(i*32.1+lamp.x)*(12.0+y*.14)+sin(age*1.6+i)*2
 			var start := lamp+Vector2(x,y)
 			var alpha := (.18+.13*sin(age*3.0+i*4.156))*(1-y/171.)
-			draw_line(start,start+Vector2(6+cos(i*13.4)*5,0),Color(1,.66,.29,alpha),2,true)
+			draw_primitive(PackedVector2Array([start-Vector2(9,0),start-Vector2(0,2.5),start+Vector2(9+cos(i*13.4)*5,0),start+Vector2(0,2.5)]),PackedColorArray([Color(1,.66,.29,alpha)]),PackedVector2Array())

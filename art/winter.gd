@@ -25,8 +25,12 @@ func _ready() -> void:
 	shader.shader = preload("res://art/night.gdshader")
 	veil.material = shader
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	veil.position = Vector2(-220,-600)
-	veil.size = Vector2(2160,2800)
+	var box := (get_parent() as RoomLayout).area()
+	veil.position = box.position-Vector2(900,900)
+	veil.size = box.size+Vector2(1800,2000)
+	var middle := box.get_center()*Vector2(1,WorldView.PROJECTION)
+	var half := box.size*Vector2(0.5,0.5*WorldView.PROJECTION)
+	shader.set_shader_parameter("room",Vector4(middle.x,middle.y,half.x,half.y))
 	veil.z_index = -1
 	add_child(veil)
 	for n in get_parent().get_children():
@@ -76,18 +80,34 @@ func draw_shadows() -> void:
 		shadows.draw_texture(tex,-tex.get_size()*0.5 + body.offset,Color(.018,.012,.055,.59))
 	shadows.draw_set_transform_matrix(Transform2D.IDENTITY)
 
+# Raute, die Grundform aller Flocken, Funken und Tropfen. Höhe gegen die Weltstauchung gestreckt.
+func flake(at: Vector2, axis: Vector2, width: float, color: Color) -> void:
+	var side := axis.orthogonal().normalized()*width
+	draw_primitive(PackedVector2Array([at-axis,at+side,at+axis,at-side]),PackedColorArray([color,color,color,color]),PackedVector2Array())
+
 func _draw() -> void:
 	if not flags[4]:return
-	for i in 590:
-		var size := 0.48+fposmod(i*0.618,1.0)
-		var s := time*size
-		var x := fposmod(313.71*i + 19*s + 13*sin(time*1.4+i),2050)-205
-		var y := fposmod(543.17*i + 73*s,2500)-520
-		draw_line(Vector2(x,y),Vector2(x+size*.7,y+size*2.7),Color(.79,.91,1,.26*size),size,true)
+	var box := (get_parent() as RoomLayout).area().grow(260)
+	# Drei Tiefen: feiner Schnee, Flocken, wenige große ganz vorn. Alle treiben mit demselben Wind.
+	var gust := 1.0+0.5*sin(time*0.35)
+	for layer: Array in [[230,2.2,70.0,0.50],[110,4.6,125.0,0.78],[16,13.0,300.0,0.42]]:
+		var size: float = layer[1]
+		for i: int in layer[0]:
+			var k := 0.7+0.6*fposmod(i*0.618,1.0)
+			var x := box.position.x+fposmod(313.71*i+time*layer[2]*0.55*gust*k+14*sin(time*1.3+i),box.size.x)
+			var y := box.position.y+fposmod(543.17*i+time*layer[2]*k,box.size.y)
+			var axis := Vector2.from_angle(time*(0.6+k)+i)*size*k
+			flake(Vector2(x,y),Vector2(axis.x,axis.y*1.4),size*0.5*k,Color(0.86,0.93,1,layer[3]))
+	# Windstriche ziehen einzeln durchs Bild.
+	for i: int in 7:
+		var u := fposmod(time*0.33+i*0.371,1.0)
+		var turn := floori(time*0.33+i*0.371)
+		var at := box.position+Vector2(fposmod(sin(turn*12.9+i*78.2)*4375.5,1.0),fposmod(sin(turn*39.3+i*11.1)*2731.7,1.0))*box.size
+		flake(at+Vector2(520,250)*u,Vector2(105,50)*sin(u*PI),2.4,Color(0.8,0.9,1,0.32*sin(u*PI)))
 	for actor in actors:
-		if actor is Hunter:
+		if is_instance_valid(actor) and actor is Hunter:
 			var u := fposmod(time*.48,1.0)
 			if u>.42:continue
-			for i in 6:
-				var at := actor.global_position+actor.facing*(12+u*47)+Vector2(4*sin(i),-99-u*59+cos(i*4.7)*7)
-				draw_circle(at,2.0+u*13.0,Color(.8,.88,1,.08*(1.0-u/.42)))
+			for i in 4:
+				var at := actor.global_position+actor.facing*(14+u*50)+Vector2(9*sin(i*2.4),-99-u*62+cos(i*4.7)*9)
+				flake(at,Vector2(7+u*22,-3).rotated(i*0.8),4+u*11,Color(.84,.91,1,.30*(1.0-u/.42)))
