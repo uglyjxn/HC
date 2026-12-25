@@ -1,16 +1,16 @@
 class_name PaintedRoom
 extends RoomLayout
 
-# Raum aus einem fertig gemalten Bild. tools/atelier/scene.py rendert ihn in Blender und schreibt nach art/atelier/<name>/:
-# raum.png (alles), v_*.png (Verdecker, liegen noch einmal über den Figuren), licht_*.png (Zugabe beim Flackern),
-# lichtkarte.png (Farbe des Lichts am Boden, färbt die Figuren), tiefe.png (wo Nebel zieht), raum.json (Maße).
+# Raum aus einem fertig gemalten Bild. tools/atelier/room.py rendert ihn in Blender und schreibt nach art/raeume/<gebiet>/<raum>/:
+# raum.webp (alles), v_*.webp (Verdecker, liegen noch einmal über den Figuren), licht_*.webp (Zugabe beim Flackern und
+# je Tor), lichtkarte.png (Farbe des Lichts am Boden, färbt die Figuren), tiefe.png (wo Nebel zieht), raum.json (Maße).
 @export_dir var folder := ""
 # Breite der Streifen, in die ein Verdecker zerfällt. Jeder sortiert sich an seiner eigenen Vorderkante,
 # darum stimmt die Reihenfolge auch neben schräg stehenden Dingen.
 const STRIP := 24
 const FADED := 0.4
-const SWAY := {"teal": [0.40,5.3], "amber": [0.55,6.1], "fenster": [0.30,0.7], "lohn": [0.55,1.6]}
-const FLAME := {"teal": [Color("1fd98a"),Color("e6fff0")], "amber": [Color("ff7a26"),Color("fff2c4")]}
+# Stärke und Tempo des Flackerns je Lichtgruppe.
+const SWAY := {"A": [0.42,5.3], "B": [0.5,6.1], "fenster": [0.30,0.7]}
 var info := {}
 var feet: Array[PackedVector2Array] = []
 var covers: Array[Dictionary] = []
@@ -26,15 +26,24 @@ func _ready() -> void:
 	add_to_group(&"room_layout")
 	set_meta("painted",true)
 	info = JSON.parse_string(FileAccess.get_file_as_string(folder+"/raum.json"))
-	var plate := sprite("raum",-10)
+	set_meta("district",{"catacombs": "crypt_", "sewers": "siel_"}.get(info.region,"")+scene_file_path.get_file().get_basename())
+	channel = get_node_or_null("Channel") as SluiceChannel
+	if scene_file_path.ends_with("/basin.tscn"):
+		saucers = SaucerField.new()
+		add_child(saucers)
+	var plate := sprite("raum.webp",-10)
 	plate.scale = pixel()
 	add_child(plate)
-	for id: String in SWAY:
-		var glow := sprite("licht_"+id,-9)
+	# Vor den Untertassen und dem Wasser, damit die auf dem Boden liegen.
+	move_child(plate,0)
+	for item: Dictionary in info.glows:
+		var glow := sprite("licht_%s.webp" % item.name,-7)
 		glow.scale = pixel()*2.0
+		glow.position += Vector2(item.at[0],item.at[1])*pixel()
 		glow.material = CourtGlow.shared_material()
+		glow.modulate.a = 0.0
 		add_child(glow)
-		glows[id] = glow
+		glows[item.name] = glow
 	add_mist()
 	for i: int in outline.size():
 		var guard := edge_guard(outline[i],outline[(i+1) % outline.size()])
@@ -56,6 +65,9 @@ func _ready() -> void:
 		halo.z_index = 5
 		add_child(halo)
 		halos.append(halo)
+	var air := PaintedAir.new()
+	air.region = info.region
+	add_child(air)
 	var shade := Node2D.new()
 	shade.z_index = -5
 	shade.draw.connect(draw_shadows.bind(shade))
@@ -74,7 +86,7 @@ func start() -> Vector2:
 
 func sprite(file: String, layer: int) -> Sprite2D:
 	var node := Sprite2D.new()
-	node.texture = load("%s/%s.png" % [folder,file])
+	node.texture = load(folder+"/"+file)
 	node.centered = false
 	node.position = start()
 	node.z_index = layer
@@ -113,9 +125,16 @@ func add_cover(item: Dictionary) -> void:
 		shape.polygon = foot
 		body.add_child(shape)
 		add_child(body)
-	var art: Texture2D = load("%s/v_%s.png" % [folder,item.name])
+	var art: Texture2D = load("%s/v_%s.webp" % [folder,item.name])
 	var size := art.get_size()
 	var corner := start()+Vector2(item.at[0],item.at[1])*pixel()
+	if item.flat:
+		# Stege liegen auf dem Boden über dem Wasser, Figuren laufen darüber.
+		var deck := sprite("v_%s.webp" % item.name,-8)
+		deck.position = corner
+		deck.scale = pixel()
+		add_child(deck)
+		return
 	var group: Array[Sprite2D] = []
 	var x := 0.0
 	while x < size.x:
@@ -138,19 +157,21 @@ func add_flame(item: Array) -> void:
 	var flame := PaintedFlame.new()
 	flame.position = Vector2(item[0],item[1])
 	flame.height = item[2]
-	flame.colors = FLAME[item[3]]
+	var tone := Color(item[3] as String)
+	flame.colors = [tone,tone.lerp(Color.WHITE,0.82)]
+	flame.size *= float(item[4])
 	add_child(flame)
 
 func add_shaft(item: Dictionary) -> void:
 	var shaft := PaintedShaft.new()
-	shaft.tint = Color("8f6bff") if item.hue == "violet" else Color("ff9d4f")
+	shaft.tint = Color(item.hue as String)
 	for ray: Array in item.rays:
 		shaft.rays.append(points(ray))
 	shaft.z_index = 6
 	add_child(shaft)
 
 func add_mist() -> void:
-	var mist := sprite("tiefe",-8)
+	var mist := sprite("tiefe.png",-8)
 	mist.scale = pixel()*4.0
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://district/mist.gdshader")
@@ -209,13 +230,14 @@ func _process(delta: float) -> void:
 	time += delta
 	if viewer == null and get_parent() is OldTown:
 		viewer = (get_parent() as OldTown).hero
-	for id: String in glows:
-		var pace: float = SWAY[id][1]
-		var wave := 0.5+0.5*sin(time*pace)*0.55+0.5*sin(time*pace*2.3+1.7)*0.3+0.5*sin(time*pace*5.1+0.4)*0.15
-		glows[id].modulate.a = SWAY[id][0]*clampf(wave,0.0,1.0)
+	for id: String in SWAY:
+		if glows.has(id):
+			var pace: float = SWAY[id][1]
+			var wave := 0.5+0.5*sin(time*pace)*0.55+0.5*sin(time*pace*2.3+1.7)*0.3+0.5*sin(time*pace*5.1+0.4)*0.15
+			glows[id].modulate.a = SWAY[id][0]*clampf(wave,0.0,1.0)
+	light_doors(delta)
 	for i: int in halos.size():
-		var pace: float = info.halos[i][4]
-		halos[i].modulate.a = 0.26+0.08*sin(time*pace)+0.04*sin(time*pace*2.7)
+		halos[i].modulate.a = 0.26+0.08*sin(time*5.3+i*1.9)+0.04*sin(time*14.3+i)
 	shadows.queue_redraw()
 	if is_instance_valid(viewer):
 		for cover: Dictionary in covers:
@@ -227,6 +249,21 @@ func _process(delta: float) -> void:
 		for actor: Node in viewer.get_parent().get_children():
 			if actor is Fighter:
 				tint(actor,delta)
+
+# Offene Tore leuchten in den Raum, gesperrte bleiben dunkel.
+func light_doors(delta: float) -> void:
+	for i: int in 3:
+		var glow: Sprite2D = glows.get("tor%d" % i)
+		if glow == null:
+			continue
+		var goal := 0.0
+		if not get_parent() is OldTown:
+			goal = 0.86+0.14*sin(time*1.6+i)
+		elif viewer:
+			for door: TownDoor in (get_parent() as OldTown).doors:
+				if door.unlocked and door.position.distance_to((get_node("Door%d" % i) as Node2D).position) < 5:
+					goal = 0.86+0.14*sin(time*1.6+i)
+		glow.modulate.a = move_toward(glow.modulate.a,goal,delta*1.2)
 
 # Kamerabereich: oben die hohe Rückwand, unten die Pfeiler in der Tiefe.
 func camera_bounds() -> Rect2:

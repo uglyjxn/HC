@@ -242,22 +242,24 @@ def column(s, x, y, z0, z1, r=.2, col=TRIM, ribs=0, base=True):
 		s.stone((-r * 1.75, -r * 1.75, H - r * .6), (r * 1.75, r * 1.75, H), col, .025)
 
 
-def portal(s, lids, glow, x, w=.95, h=2.3):
-	"""Tor in der rechten Rückwand: gestufte Bögen, Wimperg mit Krabben, innen hängt der Lohn als Glocke."""
+def portal(s, lids, x, w=.95, h=2.3, rich=True, cols=('6c787c', '87949a', '74828a', '98a4a6'), trim=TRIM):
+	"""Tor: gestufte Bögen mit Säulchen, bei rich dazu Wimperg, Krabben und Fialen."""
 	with s.push((x, 0, 0)):
 		s.prism(arch(w, h), .5, .56, '0a0d12')
 		for i, (k, y) in enumerate(((0, .3), (.2, .08), (.4, -.16), (.6, -.42))):
 			p = [(a, 0, b) for a, b in arch(w + k, h, base=.2)]
-			s.sweep([(a, y, b) for a, _, b in p], [(-.02, .3), (-.02, 0), (.03, .05), (.1, .06), (.13, 0), (.2, 0), (.2, .3)], ['6c787c', '87949a', '74828a', '98a4a6'][i], n=(0, 1, 0))
+			s.sweep([(a, y, b) for a, _, b in p], [(-.02, .3), (-.02, 0), (.03, .05), (.1, .06), (.13, 0), (.2, 0), (.2, .3)], cols[i], n=(0, 1, 0))
 			if i:
 				for m in (-1, 1):
-					column(s, m * (w + k - .06), y - .06, .18, h, .085, ['7c888e', '8c989c', 'a0acac'][i - 1])
+					column(s, m * (w + k - .06), y - .06, .18, h, .085, cols[i])
 		# Stufen
 		for i, (d, z) in enumerate(((1.35, .10), (1.0, .2))):
-			e = 1.95 - i * .2
+			e = w + 1.0 - i * .2
 			xs = np.linspace(-e, e, 5 - i)
 			for a, b in zip(xs, xs[1:]):
-				s.stone((a + .01, -d, -.05), (b - .01, .3, z), TRIM, .03, .01, .3, .12)
+				s.stone((a + .01, -d, -.05), (b - .01, .3, z), trim, .03, .01, .3, .12)
+		if not rich:
+			return
 		# Wimperg
 		R = arch(w + .75, h)
 		tip = max(b for a, b in R)
@@ -288,22 +290,6 @@ def portal(s, lids, glow, x, w=.95, h=2.3):
 			a = TAU * i / 13 + math.pi / 2
 			s.tube([(math.cos(a) * .09, -.42, c + math.sin(a) * .09), (math.cos(a) * .25, -.42, c + math.sin(a) * .25)], .018, 'a8b2b0', 5)
 		s.prism([(math.cos(t) * .26, c + math.sin(t) * .26) for t in np.linspace(0, TAU, 25)[:-1]], -.36, -.3, '0c1016')
-	# Glocke am Joch
-	with s.push((x, -.05, 0)):
-		s.box((-w - .1, -.12, 2.42), (w + .1, .12, 2.64), '6a4a3c', .03)
-		for m in (-.16, .16):
-			s.box((m - .035, -.15, 2.1), (m + .035, .15, 2.7), 'b08a4a', .01)
-	with glow.push((x, -.05, 0)):
-		pr = [(.02, 2.12), (.13, 2.11), (.2, 2.05), (.235, 1.94), (.25, 1.75), (.27, 1.55), (.31, 1.38), (.38, 1.24), (.46, 1.14), (.475, 1.08), (.45, 1.05)]
-		glow.lathe(pr, '7a34d8', 36)
-		for z, r in ((1.98, .245), (1.90, .26), (1.36, .335), (1.17, .455)):
-			glow.ring((0, 0, z), r, .016, 'f0c8ff', n=36)
-		for i in range(13):
-			a = TAU * i / 13
-			c, d = np.array((math.cos(a), math.sin(a))), np.array((-math.sin(a), math.cos(a)))
-			q = arch(.034, 1.72, base=1.5)
-			glow.add([(*(c * .285 + d * u), v) for u, v in q] + [(*(c * .2 + d * u), v) for u, v in q], [list(range(len(q))), list(range(2 * len(q) - 1, len(q) - 1, -1))] + [[i, i + len(q), (i + 1) % len(q) + len(q), (i + 1) % len(q)] for i in range(len(q))], 'ffd8ff')
-		glow.lathe([(.02, 1.1), (.07, 1.04), (.09, .97), (.02, .9)], 'ffe6b0', 12)
 
 
 def tomb(s, lids, x, y, L=2.2, W=1.2, H=.75, yaw=0, spikes=True, col='6a7690', effigy=None):

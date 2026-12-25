@@ -90,9 +90,9 @@ func water() -> SluiceChannel:
 func swim(channel: SluiceChannel) -> Vector2:
 	var berth := channel.middle(position.x)
 	if not channel.holds(position):
-		if absf(position.y-berth.y) < channel.width*0.5:
+		if absf(channel.locate(position).y) < channel.breadth()*0.5:
 			# Unter dem Steg hindurch.
-			return Vector2(signf(target.position.x-position.x),0)*stats.speed
+			return channel.along(position.x)*signf(target.position.x-position.x)*stats.speed
 		var heading := position.direction_to(berth)
 		return steer(self,berth,paths,heading)*stats.speed*1.35
 	if not channel.flooding():

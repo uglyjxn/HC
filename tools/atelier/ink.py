@@ -58,7 +58,7 @@ def near(a):
 	return np.maximum(dx, dy)
 
 
-def draw(L, colors, decal=None, weight=1.0, floor_z=.14, crush=1.0):
+def draw(L, colors, decal=None, weight=1.0, crush=1.0, snow=0.0, exposure=1.0):
 	"""colors: Lichtgruppe -> (Farbe, Stärke). decal(p) -> (Linien 0..1, Farbe, Deckung) für den Boden."""
 	z, n, p, ids, col = L['z'], L['n'].astype(np.float32), L['p'].astype(np.float32), L['id'], L['col'].astype(np.float32)
 	H, W = z.shape[0] // 2, z.shape[1] // 2
@@ -103,6 +103,15 @@ def draw(L, colors, decal=None, weight=1.0, floor_z=.14, crush=1.0):
 		da = da * fl
 		col = col * (1 - da[..., None]) + dc * da[..., None]
 
+	if snow:
+		# Schnee liegt auf allem, was nach oben zeigt: dick auf Kanten und Dächern, am Boden nur in Wehen
+		drift = noise(p, .55, 71) * .6 + noise(p, 2.4, 72) * .3 + noise(p, 7, 73) * .1
+		high = p[..., 2] > .3
+		lie = step(.72, .9, n[..., 2]) * np.where(high, step(.62 - .24 * snow, .66 - .24 * snow, drift), step(.80 - .20 * snow, .83 - .20 * snow, drift)) * (flag != 2) * (p[..., 2] > -.2)
+		col = col * (1 - lie[..., None]) + np.array([.80, .88, 1.0], np.float32) * lie[..., None]
+		flag = np.where((flag == 3) & (lie > .5), 1, flag)
+		line = line * (1 - .75 * lie)
+
 	small = lambda a: cv2.resize(a.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA)
 	line, glint, cov = small(line), small(glint), small(on)
 	P, N, F = p[::2, ::2], n[::2, ::2], flag[::2, ::2]
@@ -143,7 +152,7 @@ def draw(L, colors, decal=None, weight=1.0, floor_z=.14, crush=1.0):
 	gl = (glint * step(.05, .2, total))[..., None]
 	img = img * (1 - gl) + np.clip(light / (light.max(-1, keepdims=True) + 1e-4), 0, 1) * (.18 + .8 * np.clip(total, 0, 1))[..., None] * gl
 	img = img * (1 - line[..., None]) + INK * .6 * line[..., None]
-	return np.clip(img, 0, None), cov, {'light': light, 'total': total, 'p': P, 'part': part, 'line': line, 'flat': flat}
+	return np.clip(img * exposure, 0, None), cov, {'light': light, 'total': total, 'p': P, 'part': part, 'line': line, 'flat': flat}
 
 
 def grade(img):

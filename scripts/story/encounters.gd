@@ -63,7 +63,7 @@ const LIST: Array[Dictionary] = [
 		},
 	},
 	{
-		"id": "kutsche", "title": "Die schwarze Kutsche", "portrait": "kutscher", "prop": "res://assets/hub/carriage.png", "width": 262.0, "tint": Color("ffb45e"),
+		"id": "kutsche", "title": "Die schwarze Kutsche", "portrait": "kutscher", "prop": "res://assets/hub/carriage.png", "tint": Color("ffb45e"),
 		"speakers": {"K": "Der Kutscher"},
 		"first": [
 			["K", "Guten Abend, der Herr. Einmal Dom und zurück? Das Zurück ist leider seit Februar außer Betrieb."],
@@ -96,7 +96,7 @@ const LIST: Array[Dictionary] = [
 		},
 	},
 	{
-		"id": "engel", "title": "Der weinende Engel", "portrait": "engel", "prop": "res://assets/hub/fountain.png", "width": 226.0, "tint": Color("7fe9e4"),
+		"id": "engel", "title": "Der weinende Engel", "portrait": "engel", "prop": "res://assets/hub/fountain.png", "tint": Color("7fe9e4"),
 		"speakers": {"W": "Der weinende Engel"},
 		"first": [
 			["W", "Beachte mich nicht. Ich weine nur. Ich mache das seit 1614 und bin inzwischen recht gut."],

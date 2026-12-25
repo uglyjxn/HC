@@ -1,4 +1,6 @@
 extends Node2D
+# Bilder aus tools/atelier/sprites.py: zwei Bildpunkte je Spielpunkt, so weit liegt die Unterkante unter dem Fußpunkt.
+const FOOT := 110.0
 var art: Texture2D
 
 func _process(_delta: float) -> void:
@@ -18,13 +20,11 @@ func _draw() -> void:
 			# Jede Begegnung hat ihr eigenes Bild, der Fußpunkt bleibt derselbe.
 			var entry := Encounters.at(RunManager.current.event_id)
 			art = load(entry.prop)
-			var width: float = entry.get("width",288.0)
-			var height := width*art.get_height()/art.get_width()
-			draw_texture_rect(art,Rect2(-width*0.5,22-height,width,height),false)
 			tint = entry.tint
 		else:
 			art = load(["res://district/","res://assets/crypt/","res://assets/siele/"][RunManager.area()]+kind+".png")
-			draw_texture_rect(art,Rect2(-144,-252,288,274),false)
+		var extent := art.get_size()*0.5
+		draw_texture_rect(art,Rect2(Vector2(-extent.x*0.5,FOOT-extent.y),extent),false)
 		draw_rect(Rect2(131,-63,174,31),Color("0d0c19dc"))
 		draw_string(UiStyle.font("menu_fett"),Vector2(131,-42),"E / A   ·   "+("Ansprechen" if kind == "event" else "Benutzen"),HORIZONTAL_ALIGNMENT_CENTER,174,16,tint)
 		return

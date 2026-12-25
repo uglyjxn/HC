@@ -4,6 +4,8 @@ shader_type canvas_item;
 uniform float level : hint_range(0.0, 1.0) = 0.0;
 // Ganze Halle statt Rinne: kein Ufer, UV in Weltpixeln, level blendet ein.
 uniform bool broad = false;
+// Gemalte Räume bringen ihre Sohle mit, dort bleibt neben dem Wasser alles durchsichtig.
+uniform bool clear = false;
 uniform float rage : hint_range(0.0, 1.0) = 0.0;
 
 varying vec2 at;
@@ -41,5 +43,5 @@ void fragment() {
 	water = mix(water, vec3(0.86, 1.0, 0.95), step(mix(0.84, 0.74, rage), n));
 	float foam = step(reach - 0.10 - 0.06 * rage, side);
 	water = mix(water, vec3(0.72, 0.98, 0.90), foam * (0.55 + 0.45 * level));
-	COLOR = broad ? vec4(water, level * 0.88) : vec4(mix(bed, water, step(side, reach)), 1.0);
+	COLOR = broad ? vec4(water, level * 0.88) : clear ? vec4(water, step(side, reach) * mix(0.78, 0.94, level)) : vec4(mix(bed, water, step(side, reach)), 1.0);
 }

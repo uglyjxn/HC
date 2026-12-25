@@ -149,8 +149,8 @@ def geometry(view, tag):
 	return {'z': g['Depth.Z'], 'n': vec('Normal', 'XYZ'), 'p': vec('Position', 'XYZ'), 'id': np.rint(g['Object Index.X']).astype(np.int32), 'col': vec('Diffuse Color', 'RGB')}
 
 
-def layers(view, tag, samples=14):
-	"""Alles, was ink.py braucht: Geometrie in doppelter Auflösung, Licht je Gruppe in einfacher.
+def layers(view, tag, samples=14, scale=1.0):
+	"""Alles, was ink.py braucht: Geometrie in doppelter Auflösung, Licht je Gruppe in einfacher (mal scale).
 
 	Die Geometrie entsteht in Kacheln, sonst reichen 15 GB Speicher für einen ganzen Raum nicht."""
 	x0, y0, x1, y1 = view.box
@@ -164,8 +164,11 @@ def layers(view, tag, samples=14):
 	r = {k: np.concatenate([q[k] for q in rows], 0) for k in rows[0]}
 	del rows, row
 	r['light'] = {}
+	import cv2
+	soft = View(*view.box)
+	soft.w, soft.h = round(view.w * scale), round(view.h * scale)
 	for lg in [g.name for g in bpy.context.view_layer.lightgroups]:
-		l = view.shoot(tag, True, samples, lg)
+		l = soft.shoot(tag, True, samples, lg)
 		c = l['Combined'] if 'Combined' in l else np.dstack([l['Combined.' + k] for k in 'RGB'])
-		r['light'][lg] = np.maximum(c[..., :3].mean(-1), 0) / .8
+		r['light'][lg] = cv2.resize(np.maximum(c[..., :3].mean(-1), 0) / .8, (view.w, view.h), interpolation=cv2.INTER_LINEAR)
 	return r

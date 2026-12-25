@@ -1,13 +1,17 @@
 extends Node
 
-# Die Probeszene im Blender-Stil mit Elias und Gegnern. Nach art_preview_ingame/atelier/.
-# Fotos (mit Fenster):  <godot> --resolution 2560x1440 --path . res://tools/capture_atelier.tscn
-# Film:                 <godot> --resolution 1280x720 --fixed-fps 30 --write-movie film.avi --path . res://tools/capture_atelier.tscn -- film
-# Nutzt ein Wegwerf-Profil.
+# Jeder gemalte Raum im Spiel, mit Elias und Gegnern. Nach art_preview_ingame/atelier/.
+# Fotos:  <godot> --resolution 1920x1080 --path . res://tools/capture_atelier.tscn -- old_town/market sewers/lock
+# Film:   <godot> --resolution 1920x1080 --fixed-fps 30 --write-movie film.avi --path . res://tools/capture_atelier.tscn -- film old_town/market
+# Ohne Raumnamen kommen alle dran. Zusatz "hud" lässt die Anzeigen stehen, "ganz" zeigt den ganzen Raum. Nutzt ein Wegwerf-Profil.
 const OUT := "res://art_preview_ingame/atelier/"
+const FOES := {"old_town": ["revenant","church_grim","revenant"], "catacombs": ["nachzehrer","aufhocker","nachzehrer"], "sewers": ["ertrunkener","kettenkrebs","ertrunkener"]}
+const TOWN: Array[String] = ["court","alley","market","churchyard","fountain","gallows","brewery","timber","bridge","stage"]
+const KINDS := {"graveyard": "mini", "cathedral_gate": "boss", "nest": "mini", "foundry": "boss", "hookyard": "mini", "basin": "boss"}
 var main: Node
 var room: OldTown
 var hud_layers: Array[Node] = []
+var args := PackedStringArray()
 
 func play(seconds: float) -> void:
 	for i: int in roundi(seconds*60):
@@ -26,39 +30,93 @@ func clear() -> void:
 	room.enemies.clear()
 	room.boss = null
 
-func spot(a: float, b: float) -> Vector2:
-	return Vector2(a-b,a+b)*70.71
+func layouts(area: int) -> Array:
+	return [TOWN,OldTown.BELOW,OldTown.SEWERS][area]
 
-# at: Raumachsen von Elias, dann [Gegner, a, b, Blickrichtung]
-func still(file: String, hero_at: Vector2, foes: Array, facing := Vector2(0.4,1), hud := false) -> void:
+func all_rooms() -> PackedStringArray:
+	var result := PackedStringArray()
+	for area: int in 3:
+		var region: String = ["old_town","catacombs","sewers"][area]
+		var special: Dictionary = [{"mini": "graveyard", "boss": "cathedral_gate", "rest": "rest", "treasure": "treasure", "shop": "shop", "event": "event"},OldTown.BELOW_SPECIAL,OldTown.SEWERS_SPECIAL][area]
+		for id: String in layouts(area)+special.values():
+			result.append(region+"/"+id)
+	return result
+
+# Betritt einen Raum ohne Wellen.
+func enter(key: String) -> void:
+	var region := key.get_slice("/",0)
+	var id := key.get_slice("/",1)
+	var area: int = ["old_town","catacombs","sewers"].find(region)
+	if RunManager.current.area != area:
+		main.menu.go_down(main,room,area)
+	var stop := RunManager.current
+	stop.kind = "fight" if id in layouts(area) else str(KINDS.get(id,id))
+	stop.layout = maxi(0,layouts(area).find(id))
+	stop.waves.clear()
+	stop.waves.append(PackedInt32Array())
+	stop.roster.clear()
+	stop.roster.append(PackedStringArray())
+	RunManager.cleared = false
+	room.enter()
+	room.delay = 99999.0
+	room.clear_warnings()
+	room.build.choices.clear()
+	room.unlock()
 	clear()
-	room.hero.position = spot(hero_at.x,hero_at.y)
-	room.hero.facing = facing.normalized()
-	main.view.snap()
-	for foe: Array in foes:
-		var enemy := room.spawn(foe[0],spot(foe[1],foe[2]))
-		enemy.target = null
-		enemy.facing = (foe[3] as Vector2).normalized()
-	await play(1.0)
 	for layer: Node in main.get_children():
 		if layer is CanvasLayer:
-			layer.visible = hud and layer in hud_layers
-	await shot(file)
+			layer.visible = layer in hud_layers and ("hud" in args or "film" in args)
 
-# Rundgang an allen Lichtern vorbei, Elias schlägt zu, sobald jemand nah genug ist.
-func film() -> void:
-	clear()
-	room.hero.position = spot(3.3,10.0)
+# Nächster freier Punkt des Wegrasters.
+func open_near(at: Vector2) -> Vector2:
+	for reach: int in 20:
+		for turn: int in 12:
+			var point := at+Vector2.from_angle(turn*TAU/12)*reach*16
+			var cell := Vector2i((point/room.paths.cell_size).round())
+			if room.paths.is_in_boundsv(cell) and not room.paths.is_point_solid(cell):
+				return point
+	return at
+
+func still(key: String) -> void:
+	enter(key)
+	var middle: Vector2 = room.layout.get_node("Lamp").position
+	var start: Vector2 = room.layout.get_node("PlayerStart").position
+	room.hero.position = start.lerp(room.layout.get_node("Spawn1").position,0.35)
+	room.hero.position = open_near(room.hero.position)
+	room.hero.facing = room.hero.position.direction_to(middle)
+	if not RunManager.current.peaceful():
+		for i: int in 3:
+			var enemy := room.spawn(FOES[key.get_slice("/",0)][i],room.layout.get_node("Spawn%d" % (i+(1 if i > 1 else 0))).position)
+			enemy.target = null
+			enemy.facing = enemy.position.direction_to(room.hero.position)
 	main.view.snap()
-	for layer: Node in hud_layers:
-		layer.show()
-	for foe: Array in [["revenant",8.2,2.6],["revenant",6.6,3.4],["revenant",10.6,6.2]]:
-		room.spawn(foe[0],spot(foe[1],foe[2]))
-	print("Filmbeginn: ",Engine.get_frames_drawn())
-	for goal: Vector2 in [Vector2(3.3,6.0),Vector2(3.4,3.0),Vector2(7.0,2.6),Vector2(10.3,3.0),Vector2(10.2,6.6),Vector2(8.6,9.0),Vector2(8.6,9.0)]:
-		var end := spot(goal.x,goal.y)
-		for i: int in 170:
-			var way: Vector2 = end-room.hero.position
+	if "ganz" in args:
+		var box := room.layout.camera_bounds()
+		main.view.set_process(false)
+		main.view.set_physics_process(false)
+		var size := get_viewport().get_visible_rect().size
+		var zoom := minf(size.x/box.size.x,size.y/(box.size.y*WorldView.PROJECTION))
+		await play(1.0)
+		get_viewport().canvas_transform = Transform2D(Vector2(zoom,0),Vector2(0,zoom*WorldView.PROJECTION),size*0.5-box.get_center()*Vector2(zoom,zoom*WorldView.PROJECTION))
+	await play(1.2)
+	await shot(key.replace("/","_"))
+
+# Elias läuft durch den Raum und schlägt zu, sobald jemand nah genug ist.
+func film(key: String) -> void:
+	enter(key)
+	room.hero.position = room.layout.get_node("PlayerStart").position
+	main.view.snap()
+	if not RunManager.current.peaceful():
+		for i: int in 3:
+			room.spawn(FOES[key.get_slice("/",0)][i],room.layout.get_node("Spawn%d" % (i+1)).position)
+	print("Filmbeginn ",key,": ",Engine.get_frames_drawn())
+	var goals: Array[Vector2] = []
+	for spot: String in ["Spawn3","Spawn1","Spawn2","Spawn0"]:
+		goals.append(room.layout.get_node(spot).position)
+	var left := 330
+	for goal: Vector2 in goals:
+		while left > 0:
+			left -= 1
 			var near: Revenant = null
 			for enemy: Revenant in room.enemies:
 				if is_instance_valid(enemy) and enemy.position.distance_to(room.hero.position) < 170:
@@ -66,19 +124,28 @@ func film() -> void:
 			if near:
 				room.hero.facing = room.hero.position.direction_to(near.position)
 				steer(room.hero.facing*0.4)
-				if i % 14 == 0:
+				if left % 14 == 0:
 					Input.action_press("attack")
-				elif i % 14 == 3:
+				elif left % 14 == 3:
 					Input.action_release("attack")
 			else:
 				Input.action_release("attack")
-				if way.length() < 26:
+				var way := path_to(goal)
+				if way == Vector2.ZERO:
 					break
-				steer(way.normalized())
+				steer(way)
 			await get_tree().physics_frame
 	Input.action_release("attack")
 	steer(Vector2.ZERO)
-	await play(1.2)
+
+func path_to(goal: Vector2) -> Vector2:
+	if room.hero.position.distance_to(goal) < 40:
+		return Vector2.ZERO
+	var cell := func(at: Vector2) -> Vector2i: return Vector2i((at/room.paths.cell_size).round())
+	var line := room.paths.get_point_path(cell.call(room.hero.position),cell.call(goal),true)
+	if line.size() < 3:
+		return room.hero.position.direction_to(goal)
+	return room.hero.position.direction_to(line[mini(3,line.size()-1)])
 
 func steer(way: Vector2) -> void:
 	for row: Array in [["move_right",way.x],["move_left",-way.x],["move_down",way.y],["move_up",-way.y]]:
@@ -92,38 +159,22 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	SaveManager.path = "res://.godot/capture_%d.json" % OS.get_process_id()
 	RunManager.pending_seed = 18800217
-	var args := OS.get_cmdline_user_args()
+	args = OS.get_cmdline_user_args()
 	main = preload("res://scenes/main/old_town.tscn").instantiate()
 	add_child(main)
 	room = main.get_node("Room")
 	room.hero.health.invincible = true
 	await play(0.3)
-	for row: Array in RunManager.rows:
-		for node: MapGenerator.Stop in row:
-			if node.kind == "fight" and node.depth > 0:
-				RunManager.current = node
-	RunManager.current.kind = "probe"
-	RunManager.current.waves.clear()
-	RunManager.current.waves.append(PackedInt32Array())
-	RunManager.current.roster.clear()
-	RunManager.current.roster.append(PackedStringArray())
-	RunManager.cleared = false
-	room.enter()
-	room.delay = 99999.0
-	room.build.choices.clear()
 	for layer: Node in main.get_children():
-		if layer is CanvasLayer:
-			if layer.visible:
-				hud_layers.append(layer)
-			layer.hide()
-	await play(0.4)
-	for door: Node in room.doors:
-		door.hide()
-	room.lamp.hide()
-	if "film" in args:
-		await film()
-	else:
-		await still("1_tor",Vector2(5.6,4.2),[["revenant",9.6,3.4,Vector2(-1,0.4)],["revenant",9.0,4.6,Vector2(-1,0.2)]],Vector2(1,0.1),true)
-		await still("2_fenster",Vector2(3.4,3.1),[["revenant",2.6,5.0,Vector2(0.6,-1)]],Vector2(0.2,1))
-		await still("3_tiefe",Vector2(8.6,9.0),[["revenant",10.0,8.2,Vector2(-1,0)]],Vector2(1,0))
+		if layer is CanvasLayer and layer.visible:
+			hud_layers.append(layer)
+	var keys := PackedStringArray()
+	for word: String in args:
+		if "/" in word:
+			keys.append(word)
+	for key: String in keys if not keys.is_empty() else all_rooms():
+		if "film" in args:
+			await film(key)
+		else:
+			await still(key)
 	get_tree().quit()

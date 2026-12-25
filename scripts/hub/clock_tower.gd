@@ -11,8 +11,6 @@ var panel := UnlockMenu.new()
 var nearest := 3
 var screen := -1
 var view := WorldView.new()
-# Grenzen des Laternenhofs inklusive Wandhöhe, für die Kamera.
-var world_bounds := Rect2(-1160,-1163,2320,2132)
 var overlay := Control.new()
 var backdrop := Control.new()
 var pause_menu := PauseMenu.new()
@@ -25,27 +23,15 @@ func _ready() -> void:
 	$Rack.position=Vector2(-360,-300)
 	$Bells.position=Vector2(0,-442)
 	$Gate.position=Vector2(360,-300)
-	$World/Gargoyle3.queue_free()
-	$World/Lamp1.position.x=-535
-	$World/Lamp2.position.x=535
-	$Ground.modulate=Color("abbfea")
-	$World/Fountain1.plinth=0
-	$World/Fountain1.get_child(1).queue_redraw()
+	# Der Hof ist ein gemalter Raum, sein Tor steht immer offen.
+	$World/Court.viewer = hero
 	view.lookahead=0
-	for i in 3:
-		var pool:=CourtGlow.new()
-		pool.radius=270
-		pool.tint=Color(.19,.88,.92,.35) if i==0 else Color(1,.52,.15,.37)
-		pool.position=markers[i].position-Vector2(0,83)
-		pool.z_index=-2
-		add_child(pool)
-	for i in [1,2,3]:
+	for i in [1,2]:
 		var station:=Art.new()
 		station.kind=i
 		station.scale.y=1.0/WorldView.PROJECTION
 		station.position=markers[i].position-Vector2(0,63)
 		station.viewer=hero
-		if i==2:station.scale*=.87
 		var body:=StaticBody2D.new()
 		body.position=station.position
 		var col:=CollisionShape2D.new()
@@ -74,7 +60,7 @@ func _ready() -> void:
 	$Interface.add_child(panel)
 	add_child(view)
 	view.lookahead = 0
-	view.setup(hero, world_bounds)
+	view.setup(hero, $World/Court.camera_bounds())
 	for node: Node in get_tree().get_nodes_in_group(&"court_occluder"):
 		if is_ancestor_of(node):
 			node.viewer = hero
