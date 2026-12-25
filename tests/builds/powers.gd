@@ -38,7 +38,7 @@ func fresh(ids: Array[String], offset := Vector2(60,0)) -> void:
 	powers.gallop = 0
 	clear_foes()
 	for child: Node in hero.get_parent().get_children():
-		if child is SilverBolt or child is EnemyProjectile:
+		if child is SilverChain or child is EnemyProjectile:
 			child.queue_free()
 	for action: String in ["dash","cast","move_right"]:
 		Input.action_release(action)
@@ -54,7 +54,8 @@ func fresh(ids: Array[String], offset := Vector2(60,0)) -> void:
 	hero.dash.charges = hero.dash.maximum
 	hero.dash.remaining = 0
 	hero.dash.window = 0
-	hero.ammo = 3
+	hero.ammo = 2
+	hero.reeling = 0
 	build.charge = 0
 	RunManager.gold = 0
 	RunManager.cleared = false
@@ -252,30 +253,41 @@ func impact() -> void:
 	done.append("Bärenhaut")
 
 func tricks() -> void:
-	await fresh(["recall"],Vector2(180,0))
-	for i: int in 3:
-		hero.facing = Vector2.RIGHT
-		await cast()
-	await frames(30)
-	var before := lost(foe)
-	check(hero.ammo == 0 and before >= 75,"Rückruf geworfen")
-	# Steht zwischen Keil und Elias, erst nach dem Wurf.
-	var between := target(Vector2(90,0))
-	await frames(2)
-	await cast()
-	await frames(25)
-	check(hero.ammo == 3 and lost(between) == 105,"Rückruf "+str([hero.ammo,lost(between)]))
-	done.append("Rückruf")
-
-	await fresh(["ember_wedge"],Vector2(180,0))
-	other_near()
+	# Der Zweite steht erst nach dem Wurf im Weg.
+	await fresh(["recall"],Vector2(300,0))
 	hero.facing = Vector2.RIGHT
 	await cast()
-	await frames(30)
-	check(hero.ammo == 2 and lost(foe) == 25,"Glutkeil steckt")
+	await frames(12)
+	var between := target(Vector2(150,20))
+	await frames(40)
+	check(hero.ammo == 1 and lost(foe) == 25 and lost(between) == 35,"Rückruf "+str([hero.ammo,lost(foe),lost(between)]))
+	done.append("Rückruf")
+
+	await fresh(["ember_wedge"],Vector2(260,0))
+	hero.facing = Vector2.RIGHT
+	await cast()
 	await frames(60)
-	check(hero.ammo == 3 and lost(foe) >= 70,"Glutkeil "+str([hero.ammo,lost(foe)]))
-	done.append("Glutkeil")
+	check(lost(foe) == 77,"Glutkette "+str(lost(foe)))
+	done.append("Glutkette")
+
+	await fresh([],Vector2(300,0))
+	var heavy := target(Vector2(-220,0),1000,"lehmgolem")
+	await frames(2)
+	hero.facing = Vector2.RIGHT
+	await cast()
+	await frames(45)
+	check(foe.position.distance_to(hero.position) < 110 and foe.state == Revenant.State.STUNNED,"Kette zieht heran "+str(foe.position.distance_to(hero.position)))
+	check(hero.position.distance_to(Vector2(600,460)) < 2,"Elias bleibt stehen")
+	hero.facing = Vector2.LEFT
+	var spot := heavy.position
+	await cast()
+	await frames(30)
+	check(heavy.position.distance_to(spot) < 25 and hero.position.distance_to(heavy.position) < 110,"Kette zieht Elias hin "+str(hero.position))
+	check(hero.ammo == 0 and hero.reeling <= 0,"Zwei Würfe")
+	await cast()
+	check(hero.ammo == 0,"Leere Kette")
+	await frames(360)
+	check(hero.ammo == 2,"Kette lädt nach")
 
 	await fresh(["serpent_grasp"],Vector2(300,0))
 	hero.facing = Vector2.RIGHT
@@ -308,9 +320,6 @@ func tricks() -> void:
 	check(lost(foe) >= 100,"Zurückgedreht trifft "+str(lost(foe)))
 	done.append("Zurückgedreht")
 
-func other_near() -> void:
-	target(Vector2(180,80))
-
 func duos() -> void:
 	await fresh(["eight_hooves","rumble","thunder_ride"],Vector2(150,0))
 	await frames(20)
@@ -322,16 +331,17 @@ func duos() -> void:
 	check(lost(foe) == 20,"Donnerritt "+str(lost(foe)))
 	done.append("Donnerritt")
 
-	await fresh(["recall","murder","twin_ravens"],Vector2(180,0))
-	target(Vector2(180,38))
+	await fresh(["recall","murder","twin_ravens"],Vector2(260,0))
+	var flank := target(Vector2(255,56))
+	await frames(2)
 	hero.facing = Vector2.RIGHT
 	await cast()
-	await frames(6)
-	var bolts := hero.get_parent().get_children().filter(func(n: Node) -> bool: return n is SilverBolt)
-	check(bolts.size() == 3 and hero.ammo == 2,"Hugin und Munin")
+	await frames(5)
+	var chains := hero.get_parent().get_children().filter(func(n: Node) -> bool: return n is SilverChain)
+	check(chains.size() == 3 and hero.ammo == 1,"Hugin und Munin")
 	await frames(80)
-	bolts = hero.get_parent().get_children().filter(func(n: Node) -> bool: return n is SilverBolt)
-	check(bolts.size() == 1,"Hugin und Munin verschwinden "+str(bolts.size()))
+	chains = hero.get_parent().get_children().filter(func(n: Node) -> bool: return n is SilverChain)
+	check(chains.is_empty() and flank.position.distance_to(hero.position) < 140,"Hugin und Munin ziehen "+str(flank.position.distance_to(hero.position)))
 	done.append("Hugin und Munin")
 
 	await fresh(["rumble","fire_wheel","sky_forge"],Vector2(260,0))

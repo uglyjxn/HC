@@ -10,7 +10,7 @@ Ein 2D-Action-Roguelike in Godot 4.8 und GDScript. Im Februar 1880 steht die Uhr
 |---|---|---|
 | Bewegen / Zielen | WASD / Maus | Linker / rechter Stick |
 | Combo / Special | Linksklick halten / Rechtsklick | RB / RT |
-| Dash / Silberkeil | Leertaste / Q | LT / LB |
+| Dash / Silberkette | Leertaste / Q | LT / LB |
 | Anrufung | F | Y |
 | Benutzen | E | A |
 | Karte / Build | Tab / B | View / X |
@@ -234,7 +234,7 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Brigid | [Kerzenweihe](data/blessings/candle_rite.tres) | Cast |
 | Brigid | [Funkenschlag](data/blessings/spark_strike.tres) | Dash |
 | Brigid | [Dritte Flamme](data/blessings/third_flame.tres) | Attack |
-| Brigid | [Glutkeil](data/blessings/ember_wedge.tres) | Cast |
+| Brigid | [Glutkette](data/blessings/ember_wedge.tres) | Cast |
 | Brigid | [Überhitzt](data/blessings/white_heat.tres) | Attack |
 | Brigid | [Feuerrad](data/blessings/fire_wheel.tres) | Special |
 | Perun + Perchta | [Gewitterfrost](data/blessings/sleet.tres) | Duo |
@@ -300,7 +300,7 @@ Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.
 1. Drücke Tab oder View für die pausierte Karte. Der Plan zeigt die ganze Nacht auf einen Blick, vom Start unten bis zum Dom oben. Das Porträt von Elias markiert deinen Standort, Türkis den besuchten Weg. Wege, die du nicht mehr erreichst, sind abgedunkelt. Ein Linksklick kreuzt ein Ziel an, das Kreuz erscheint dann auch an der passenden Tür. Rechts ziehen zeichnet mit Kreide, C wischt sie weg. Fahre über die Legende, um eine Raumart hervorzuheben. Wo die letzte Nacht endete, liegt ein Echo mit 15 Erinnerungen.
 2. Besiege zwei Wellen pro Station. Risse im Pflaster zeigen, wo gleich Gegner heraussteigen, bei Eliten in Gold. Ab dem zweiten Raum rückt die nächste Welle nach, sobald nur noch ein Gegner steht, nach einer Welle ab fünf Gegnern schon bei zweien (nicht, solange eine Elite lebt). Gegner ziehen ihren Schlag nach dem ersten Drittel der Warnzeit durch, nur schwere Hiebe, Wandstöße und Betäubungen brechen ihn dann noch ab (`COMMIT` in revenant.gd). Die Gaslaterne schlägt im markierten Ring zu und trifft Elias (10) wie Gegner (40). Ihr Intervall verkürzt sich während des Kampfes.
 3. Der Lohn für den aktuellen Raum wird einmalig nach der letzten Welle gutgeschrieben. Türen im Norden zeigen den Lohn des **nächsten** Raums. Gehe nach der Freigabe zur gewünschten Tür und drücke E oder A am Gamepad.
-4. Leben, Boni, Gold und Dash-Ladungen bleiben beim Wechsel erhalten. Silberkeile kommen zurück. Gold hat bis zur Shop-Phase noch keinen Verwendungszweck.
+4. Leben, Boni, Gold und Dash-Ladungen bleiben beim Wechsel erhalten. Die Silberkette ist wieder voll geladen. Gold hat bis zur Shop-Phase noch keinen Verwendungszweck.
 5. Am Domtor endet der Testlauf nach drei Wellen. Der eigentliche Boss folgt in Phase 6. Enter oder A startet nach Tod oder Abschluss eine neue Nacht.
 
 F1 öffnet die Entwicklungswerkzeuge. Gib 18800217 ein und wähle „Mit diesem Seed neu starten“ für eine wiederholbare Karte. „Raum abschließen“ vergibt die Belohnung und schaltet die Ausgänge frei. F5 startet regulär mit einem neuen Seed.
@@ -322,16 +322,16 @@ Die schräg projizierte Spielfläche entsteht über den Canvas-Transform in scri
 | Linksklick / RB | Säbel, halten für Combo |
 | Rechtsklick / RT | Rundumschlag |
 | Leertaste / LT | Dash, dann Angriff für Dash-Hieb |
-| Q / LB | Silberkeil |
+| Q / LB | Silberkette |
 | F1 | Debug-Menü im Entwicklungsbuild |
 | F5 | Neustart im Spielfenster |
 | Enter / A | Nach dem Tod erneut starten |
 
 ## Phase 2b testen
 
-- Schieße einen Silberkeil auf den Wiedergänger. Ein goldener Punkt markiert ihn. Jeder Keil erhöht Folgeschaden um 15 %. Nach fünf Sekunden oder beim Tod fällt er herunter. Laufe zum goldenen Kreis, um ihn zurückzuholen. Auch Fehlschüsse bleiben liegen.
+- Wirf die Silberkette auf den Wiedergänger. Sie reißt ihn zu Elias heran, macht 25 Schaden und lässt ihn kurz benommen und vier Sekunden lang markiert zurück (goldener Punkt, +15 % Schaden). Gegner ab 300 Leben samt Rüstung, Eliten und Bosse sind zu schwer: Zu ihnen fliegt Elias selbst, auch über Abgründe. Liegt zwischen Elias und einem leichten Gegner ein Abgrund, stürzt der Gegner hinein. Zwei Würfe, jeder lädt in drei Sekunden nach. Werte oben in scripts/combat/silver_chain.gd.
 - Wähle im F1-Menü „Wandaufprall vorbereiten“, schließe mit F1 und nutze sofort den Rundumschlag. Der Gegner erhält für diesen Test 100 Leben. Ein starker Aufprall verursacht einmalig 15 Basisschaden und kurzzeitige Betäubung.
-- Vergleiche Treffer mit und ohne Hitstop und Kamerawackeln im F1-Menü. Das Menü pausiert den Kampf. Das HUD zeigt Leben, Dash-Ladungen und Silberkeile. Spätere Run- und Build-Werte folgen zusammen mit den jeweiligen Systemen.
+- Vergleiche Treffer mit und ohne Hitstop und Kamerawackeln im F1-Menü. Das Menü pausiert den Kampf. Das HUD zeigt Leben, Dash-Ladungen und Kettenwürfe. Spätere Run- und Build-Werte folgen zusammen mit den jeweiligen Systemen.
 - Starte tests/combat/duel.tscn und tests/combat/feedback.tscn einzeln mit F6. Erwartet wird jeweils PASS im Ausgabefenster.
 
 Die Werte sind vorläufig. Das Balancing folgt nach Fertigstellung der Systeme. PHASE_2A.md und QUELLTEXT_2A.md dokumentieren den früheren Stand.

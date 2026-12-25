@@ -181,7 +181,7 @@ func _physics_process(_dt: float) -> void:
 	if RunManager.cleared or room.enemies.is_empty():
 		press("attack",false)
 		press("special",false)
-		gather()
+		walk(Vector2.ZERO)
 		return
 	var target: Revenant
 	for unit: Revenant in room.enemies:
@@ -237,13 +237,6 @@ func strike(target: Revenant) -> void:
 	if room.build.charge >= 100 and distance < 200:
 		tap("ultimate")
 	press("attack",clear and distance < REACH[weapon]*(1.6 if weapon == "gun" else 1.1))
-
-func gather() -> void:
-	for node: Node in room.get_node("Entities").get_children():
-		if node is SilverBolt and hero.ammo < hero.max_ammo:
-			walk(Revenant.steer(hero,node.position,room.paths,hero.position.direction_to(node.position)))
-			return
-	walk(Vector2.ZERO)
 
 func sight(at: Vector2) -> bool:
 	var ray := PhysicsRayQueryParameters2D.create(hero.position,at,1)

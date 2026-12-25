@@ -10,9 +10,16 @@ signal ultimate_called
 @onready var attack: AttackController = $Attack
 
 
-var max_ammo := 3
-var ammo := 3
+# Würfe der Silberkette.
+const CHAIN_REFILL := 3.0
+var max_ammo := 2
+var ammo := 2
+var chain_wait := 0.0
 var infinite_cast := false
+var reeling := 0.0
+var reel_time := 0.0
+var reel_from := Vector2.ZERO
+var reel_to := Vector2.ZERO
 
 func _ready() -> void:
 	health.setup(100)
@@ -38,6 +45,10 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 func _physics_process(delta: float) -> void:
 	if health.current <= 0:
 		return
+	rewind_chain(delta)
+	if reeling > 0:
+		fly_along(delta)
+		return
 	var movement := Input.get_vector("move_left","move_right","move_up","move_down")
 	facing = controls.aim(self)
 	var pace := attack.pace()
@@ -52,18 +63,42 @@ func _physics_process(delta: float) -> void:
 		build.call_power()
 		if ready:
 			ultimate_called.emit()
-	if build and Input.is_action_just_pressed("cast") and ammo == 0 and not infinite_cast:
-		build.powers.recall()
-	elif Input.is_action_just_pressed("cast") and (ammo > 0 or infinite_cast):
-		if not infinite_cast:
-			ammo -= 1
-		var bolt := SilverBolt.new()
-		get_parent().add_child(bolt)
-		bolt.launch(self, not infinite_cast)
-		if build and build.stat("twins") > 0:
-			for side: int in [-1,1]:
-				var twin := SilverBolt.new()
-				get_parent().add_child(twin)
-				twin.launch(self,false)
-				twin.lend(side*0.21,build.stat("twins")*0.01)
-		cast_fired.emit()
+	if Input.is_action_just_pressed("cast") and not attack.bound() and (ammo > 0 or infinite_cast):
+		throw_chain()
+
+# Eine Kettenladung nach der anderen kommt von selbst zurück.
+func rewind_chain(delta: float) -> void:
+	if ammo >= max_ammo:
+		chain_wait = 0
+		return
+	chain_wait += delta
+	if chain_wait >= CHAIN_REFILL:
+		chain_wait = 0
+		ammo += 1
+
+func throw_chain() -> void:
+	if not infinite_cast:
+		ammo -= 1
+	var turns: Array[float] = [0.0]
+	if build and build.stat("twins") > 0:
+		turns = [0.0,-0.21,0.21]
+	for turn: float in turns:
+		var chain := SilverChain.new()
+		get_parent().add_child(chain)
+		chain.launch(self,turn,1.0 if turn == 0 else build.stat("twins")*0.01)
+	cast_fired.emit()
+
+# Die Silberkette hängt an etwas Schwerem: Elias fliegt hin, auch über Abgründe, und landet davor.
+func reel(at: Vector2) -> void:
+	reel_from = position
+	reel_to = Footing.furthest(self,position,at-position.direction_to(at)*minf(84,position.distance_to(at)))
+	reel_time = clampf(reel_from.distance_to(reel_to)/1300,0.06,0.4)
+	reeling = reel_time
+	push = Vector2.ZERO
+
+func fly_along(delta: float) -> void:
+	reeling -= delta
+	health.immune = maxf(health.immune,0.08)
+	position = reel_from.lerp(reel_to,clampf(1.0-reeling/reel_time,0,1))
+	if reeling <= 0:
+		attack.cooldown = 0

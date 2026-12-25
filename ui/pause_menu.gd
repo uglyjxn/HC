@@ -17,7 +17,7 @@ const ITEMS := [
 ]
 const CONTROLS := [
 	["Bewegen", "WASD  ·  linker Stick"], ["Zielen", "Maus  ·  rechter Stick"],
-	["Angriff", "Linke Maustaste"], ["Special", "Rechte Maustaste"], ["Silberkeil", "Q"],
+	["Angriff", "Linke Maustaste"], ["Special", "Rechte Maustaste"], ["Silberkette", "Q"],
 	["Dash", "Leertaste"], ["Anrufung", "F"], ["Benutzen", "E"], ["Karte", "Tab"], ["Segen", "B"],
 ]
 

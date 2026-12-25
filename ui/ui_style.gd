@@ -35,7 +35,7 @@ const QUOTES: Dictionary[String, String] = {
 }
 const SLOT_ORDER: Array[String] = ["Attack", "Special", "Cast", "Dash", "Ultimate"]
 const SLOT_NAMES: Dictionary[String, String] = {
-	"Attack": "Angriff", "Special": "Spezial", "Cast": "Silberkeil", "Dash": "Dash",
+	"Attack": "Angriff", "Special": "Spezial", "Cast": "Silberkette", "Dash": "Dash",
 	"Ultimate": "Anrufung", "Passiv": "Passiv", "Duo": "Duo", "Relikt": "Relikt", "Augment": "Augment",
 }
 const SLOT_ICONS: Dictionary[String, String] = {

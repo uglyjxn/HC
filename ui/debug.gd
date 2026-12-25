@@ -80,7 +80,7 @@ func setup(main: Node, room: Node) -> void:
 	var hero: Hunter = room.hero
 	toggle("Unverwundbar", hero.health, &"invincible")
 	toggle("Unendlich Dash", hero.dash, &"infinite")
-	toggle("Unendlich Silberkeile", hero, &"infinite_cast")
+	toggle("Unendlich Silberkette", hero, &"infinite_cast")
 	toggle("Hitstop", main, &"hitstop_enabled")
 	toggle("Kamerawackeln", main, &"shake_enabled")
 	button("Vollständig heilen", func() -> void: hero.health.current = hero.health.maximum)

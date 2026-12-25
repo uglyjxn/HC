@@ -241,13 +241,6 @@ func dodged() -> void:
 	dodged_now = true
 	build.executor.fire("dodge",hero)
 
-func recall() -> void:
-	if build.stat("recall") <= 0:
-		return
-	for child: Node in hero.get_parent().get_children():
-		if child is SilverBolt:
-			child.comeback(scaled(build.stat("recall")))
-
 # ---- Auslöser aus den Segen ----
 
 func apply(rule: EffectRule, target: Fighter, amount: int, seconds: float) -> void:

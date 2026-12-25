@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Hugin und Munin"
 patron = "Wodan + Morrígan"
 slot = "Duo"
-description = "Mit jedem Silberkeil fliegen zwei weitere schräg mit. Sie machen {a} % Schaden und lösen Cast-Segen aus."
+description = "Mit jeder Silberkette fliegen zwei weitere schräg mit. Sie machen {a} % Schaden, reißen leichte Gegner heran und lösen Ketten-Segen aus."
 requires = PackedStringArray("Rückruf|Jagdhorn|Speerrune|Acht Hufe|Sturmlauf","Morrígan")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

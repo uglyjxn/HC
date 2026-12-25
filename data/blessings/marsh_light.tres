@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Sumpflicht"
 patron = "Veles"
 slot = "Cast"
-description = "Silberkeile vergiften Gegner im Umkreis mit zwei Stapeln für {d} s (Stärke {f} %)."
+description = "Die Silberkette vergiftet Gegner im Umkreis des Gepackten mit zwei Stapeln für {d} s (Stärke {f} %)."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

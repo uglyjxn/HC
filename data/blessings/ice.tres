@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Eisige Stille"
 patron = "Perchta"
 slot = "Cast"
-description = "Silberkeile geben drei Stapel Frost für {d} s (Stärke {f} %)."
+description = "Die Silberkette gibt drei Stapel Frost für {d} s (Stärke {f} %)."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

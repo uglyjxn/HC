@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Donnerkeil"
 patron = "Perun"
 slot = "Cast"
-description = "Silberkeile schlagen als Blitz ein: {a} Schaden im Umkreis."
+description = "Die Silberkette schlägt als Blitz ein: {a} Schaden im Umkreis."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

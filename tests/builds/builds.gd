@@ -84,7 +84,7 @@ func _ready() -> void:
 	give("watch")
 	assert(hero.dash.maximum == 3 and hero.health.maximum == 80)
 	give("mirror")
-	assert(hero.max_ammo == 5 and hero.ammo == 5 and build.stat("haste") == -15)
+	assert(hero.max_ammo == 4 and hero.ammo == 4 and build.stat("haste") == -15)
 	give("vial")
 	give("heart")
 	give("gloves")

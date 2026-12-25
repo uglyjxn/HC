@@ -11,9 +11,9 @@ radius = 0
 conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
-title = "Glutkeil"
+title = "Glutkette"
 patron = "Brigid"
 slot = "Cast"
-description = "Steckende Silberkeile explodieren nach kurzer Zeit für {a} Schaden und fliegen von selbst in deine Hand zurück."
+description = "Ist der Zug der Silberkette zu Ende, explodiert ihr Haken für {a} Schaden im Umkreis."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

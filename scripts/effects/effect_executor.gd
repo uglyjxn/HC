@@ -312,7 +312,7 @@ func shards(target: Fighter, amount: int) -> void:
 		streak(target.position,foe.position,Color("e27f9c"),0.18)
 		foe.receive(roundi(amount*build.hero.stats.force()),Vector2.ZERO,false,true)
 
-# Kerzenweihe: ein steckender Silberkeil brennt.
+# Kerzenweihe: der Haken der Silberkette zündet beim Zupacken.
 func candle(at: Vector2) -> void:
 	var entry := build.find("candle")
 	if entry:

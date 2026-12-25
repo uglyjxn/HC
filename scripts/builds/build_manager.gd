@@ -9,7 +9,7 @@ var savor := false
 
 const TIERS := ["Gewöhnlich","Selten","Episch","Legendär"]
 const SCALE := [1.0,1.25,1.55,2.0]
-const SLOT_NAMES := {"Attack":"Angriff","Special":"Spezial","Cast":"Silberkeil","Dash":"Dash","Ultimate":"Anrufung"}
+const SLOT_NAMES := {"Attack":"Angriff","Special":"Spezial","Cast":"Silberkette","Dash":"Dash","Ultimate":"Anrufung"}
 # Welche Operation welchen Status setzt. Die Seltenheit verstärkt den Status, nicht seine Dauer.
 const STATUS_OPS: Dictionary[String,String] = {
 	"rage":"rage", "frost":"frost", "poison":"poison", "vulnerable":"vulnerable", "burn":"burn",
@@ -289,7 +289,7 @@ func rebuild() -> void:
 	var extra := roundi(stat("hp"))-old_hp
 	hero.health.maximum += extra
 	hero.health.current = clampi(hero.health.current+extra,1,hero.health.maximum)
-	hero.max_ammo = 3 + roundi(stat("ammo"))
+	hero.max_ammo = 2 + roundi(stat("ammo"))
 	hero.ammo += hero.max_ammo-old_ammo
 	hero.dash.maximum = 2 + GameState.level("shadow") + roundi(stat("dash"))
 	hero.dash.charges = clampi(hero.dash.charges+hero.dash.maximum-old_dash,0,hero.dash.maximum)
