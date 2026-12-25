@@ -47,8 +47,20 @@ func _ready() -> void:
 	assert(GameState.level("blood") == 0)
 	tower.close()
 	tower.open(1)
+	# Durchblättern lädt keine Clips, sonst ruckelt die Rüstkammer.
+	for id: String in tower.panel.rows:
+		tower.panel.rows[id].grab_focus()
+		await frames(2)
+		var data: WeaponData = tower.panel.weapon(id)
+		assert(data.clips == "" or not ResourceLoader.has_cached(data.clips))
 	act(tower,"spear")
 	tower.close()
+	# Der FPS-Schalter wirkt sofort in jeder Szene.
+	for shown: bool in [true,false]:
+		SettingsMenu.values = SettingsMenu.DEFAULTS.duplicate()
+		SettingsMenu.values["fps"] = shown
+		await frames(2)
+		assert(FrameRate.visible == shown)
 	tower.open(2)
 	tower.close()
 	tower.open(3)

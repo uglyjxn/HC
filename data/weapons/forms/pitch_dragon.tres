@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
 [ext_resource type="Script" path="res://resources/definitions/weapon_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/forms/pitch_dragon.gd" id="2"]
-[ext_resource type="SpriteFrames" path="res://assets/forms/pechdrache.tres" id="3"]
 [ext_resource type="Texture2D" path="res://assets/weapons/pechdrache.png" id="4"]
 [resource]
 script = ExtResource("1")
@@ -10,7 +9,7 @@ form = ExtResource("2")
 family = "gun"
 variant = "dragon"
 price = 60
-frames = ExtResource("3")
+clips = "res://assets/forms/pechdrache.tres"
 picture = ExtResource("4")
 damage = PackedInt32Array(16,16,16,45,24)
 reach = PackedFloat32Array(285,285,285,250,190)
