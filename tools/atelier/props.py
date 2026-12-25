@@ -516,14 +516,25 @@ def gargoyle(c):
 def skull(s, x, y, z, k=1.0, yaw=0, col=None):
 	with s.push((x, y, z), yaw, s=k):
 		col = col or pick(s, BONE)
-		s.tube([(0, .13, .12), (0, .07, .15), (0, -.02, .155), (0, -.09, .12)], [.05, .105, .115, .08], col, 10)
+		if k > 1.8:
+			# Große Schädel brauchen Stirn, Jochbein und Zähne
+			s.tube([(0, .13 - .24 * t, .11 + .03 * math.sin(t * math.pi)) for t in np.linspace(0, 1, 9)], [.094 * math.sin(.35 + 2.35 * t) for t in np.linspace(0, 1, 9)], col, 26)
+			for m in (-1, 1):
+				s.tube([(m * .02, -.15, .15), (m * .05, -.15, .155), (m * .085, -.12, .135)], [.012, .016, .01], 'e4d8b8', 8)
+				s.tube([(m * .035, -.15, .07), (m * .075, -.125, .078), (m * .095, -.05, .095)], [.016, .017, .01], 'e4d8b8', 8)
+			for t in range(6):
+				x0 = -.042 + t * .0145
+				s.box((x0, -.142, -.004), (x0 + .012, -.125, .03), 'e8dfc4', .003)
+			s.tube([(-.07, -.03, .03), (-.05, -.12, -.012), (.05, -.12, -.012), (.07, -.03, .03)], [.012, .018, .018, .012], pick(s, BONE), 8)
+		else:
+			s.tube([(0, .13, .12), (0, .07, .15), (0, -.02, .155), (0, -.09, .12)], [.05, .105, .115, .08], col, 10)
 		s.box((-.05, -.13, -.0), (.05, -.03, .07), col, .015)
 		for m in (-1, 1):
 			s.hull(np.array([(m * .042 + math.cos(a) * .028, -.155 + .02 * j, .11 + math.sin(a) * .03) for a in np.linspace(0, TAU, 7)[:-1] for j in (0, 3)]), '120e0e', 0)
 		s.hull([(0, -.16, .075), (-.014, -.155, .05), (.014, -.155, .05), (0, -.1, .06)], '120e0e', 0)
 
 
-def bonewall(c, L=2.1, h=1.25):
+def bonewall(c, L=2.1, h=1.25, top=True):
 	"""Mauer aus Schädeln und Langknochen."""
 	s = c.q
 	s.box((-L / 2 + .06, -.22, 0), (L / 2 - .06, .3, h), '241c18', .02)
@@ -542,7 +553,7 @@ def bonewall(c, L=2.1, h=1.25):
 					z += .11
 				j += 1
 	c.l.stone((-L / 2 - .1, -.4, h), (L / 2 + .1, .42, h + .16), '5a4e40', .04)
-	for x in (-L * .28, L * .2):
+	for x in (-L * .28, L * .2) if top else ():
 		skull(s, x, -.1, h + .16, 1.15, s.u(-20, 20))
 	c.flame(0, -.12, h + .3, 'A')
 	with s.push((0, -.12, h + .16)):
@@ -988,10 +999,11 @@ def letters(c):
 
 def court_of_bones(c):
 	"""Richtertisch aus Gebeinen."""
-	bonewall(c, 2.4, 1.05)
+	bonewall(c, 2.4, 1.05, False)
 	s = c.q
 	for x, k in ((-.7, 2.2), (0, 2.9), (.7, 2.2)):
-		skull(s, x, .05, 1.2, k, 0)
+		with s.push((x, .05, 1.24), 0, -32):
+			skull(s, 0, 0, 0, k, 0)
 	return rect(2.6, 1.0)
 
 

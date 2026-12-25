@@ -11,3 +11,4 @@ foot = 19.5
 radius = 22.0
 plinth = 0
 lantern = true
+glow = Color(0.25, 1, 0.6, 1)

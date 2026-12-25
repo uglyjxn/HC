@@ -11,6 +11,8 @@ extends StaticBody2D
 # 0 = kein Sockel, sonst Eckenzahl der Sockelplatte.
 @export var plinth := 4
 @export var lantern := false
+# Farbe des Lichts, wenn lantern an ist.
+@export var glow := Color(1.0, 0.57, 0.16)
 const FADED := 0.35
 var viewer: Node2D
 var sprite := Sprite2D.new()
@@ -31,7 +33,7 @@ func _ready() -> void:
 	if lantern:
 		var pool := CourtGlow.new()
 		pool.radius = 325
-		pool.tint = Color(1.0, 0.57, 0.16, 0.5)
+		pool.tint = Color(glow, 0.34)
 		pool.z_index = -3
 		add_child(pool)
 	var k := height / art.get_height()
@@ -42,8 +44,8 @@ func _ready() -> void:
 	if lantern:
 		var flame := CourtGlow.new()
 		flame.radius = 77
-		flame.tint = Color(1.0, 0.68, 0.27, 0.7)
-		flame.position = Vector2(0, -height*0.72/WorldView.PROJECTION)
+		flame.tint = Color(glow.lightened(0.2), 0.45)
+		flame.position = Vector2(0, -height*0.74/WorldView.PROJECTION)
 		flame.upright = true
 		add_child(flame)
 

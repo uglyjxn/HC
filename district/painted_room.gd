@@ -268,4 +268,4 @@ func light_doors(delta: float) -> void:
 # Kamerabereich: oben die hohe Rückwand, unten die Pfeiler in der Tiefe.
 func camera_bounds() -> Rect2:
 	var box := area()
-	return Rect2(box.position-Vector2(110,640),box.size+Vector2(220,1090))
+	return Rect2(box.position-Vector2(110,640),box.size+Vector2(220,880))

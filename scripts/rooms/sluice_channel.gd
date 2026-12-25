@@ -52,6 +52,7 @@ func _ready() -> void:
 			add_child(water)
 			surf.append(water)
 	if painted:
+		settle()
 		return
 	for x: float in bridges:
 		var deck := Sprite2D.new()
@@ -60,6 +61,17 @@ func _ready() -> void:
 		deck.scale = Vector2(BRIDGE,width+LAP*2)/DECK.get_size()
 		deck.z_index = 1
 		add_child(deck)
+
+# Der Wasserspiegel liegt bei Ebbe unten auf der Sohle und steigt mit der Flut. Von schräg oben gesehen
+# rückt damit nur sein hinterer Rand nach unten, vorn verdeckt ihn die Uferkante.
+func settle() -> void:
+	var sunk := lerpf(56.0,6.0,level)
+	for i: int in surf.size():
+		surf[i].polygon = PackedVector2Array([rim(i,-1)+Vector2(0,sunk),rim(i+1,-1)+Vector2(0,sunk),rim(i+1,1),rim(i,1)])
+		var from := path[0].distance_to(path[i])
+		var to := path[0].distance_to(path[i+1])
+		var near := 1.0-sunk/width
+		surf[i].uv = PackedVector2Array([Vector2(from,0),Vector2(to,0),Vector2(to,near),Vector2(from,near)])
 
 # Eckpunkt des Streifens am Wegpunkt index, side = -1 oben, 1 unten.
 func rim(index: int, side: float) -> Vector2:
@@ -157,6 +169,8 @@ func sweep(town: OldTown) -> void:
 func _process(dt: float) -> void:
 	var goal: float = [0.0,0.3,1.0][tide]
 	level = move_toward(level,goal,dt*(3.2 if tide == Tide.FLOOD else 0.9))
+	if painted:
+		settle()
 	paint.set_shader_parameter("level",level)
 	paint.set_shader_parameter("rage",move_toward(paint.get_shader_parameter("rage") if paint.get_shader_parameter("rage") != null else 0.0,float(tide != Tide.EBB),dt*2.0))
 	queue_redraw()

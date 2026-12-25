@@ -171,6 +171,8 @@ def glass(s, lead, dark, x, w, h, base, y=.12, hue='teal', seed=1):
 	pal = {
 		'teal': (['1fae8a', '2fe0a8', '0f6a62', '7affc8', '0b4a4e'], ['8a4ae0', 'c48cff'], ['ffb24a', 'ff7a3a']),
 		'violet': (['6a34c0', '9a5af0', '3c1c80', 'd09cff', '2a1458'], ['1fc09a', '7affd0'], ['ff9a4a', 'ff5a4a']),
+		'blue': (['2a5ae0', '5a90ff', '1a2f8a', 'a0c8ff', '101c50'], ['ffc24a', 'ffe09a'], ['c04ae0', '6a2ab0']),
+		'rose': (['d0304a', 'ff5a6a', '7a1630', 'ff9aa8', '3c0c20'], ['ffb040', 'ffd890'], ['7a40d0', '3c1c80']),
 		'amber': (['e08a2a', 'ffbe54', 'a04a1c', 'ffe09a', '6a2a1a'], ['2fc0a0', '1a6a78'], ['e0343a', '8a1a3a']),
 	}[hue]
 	r = np.random.default_rng(seed)
