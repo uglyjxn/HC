@@ -56,8 +56,13 @@ var enemies: Array[Revenant] = []
 var warnings: Array[SpawnMark] = []
 var build := BuildManager.new()
 var wave := 0
-# Acht Plätze, an denen Gegner aufsteigen: die vier Marker des Raums und je einer daneben.
+# Plätze, an denen Gegner aufsteigen: ein Lager je Marker des Raums, je Lager drei Plätze (MapGenerator.places).
 var spots: Array[Vector2] = []
+# Gruppen warten in ihrem Lager, bis Elias so nah ist oder einen von ihnen trifft.
+const NOTICE := 640.0
+# Kämpft gerade niemand, bricht nach dieser Zeit die nächste Gruppe von selbst auf.
+const PATIENCE := 4.0
+var lull := 0.0
 var delay := 0.0
 var lamp: GasLamp
 # Eine Sicherung steht für das Ende des Bilds an.
@@ -241,21 +246,24 @@ func enemy_models() -> Array[String]:
 func _exit_tree() -> void:
 	EnemySprite.prepare([] as Array[String])
 
-# Neben jedem Marker ein zweiter Platz: begehbar, vom Marker aus erreichbar, weg vom Eingang und von den anderen.
+# Neben jedem Marker zwei weitere Plätze: begehbar, vom Marker aus erreichbar, weg vom Eingang und von den anderen.
+# Kleine Räume haben vier Marker, dort teilen sich die letzten Lager die ersten.
 func settle_spots() -> void:
 	spots.clear()
-	for slot: int in 4:
+	var camps: Array[Vector2] = []
+	for slot: int in MapGenerator.CAMPS:
 		var marker := layout.get_node_or_null("Spawn%d" % slot) as Node2D
 		if marker:
-			spots.append(marker.position)
-	if spots.size() < 4:
-		return
+			camps.append(marker.position)
 	var start: Vector2 = layout.get_node("PlayerStart").position
-	for slot: int in 4:
-		var base := spots[slot]
+	for slot: int in MapGenerator.CAMPS*MapGenerator.GROUP:
+		if slot < camps.size():
+			spots.append(camps[slot])
+			continue
+		var base := camps[slot % MapGenerator.CAMPS % camps.size()]
 		var best := base
 		var score := 0.0
-		for reach: float in [90.0,130.0,170.0]:
+		for reach: float in [90.0,130.0,170.0,210.0]:
 			for turn: int in 16:
 				var point := base+Vector2.from_angle(turn*TAU/16)*reach
 				if not free_way(base,point) or point.distance_to(start) < 300:
@@ -305,7 +313,11 @@ func spawn_wave() -> void:
 	wave += 1
 	for i: int in slots.size():
 		var at := spots[slots[i]]
-		spawn(types[i],at,strong(i,turn))
+		var unit := spawn(types[i],at,strong(i,turn))
+		unit.squad = turn*MapGenerator.CAMPS+slots[i] % MapGenerator.CAMPS
+		unit.dozing = unit.data.second.is_empty()
+	lull = 0
+	notice(0)
 	foe = enemies.front()
 	if is_instance_valid(boss) and not boss.data.barks.is_empty():
 		bark.emit(boss.data.barks[0])
@@ -314,6 +326,28 @@ func spawn_wave() -> void:
 		add_child(feud)
 		feud.start(self,boss)
 		RunManager.feud = feud
+
+# Weckt Gruppen, denen Elias zu nahe kommt. Ist es zu lange still, kommt die nächste zu ihm.
+func notice(dt: float) -> void:
+	var nearest: Revenant = null
+	var fighting := false
+	for unit: Revenant in enemies:
+		if not unit.dozing:
+			fighting = true
+			continue
+		if unit.position.distance_to(hero.position) < NOTICE:
+			rouse(unit.squad)
+			fighting = true
+		elif nearest == null or unit.position.distance_to(hero.position) < nearest.position.distance_to(hero.position):
+			nearest = unit
+	lull = 0.0 if fighting else lull+dt
+	if lull >= PATIENCE and nearest:
+		rouse(nearest.squad)
+
+func rouse(squad: int) -> void:
+	for unit: Revenant in enemies:
+		if unit.squad == squad:
+			unit.dozing = false
 
 func end_feud() -> void:
 	RunManager.feud = null
@@ -505,6 +539,7 @@ func _physics_process(dt: float) -> void:
 			delay -= dt
 			if delay <= 0:
 				spawn_wave()
+		notice(dt)
 		if lamp.lit and not enemies.is_empty():
 			lamp.tick(dt,hero,enemies)
 

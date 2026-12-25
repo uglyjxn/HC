@@ -14,6 +14,9 @@ var paths: AStarGrid2D
 var target: Hunter
 var pattern := AttackPattern.new()
 var minion := false
+# Wartet mit seiner Gruppe im Lager, bis OldTown.notice sie weckt.
+var dozing := false
+var squad := -1
 # Gestrandet oder festgehakt: So lange zählt jeder Treffer doppelt.
 var stranded := 0.0
 # Schwimmt gerade in der gefluteten Rinne (nur für die Darstellung).
@@ -74,6 +77,8 @@ func strand(seconds: float) -> void:
 	preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffe28a"),70,.4)
 
 func receive(base: int, impulse: Vector2, slam := false, secondary := false, armor_scale := 1.0) -> void:
+	if dozing and build:
+		build.town.rouse(squad)
 	if stranded > 0:
 		base *= 2
 	if data.shell > 0 and impulse != Vector2.ZERO:
@@ -135,6 +140,10 @@ func _physics_process(dt: float) -> void:
 	if pace == 0:
 		travel(Vector2.ZERO,dt)
 		return
+	if dozing:
+		facing = facing.lerp(position.direction_to(target.position),minf(1.0,dt*2.0)).normalized()
+		travel(Vector2.ZERO,dt)
+		return
 	timer -= dt*pace
 	var motion := Vector2.ZERO
 	match state:
@@ -174,8 +183,12 @@ func _physics_process(dt: float) -> void:
 		motion = -facing*stats.speed
 	travel(motion*pace,dt)
 
+# Die Wegsuche läuft je Gegner nur jedes sechste Bild, in großen Räumen kostet sie sonst zu viel.
+var way := Vector2.ZERO
 func pursuit() -> Vector2:
-	return steer(self,target.global_position,paths,facing)
+	if way == Vector2.ZERO or (Engine.get_physics_frames()+get_instance_id()) % 6 == 0:
+		way = steer(self,target.global_position,paths,facing)
+	return way
 
 # Weg zum Ziel, auch für verbündete Wiedergänger.
 static func steer(body: Node2D, to: Vector2, paths: AStarGrid2D, facing: Vector2) -> Vector2:

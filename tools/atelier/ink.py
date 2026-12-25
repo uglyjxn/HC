@@ -58,7 +58,24 @@ def near(a):
 	return np.maximum(dx, dy)
 
 
-def draw(L, colors, decal=None, weight=1.0, crush=1.0, snow=0.0, exposure=1.0):
+def draw(L, colors, *rest, **more):
+	"""Zeichnet große Bilder in Streifen, sonst reicht der Speicher nicht. Alles hängt nur an der nahen Umgebung."""
+	H = L['z'].shape[0] // 2
+	n = max(1, round(H / 1100))
+	at = [H * i // n for i in range(n + 1)]
+	parts = []
+	for y0, y1 in zip(at, at[1:]):
+		u, v = max(0, y0 - 24), min(H, y1 + 24)
+		cut = {k: a[u * 2:v * 2] for k, a in L.items() if k != 'light'} | {'light': {g: a[u:v] for g, a in L['light'].items()}}
+		img, cov, ex = strip(cut, colors, *rest, **more)
+		trim = lambda a: a[y0 - u:y0 - u + y1 - y0].copy()
+		parts.append((trim(img), trim(cov), {k: {g: trim(b) for g, b in a.items()} if k == 'part' else trim(a) for k, a in ex.items()}))
+	join = lambda f: np.concatenate([f(q) for q in parts])
+	ex = {k: {g: join(lambda q: q[2]['part'][g]) for g in a} if k == 'part' else join(lambda q: q[2][k]) for k, a in parts[0][2].items()}
+	return join(lambda q: q[0]), join(lambda q: q[1]), ex
+
+
+def strip(L, colors, decal=None, weight=1.0, crush=1.0, snow=0.0, exposure=1.0):
 	"""colors: Lichtgruppe -> (Farbe, Stärke). decal(p) -> (Linien 0..1, Farbe, Deckung) für den Boden."""
 	z, n, p, ids, col = L['z'], L['n'].astype(np.float32), L['p'].astype(np.float32), L['id'], L['col'].astype(np.float32)
 	H, W = z.shape[0] // 2, z.shape[1] // 2

@@ -1,12 +1,14 @@
 class_name SaucerField
 extends Node2D
 
-# Boden der Halle des Wassermanns: dreizehn Untertassen. Steht das Becken unter Wasser, trägt nur Porzellan,
+# Boden der Halle des Wassermanns: Untertassen in drei Ringen. Steht das Becken unter Wasser, trägt nur Porzellan,
 # und auch das nicht lange.
-const SPOTS := 13
+const SPOTS := 25
 const SIZE := 82.0
 const DISH := preload("res://assets/siele/saucer.png")
 const MIDDLE := Vector2(800,620)
+# Aus so vielen nahen Tassen werden die tragenden gewählt, sonst lägen sie im großen Becken unerreichbar weit weg.
+const NEAR := 12
 # Sekunden, die eine Tasse vor dem Sinken zittert.
 const SHAKE := 0.9
 const BEAT := 1.25
@@ -42,13 +44,15 @@ func _ready() -> void:
 		dishes.append(dish)
 		sinking.append(0.0)
 
-# Eine in der Mitte, vier innen, acht außen.
+# Eine in der Mitte, vier innen, acht dahinter, zwölf außen.
 static func spot(index: int) -> Vector2:
 	if index == 0:
 		return MIDDLE
 	if index < 5:
 		return MIDDLE+Vector2.from_angle((index-1)*TAU/4+PI/4)*Vector2(285,235)
-	return MIDDLE+Vector2.from_angle((index-5)*TAU/8+PI/8)*Vector2(560,445)
+	if index < 13:
+		return MIDDLE+Vector2.from_angle((index-5)*TAU/8+PI/8)*Vector2(560,445)
+	return MIDDLE+Vector2.from_angle((index-13)*TAU/12+PI/12)*Vector2(850,690)
 
 func flooded() -> bool:
 	return left > 0
@@ -60,6 +64,7 @@ func announce(hero: Vector2, count: int) -> void:
 	for i: int in SPOTS:
 		pool.append(i)
 	pool.sort_custom(func(a: int, b: int) -> bool: return spot(a).distance_to(hero) < spot(b).distance_to(hero))
+	pool.resize(NEAR)
 	order.append(pool.pop_at(RNG.combat.randi_range(0,2)))
 	while order.size() < count:
 		order.append(pool.pop_at(RNG.combat.randi_range(0,pool.size()-1)))

@@ -40,11 +40,15 @@ const AREAS: Array[Dictionary] = [
 const SOLO := ["pestmaid","lehmgolem","wasserross","kettenkrebs"]
 # Schützen je Welle. Mehr Geschosse gleichzeitig lassen sich kaum noch lesen.
 const SHOOTERS := ["will_o_wisp","basilisk","nixe"]
-const SHOOTER_LIMIT := 3
+const SHOOTER_LIMIT := 4
 # Größe einer Welle: Grundstock, dazu die Nummer der Welle und je GROWTH Stufen einer mehr. Die Zwischenwelle bleibt kleiner.
 const BASE := 4
 const GROWTH := 4.0
-const CROWD := 8
+const CROWD := 12
+# Die Räume sind groß, darum kommt ein Drittel mehr. Eine Welle verteilt sich in Gruppen auf so viele Lager (Marker des Raums).
+const MASS := 4.0/3.0
+const CAMPS := 6
+const GROUP := 3
 const MIDDLE := 5
 const REWARDS := ["+40 Gold", "+15 Max-LP", "+10 % Schaden"]
 
@@ -342,16 +346,16 @@ static func fill(node: Stop) -> void:
 			types.append(pool[pick])
 		node.roster.append(types)
 
-# Zufällige Plätze für eine Welle. Erst die vier Marker des Raums, dann die Plätze daneben (OldTown.settle_spots).
+# Zufällige Plätze für eine Welle: mindestens zwei Lager mit je zwei bis drei Gegnern. Platz = Lager + Ring*CAMPS (OldTown.settle_spots).
 static func places(count: int) -> PackedInt32Array:
+	count = mini(CROWD,ceili(count*MASS))
+	var camps := range(CAMPS)
+	var open := []
+	for i: int in maxi(2,ceili(count/float(GROUP))):
+		open.append(camps.pop_at(RNG.encounters.randi_range(0,camps.size()-1)))
 	var group := PackedInt32Array()
-	var slots := range(4)
-	for i: int in mini(CROWD,count):
-		if slots.is_empty():
-			slots = range(4,8)
-		var pick := RNG.encounters.randi_range(0,slots.size()-1)
-		group.append(slots[pick])
-		slots.remove_at(pick)
+	for i: int in count:
+		group.append(open[i % open.size()]+CAMPS*(i/open.size()))
 	return group
 
 static func crowded(group: PackedStringArray) -> bool:

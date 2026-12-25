@@ -60,34 +60,44 @@ func navigation() -> AStarGrid2D:
 	grid.cell_size = Vector2(CELL, CELL)
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
-	var inner := Geometry2D.offset_polygon(outline, -CLEARANCE)
-	var holes: Array[PackedVector2Array] = []
-	for pit: AbyssPit in pits():
-		var shape := Transform2D(0, pit.position) * pit.outline
-		holes.append_array(Geometry2D.offset_polygon(shape, CLEARANCE))
-	var props: Array[CourtProp] = []
-	for child: Node in get_children():
-		if child is CourtProp:
-			props.append(child)
-	for x: int in range(first.x, last.x + 1):
-		for y: int in range(first.y, last.y + 1):
-			var point := Vector2(x, y) * CELL
-			if not walkable(point, inner, holes, props):
-				grid.set_point_solid(Vector2i(x, y))
+	grid.fill_solid_region(grid.region, true)
+	for shape: PackedVector2Array in Geometry2D.offset_polygon(outline, -CLEARANCE):
+		stamp(grid, shape, false)
+	for shape: PackedVector2Array in obstacles():
+		stamp(grid, shape, true)
 	return grid
 
-func walkable(point: Vector2, inner: Array[PackedVector2Array], holes: Array[PackedVector2Array], props: Array[CourtProp]) -> bool:
-	var inside := false
-	for shape: PackedVector2Array in inner:
-		if Geometry2D.is_point_in_polygon(point, shape):
-			inside = true
-			break
-	if not inside:
-		return false
-	for shape: PackedVector2Array in holes:
-		if Geometry2D.is_point_in_polygon(point, shape):
-			return false
-	for prop: CourtProp in props:
-		if point.distance_to(prop.position) < prop.radius + CLEARANCE:
-			return false
-	return true
+# Alles, was im Raum den Weg versperrt, samt Freiraum.
+func obstacles() -> Array[PackedVector2Array]:
+	var result: Array[PackedVector2Array] = []
+	for pit: AbyssPit in pits():
+		result.append_array(Geometry2D.offset_polygon(Transform2D(0, pit.position) * pit.outline, CLEARANCE))
+	for child: Node in get_children():
+		if child is CourtProp:
+			var ring := PackedVector2Array()
+			for i: int in 24:
+				ring.append(child.position + Vector2.from_angle(i * TAU / 24) * (child.radius + CLEARANCE))
+			result.append(ring)
+	return result
+
+# Füllt eine Fläche zeilenweise ins Raster. Zelle für Zelle zu prüfen dauert in großen Räumen zu lange.
+static func stamp(grid: AStarGrid2D, shape: PackedVector2Array, solid: bool) -> void:
+	var top := INF
+	var bottom := -INF
+	for point: Vector2 in shape:
+		top = minf(top, point.y)
+		bottom = maxf(bottom, point.y)
+	for row: int in range(ceili(top / CELL), floori(bottom / CELL) + 1):
+		var y := row * CELL + 0.01
+		var cuts := PackedFloat32Array()
+		for i: int in shape.size():
+			var a := shape[i]
+			var b := shape[(i + 1) % shape.size()]
+			if (a.y > y) != (b.y > y):
+				cuts.append(a.x + (y - a.y) * (b.x - a.x) / (b.y - a.y))
+		cuts.sort()
+		for i: int in range(0, cuts.size() - 1, 2):
+			var from := ceili(cuts[i] / CELL)
+			var to := floori(cuts[i + 1] / CELL)
+			if to >= from:
+				grid.fill_solid_region(Rect2i(from, row, to - from + 1, 1), solid)

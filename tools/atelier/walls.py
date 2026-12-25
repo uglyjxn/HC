@@ -2,7 +2,9 @@
 import math
 
 import numpy as np
+from shapely.affinity import translate
 from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
 
 import pieces as P
 import props
@@ -242,7 +244,7 @@ def depth(c, r, F, seed):
 	spots, giants = [], []
 	x0, y0, x1, y1 = F.bounds
 	tries = 0
-	while len(spots) < 13 and tries < 900:
+	while len(spots) < 13 * max(1, F.area / 180) and tries < 2500:
 		tries += 1
 		a, b = rng.uniform(x0, x1 + 4.5), rng.uniform(y0, y1 + 4.5)
 		p = Point(a, b)
@@ -258,8 +260,9 @@ def depth(c, r, F, seed):
 		rad = .52
 		z = -1.35 if big and not giants else -2.6 if big else -rng.uniform(1.6, 4.2)
 		if T['region'] == 'sewers' and not big:
-			tank(c, a, b, z, rng)
 			continue
+		if T['region'] == 'sewers':
+			z += .6
 		P.column(c.q, a, -b, -9, z, rad, T['trims'][0], 6, False)
 		c.l.stone((a - rad * 1.3, -b - rad * 1.3, z), (a + rad * 1.3, -b + rad * 1.3, z + .7 * rad), T['trims'][0], .08, .05, .6)
 		if big:
@@ -267,14 +270,28 @@ def depth(c, r, F, seed):
 	return giants
 
 
-def tank(c, a, b, z, rng):
-	"""Senkrechtes Rohr mit Flanschen, aus dem es dampft."""
-	rad = rng.uniform(.35, .55)
-	with c.q.push((a, -b, 0)):
-		c.q.lathe([(rad, -9), (rad, z)], '4e6058', 18, close=False)
-		c.q.lathe([(rad * .84, z), (rad * .84, z - .4), (.01, z - .4)], '0a100f', 18, close=False)
-		for t in np.arange(z, -8, -1.7):
-			c.q.lathe([(rad, t - .12), (rad * 1.18, t - .1), (rad * 1.18, t), (rad * .84, t)], '6e8278', 18, close=False)
+def lake(s, F, canal, seed):
+	"""Das Wasser, aus dem die Inseln der Siele ragen: eine dunkle Fläche mit hellen Kämmen, an den Ufern dichter.
+	Es liegt nur vor und zwischen den Inseln, hinter den Mauern bleibt es schwarz."""
+	rng = np.random.default_rng(seed + 5)
+	ahead = unary_union([translate(F, t, t) for t in np.arange(0, 26, .8)]).buffer(2)
+	area = ahead.difference(F.buffer(-.4))
+	x0, y0, x1, y1 = area.bounds
+	for x in np.arange(x0, x1, 3):
+		for y in np.arange(y0, y1, 3):
+			for q in P.polys(box(x, y, x + 3, y + 3).intersection(area)):
+				if not q.interiors and q.area > .02:
+					s.slab([(u, -v) for u, v in q.exterior.coords[-1:0:-1]], -1.2, -.92, '3a6c6c', 0)
+	for _ in range(int(area.area * 2.2)):
+		a, b = rng.uniform(x0, x1), rng.uniform(y0, y1)
+		q = Point(a, b)
+		far = F.distance(q)
+		if not area.contains(q) or rng.random() > math.exp(-max(far - .5, 0) * .45) + .12:
+			continue
+		# Kämme liegen im Bild waagrecht
+		L, w = rng.uniform(.2, .75), rng.uniform(.025, .07)
+		t = lambda u, v: (a + (u + v) * C45, -b + (u - v) * C45)
+		s.slab([t(-L, 0), t(-L * .3, w), t(L, 0), t(L * .2, -w)], -.95, -.9, pick(s, ['9adcd0', 'c4f0e4', '6fb4aa']))
 
 
 def rails(seed, lo, hi, canal, k):

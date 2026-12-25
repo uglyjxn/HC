@@ -82,11 +82,30 @@ func _ready() -> void:
 	assert(RunManager.cleared and not room.lamp.lit and is_instance_valid(room.lamp.prop))
 	room.build.choices.clear()
 	get_tree().paused = false
+	# Gruppen warten im Lager, bis Elias kommt oder einen trifft. Dann ist die ganze Gruppe wach, die andere nicht.
+	fight("fight")
+	room.hero.position = room.layout.get_node("PlayerStart").position
+	await frames(60)
+	for unit: Revenant in room.enemies:
+		unit.dozing = true
+		unit.position += Vector2(5000,0)
+	var hit := room.enemies[0]
+	hit.receive(1,Vector2.ZERO)
+	var squads := {}
+	for unit: Revenant in room.enemies:
+		squads[unit.squad] = true
+		assert(unit.dozing == (unit.squad != hit.squad))
+	assert(squads.size() >= 2)
+	for unit: Revenant in room.enemies:
+		unit.dozing = true
+	# Ist es zu lange still, bricht die nächste Gruppe von selbst auf.
+	room.notice(OldTown.PATIENCE)
+	assert(room.enemies.any(func(unit: Revenant) -> bool: return not unit.dozing))
 	# Eine Elite darf man erst zu Ende bringen.
 	fight("elite")
 	await frames(60)
 	while room.enemies.size() > 1:
 		slay(room.enemies[-1])
 	assert(room.enemies[0].data.elite and room.delay <= 0)
-	print("PASS: waves close up, last kill counts once, lamp burns foes, late windups hold, elite stays alone")
+	print("PASS: waves close up, camps wake by group, last kill counts once, lamp burns foes, late windups hold, elite stays alone")
 	get_tree().quit()

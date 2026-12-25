@@ -146,7 +146,7 @@ class View:
 def geometry(view, tag):
 	g = view.shoot(tag, False)
 	vec = lambda n, ks: g[n][..., :3] if n in g else np.dstack([g[f'{n}.{k}'] for k in ks])
-	return {'z': g['Depth.Z'], 'n': vec('Normal', 'XYZ'), 'p': vec('Position', 'XYZ'), 'id': np.rint(g['Object Index.X']).astype(np.int32), 'col': vec('Diffuse Color', 'RGB')}
+	return {'z': g['Depth.Z'], 'n': vec('Normal', 'XYZ').astype(np.float16), 'p': vec('Position', 'XYZ'), 'id': np.rint(g['Object Index.X']).astype(np.int16), 'col': vec('Diffuse Color', 'RGB').astype(np.float16)}
 
 
 def layers(view, tag, samples=14, scale=1.0):

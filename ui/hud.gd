@@ -120,6 +120,26 @@ func shelf(entries:Array,c:Vector2,limit:int)->Vector2:
 		c.y+=GEM_STEP
 	return c
 
+# Ist kein Gegner im Bild, zeigt eine Klinge am Rand zum nächsten.
+func seek()->void:
+	var view:Object=get_parent().get("view")
+	if view==null:return
+	var best:=Vector2.INF
+	var mid:=Vector2(640,360)
+	for unit in town.enemies:
+		var at:Vector2=view.to_screen(unit.position)-Vector2(0,40)
+		if Rect2(20,20,1240,680).has_point(at):return
+		if at.distance_to(mid)<best.distance_to(mid):best=at
+	if best==Vector2.INF:return
+	var way:=mid.direction_to(best)
+	var reach:=minf(560/maxf(absf(way.x),.001),265/maxf(absf(way.y),.001))
+	var tip:=mid+way*(reach+5*sin(pulse*5))
+	var side:=way.orthogonal()
+	var blade:=PackedVector2Array([tip+way*16,tip-way*10+side*10,tip-way*4,tip-way*10-side*10])
+	face.draw_colored_polygon(blade,Color("ff6a5a"))
+	blade.append(blade[0])
+	face.draw_polyline(blade,DARK,2,true)
+
 func paint()->void:
 	if not town or not RunManager.current:return
 	var stop:=RunManager.current
@@ -151,6 +171,7 @@ func paint()->void:
 	if "short" in GameState.bells:
 		var rest:=int(RunManager.remaining)
 		note(28,60,"Restzeit   %d:%02d"%[rest/60,rest%60],15,Color("ff8a80") if rest<60 else PAPER)
+	seek()
 	if low:
 		var k:=.22+.12*sin(pulse*7)
 		for i in 10:

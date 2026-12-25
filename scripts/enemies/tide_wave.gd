@@ -3,7 +3,7 @@ extends Node2D
 
 # Kreiswelle des Wassermanns. Sie hat eine Lücke: Wer dort steht oder hindurchspringt, bleibt trocken.
 const SPEED := 300.0
-const REACH := 860.0
+const REACH := 1200.0
 const THICK := 22.0
 const GAP := 0.42
 var source: Revenant

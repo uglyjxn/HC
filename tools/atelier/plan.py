@@ -1,11 +1,19 @@
 """Baupläne aller Räume. Ein Raum = Grundriss, Tore, Marker, Requisiten und Farben.
 
 a läuft nach rechts unten, b nach links unten, Einheit = 100 Weltpixel. Hinten (kleines a und b) stehen die Wände.
-Grundriss: nur hinten und vorne in der Mitte Stufen aussparen, sonst verdecken Wände den Boden.
+Grundriss: L() für einfache Räume, U() aus Rechtecken für Plätze mit Nischen, Kammern und Inseln. Eine hintere Kante
+bekommt nur dann eine hohe Wand, wenn dahinter kein Boden liegt, sonst bleibt sie offen (room.edges).
+Maß: Altstadt rund 300, Katakomben rund 390, Siele rund 570 Flächeneinheiten, ruhige Räume rund 160.
 Requisiten: (Name aus props.py, a, b, Drehung, Werte). Drehung 0 schaut von der rechten, 90 von der linken Wand in den Raum.
 """
 
 import colorsys
+import math
+import random
+import zlib
+
+from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
 
 STYLE = {
 	'kirche': dict(power=dict(mond=.56), region='old_town', wall='mauer', stones=['5a6a6c', '4e5e64', '66726e', '535f5e'], trims=['6c787c', '87949a', '74828a', '98a4a6'], trim='8c989a',
@@ -36,9 +44,19 @@ def L(A, B, a1=None, b1=None, a0=0, b0=0):
 	return back + [(A, 0)] + front + [(0, B)]
 
 
+def U(*rects, cut=()):
+	"""Grundriss aus Rechtecken (a0, b0, a1, b1): Rand und eingeschlossene Löcher. Übergänge mindestens 2,4 breit."""
+	g = unary_union([box(*q) for q in rects]).difference(unary_union([box(*q) for q in cut]))
+	if g.geom_type != 'Polygon':
+		raise SystemExit(f'Grundriss zerfällt in Teile: {rects}')
+	ring = lambda c: [(round(x, 2), round(y, 2)) for x, y in c.simplify(0).coords[:-1]]
+	return ring(g.exterior), [ring(i) for i in g.interiors]
+
+
 def room(key, style, floor, doors, start, lamp, station, spawns, hue, items, **more):
+	floor, voids = floor if isinstance(floor, tuple) else (floor, [])
 	names = ('mond', 'A', 'B', 'fenster', 'tor')
-	r = dict(floor=floor, doors=doors, start=start, lamp=lamp, station=station, spawns=spawns, hue=dict(zip(names, hue.split())), items=items)
+	r = dict(floor=floor, voids=voids, doors=doors, start=start, lamp=lamp, station=station, spawns=spawns, hue=dict(zip(names, hue.split())), items=items)
 	s = STYLE[style]
 	r['power'] = s['power'] | more.pop('power', {})
 	# Das Torlicht setzt sich vom Hauptlicht ab, sonst wird der Raum einfarbig.
@@ -48,10 +66,85 @@ def room(key, style, floor, doors, start, lamp, station, spawns, hue, items, **m
 		c = h(r['hue']['mond'])
 		cool = colorsys.hsv_to_rgb(c[0], .62, 1)
 		r['hue']['tor'] = 'a45cff' if gap(r['hue']['mond'], r['hue']['A']) < .12 else ''.join(f'{round(x * 255):02x}' for x in cool)
+	r |= more
+	if r.get('grow'):
+		grow(r['grow'], r)
+	if r.get('edge'):
+		busy = [(*q, 2.0) for q in r['spawns'] + [r['station'], r['lamp']]] + [(*r['start'], 2.4)]
+		for side, at in r['doors']:
+			line = float(side[1:]) if side[1:] else min(q[1 if side[0] == 'R' else 0] for q in r['floor'])
+			busy += [((at, line + .9) if side[0] == 'R' else (line + .9, at)) + (2.3,)]
+		if 'channel' in r:
+			c = r['channel']
+			busy += [(a + q, c['b'] + q, 2.3) for a in c['bridges'] for q in (0, 1.6, -1.6)]
+			busy += [(a / 2, c['b'], c['w'] / 2 + 1.0) for a in range(2 * int(r['floor'] and min(q[0] for q in r['floor'])), 2 * int(max(q[0] for q in r['floor'])))]
+		r['items'] = items + dress(style, r['floor'], r['voids'], busy, items, zlib.crc32(key.encode()), r['edge'])
+	floor = r['floor']
 	# Ohne eigenen Versatz liegt die Raummitte bei (720, 500), dort suchen Spiel und Tests nach freiem Boden.
 	x, y = [(a - b) * 70.711 for a, b in floor], [(a + b) * 70.711 for a, b in floor]
-	more.setdefault('shift', (round(720 - (min(x) + max(x)) / 2), round(500 - (min(y) + max(y)) / 2)))
-	ROOMS[f"{s['region']}/{key}"] = r | more | {'_style': s, 'region': s['region'], 'key': f"{s['region']}/{key}"}
+	r.setdefault('shift', (round(720 - (min(x) + max(x)) / 2), round(500 - (min(y) + max(y)) / 2)))
+	ROOMS[f"{s['region']}/{key}"] = r | {'_style': s, 'region': s['region'], 'key': f"{s['region']}/{key}"}
+
+
+# Kleinkram für den Rand, den dress() verteilt: (Name, Werte). Jedes dritte Stück ist ein Licht.
+EDGE = {
+	'kirche': ([('candles', {}), ('candles', dict(group='B')), ('lamppost', {})], [('urns', {}), ('graves', dict(n=2)), ('statue', dict(who='mourner')), ('tomb', {}), ('urns', {}), ('statue', dict(who='kneeler')), ('coffin', {})]),
+	'haus': ([('lamppost', {}), ('lamppost', dict(group='A'))], [('crates', {}), ('kegs', {}), ('cask', {}), ('crates', {}), ('logs', {}), ('kegs', {}), ('urns', {})]),
+	'gruft': ([('candles', {}), ('candles', dict(group='B'))], [('bonepile', {}), ('urns', {}), ('coffin', {}), ('bonepile', dict(n=34)), ('bookpile', {}), ('bishop', {}), ('kegs', {})]),
+	'klinker': ([('candles', dict(group='B')), ('candles', {})], [('cups', {}), ('kegs', {}), ('crates', {}), ('pipes', {}), ('urns', {}), ('boat', {}), ('cups', {})]),
+}
+
+
+def dress(style, floor, voids, busy, taken, seed, density):
+	"""Füllt die Ränder großer Räume. busy = (a, b, Abstand) freizuhaltender Punkte, taken = gesetzte Requisiten."""
+	F = Polygon(floor, voids)
+	wide = F.buffer(-1.6, join_style=2)
+	dice = random.Random(seed)
+	lights, stuff = EDGE[style]
+	spots = []
+	for ring in [floor] + voids:
+		for p, q in zip(ring, ring[1:] + ring[:1]):
+			L = math.dist(p, q)
+			u = (q[0] - p[0]) / L, (q[1] - p[1]) / L
+			n = (-u[1], u[0])
+			if not F.contains(Point((p[0] + q[0]) / 2 + n[0] * .1, (p[1] + q[1]) / 2 + n[1] * .1)):
+				n = (u[1], -u[0])
+			back = n[0] + n[1] > 0
+			t = 1.3 + dice.random() * .5
+			while t < L - 1.25:
+				spots.append((round(p[0] + u[0] * t + n[0] * .95, 2), round(p[1] + u[1] * t + n[1] * .95, 2), 90 if abs(n[0]) > .5 else 0, back, n))
+				t += dice.uniform(1.9, 2.8)
+	dice.shuffle(spots)
+	res, lamps = [], [(a, b) for name, a, b, *_ in taken if name in ('candles', 'lamppost', 'brazier', 'fountain', 'sluice')]
+	for a, b, yaw, back, n in spots:
+		at = Point(a, b)
+		if wide.distance(at) > .95 or any(math.dist((a, b), q[:2]) < q[2] for q in busy) or any(math.dist((a, b), q[1:3]) < 2.2 for q in taken + res):
+			continue
+		if all(math.dist((a, b), q) > 5.2 for q in lamps):
+			name, kw = dice.choice(lights)
+			lamps.append((a, b))
+		elif dice.random() < density * (1 if back else .55):
+			name, kw = dice.choice(stuff)
+		else:
+			continue
+		if name in ('boat', 'bishop', 'logs', 'coffin', 'tomb', 'statue', 'pipes'):
+			a, b = round(a + n[0] * .4, 2), round(b + n[1] * .4, 2)
+		res.append((name, a, b, yaw, kw))
+	return res
+
+
+def grow(k, r):
+	"""Ruhige Räume wachsen im Ganzen, die Dinge darin behalten ihre Größe."""
+	m = lambda q: tuple(round(x * k, 2) for x in q)
+	r['floor'] = [m(q) for q in r['floor']]
+	r['doors'] = [(s, round(at * k, 2)) for s, at in r['doors']]
+	for n in ('start', 'lamp', 'station'):
+		r[n] = m(r[n])
+	r['spawns'] = [m(q) for q in r['spawns']]
+	r['items'] = [(n, *(round(x * k, 2) if x > 1.6 else x for x in (a, b)), *rest) for n, a, b, *rest in r['items']]
+	if 'centre' in r:
+		kind, a, b, rad = r['centre']
+		r['centre'] = kind, *m((a, b)), round(rad * k, 2)
 
 
 def items(r):
@@ -61,165 +154,163 @@ def items(r):
 
 
 # ---------------------------------------------------------------- Altstadt
-room('court', 'kirche', L(14, 11.5, 11.2, 7.6), [('L', 4), ('R', 3.6), ('R', 10.4)], (7.2, 10.2), (7, 7.9), (5, 9.9),
-	[(2.2, 6.2), (12.3, 2.6), (7.0, 2.4), (12.4, 6.6)], '38c884 34f0b4 ff8a34 8a5cff a45cff',
-	[('shrine', 4.6, 7.6, 0), ('tomb', 1.4, 9.0, 90), ('broken_tomb', 11.6, 4.9, 12), ('statue', 7.0, .85, 0, dict(who='mourner')), ('statue', 9.9, 9.6, 30, dict(who='kneeler')),
-	 ('candles', .8, 1.0, 40), ('candles', 13.2, .9, 0), ('urns', .85, 6.7, 90), ('bell', 1.2, 10.7, 60, dict(k=.9))],
-	centre=('uhr', 7.0, 4.9, 1.9), glass=('violet', 'amber', 'teal'), shift=(712, -250))
-room('alley', 'haus', L(15.5, 9.6, 12.4, 6.6, 3.2, 2.2), [('L', 5.5), ('R', 6.2), ('R', 12.6)], (10.8, 8.4), (8.2, 6.1), (6.6, 8.4),
-	[(2.0, 4.1), (13.6, 2.4), (9.4, 1.9), (14.2, 5.2)], '4a7ae0 ffa040 ffb868 5a7cff 5ab0ff',
-	[('lamppost', 4.4, 5.2, 0), ('crates', 4.4, .95, 0), ('cart', 10.4, 3.9, 24), ('kegs', 9.4, .85, 0), ('kegs', 1.0, 7.6, 90), ('lamppost', 11.2, 7.4, 0), ('crates', 3.6, 8.4, 60), ('gargoyle', 14.8, 1.0, 0)])
-room('market', 'haus', L(15, 12.5, 11.6, 9), [('L', 6.2), ('R', 4.0), ('R', 11.0)], (9.6, 11.3), (7.4, 9.2), (4.8, 11.2),
-	[(2.2, 8.6), (13.2, 3.0), (7.6, 2.0), (13.0, 7.6)], '5a6ad8 ff9a3c ffc060 ff7a4a ffb040',
-	[('stall', 7.4, 4.3, 0, dict(col='rot')), ('stall', 3.4, 6.2, 90, dict(col='gelb')), ('stall', 11.2, 5.6, 0, dict(col='violett')), ('well', 7.3, 6.8, 0), ('lamppost', 1.0, 4.2, 0), ('crates', 1.0, 10.6, 90),
-	 ('cart', 13.4, .95, 0), ('kegs', 7.4, .85, 0), ('lamppost', 11.0, 8.3, 0), ('crates', 3.2, 9.8, 20)])
-room('churchyard', 'kirche', L(14.5, 12, 11, 8.4, 2.6, 2.4), [('L', 5.4), ('R', 5.4), ('R', 11.4)], (9.2, 10.8), (6.8, 8.0), (4.2, 10.4),
-	[(1.9, 8.0), (12.8, 2.8), (8.4, 2.2), (12.8, 6.8)], '2ab8a0 3cffb0 ffb060 5a7cff 40e0c0',
-	[('graves', 6.8, 4.4, 0), ('graves', 6.8, 6.0, 0), ('graves', 10.9, 5.2, 8), ('tree', 4.2, 3.6, 0), ('angel', 8.4, .85, 0), ('tomb', 3.6, 6.9, 90), ('statue', 1.2, 10.8, 60, dict(who='bearer')),
-	 ('candles', 3.4, .8, 0, dict(group='B')), ('coffin', 9.6, 7.5, 24), ('urns', 13.8, .8, 0), ('candles', .8, 3.2, 90)], power=dict(mond=.62))
-room('fountain', 'kirche', L(14, 13, 10.8, 9.6), [('L', 3.4), ('L', 9.4), ('R', 7.0)], (9.0, 11.6), (7.0, 9.4), (4.4, 11.4),
-	[(2.4, 6.4), (11.6, 2.4), (3.6, 1.8), (12.4, 7.4)], '3a8ae0 40e8ff ff6a9a ff5a90 40d0ff',
-	[('fountain', 6.8, 6.0, 0), ('statue', .85, 6.4, 90, dict(who='mourner')), ('statue', 10.4, .85, 0, dict(who='bearer')), ('lamppost', 10.6, 4.2, 0), ('lamppost', 3.2, 8.2, 0), ('candles', .8, .9, 40),
-	 ('urns', 13.2, .9, 0), ('broken_tomb', 1.4, 11.8, 100), ('gargoyle', 13.3, 4.8, 90), ('candles', 9.9, 8.8, 0)], glass=('violet', 'teal'))
-room('gallows', 'haus', L(14, 11.8, 10.6, 8.2, 2.4, 2.4), [('L', 5.6), ('R', 5.0), ('R', 11.0)], (9.0, 10.6), (6.8, 8.5), (4.4, 10.4),
-	[(2.0, 8.4), (12.6, 3.2), (8.0, 2.0), (12.4, 6.8)], '7a5ae0 b070ff ffa050 9a5cff c060ff',
-	[('gallows', 7.6, 5.0, 0), ('crates', 3.4, .9, 0), ('tree', 3.8, 7.0, 0), ('cart', 11.2, 5.5, 60), ('coffin', 8.0, .8, 0), ('graves', .5, 9.9, 90), ('lamppost', 10.0, 7.6, 0), ('kegs', .95, 3.4, 90), ('coffin', 4.6, 4.4, 80)])
-room('brewery', 'haus', L(14.5, 11.6, 11.2, 7.8), [('L', 5.0), ('R', 3.6), ('R', 11.2)], (9.2, 10.2), (6.8, 8.2), (4.6, 10.2),
-	[(2.0, 7.6), (12.8, 2.8), (7.2, 2.4), (12.8, 6.4)], 'd07a3a ff9a34 ffb050 ffa040 ff9030',
-	[('kettle', 7.4, 5.0, 0), ('cask', 6.2, .9, 0), ('cask', 8.0, .9, 0), ('kegs', 11.2, 5.0, 30), ('cask', 1.0, 2.0, 90), ('kegs', 3.6, 7.0, 90), ('crates', 1.0, 10.2, 90), ('lamppost', 10.4, 8.0, 0), ('kegs', 13.6, .9, 0)])
-room('timber', 'haus', L(15, 12, 11.6, 8.6, 3, 2), [('L', 5.2), ('R', 5.8), ('R', 12.0)], (9.6, 10.8), (7.4, 8.8), (4.8, 10.6),
-	[(2.0, 8.2), (13.4, 3.0), (8.8, 2.2), (13.4, 7.0)], '7a8ad0 ff9c40 ffb458 ffa850 ffa040',
-	[('saw', 7.6, 5.2, 20), ('logs', 4.6, 6.8, 90), ('logs', 11.2, 5.4, 0), ('logs', 9.2, .95, 0), ('tree', 14.2, 1.0, 0), ('crates', 4.0, .9, 0), ('cart', 1.0, 10.2, 90), ('lamppost', 10.6, 8.2, 0), ('lamppost', 4.4, 3.8, 0)])
-room('bridge', 'kirche', L(17, 10, 13.2, 7.0), [('L', 5.0), ('R', 5.2), ('R', 12.4)], (11.4, 8.8), (8.6, 7.6), (6.2, 8.7),
-	[(2.0, 7.6), (14.8, 2.6), (8.8, 1.9), (15.2, 5.6)], '3a5ae0 ffc040 5a8aff 4a70ff ffc850',
-	[('statue', 4.6, 6.7, 40, dict(who='bearer')), ('statue', 11.2, 6.2, 0, dict(who='mourner')), ('carriage', 8.6, 5.6, 14), ('lamppost', 6.8, 2.6, 0, dict(group='A')), ('lamppost', 10.6, 3.0, 0, dict(group='A')), ('gargoyle', 1.0, 1.0, 45),
-	 ('gargoyle', 16.2, 1.0, 0), ('candles', .8, 9.0, 90)],
-	pits=[(3.3, 1.9, 4.2, 3.5), (13.4, 4.0, 14.3, 5.2)], glass=('blue', 'amber'))
-room('stage', 'haus', L(14.5, 12, 11, 8.6), [('L', 3.6), ('L', 9.4), ('R', 9.8)], (9.2, 10.8), (6.8, 8.8), (4.4, 10.8),
-	[(2.4, 6.4), (12.4, 3.0), (5.2, 2.6), (12.6, 7.4)], 'b04ac8 ff50a8 ffc050 ff5ac0 ff60c0',
-	[('booth', 6.4, 5.4, 0), ('booth', 4.4, .85, 0), ('lamppost', 1.0, 6.4, 0), ('crates', 10.6, 5.0, 20), ('stall', 13.2, .9, 0, dict(col='violett')), ('kegs', 3.4, 8.2, 90), ('lamppost', 10.0, 7.8, 0), ('crates', 1.0, .95, 45), ('cart', 1.6, 11.1, 0)])
-room('graveyard', 'kirche', L(14.5, 13, 11.4, 9.8), [('L', 5.6), ('R', 3.8), ('R', 10.8)], (9.6, 11.6), (7.2, 10.2), (4.4, 11.4),
-	[(2.4, 8.4), (12.6, 3.4), (7.2, 2.6), (12.6, 8.2)], '3ab860 5aff70 ffb060 40d0a0 70ff80',
-	[('angel', 7.3, .9, 0), ('graves', 4.2, 4.0, 20), ('graves', 10.6, 6.6, -10), ('tree', 11.6, 4.6, 0), ('tree', 3.0, 6.9, 0), ('tomb', 1.0, 10.8, 90), ('coffin', 4.2, 8.6, 60), ('graves', 13.0, .8, 0), ('candles', .8, 3.0, 90, dict(group='B')), ('urns', .8, .9, 40)],
-	centre=('siegel', 7.2, 6.4, 1.8), power=dict(mond=.62))
-room('cathedral_gate', 'kirche', L(15.5, 14, 13, 11.6), [('L', 7.0), ('R', 4.4), ('R', 11.0)], (9.8, 12.6), (7.4, 11.4), (4.6, 12.4),
-	[(7.6, 3.4), (3.0, 9.2), (12.2, 3.6), (12.6, 9.4)], 'c8405a ff4a5a ff9a50 b040ff ff4060',
-	[('bloodwell', 1.3, 1.4, 0), ('statue', 7.7, .9, 0, dict(who='bearer', s=1.1)), ('statue', .9, 4.2, 90, dict(who='mourner')), ('statue', .9, 9.8, 90, dict(who='mourner')), ('candles', 14.6, .9, 0, dict(group='B')), ('candles', .9, 12.8, 90, dict(group='B')),
-	 ('gargoyle', 14.8, 4.4, 90), ('gargoyle', 5.0, 13.2, 0), ('brazier', 14.4, 8.0, 0), ('brazier', 2.4, 12.4, 0)],
-	centre=('uhr', 7.6, 7.0, 3.0), glass=('violet', 'rose'), snow=.35)
+room('court', 'kirche', U((4, 4, 18, 16), (11, 0, 21, 8), (0, 9, 8, 18), (9, 16, 14, 19), (18, 10, 21.6, 15)), [('L0', 13.6), ('R4', 7.4), ('R0', 16.6)], (11.5, 17.6), (12.6, 12.4), (7.2, 13.4),
+	[(2.6, 15.6), (19.0, 4.2), (7.0, 7.2), (19.8, 12.8), (13.4, 3.4), (15.8, 13.8)], '38c884 34f0b4 ff8a34 8a5cff a45cff',
+	[('shrine', 6.2, 11.4, 0), ('statue', 14.2, 6.6, 0, dict(who='mourner')), ('statue', 14.2, 11.4, 30, dict(who='kneeler')), ('statue', 8.6, 14.2, 60, dict(who='bearer')), ('broken_tomb', 16.4, 8.6, 12), ('tomb', 5.2, 16.4, 0),
+	 ('graves', 16.4, 4.4, 8), ('tree', 3.4, 11.4, 0), ('bell', 12.2, 1.2, 40, dict(k=.9)), ('candles', 8.4, 8.4, 0)],
+	centre=('uhr', 11.2, 9.4, 2.4), glass=('violet', 'amber', 'teal'), shift=(712, -250), edge=.8)
+room('alley', 'haus', U((3, 6, 24, 11), (18, 0, 24, 6), (3, 11, 8, 20), (0, 13, 3, 20), (12, 11, 17, 16), (8, 16, 21, 20.6)), [('L0', 16.6), ('R6', 10.0), ('R0', 21.0)], (15.0, 18.6), (14.4, 13.4), (10.0, 18.4),
+	[(3.0, 15.4), (21.6, 3.6), (6.0, 8.4), (22.0, 9.2), (14.4, 8.2), (5.6, 18.6)], '4a7ae0 ffa040 ffb868 5a7cff 5ab0ff',
+	[('cart', 17.4, 9.0, 24), ('lamppost', 12.6, 10.4, 0), ('crates', 4.2, 12.8, 90), ('cart', 11.0, 19.4, 10), ('stall', 14.0, 7.0, 0, dict(col='rot')), ('lamppost', 18.8, 5.2, 0), ('kegs', 19.4, 17.0, 0), ('gargoyle', 23.2, 1.0, 0)], edge=.8)
+room('market', 'haus', U((4, 4, 20, 18), (14, 0, 24, 8), (0, 12, 8, 21), (10, 18, 17, 21)), [('L0', 16.6), ('R4', 8.0), ('R0', 19.4)], (13.4, 19.8), (12.0, 13.6), (7.0, 14.0),
+	[(2.8, 18.8), (21.8, 4.0), (6.6, 8.0), (18.2, 10.6), (13.6, 6.4), (17.6, 16.0)], '5a6ad8 ff9a3c ffc060 ff7a4a ffb040',
+	[('well', 11.2, 10.4, 0), ('stall', 7.6, 10.6, 90, dict(col='gelb')), ('stall', 15.2, 9.2, 0, dict(col='rot')), ('stall', 14.8, 13.0, 0, dict(col='violett')), ('stall', 8.6, 15.8, 90, dict(col='rot')), ('stall', 17.0, 4.6, 90, dict(col='gelb')),
+	 ('lamppost', 9.6, 7.8, 0), ('lamppost', 18.6, 13.4, 0), ('cart', 5.4, 19.6, 20), ('cart', 22.8, 6.6, 70)], edge=.85)
+room('churchyard', 'kirche', U((5, 5, 17, 15), (14, 0, 23, 9), (0, 14, 9, 23), (12, 15, 19, 20)), [('L0', 18.4), ('R5', 9.0), ('R0', 18.6)], (16.4, 18.6), (11.4, 11.6), (10.2, 13.0),
+	[(3.0, 21.0), (20.8, 3.4), (7.4, 8.4), (20.4, 7.2), (14.0, 12.6), (6.8, 16.4)], '2ab8a0 3cffb0 ffb060 5a7cff 40e0c0',
+	[('graves', 9.8, 8.8, 0), ('graves', 13.0, 8.6, 0), ('graves', 17.6, 5.4, 8), ('graves', 4.4, 17.2, 0), ('graves', 4.6, 19.6, 0), ('tree', 8.2, 12.2, 0), ('tree', 20.6, 5.6, 0), ('angel', 14.9, 5.6, 90), ('tomb', 15.4, 15.6, 0), ('coffin', 10.2, 14.0, 24),
+	 ('statue', 7.6, 21.6, 60, dict(who='bearer')), ('broken_tomb', 15.2, 11.2, 14)], power=dict(mond=.62), edge=.7)
+room('fountain', 'kirche', U((4, 4, 19, 17), (15, 0, 23, 7), (0, 14, 7, 22), (9, 17, 15, 21), (19, 10, 23, 15)), [('L0', 18.4), ('L4', 8.8), ('R0', 19.2)], (12.4, 19.6), (15.4, 13.4), (7.6, 14.4),
+	[(3.2, 20.2), (20.6, 4.2), (7.4, 6.6), (21.2, 12.4), (15.0, 7.4), (7.6, 11.6)], '3a8ae0 40e8ff ff6a9a ff5a90 40d0ff',
+	[('fountain', 11.4, 10.4, 0), ('statue', 5.0, 12.6, 90, dict(who='mourner')), ('statue', 11.0, 4.95, 0, dict(who='bearer')), ('statue', 17.6, 9.4, 0, dict(who='kneeler')), ('lamppost', 14.6, 6.0, 0), ('lamppost', 8.6, 14.6, 0), ('lamppost', 17.4, 15.4, 0),
+	 ('broken_tomb', 5.2, 16.4, 100), ('candles', 13.4, 15.4, 0), ('gargoyle', 22.2, 5.8, 90)], glass=('violet', 'teal'), edge=.75)
+room('gallows', 'haus', U((3, 3, 17, 14), (12, 0, 20, 7), (0, 10, 6, 19), (8, 14, 19, 18), (17, 9, 20, 14)), [('L0', 14.8), ('R3', 7.6), ('R0', 16.4)], (14.8, 16.4), (11.8, 11.8), (6.6, 12.4),
+	[(2.8, 17.0), (17.6, 4.2), (5.4, 6.0), (18.2, 11.4), (11.4, 5.4), (9.6, 16.0)], '7a5ae0 b070ff ffa050 9a5cff c060ff',
+	[('gallows', 9.0, 8.8, 0), ('tree', 5.0, 10.4, 0), ('tree', 16.8, 7.6, 0), ('cart', 14.2, 8.4, 60), ('coffin', 7.8, 11.8, 20), ('coffin', 13.6, 13.4, 80), ('graves', 4.4, 13.0, 90), ('lamppost', 11.0, 13.6, 0), ('crates', 17.8, 16.2, 0)], edge=.8)
+room('brewery', 'haus', U((4, 0, 20, 10), (0, 9, 10, 22), (10, 14, 16, 19), (12, 10, 15, 14)), [('L0', 15.4), ('R0', 8.4), ('R0', 16.4)], (13.4, 17.0), (9.6, 7.4), (5.4, 17.4),
+	[(2.8, 19.8), (17.6, 4.0), (6.4, 4.0), (17.4, 8.0), (12.0, 5.0), (7.6, 13.0)], 'd07a3a ff9a34 ffb050 ffa040 ff9030',
+	[('kettle', 12.6, 7.4, 0), ('kettle', 4.6, 12.6, 0), ('cask', 11.4, .95, 0), ('cask', 13.4, .95, 0), ('cask', 5.0, 2.0, 90), ('cask', 5.0, 6.6, 90), ('kegs', 9.0, 4.4, 30), ('kegs', 15.0, 5.6, 0), ('cart', 4.6, 19.8, 70), ('lamppost', 8.6, 10.6, 0), ('lamppost', 15.0, 9.2, 0), ('kegs', 7.6, 16.6, 90)], edge=.85)
+room('timber', 'haus', U((5, 5, 23, 13), (15, 0, 23, 5), (0, 12, 10, 23), (13, 13, 18, 20), (10, 17.8, 13, 20.6)), [('L0', 17.0), ('R5', 9.6), ('R0', 19.4)], (15.4, 18.0), (13.4, 11.4), (6.6, 18.0),
+	[(2.8, 20.8), (20.8, 3.0), (7.2, 8.2), (21.0, 10.8), (15.0, 8.2), (6.8, 14.8)], '7a8ad0 ff9c40 ffb458 ffa850 ffa040',
+	[('saw', 11.4, 8.8, 20), ('logs', 7.0, 11.4, 90), ('logs', 17.8, 6.2, 0), ('logs', 18.0, 10.6, 0), ('logs', 3.8, 14.4, 0), ('logs', 5.6, 20.8, 90), ('saw', 5.0, 17.2, 80), ('tree', 22.0, 1.2, 0), ('cart', 16.4, 14.8, 70), ('lamppost', 14.0, 5.8, 0), ('lamppost', 9.2, 13.6, 0)], edge=.8)
+room('bridge', 'kirche', U((0, 8, 9, 22), (9, 11, 17, 16.6), (17, 0, 26, 16.6)), [('L0', 17.8), ('R8', 4.6), ('R0', 21.6)], (23.4, 14.6), (13.0, 14.8), (6.4, 17.0),
+	[(3.0, 20.4), (23.8, 3.4), (3.0, 11.4), (19.6, 5.4), (12.6, 13.0), (7.0, 13.8)], '3a5ae0 ffc040 5a8aff 4a70ff ffc850',
+	[('statue', 9.9, 11.8, 40, dict(who='bearer')), ('statue', 16.1, 11.8, 0, dict(who='mourner')), ('statue', 9.9, 15.8, 40, dict(who='mourner')), ('statue', 16.1, 15.8, 0, dict(who='bearer')), ('carriage', 21.8, 8.6, 14), ('fountain', 5.0, 15.0, 0), ('lamppost', 18.2, 9.8, 0, dict(group='A')), ('lamppost', 7.8, 10.0, 0, dict(group='A')),
+	 ('tomb', 20.0, 13.0, 90), ('gargoyle', 25.0, 1.0, 0)], glass=('blue', 'amber'), edge=.7)
+room('stage', 'haus', U((3, 3, 18, 16), (12, 0, 22, 8), (0, 11, 8, 20), (10, 16, 17, 20)), [('L0', 15.4), ('L3', 7.2), ('R0', 17.4)], (13.6, 18.4), (12.6, 13.6), (6.4, 13.8),
+	[(2.8, 18.2), (19.8, 4.0), (6.2, 5.6), (16.4, 11.2), (12.8, 5.6), (6.6, 10.6)], 'b04ac8 ff50a8 ffc050 ff5ac0 ff60c0',
+	[('booth', 10.0, 9.4, 0), ('booth', 9.0, 3.9, 0), ('stall', 15.0, 8.6, 0, dict(col='violett')), ('stall', 6.0, 17.4, 90, dict(col='gelb')), ('stall', 20.6, 6.6, 60, dict(col='rot')), ('crates', 13.8, 10.8, 20), ('lamppost', 7.4, 8.2, 0), ('lamppost', 15.6, 14.6, 0), ('lamppost', 8.8, 14.6, 0), ('cart', 11.4, 19.0, 0)], edge=.85)
+room('graveyard', 'kirche', U((3, 3, 20, 18), (14, 0, 23, 9), (0, 13, 8, 22), (11, 18, 17, 21)), [('L0', 17.6), ('R3', 8.0), ('R0', 18.6)], (14.0, 19.6), (15.6, 15.6), (11.0, 11.0),
+	[(10.8, 7.6), (20.8, 4.0), (6.0, 7.4), (17.6, 12.4), (5.4, 15.6), (13.8, 5.0)], '3ab860 5aff70 ffb060 40d0a0 70ff80',
+	[('angel', 11.0, 3.95, 0), ('graves', 6.0, 10.6, 20), ('graves', 16.6, 9.8, -10), ('graves', 8.0, 15.4, 0), ('tree', 17.8, 6.6, 0), ('tree', 4.6, 13.0, 0), ('tomb', 3.0, 20.6, 0), ('coffin', 9.6, 16.8, 60), ('broken_tomb', 18.4, 16.4, 10), ('graves', 21.4, 7.6, 0)],
+	centre=('siegel', 11.4, 11.2, 2.6), power=dict(mond=.62), edge=.6)
+room('cathedral_gate', 'kirche', U((3, 3, 22, 21), (15, 0, 24, 7), (0, 14, 7, 23)), [('L0', 18.8), ('R3', 8.6), ('R0', 19.6)], (13.4, 19.6), (18.6, 18.2), (11.8, 11.6),
+	[(12.0, 6.8), (5.4, 12.6), (18.6, 6.4), (18.4, 14.4), (6.6, 18.0), (6.4, 6.4)], 'c8405a ff4a5a ff9a50 b040ff ff4060',
+	[('bloodwell', 4.5, 4.6, 0), ('statue', 12.2, 4.0, 0, dict(who='bearer', s=1.1)), ('statue', 3.95, 8.2, 90, dict(who='mourner')), ('statue', 3.95, 12.0, 90, dict(who='mourner')), ('pillar', 7.4, 9.4, 0), ('pillar', 16.4, 9.0, 0), ('pillar', 7.6, 15.6, 0), ('pillar', 16.4, 15.4, 0),
+	 ('gargoyle', 23.2, 5.8, 90), ('gargoyle', 5.6, 22.2, 0), ('brazier', 20.8, 10.0, 0), ('brazier', 9.4, 19.8, 0), ('brazier', 20.6, 19.6, 0)],
+	centre=('uhr', 11.8, 11.8, 4.2), glass=('violet', 'rose'), snow=.35, edge=.5)
 room('rest', 'kirche', L(11.5, 10.4, 8.8, 7.6), [('L', 5.0), ('R', 3.2), ('R', 8.6)], (7.4, 9.2), (5.8, 7.6), (6.0, 4.6),
 	[(2.3, 6.6), (10.0, 3.0), (5.9, 2.4), (9.0, 5.7)], '3ac0b8 40ffd8 ffb060 4090ff 50ffe0',
 	[('brazier', 5.9, 1.05, 0), ('statue', .85, 7.5, 90, dict(who='kneeler')), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('tree', 1.6, 9.2, 0), ('candles', 8.2, 6.8, 0, dict(group='B')), ('urns', 10.6, 5.6, 0)],
-	centre=('siegel', 6.0, 4.6, 1.5))
+	centre=('siegel', 6.0, 4.6, 1.5), grow=1.19)
 room('treasure', 'kirche', L(11.5, 10.4, 8.8, 7.6), [('L', 5.0), ('R', 3.2), ('R', 8.6)], (7.4, 9.2), (5.8, 7.6), (6.0, 4.6),
 	[(2.3, 6.6), (10.0, 3.0), (5.9, 1.9), (9.0, 5.7)], 'c8983a ffc040 ff9040 ffb040 ffd060',
 	[('statue', 5.9, .85, 0, dict(who='bearer')), ('gold', 4.0, 4.0, 0), ('gold', 7.9, 5.4, 0), ('mint', 1.0, 7.8, 90), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('crates', 1.4, 9.4, 40), ('urns', 10.6, 5.4, 0)],
-	centre=('siegel', 6.0, 4.6, 1.5), glass=('amber', 'violet'))
+	centre=('siegel', 6.0, 4.6, 1.5), glass=('amber', 'violet'), grow=1.19)
 room('shop', 'haus', L(12, 10.4, 9.2, 7.6), [('L', 5.0), ('R', 3.2), ('R', 9.2)], (7.8, 9.2), (6.2, 7.6), (6.2, 4.8),
 	[(2.0, 7.4), (10.6, 3.0), (6.2, 2.6), (9.3, 5.3)], 'c88a50 ffa040 ffc070 ffa050 ffb050',
-	[('carriage', 6.2, 1.0, 0), ('stall', 1.0, 8.2, 90, dict(col='gelb')), ('crates', 1.0, 2.0, 90), ('kegs', 11.0, .9, 0), ('lamppost', 8.6, 6.8, 0), ('lamppost', 3.4, 6.8, 0), ('crates', 11.1, 5.2, 0), ('rug', 6.2, 4.8, 0)])
+	[('carriage', 6.2, 1.0, 0), ('stall', 1.0, 8.2, 90, dict(col='gelb')), ('crates', 1.0, 2.0, 90), ('kegs', 11.0, .9, 0), ('lamppost', 8.6, 6.8, 0), ('lamppost', 3.4, 6.8, 0), ('crates', 11.1, 5.2, 0), ('rug', 6.2, 4.8, 0)], grow=1.19)
 room('event', 'kirche', L(11.5, 10.4, 8.8, 7.6), [('L', 5.0), ('R', 3.2), ('R', 8.6)], (7.4, 9.2), (5.8, 7.8), (6.0, 4.6),
 	[(2.3, 6.6), (10.0, 3.0), (5.9, 1.9), (9.0, 5.7)], '8a5ae0 c060ff 60c0ff a050ff c070ff',
 	[('statue', 5.9, .85, 0, dict(who='mourner')), ('bookpile', .9, 7.6, 90), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('tree', 1.5, 9.2, 0), ('statue', 10.6, 5.6, 100, dict(who='kneeler')), ('candles', 8.0, 6.9, 0, dict(group='B'))],
-	centre=('uhr', 6.0, 4.6, 1.7), glass=('violet', 'blue'))
+	centre=('uhr', 6.0, 4.6, 1.7), glass=('violet', 'blue'), grow=1.19)
 
 # Hof der Uhr zwischen den Nächten. Uhr, Waffenständer, Glocke und Tor liegen, wo clock_tower.gd sie erwartet.
-room('hof', 'kirche', L(13.6, 13.2, 10.6, 10.2), [('R', 6.3)], (4.4, 4.4), (12.4, 5.0), (7.2, 9.4),
+room('hof', 'kirche', L(16.2, 15.8, 12.6, 12.2), [('R', 6.3)], (4.4, 4.4), (12.4, 5.0), (7.2, 9.4),
 	[(9.0, 5.0), (11.6, 3.0), (5.0, 9.8), (9.0, 8.8)], '4a80d8 40e8d0 ffa850 6a7cff ffb860',
 	[('lamppost', 4.1, .8, 0), ('lamppost', 8.5, .8, 0), ('statue', .85, 3.4, 90, dict(who='bearer')), ('statue', .85, 8.6, 90, dict(who='mourner')), ('carriage', 11.4, 1.3, 0), ('fountain', 3.0, 10.4, 0), ('lamppost', 9.8, 9.6, 0),
-	 ('candles', .8, .9, 40), ('tree', 12.6, 7.6, 0), ('books', 11.2, 6.2, 90), ('urns', .8, 12.3, 0), ('gargoyle', 12.9, 4.0, 90)],
+	 ('candles', .8, .9, 40), ('tree', 13.6, 8.6, 0), ('books', 11.2, 6.2, 90), ('urns', .8, 12.3, 0), ('gargoyle', 15.4, 4.0, 90), ('statue', 15.0, 10.6, 30, dict(who='kneeler')), ('lamppost', 14.9, 1.0, 0), ('crates', 1.2, 14.6, 90), ('lamppost', 5.6, 14.6, 0), ('graves', 10.4, 13.2, 0)],
 	centre=('uhr', 5.87, 5.87, 2.1), shift=(0, -830), glass=('teal', 'violet', 'amber'))
 
 # ---------------------------------------------------------------- Katakomben
-room('ossuary', 'gruft', L(14, 12, 10.8, 8.4), [('L', 5.0), ('R', 3.6), ('R', 10.4)], (9.0, 10.7), (6.8, 8.6), (4.4, 10.6),
-	[(2.0, 8.0), (12.4, 3.0), (7.0, 2.4), (12.4, 7.0)], '5a5ac8 ff9a3c ffc070 7a5cff ff8a40',
-	[('bonewall', 5.0, 4.6, 0), ('bonewall', 9.4, 5.4, 90), ('bonewall', 4.2, 7.0, 0), ('bonepile', 7.0, .8, 0), ('bishop', 1.0, 10.4, 90), ('candles', .8, 1.0, 40), ('candles', 13.2, .9, 0), ('bonepile', .9, 7.0, 0, dict(n=20)), ('urns', 10.0, 7.7, 0)])
-room('candles', 'gruft', L(14, 11.8, 11, 8.2, 2.6, 2.2), [('L', 5.4), ('R', 5.2), ('R', 11.2)], (9.2, 10.6), (6.8, 8.4), (4.4, 10.4),
-	[(2.0, 8.4), (12.6, 3.0), (8.2, 2.0), (12.4, 6.8)], '6a4ac0 ffb04a ff8a40 8a5cff ffb050',
-	[('pillar', 4.6, 4.2, 0), ('pillar', 10.2, 4.6, 0), ('pillar', 4.0, 7.2, 0), ('altar', 8.2, .85, 0), ('candles', 5.7, 6.6, 0), ('candles', 9.4, 6.9, 0), ('candles', 3.4, .8, 0), ('candles', 1.0, 10.4, 90), ('candles', 13.2, .9, 0), ('candles', .8, 3.2, 90)],
-	pits=[(7.4, 5.2, 1.05)])
-room('cistern', 'gruft', L(15, 12, 11.4, 8.6), [('L', 5.6), ('R', 4.0), ('R', 11.2)], (9.4, 10.8), (7.0, 8.9), (4.6, 10.6),
-	[(2.2, 8.4), (13.2, 3.0), (7.6, 2.2), (13.0, 7.0)], '2a8ac0 4fd9c4 ffb060 40c0e0 40e0d0',
-	[('pillar', 7.2, 5.4, 0), ('pillar', 4.0, 7.6, 0), ('pillar', 11.4, 3.2, 0), ('urns', .9, 1.0, 40), ('candles', 7.6, .8, 0, dict(group='B')), ('sluice', 10.8, 7.8, 0), ('candles', 1.0, 10.6, 90, dict(group='B')), ('urns', 14.1, 1.0, 0)],
-	pits=[(3.6, 3.4, 5.6, 4.6), (8.8, 5.0, 10.6, 6.6)])
-room('canons', 'gruft', L(14, 11.6, 10.8, 8), [('L', 5.4), ('R', 3.8), ('R', 10.4)], (9.0, 10.4), (6.8, 8.6), (4.4, 10.4),
-	[(2.2, 7.8), (12.4, 3.0), (7.1, 3.2), (12.4, 6.6)], '6050c8 ff9a3c ff6a5a 8050e0 ff7a50',
-	[('bishop', 7.1, 1.0, 0), ('bishop', 5.0, 5.4, 0), ('bishop', 9.4, 5.4, 0), ('bishop', 1.0, 9.4, 90), ('altar', 1.0, 2.4, 90), ('candles', 13.2, .9, 0), ('candles', 7.2, 6.4, 0), ('bonepile', 12.0, 5.0, 0)], glass=('violet',))
-room('mill', 'gruft', L(14.6, 12, 11.2, 8.6), [('L', 4.0), ('R', 5.2), ('R', 11.4)], (9.4, 10.8), (7.0, 9.0), (4.6, 10.6),
-	[(2.2, 7.4), (12.8, 3.2), (8.2, 2.4), (12.8, 7.2)], '4a9a50 9fd06a ffb060 60b070 a0e060',
-	[('mill', 6.6, 5.8, 0), ('bonepile', 8.4, .8, 0, dict(n=36)), ('waterwheel', 2.4, .95, 0), ('kegs', 1.0, 9.4, 90), ('bonewall', 3.6, 8.4, 90), ('candles', 13.8, .8, 0, dict(group='B')), ('bonepile', 9.0, 7.6, 0), ('crates', 1.0, 6.4, 90)],
-	pits=[(10.2, 4.4, 11.6, 5.8)])
-room('cellar', 'gruft', L(14, 11, 10.8, 7.6), [('L', 5.0), ('R', 3.6), ('R', 10.4)], (9.0, 9.8), (6.8, 7.9), (4.4, 9.8),
-	[(2.0, 7.2), (12.4, 2.8), (7.0, 2.6), (12.4, 6.4)], '8a4ab0 ff8a4a ffc060 a050d0 ff9050',
-	[('cask', 6.1, .9, 0), ('cask', 7.9, .9, 0), ('cask', 5.0, 5.0, 90), ('cask', 9.4, 4.8, 0), ('kegs', 1.0, 2.0, 90), ('kegs', 1.0, 9.0, 90), ('table', 4.4, 7.0, 0), ('kegs', 13.0, .9, 0), ('candles', 10.0, 6.8, 0)])
-room('roots', 'gruft', L(14, 12, 10.8, 8.6, 2.4, 2.4), [('L', 5.6), ('R', 5.2), ('R', 11.0)], (9.0, 10.8), (6.6, 8.8), (4.4, 10.6),
-	[(1.9, 8.6), (12.6, 3.0), (8.2, 2.2), (12.4, 7.0)], '2a9a80 4fd9a4 b0ff70 40c090 50ffb0',
-	[('roots', 4.8, 4.2, 0), ('roots', 9.6, 5.2, 40), ('roots', 3.8, 7.4, 80), ('coffin', 8.2, .8, 0), ('roots', 1.1, 10.8, 0), ('broken_tomb', 6.8, 6.5, 14), ('candles', 3.2, .8, 0, dict(group='B')), ('bonepile', 13.0, .9, 0), ('roots', .9, 3.4, 90, dict(n=6, h=1.2))],
-	pits=[(11.2, 4.9, .8)])
-room('belfry', 'gruft', L(14.4, 12, 11.2, 8.6), [('L', 3.6), ('L', 9.2), ('R', 9.4)], (9.4, 10.8), (7.0, 9.0), (4.8, 10.8),
-	[(2.4, 6.4), (12.6, 3.0), (4.8, 2.4), (12.6, 7.2)], '6a6ac8 ffb04a ff9040 7a60ff ffc050',
-	[('hangbell', 6.4, 5.4, 0), ('bell', 10.2, 5.4, 30, dict(k=1.3)), ('bell', 3.8, 7.8, 100), ('hangbell', 4.4, .85, 0), ('bell', 13.2, 1.1, 0, dict(k=1.0)), ('candles', .8, .9, 40), ('candles', .8, 6.4, 90), ('crates', 1.2, 11.1, 60), ('candles', 9.8, 7.6, 0)])
-room('archive', 'gruft', L(14, 11.8, 10.8, 8.2), [('L', 5.2), ('R', 3.6), ('R', 10.4)], (9.0, 10.6), (6.8, 8.6), (4.4, 10.4),
-	[(2.0, 8.0), (12.4, 3.0), (7.0, 2.2), (12.4, 6.8)], '7a5ad0 c39bff ffb060 9a70ff b080ff',
-	[('books', 5.0, 4.4, 0), ('books', 9.0, 4.4, 0), ('books', 5.0, 6.8, 0), ('books', 7.0, .55, 0), ('books', .55, 2.4, 90), ('books', .55, 9.0, 90), ('bookpile', 9.8, 7.2, 20), ('bookpile', 13.0, .9, 0), ('candles', 11.6, 5.2, 0)], walls=['pfeiler', 'nische', 'grab'])
-room('chasm', 'gruft', L(16, 12, 12, 9), [('L', 5.4), ('R', 4.6), ('R', 12.0)], (10.4, 10.8), (7.4, 9.6), (4.8, 10.8),
-	[(2.2, 8.2), (14.2, 3.0), (8.2, 2.0), (14.0, 7.6)], '3a6ae0 5fb4ff ff9a50 4a80ff 60b8ff',
-	[('pillar', 4.0, 7.6, 0), ('pillar', 11.2, 6.8, 0), ('bonewall', 8.2, .7, 0), ('bonewall', 1.0, 10.2, 90), ('candles', .8, 1.0, 40), ('candles', 15.2, .9, 0), ('statue', 14.9, 5.2, 100, dict(who='mourner'))],
-	pits=[(4.2, 3.6, 7.4, 6.0), (9.4, 3.8, 11.6, 5.6)])
-room('nest', 'gruft', L(14.5, 13, 11.4, 9.8), [('L', 5.6), ('R', 3.8), ('R', 10.8)], (9.6, 11.6), (7.2, 10.2), (4.4, 11.4),
-	[(2.4, 8.4), (12.6, 3.4), (7.2, 3.0), (12.6, 8.2)], '4a8a40 9fd06a ffa050 70a050 a0e060',
-	[('bonepile', 7.2, .8, 0, dict(n=40)), ('bonepile', 3.8, 3.8, 0), ('bonewall', 10.9, 5.4, 60), ('bonewall', 3.6, 8.2, 90), ('bonepile', 1.0, 10.6, 0, dict(n=36)), ('kegs', 13.4, .9, 0), ('bonepile', .9, 1.0, 0, dict(n=34)), ('candles', 10.6, 8.6, 0), ('nest', 7.2, 6.4, 0)])
-room('foundry', 'gruft', L(13.6, 13.6, 11.4, 11.4), [('L', 7.0), ('R', 3.8), ('R', 9.8)], (9.6, 11.6), (6.5, 12.1), (3.6, 12.2),
-	[(6.5, 2.4), (2.4, 9.8), (11.4, 3.6), (11.4, 8.8)], 'a04a50 ff6a1e ffb040 ff5a30 ff7a30',
-	[('hangbell', 6.8, .8, 0), ('bell', 1.1, 1.2, 40, dict(k=1.3)), ('bell', 1.0, 4.0, 90, dict(k=.9)), ('bell', 12.6, 1.0, 0, dict(k=1.1)), ('brazier', 12.8, 6.4, 0), ('brazier', 1.0, 11.0, 0), ('crates', 1.0, 9.5, 90), ('candles', 12.9, 10.7, 0)],
-	centre=('guss', 6.5, 6.5, 4.4), shift=(800, -299), walls=['pfeiler', 'nische', 'pfeiler', 'grab'])
+room('ossuary', 'gruft', U((6, 6, 16, 16), (18, 0, 26, 9), (16, 6, 18, 9), (0, 18, 9, 26), (6, 16, 9, 18), (11, 19, 22, 26), (12, 16, 15, 19), (19, 11, 27, 18), (16, 12, 19, 15), (19.2, 18, 21.8, 19)),
+	[('L0', 22.0), ('R6', 10.6), ('R0', 22.0)], (16.6, 24.2), (11.2, 11.2), (9.0, 13.4),
+	[(3.2, 23.4), (23.6, 5.2), (9.0, 8.6), (24.4, 15.2), (14.0, 13.6), (20.0, 3.4)], '5a5ac8 ff9a3c ffc070 7a5cff ff8a40',
+	[('bonewall', 8.6, 11.6, 90), ('bonewall', 13.4, 9.0, 0), ('bonewall', 22.0, 4.6, 90), ('bonewall', 4.6, 20.8, 0), ('bonewall', 22.8, 14.0, 90), ('bonewall', 18.4, 22.0, 0), ('pillar', 7.2, 7.2, 0), ('pillar', 14.8, 14.8, 0),
+	 ('bishop', 24.8, 1.2, 0), ('bishop', 1.2, 24.8, 90), ('bonepile', 13.8, 22.6, 0, dict(n=36)), ('altar', 13.8, 6.95, 0), ('candles', 6.4, 23.0, 0), ('candles', 25.0, 13.0, 0)], edge=.6)
+room('candles', 'gruft', U((8, 5, 15, 27), (17, 0, 26, 8), (15, 5, 17, 8), (18, 11, 26, 18), (15, 13, 18, 16), (0, 17, 6, 27), (6, 19, 8, 22)), [('L0', 22.4), ('R5', 11.4), ('R0', 21.6)], (12.6, 24.8), (11.6, 14.6), (9.8, 18.0),
+	[(3.0, 25.0), (23.6, 4.8), (11.4, 8.4), (24.0, 15.2), (11.4, 18.6), (19.4, 4.6)], '6a4ac0 ffb04a ff8a40 8a5cff ffb050',
+	[('pillar', 9.2, 8.2, 0), ('pillar', 13.8, 8.2, 0), ('pillar', 9.2, 12.4, 0), ('pillar', 13.8, 12.2, 0), ('pillar', 9.2, 16.6, 0), ('pillar', 13.8, 17.2, 0), ('pillar', 9.2, 23.4, 0), ('pillar', 13.8, 21.4, 0), ('altar', 21.4, 14.0, 90), ('altar', 3.0, 20.0, 0), ('candles', 11.4, 11.4, 0), ('candles', 11.4, 21.6, 0),
+	 ('candles', 21.6, 5.8, 0), ('candles', 24.8, 12.2, 0), ('bishop', 24.8, 1.2, 0)], edge=.6)
+room('cistern', 'gruft', U((4, 4, 22, 22), (17, 0, 27, 8), (0, 17, 8, 27), cut=[(9, 9, 17, 11.8), (9, 14.4, 17, 17)]), [('L0', 21.8), ('R4', 10.4), ('R0', 22.0)], (19.6, 19.6), (12.8, 13.0), (6.4, 15.0),
+	[(3.0, 24.6), (24.6, 4.2), (6.4, 7.0), (19.6, 11.4), (15.6, 6.4), (7.0, 19.4)], '2a8ac0 4fd9c4 ffb060 40c0e0 40e0d0',
+	[('pillar', 8.0, 8.2, 0), ('pillar', 18.0, 8.2, 0), ('pillar', 8.0, 17.9, 0), ('pillar', 18.0, 17.9, 0), ('sluice', 13.0, 19.6, 0), ('waterwheel', 14.0, 4.9, 0), ('bonewall', 5.6, 12.0, 90), ('bonewall', 20.6, 14.8, 90), ('coffin', 22.4, 5.0, 30), ('urns', 4.4, 22.0, 0), ('candles', 11.6, 7.6, 0, dict(group='B')), ('candles', 11.0, 18.6, 0, dict(group='B'))], edge=.6)
+room('canons', 'gruft', U((5, 5, 15, 13), (17, 0, 26, 10), (15, 6, 17, 9), (0, 15, 8, 25), (5.2, 13, 8, 15), (11, 16, 20, 25), (12, 13, 15, 16), (8, 19, 11, 22), (17.4, 10, 20, 16)), [('L0', 19.4), ('R5', 10.0), ('R0', 21.6)], (17.6, 23.0), (10.4, 10.0), (7.4, 11.0),
+	[(3.4, 23.0), (23.6, 3.8), (7.6, 7.6), (23.6, 8.0), (13.0, 10.8), (14.4, 18.8)], '6050c8 ff9a3c ff6a5a 8050e0 ff7a50',
+	[('bishop', 13.4, 6.4, 0), ('bishop', 21.4, 5.4, 0), ('bishop', 4.0, 19.4, 90), ('bishop', 13.4, 21.6, 0), ('bishop', 18.4, 19.0, 60), ('altar', 24.9, 6.2, 90), ('altar', 4.2, 15.9, 0), ('bonewall', 10.0, 7.8, 0), ('candles', 12.4, 24.0, 0), ('candles', 18.4, 8.8, 0), ('candles', 6.4, 9.6, 0)], glass=('violet',), edge=.6)
+room('mill', 'gruft', U((6, 6, 20, 19), (22, 0, 30, 9), (20, 6, 22, 9), (0, 20, 9, 29), (6, 19, 9, 20), (13, 22, 22, 29), (15, 19, 18, 22)), [('L0', 24.4), ('R6', 11.0), ('R0', 26.0)], (19.6, 27.0), (12.4, 16.4), (8.4, 15.4),
+	[(3.4, 27.0), (27.6, 5.0), (8.6, 8.6), (18.0, 15.8), (16.4, 9.0), (16.0, 25.0)], '4a9a50 9fd06a ffb060 60b070 a0e060',
+	[('mill', 12.4, 12.4, 0), ('waterwheel', 7.4, 12.4, 90), ('bonepile', 16.8, 12.6, 0, dict(n=36)), ('bonepile', 9.4, 16.6, 0, dict(n=36)), ('bonewall', 25.6, 4.0, 90), ('bonewall', 4.6, 23.4, 0), ('kegs', 6.6, 27.4, 0), ('crates', 28.6, 1.4, 0), ('bonewall', 17.6, 24.0, 90), ('candles', 18.8, 7.2, 0, dict(group='B')), ('candles', 14.2, 28.0, 0)], edge=.65)
+room('cellar', 'gruft', U((5, 5, 13, 14), (15, 0, 25, 10), (13, 6, 15, 9), (0, 16, 9, 26), (5.4, 14, 8.4, 16), (12, 16, 20, 24), (9, 18, 12, 21), (16, 10, 18.6, 16)), [('L0', 20.6), ('R5', 9.0), ('R0', 20.4)], (17.6, 22.2), (9.0, 10.4), (7.0, 12.0),
+	[(3.4, 23.6), (22.4, 3.8), (7.4, 7.6), (22.6, 8.0), (14.4, 18.8), (17.6, 5.0)], '8a4ab0 ff8a4a ffc060 a050d0 ff9050',
+	[('cask', 11.6, 12.6, 0), ('cask', 6.0, 10.4, 90), ('cask', 20.4, 6.4, 90), ('cask', 23.9, 5.2, 90), ('cask', 5.0, 19.6, 0), ('cask', 7.4, 24.8, 0), ('cask', 1.0, 24.9, 90), ('kegs', 19.4, 3.4, 30), ('kegs', 18.6, 17.4, 0), ('kegs', 11.4, 7.0, 0), ('table', 16.0, 20.4, 0), ('table', 5.2, 22.4, 90), ('candles', 13.2, 22.8, 0), ('candles', 16.2, 9.0, 0)], edge=.7)
+room('roots', 'gruft', U((4, 4, 14, 13), (13, 0, 24, 7), (17, 10, 26, 18), (19, 7, 22, 10), (0, 12, 7, 23), (9, 16, 16, 24), (7, 18, 9, 21), (10, 13, 13, 16)), [('L0', 17.0), ('R4', 8.6), ('R0', 18.8)], (13.6, 22.0), (9.4, 10.4), (7.0, 8.4),
+	[(3.2, 21.0), (21.8, 4.0), (6.6, 6.8), (23.4, 15.4), (12.0, 7.6), (15.6, 4.4)], '2a9a80 4fd9a4 b0ff70 40c090 50ffb0',
+	[('roots', 6.6, 10.4, 0), ('roots', 11.8, 10.6, 40), ('roots', 20.6, 13.6, 80), ('roots', 4.0, 18.0, 0), ('roots', 11.2, 18.4, 0), ('roots', 18.8, 4.0, 0), ('roots', 23.0, 1.2, 0), ('broken_tomb', 24.0, 12.0, 14), ('coffin', 2.6, 13.6, 20), ('coffin', 11.0, 22.4, 80), ('tree', 18.6, 16.4, 0), ('bonepile', 12.8, 5.2, 0)], edge=.6)
+room('belfry', 'gruft', U((6, 6, 18, 18), (20, 0, 28, 9), (18, 6, 20, 9), (0, 20, 9, 28), (6, 18, 9, 20), (21, 12, 28, 19), (18, 13, 21, 16), (12, 21, 19, 28), (13, 18, 16, 21)), [('L0', 24.2), ('L6', 10.6), ('R0', 24.2)], (16.8, 25.8), (9.2, 15.4), (15.0, 15.6),
+	[(3.2, 26.0), (25.8, 5.0), (9.6, 8.4), (25.6, 16.6), (15.6, 9.0), (8.4, 13.0)], '6a6ac8 ffb04a ff9040 7a60ff ffc050',
+	[('hangbell', 12.0, 12.0, 0), ('bell', 16.6, 7.4, 30, dict(k=1.3)), ('bell', 24.0, 3.8, 0), ('hangbell', 24.4, 14.6, 0), ('hangbell', 4.8, 23.6, 0), ('bell', 15.0, 23.6, 100, dict(k=1.3)), ('bell', 7.4, 16.6, 60), ('bell', 26.8, 1.2, 0, dict(k=1.0)), ('candles', 16.6, 16.8, 0), ('candles', 12.0, 7.2, 0)], edge=.6)
+room('archive', 'gruft', U((10, 0, 27, 7), (5, 9, 22, 16), (5, 8, 10, 9), (0, 18, 17, 25), (0, 17, 5, 18), (12, 7, 15, 9), (18, 7, 21, 9), (7, 16, 10, 18), (13, 16, 16, 18)), [('L0', 21.2), ('R8', 7.4), ('R0', 20.8)], (15.0, 23.0), (13.4, 14.2), (6.8, 14.4),
+	[(3.0, 23.2), (24.6, 4.0), (7.4, 11.4), (19.6, 13.4), (13.6, 4.6), (8.0, 21.8)], '7a5ad0 c39bff ffb060 9a70ff b080ff',
+	[('books', 16.6, 3.6, 0), ('books', 21.6, 3.6, 0), ('books', 10.4, 12.8, 0), ('books', 16.4, 12.0, 0), ('books', 5.0, 20.6, 90), ('books', 11.6, 20.6, 0), ('books', 13.4, .55, 0), ('books', 16.4, .55, 0), ('books', 24.6, .55, 0), ('books', 10.55, 3.6, 90), ('books', .55, 18.9, 90), ('bookpile', 19.0, 5.6, 20), ('bookpile', 14.0, 10.6, 60), ('table', 24.4, 6.0, 0), ('candles', 21.0, 10.2, 0), ('candles', 10.6, 24.0, 0), ('candles', 17.6, 14.8, 0)], walls=['pfeiler', 'nische', 'grab'], edge=.6)
+room('chasm', 'gruft', U((3, 3, 25, 20), (18, 0, 28, 6), (0, 15, 7, 26), (10, 20, 18, 25), cut=[(8, 8, 13, 15), (16, 7, 21, 13)]), [('L0', 20.8), ('R3', 9.6), ('R0', 23.0)], (14.2, 23.2), (14.6, 16.6), (5.6, 13.6),
+	[(3.2, 24.0), (25.6, 3.8), (5.6, 6.0), (22.8, 15.6), (14.4, 5.4), (6.4, 17.4)], '3a6ae0 5fb4ff ff9a50 4a80ff 60b8ff',
+	[('pillar', 7.2, 7.2, 0), ('pillar', 13.8, 15.8, 0), ('pillar', 21.8, 6.4, 0), ('pillar', 15.2, 13.8, 0), ('bonewall', 10.6, 17.2, 0), ('bonewall', 18.8, 15.4, 0), ('bonewall', 4.6, 10.2, 90), ('statue', 14.6, 10.4, 45, dict(who='mourner')), ('statue', 23.6, 9.4, 100, dict(who='bearer')), ('broken_tomb', 21.6, 18.4, 0), ('coffin', 4.4, 21.0, 60), ('candles', 11.6, 6.6, 0), ('candles', 23.4, 12.4, 0)], edge=.65)
+room('nest', 'gruft', U((4, 4, 22, 21), (16, 0, 27, 9), (0, 16, 9, 26), (11, 21, 18, 24)), [('L0', 21.4), ('R4', 10.0), ('R0', 21.6)], (14.6, 22.6), (18.6, 18.4), (12.8, 12.6),
+	[(12.6, 8.0), (24.6, 4.2), (6.6, 8.4), (19.6, 13.4), (6.4, 18.6), (17.4, 6.0)], '4a8a40 9fd06a ffa050 70a050 a0e060',
+	[('nest', 12.6, 12.6, 0), ('bonepile', 7.6, 5.4, 0, dict(n=40)), ('bonepile', 8.4, 11.4, 0), ('bonepile', 16.6, 10.0, 0, dict(n=36)), ('bonepile', 9.6, 17.6, 0, dict(n=36)), ('bonewall', 19.6, 9.8, 60), ('bonewall', 5.4, 14.2, 90), ('bonewall', 15.6, 17.4, 0), ('bonewall', 21.6, 5.6, 90), ('bonepile', 3.2, 24.4, 0, dict(n=40)), ('candles', 13.4, 18.6, 0), ('candles', 19.0, 3.4, 0)], edge=.7)
+room('foundry', 'gruft', U((3, 3, 22, 22), (14, 0, 25, 8), (0, 14, 8, 25)), [('L0', 19.6), ('R3', 8.4), ('R0', 19.8)], (15.6, 20.0), (20.0, 20.0), (11.8, 18.8),
+	[(12.0, 6.0), (6.0, 16.6), (18.6, 6.0), (18.8, 14.6), (6.0, 7.0), (4.0, 22.4)], 'a04a50 ff6a1e ffb040 ff5a30 ff7a30',
+	[('hangbell', 11.6, 3.9, 0), ('hangbell', 3.9, 12.0, 90), ('bell', 4.6, 4.8, 40, dict(k=1.3)), ('bell', 23.4, 1.4, 0, dict(k=1.3)), ('bell', 1.4, 23.4, 90, dict(k=1.1)), ('bell', 20.6, 9.6, 60, dict(k=1.1)), ('brazier', 20.8, 12.0, 0), ('brazier', 9.4, 20.8, 0), ('brazier', 23.6, 6.8, 0), ('crates', 4.4, 9.6, 90), ('candles', 21.0, 16.6, 0)],
+	centre=('guss', 12.0, 12.0, 6.0), shift=(800, -1077), walls=['pfeiler', 'nische', 'pfeiler', 'grab'], edge=.6)
 room('rest', 'gruft', L(11.5, 10.4, 8.8, 7.6), [('L', 5.0), ('R', 3.2), ('R', 8.6)], (7.4, 9.2), (5.8, 7.6), (6.0, 4.6),
 	[(2.3, 6.6), (10.0, 3.0), (5.9, 1.9), (9.0, 5.7)], '6a60c0 ffb868 ff8a40 9070ff ffc070',
-	[('table', 5.9, .75, 0), ('candles', .8, 7.4, 90), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('statue', 1.2, 9.4, 90, dict(who='kneeler')), ('candles', 8.1, 6.9, 0), ('bonepile', 10.6, 5.6, 0)], centre=('siegel', 6.0, 4.6, 1.5))
+	[('table', 5.9, .75, 0), ('candles', .8, 7.4, 90), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('statue', 1.2, 9.4, 90, dict(who='kneeler')), ('candles', 8.1, 6.9, 0), ('bonepile', 10.6, 5.6, 0)], centre=('siegel', 6.0, 4.6, 1.5), grow=1.19)
 room('treasure', 'gruft', L(11.5, 10.4, 8.8, 7.6), [('L', 5.0), ('R', 3.2), ('R', 8.6)], (7.4, 9.2), (5.8, 7.6), (6.0, 4.6),
 	[(2.3, 6.6), (10.0, 3.0), (5.9, 2.2), (9.0, 5.7)], 'b0703a ffd36a ff9040 ffb050 ffd36a',
-	[('bishop', 5.9, .85, 0), ('gold', 4.0, 4.0, 0), ('gold', 7.9, 5.4, 0), ('coffin', 1.1, 8.2, 90), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('urns', 1.3, 9.6, 0), ('urns', 10.6, 5.4, 0)], centre=('siegel', 6.0, 4.6, 1.5))
+	[('bishop', 5.9, .85, 0), ('gold', 4.0, 4.0, 0), ('gold', 7.9, 5.4, 0), ('coffin', 1.1, 8.2, 90), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('urns', 1.3, 9.6, 0), ('urns', 10.6, 5.4, 0)], centre=('siegel', 6.0, 4.6, 1.5), grow=1.19)
 room('shop', 'gruft', L(12, 10.4, 9.2, 7.6), [('L', 5.0), ('R', 3.2), ('R', 9.2)], (7.8, 9.2), (6.2, 7.6), (6.2, 4.8),
 	[(2.0, 7.4), (10.6, 3.0), (6.2, 2.6), (9.3, 5.3)], '7a50b0 ffb868 ff9050 a070ff ffb868',
-	[('cask', 6.2, 1.0, 0), ('books', .6, 8.2, 90), ('urns', .9, 2.2, 90), ('kegs', 11.0, .9, 0), ('candles', 8.4, 6.8, 0), ('candles', 3.6, 6.8, 0), ('crates', 11.1, 5.2, 0), ('rug', 6.2, 4.8, 0)])
+	[('cask', 6.2, 1.0, 0), ('books', .6, 8.2, 90), ('urns', .9, 2.2, 90), ('kegs', 11.0, .9, 0), ('candles', 8.4, 6.8, 0), ('candles', 3.6, 6.8, 0), ('crates', 11.1, 5.2, 0), ('rug', 6.2, 4.8, 0)], grow=1.19)
 room('event', 'gruft', L(11.5, 10.4, 8.8, 7.6), [('L', 5.0), ('R', 3.2), ('R', 8.6)], (7.4, 9.2), (5.8, 7.8), (6.0, 4.6),
 	[(2.3, 6.6), (10.0, 3.0), (5.9, 2.2), (9.0, 5.7)], '7050d8 c39bff ff9a50 a070ff c39bff',
-	[('altar', 5.9, .8, 0), ('bonepile', .9, 7.6, 0), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('candles', 1.2, 9.4, 0), ('bishop', 10.6, 5.6, 100), ('candles', 8.0, 6.9, 0, dict(group='B'))], centre=('siegel', 6.0, 4.6, 1.5))
+	[('altar', 5.9, .8, 0), ('bonepile', .9, 7.6, 0), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('candles', 1.2, 9.4, 0), ('bishop', 10.6, 5.6, 100), ('candles', 8.0, 6.9, 0, dict(group='B'))], centre=('siegel', 6.0, 4.6, 1.5), grow=1.19)
 
 # ---------------------------------------------------------------- Siele
-room('lock', 'klinker', L(15, 13, 12.8, 10.6), [('L', 3.0), ('R', 3.4), ('R', 11.0)], (10.6, 11.8), (7.4, 9.0), (6.6, 11.4),
-	[(2.6, 8.8), (13.2, 3.6), (7.2, 1.8), (13.4, 8.6)], '2a8a80 8dffb4 ffb850 50d0b0 70ffc0',
-	[('pier', 9.0, 3.2, 0), ('pier', 5.0, 8.9, 0), ('pipes', 7.2, .8, 0), ('cups', 1.1, 1.1, 40), ('pipes', 1.0, 10.6, 90), ('crates', 14.0, 1.0, 0), ('pier', 9.4, 9.9, 0)],
-	channel=dict(b=6.0, w=1.7, bridges=[3.2, 12.4]), sluice=(1.2, 4.6), shift=(650, -291))
-room('ferry', 'klinker', L(16, 12.4, 13.2, 10), [('L', 2.8), ('R', 4.6), ('R', 12.2)], (11.4, 11.2), (8.0, 9.2), (6.0, 11.0),
-	[(2.4, 9.2), (14.2, 3.4), (8.4, 1.9), (14.4, 8.4)], '2a80a0 7ff0d0 ffb450 50b0e0 60e8ff',
-	[('boat', 8.4, 3.6, 10), ('boat', 4.4, 9.4, 80), ('pipes', 8.4, .8, 0), ('crates', 1.0, 1.0, 40), ('hooks', 1.0, 10.9, 90), ('kegs', 15.0, 1.0, 0), ('crates', 10.2, 9.0, 20)],
-	channel=dict(b=6.3, w=1.8, bridges=[3.4, 12.0]), sluice=(1.2, 4.7))
-room('pipes', 'klinker', L(15, 12.6, 12.2, 10.2), [('L', 3.0), ('R', 4.0), ('R', 11.2)], (10.4, 11.4), (7.2, 9.4), (5.2, 11.2),
-	[(2.4, 9.2), (13.4, 3.4), (7.6, 2.2), (13.4, 8.8)], '3a8a50 9cf08a ffb050 70d080 a0ff80',
-	[('pipes', 7.6, .8, 0), ('pipes', 6.0, 3.7, 0), ('pipes', 10.0, 9.1, 90), ('pier', 9.8, 3.4, 0), ('pipes', 1.0, 10.8, 90), ('pipes', 4.2, 9.4, 0), ('kegs', 14.0, 1.0, 0), ('urns', .9, .9, 40)],
-	channel=dict(b=6.3, w=1.7, bridges=[3.4, 11.8]), sluice=(1.2, 4.8))
-room('china', 'klinker', L(15, 12.6, 12.4, 10.2), [('L', 3.0), ('R', 3.6), ('R', 10.8)], (10.4, 11.4), (7.2, 9.4), (5.2, 11.2),
-	[(2.4, 9.2), (13.2, 3.4), (7.2, 2.0), (13.4, 8.8)], '3a90b0 a8ffd8 ff9a70 60c8d0 b0ffe0',
-	[('cups', 7.2, .85, 0), ('cups', 5.8, 3.6, 0), ('cups', 9.8, 3.5, 40), ('cups', 4.2, 9.4, 80), ('table', 9.8, 9.2, 90), ('cups', 1.0, 1.0, 40), ('cups', 1.0, 11.0, 90), ('crates', 14.0, 1.0, 0)],
-	channel=dict(b=6.3, w=1.7, bridges=[3.4, 11.8]), sluice=(1.2, 4.8))
-room('hookyard', 'klinker', L(15.5, 14, 13.2, 11.8), [('L', 3.6), ('R', 3.4), ('R', 11.2)], (11.0, 13.0), (7.4, 10.8), (5.2, 12.8),
-	[(2.6, 10.6), (13.8, 4.6), (8.4, 4.6), (13.8, 9.8)], '6a8a40 e0d060 ff9a40 a0c060 f0e060',
-	[('hooks', 7.4, .7, 0), ('hooks', 1.0, 11.2, 90), ('hooks', 14.6, 2.6, 90), ('kegs', 1.0, 1.0, 40), ('crates', 13.2, 1.0, 0), ('boat', 4.6, 11.0, 80)],
-	channel=dict(b=7.5, w=1.8, bridges=[3.2, 12.6]), sluice=(1.2, 5.9), shift=(650, -291))
-room('basin', 'klinker', L(13.6, 13.6, 11.4, 11.4), [('L', 7.0), ('R', 3.8), ('R', 9.8)], (9.6, 11.6), (6.5, 12.1), (3.6, 12.2),
-	[(6.5, 2.4), (2.4, 9.8), (11.4, 3.6), (11.4, 8.8)], '2a90b0 68f0d8 ffc060 40c0d0 60ffe8',
-	[('waterwheel', 6.8, .8, 0), ('cups', 1.1, 1.1, 40), ('cups', 1.0, 11.2, 90), ('cups', 12.6, 1.0, 0), ('pier', 12.8, 6.6, 0), ('urns', 12.8, 10.6, 0)],
-	centre=('strudel', 6.5, 6.5, 5.0), shift=(800, -299))
+room('lock', 'klinker', U((6, 6, 20, 20), (23, 0, 32, 10), (20, 7, 23, 9.6), (0, 23, 10, 32), (7, 20, 9.6, 23), (14, 23, 26, 31), (16, 20, 18.6, 23), (23, 13, 31, 21), (20, 15.4, 23, 18), (23.3, 21, 25.8, 23), (25, 10, 27.6, 13)),
+	[('L0', 27.4), ('R6', 11.4), ('R0', 27.4)], (18.6, 29.2), (12.8, 9.6), (9.6, 17.4),
+	[(4.6, 28.4), (28.4, 5.4), (15.6, 8.4), (27.4, 17.0), (13.4, 17.4), (23.4, 27.4)], '2a8a80 8dffb4 ffb850 50d0b0 70ffc0',
+	[('pier', 17.6, 9.8, 0), ('pier', 9.4, 9.8, 0), ('pier', 16.8, 17.2, 0), ('pipes', 26.0, 4.0, 0), ('pipes', 6.4, 26.0, 90), ('pier', 28.6, 15.0, 0), ('pier', 20.2, 26.0, 0), ('crates', 24.4, 15.0, 20), ('boat', 3.4, 25.0, 80), ('cups', 30.0, 3.0, 40), ('pipes', 15.4, 26.4, 90)],
+	channel=dict(b=13.0, w=2.0, a=(6, 20), bridges=[8.2, 13.0, 17.8]), sluice=(7.4, 11.2), shift=(650, -291), edge=.6)
+room('ferry', 'klinker', U((5, 7, 23, 19), (26, 0, 35, 11), (23, 8, 26, 10.6), (0, 22, 10, 32), (6, 19, 8.6, 22), (14, 22, 24, 31), (16, 19, 18.6, 22), (26, 14, 34, 22), (23, 15, 26, 17.6), (29, 11, 31.6, 14)), [('L0', 27.4), ('R7', 11.0), ('R0', 30.6)], (21.6, 29.0), (13.6, 10.4), (8.8, 16.6),
+	[(4.4, 29.6), (31.6, 4.8), (18.4, 9.6), (31.0, 18.6), (13.0, 16.4), (17.4, 27.6)], '2a80a0 7ff0d0 ffb450 50b0e0 60e8ff',
+	[('boat', 8.8, 9.4, 10), ('boat', 20.2, 16.6, 80), ('boat', 28.8, 6.8, 80), ('boat', 6.6, 25.6, 10), ('boat', 19.6, 25.0, 10), ('hooks', 14.8, 7.8, 0), ('hooks', 28.6, 16.2, 0), ('kegs', 15.8, 15.8, 0), ('crates', 10.6, 17.4, 20), ('pier', 21.4, 9.2, 0), ('pier', 6.6, 16.8, 0), ('pier', 32.4, 16.0, 0)],
+	channel=dict(b=13.0, w=2.0, a=(5, 23), bridges=[7.6, 14.0, 20.4]), sluice=(6.4, 11.2), edge=.6)
+room('pipes', 'klinker', U((6, 6, 18, 22), (21, 0, 31, 9), (18, 6.2, 21, 8.8), (21, 12, 31, 20), (18, 15.4, 21, 18), (25, 9, 27.6, 12), (0, 25, 10, 34), (6.4, 22, 9, 25), (13, 25, 23, 33), (14.4, 22, 17, 25), (10, 28, 13, 30.6)), [('L0', 29.4), ('R6', 11.6), ('R0', 26.0)], (20.4, 31.0), (12.0, 16.4), (8.4, 19.6),
+	[(4.4, 32.0), (28.0, 4.0), (14.6, 8.8), (27.6, 16.8), (14.4, 19.0), (16.6, 28.6)], '3a8a50 9cf08a ffb050 70d080 a0ff80',
+	[('pipes', 9.0, 9.4, 0), ('pipes', 16.2, 15.6, 90), ('pipes', 9.0, 15.6, 0), ('pipes', 23.6, 4.4, 90), ('pipes', 24.6, 15.0, 0), ('pipes', 5.6, 28.0, 0), ('pipes', 19.4, 27.6, 90), ('pier', 12.0, 20.4, 0), ('pier', 29.4, 13.8, 0), ('pier', 3.0, 27.0, 0), ('kegs', 29.4, 7.4, 0), ('waterwheel', 23.0, 13.4, 0)],
+	channel=dict(b=12.0, w=2.0, a=(6, 18), bridges=[8.0, 12.0, 16.0]), sluice=(7.4, 10.2), edge=.6)
+room('china', 'klinker', U((7, 7, 25, 18), (28, 0, 36, 10), (25, 7.2, 28, 9.8), (0, 21, 11, 29), (7.2, 18, 9.8, 21), (15, 21, 27, 29), (17, 18, 19.6, 21), (11, 24, 15, 26.6), (28, 13, 35, 20), (25, 14.4, 28, 17), (30.6, 10, 33.2, 13)), [('L0', 25.0), ('R7', 13.0), ('R0', 32.0)], (24.4, 27.0), (16.0, 10.0), (10.2, 16.2),
+	[(4.0, 27.0), (33.4, 4.6), (20.4, 9.4), (32.0, 17.4), (15.0, 16.0), (18.4, 26.6)], '3a90b0 a8ffd8 ff9a70 60c8d0 b0ffe0',
+	[('cups', 10.8, 9.2, 0), ('cups', 18.0, 9.6, 40), ('cups', 21.4, 15.8, 0), ('cups', 12.4, 15.8, 80), ('cups', 30.4, 6.6, 0), ('cups', 5.8, 23.4, 40), ('cups', 21.4, 23.6, 0), ('cups', 33.4, 14.6, 0), ('table', 24.0, 24.0, 90), ('table', 8.0, 26.4, 0), ('pier', 23.4, 9.0, 0), ('pier', 29.6, 18.4, 0)],
+	channel=dict(b=12.6, w=2.0, a=(7, 25), bridges=[9.6, 16.0, 22.4]), sluice=(8.4, 10.8), edge=.65)
+room('hookyard', 'klinker', U((5, 5, 25, 24), (28, 0, 37, 10), (25, 6, 28, 8.6), (0, 27, 10, 36), (6, 24, 8.6, 27), (16, 27, 24, 33), (18, 24, 21, 27)), [('L0', 31.4), ('R5', 12.0), ('R0', 32.4)], (20.0, 31.0), (22.4, 21.4), (15.0, 18.6),
+	[(15.0, 9.4), (34.0, 5.0), (8.6, 9.0), (21.4, 10.4), (9.6, 19.6), (4.6, 33.0)], '6a8a40 e0d060 ff9a40 a0c060 f0e060',
+	[('hooks', 16.6, 5.8, 0), ('hooks', 5.8, 20.4, 90), ('hooks', 32.4, 7.0, 0), ('hooks', 5.4, 30.0, 0), ('boat', 11.4, 21.8, 10), ('boat', 21.8, 7.4, 70), ('pier', 11.6, 10.6, 0), ('pier', 18.6, 10.4, 0), ('pier', 12.6, 19.4, 0), ('pier', 19.4, 20.4, 0), ('kegs', 7.0, 6.6, 40), ('crates', 23.4, 17.6, 0)],
+	channel=dict(b=14.6, w=2.2, a=(5, 25), bridges=[7.6, 12.6, 17.6, 22.6]), sluice=(6.4, 12.6), edge=.65)
+room('basin', 'klinker', U((3, 3, 24, 24), (17, 0, 27, 8), (0, 17, 8, 27)), [('L0', 22.0), ('R3', 9.6), ('R0', 22.0)], (17.0, 22.2), (22.2, 22.2), (12.8, 21.4),
+	[(13.4, 6.0), (6.0, 18.4), (21.0, 5.6), (20.6, 16.2), (6.4, 7.4), (4.0, 24.4)], '2a90b0 68f0d8 ffc060 40c0d0 60ffe8',
+	[('waterwheel', 13.4, 3.95, 0), ('waterwheel', 3.95, 13.4, 90), ('cups', 4.6, 4.8, 40), ('cups', 25.4, 1.4, 0), ('cups', 1.4, 25.2, 90), ('pier', 22.8, 10.6, 0), ('pier', 10.6, 22.8, 0), ('urns', 22.9, 13.6, 0), ('pier', 25.6, 6.6, 0)],
+	centre=('strudel', 13.5, 13.5, 7.4), shift=(800, -1289), edge=.6)
 room('rest', 'klinker', L(11.5, 10.4, 8.8, 7.6), [('L', 5.0), ('R', 3.2), ('R', 8.6)], (7.4, 9.2), (5.8, 7.6), (6.0, 4.6),
 	[(2.3, 6.6), (10.0, 3.0), (5.9, 1.9), (9.0, 5.7)], '2a90a0 8dffc4 ffb860 50c0c0 80ffd0',
-	[('table', 5.9, .75, 0), ('candles', .8, 7.4, 90), ('cups', .95, 2.4, 90), ('candles', 10.7, .8, 0), ('boat', 1.7, 9.5, 0), ('candles', 8.1, 6.9, 0, dict(group='B')), ('urns', 10.6, 5.6, 0)], centre=('siegel', 6.0, 4.6, 1.5))
+	[('table', 5.9, .75, 0), ('candles', .8, 7.4, 90), ('cups', .95, 2.4, 90), ('candles', 10.7, .8, 0), ('boat', 1.7, 9.5, 0), ('candles', 8.1, 6.9, 0, dict(group='B')), ('urns', 10.6, 5.6, 0)], centre=('siegel', 6.0, 4.6, 1.5), grow=1.19)
 room('treasure', 'klinker', L(11.5, 10.4, 8.8, 7.6), [('L', 5.0), ('R', 3.2), ('R', 8.6)], (7.4, 9.2), (5.8, 7.6), (6.0, 4.6),
 	[(2.3, 6.6), (10.0, 3.0), (5.9, 2.0), (9.0, 5.7)], '3a90a0 ffe28a ffa850 a0d080 ffe28a',
-	[('mint', 5.9, .8, 0), ('gold', 4.0, 4.0, 0), ('gold', 7.9, 5.4, 0), ('crates', 1.0, 8.0, 90), ('cups', .95, 2.4, 90), ('kegs', 10.5, .9, 0), ('urns', 1.3, 9.6, 0), ('candles', 10.6, 5.4, 0)], centre=('siegel', 6.0, 4.6, 1.5))
+	[('mint', 5.9, .8, 0), ('gold', 4.0, 4.0, 0), ('gold', 7.9, 5.4, 0), ('crates', 1.0, 8.0, 90), ('cups', .95, 2.4, 90), ('kegs', 10.5, .9, 0), ('urns', 1.3, 9.6, 0), ('candles', 10.6, 5.4, 0)], centre=('siegel', 6.0, 4.6, 1.5), grow=1.19)
 room('shop', 'klinker', L(12, 10.4, 9.2, 7.6), [('L', 5.0), ('R', 3.2), ('R', 9.2)], (7.8, 9.2), (6.2, 7.6), (6.2, 4.8),
 	[(2.0, 7.4), (10.6, 3.0), (6.2, 2.6), (9.3, 5.3)], '3a9070 b8ffb0 ffb060 70d090 c0ffb0',
-	[('counter', 6.2, 1.0, 0), ('cups', 1.0, 8.2, 90), ('crates', 1.0, 2.0, 90), ('kegs', 11.0, .9, 0), ('candles', 8.4, 6.8, 0), ('candles', 3.6, 6.8, 0), ('boat', 11.0, 5.4, 90), ('rug', 6.2, 4.8, 0, dict(cols=('24605c', 'b09a4c', '2c3a48')))])
+	[('counter', 6.2, 1.0, 0), ('cups', 1.0, 8.2, 90), ('crates', 1.0, 2.0, 90), ('kegs', 11.0, .9, 0), ('candles', 8.4, 6.8, 0), ('candles', 3.6, 6.8, 0), ('boat', 11.0, 5.4, 90), ('rug', 6.2, 4.8, 0, dict(cols=('24605c', 'b09a4c', '2c3a48')))], grow=1.19)
 room('event', 'klinker', L(11.5, 10.4, 8.8, 7.6), [('L', 5.0), ('R', 3.2), ('R', 8.6)], (7.4, 9.2), (5.8, 7.8), (6.0, 4.6),
 	[(2.3, 6.6), (10.0, 3.0), (5.9, 1.9), (9.0, 5.7)], '4a70d0 b0c8ff ffa860 7090ff b0c8ff',
-	[('pipes', 5.9, .8, 0), ('cups', .95, 7.6, 90), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('urns', 1.2, 9.4, 0), ('statue', 10.6, 5.6, 100, dict(who='mourner')), ('candles', 8.0, 6.9, 0, dict(group='B'))], centre=('siegel', 6.0, 4.6, 1.5))
+	[('pipes', 5.9, .8, 0), ('cups', .95, 7.6, 90), ('candles', .8, 2.4, 90), ('candles', 10.7, .8, 0), ('urns', 1.2, 9.4, 0), ('statue', 10.6, 5.6, 100, dict(who='mourner')), ('candles', 8.0, 6.9, 0, dict(group='B'))], centre=('siegel', 6.0, 4.6, 1.5), grow=1.19)

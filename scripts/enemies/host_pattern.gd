@@ -10,6 +10,8 @@ const SHUFFLE := 0.62
 const SWAPS := 3
 const HIDE := 7.5
 const BURST := 118.0
+# Weiter weg von Elias versteckt er sich nicht.
+const HIDEOUT := 900.0
 const CAUGHT := 2.6
 const FLOOD := 7.4
 const SPOUT := 1.5
@@ -86,7 +88,8 @@ func execute(actor: Revenant) -> void:
 func hide(actor: Revenant) -> void:
 	var spots: Array[Vector2] = []
 	for i: int in SaucerField.SPOTS:
-		if SaucerField.spot(i).distance_to(actor.target.position) > 150:
+		var away := SaucerField.spot(i).distance_to(actor.target.position)
+		if away > 150 and away < HIDEOUT:
 			spots.append(SaucerField.spot(i))
 	var count := mini(spots.size(),3+phase)
 	for i: int in count:

@@ -25,7 +25,7 @@ func _ready() -> void:
 			var file := room.layout.scene_file_path
 			var start: Vector2 = room.layout.get_node("PlayerStart").position
 			var spots := {}
-			for spot: String in ["Lamp","Station","Spawn0","Spawn1","Spawn2","Spawn3"]:
+			for spot: String in ["Lamp","Station","Spawn0","Spawn1","Spawn2","Spawn3","Spawn4","Spawn5"]:
 				spots[spot] = room.layout.get_node(spot).position
 			# Die Laterne selbst steht im Weg, vor ihr muss Platz sein.
 			spots["Lamp"] += Vector2(0,56)
@@ -34,13 +34,13 @@ func _ready() -> void:
 			for spot: String in spots:
 				assert(not room.paths.is_point_solid(cell(spots[spot])),file+" "+spot)
 				assert(not room.paths.get_id_path(cell(start),cell(spots[spot])).is_empty(),file+" Weg zu "+spot)
-			for slot: int in 4:
+			for slot: int in MapGenerator.CAMPS:
 				assert(start.distance_to(spots["Spawn%d" % slot]) > 300,file+" Spawn%d zu nah" % slot)
 			# Die Plätze neben den Markern sind frei, erreichbar, nicht am Eingang und nicht aufeinander.
-			assert(room.spots.size() == 8)
-			for slot: int in range(4,8):
+			assert(room.spots.size() == MapGenerator.CAMPS*MapGenerator.GROUP)
+			for slot: int in range(MapGenerator.CAMPS,room.spots.size()):
 				var at := room.spots[slot]
-				assert(room.free_way(room.spots[slot-4],at) and start.distance_to(at) >= 300,file+" Platz %d" % slot)
+				assert(room.free_way(room.spots[slot % MapGenerator.CAMPS],at) and start.distance_to(at) >= 300,file+" Platz %d" % slot)
 				for other: int in slot:
 					assert(at.distance_to(room.spots[other]) >= 60,file+" Platz %d zu dicht an %d" % [slot,other])
 			for frame: int in 3:

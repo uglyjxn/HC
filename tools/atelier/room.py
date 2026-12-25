@@ -37,32 +37,40 @@ def world(r, a, b):
 
 
 # ------------------------------------------------------------------ Grundriss
+def ground(r):
+	return Polygon(r['floor'], r['voids'])
+
+
 def edges(r):
-	"""Kanten als (Art, fest, von, bis): R = rechte Rückwand (b fest), L = linke (a fest), sonst Vorderkante r / l."""
-	F = Polygon(r['floor'])
-	pts = r['floor']
+	"""Kanten als (Art, fest, von, bis, Nummer): R = rechte Rückwand (b fest), L = linke (a fest), r / l Vorderkanten,
+	Q / K hintere Kanten, hinter denen noch Boden liegt: Eine Mauer würde ihn verdecken, dort bleibt es offen.
+	Nummer ist der Index im Außenrand, an eingeschlossenen Löchern None."""
+	F = ground(r)
 	out = []
-	for i, (p, q) in enumerate(zip(pts, pts[1:] + pts[:1])):
-		m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
-		if p[1] == q[1]:
-			back = F.contains(Point(m[0], m[1] + .05))
-			out.append(('R' if back else 'r', p[1], min(p[0], q[0]), max(p[0], q[0]), i))
-		else:
-			back = F.contains(Point(m[0] + .05, m[1]))
-			out.append(('L' if back else 'l', p[0], min(p[1], q[1]), max(p[1], q[1]), i))
+	for ring, outer in [(r['floor'], True)] + [(v, False) for v in r['voids']]:
+		for i, (p, q) in enumerate(zip(ring, ring[1:] + ring[:1])):
+			m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+			flat = p[1] == q[1]
+			lo, hi = sorted((p[0], q[0]) if flat else (p[1], q[1]))
+			kind = 'r' if flat else 'l'
+			if F.contains(Point(m[0], m[1] + .05) if flat else Point(m[0] + .05, m[1])):
+				d = WALL_H * .76 / .65 / math.sqrt(2)
+				hidden = Polygon([(lo, p[1]), (hi, p[1]), (hi - d, p[1] - d), (lo - d, p[1] - d)] if flat else [(p[0], lo), (p[0], hi), (p[0] - d, hi - d), (p[0] - d, lo - d)])
+				kind = kind.upper() if hidden.intersection(F).area < .4 else 'QK'[not flat]
+			out.append((kind, p[1] if flat else p[0], lo, hi, i if outer else None))
 	return out
 
 
 def door_spots(r):
-	"""Tore: (Kante, Stelle) nach (a, b) auf der Wandlinie."""
+	"""Tore: (Kante, Stelle) nach (a, b) auf der Wandlinie. Seite wie R oder L, mit Zahl für die Wand auf dieser Linie."""
 	res = []
 	for side, at in r['doors']:
 		for k, fix, lo, hi, i in edges(r):
-			if k == side[0] and (len(side) == 1 or abs(fix - float(side[1:])) < .01) and lo < at < hi:
+			if k == side[0] and (len(side) == 1 or abs(fix - float(side[1:])) < .01) and lo + 1.4 < at < hi - 1.4:
 				res.append((k, fix, at))
 				break
 		else:
-			raise SystemExit(f'Tor {side} {at} liegt an keiner Wand')
+			raise SystemExit(f'{r["key"]}: Tor {side} {at} liegt an keiner Wand')
 	return res
 
 
@@ -105,7 +113,7 @@ def footprints(r):
 
 def check(r, feet):
 	"""Prüft wie tests/content/rooms.gd, ob alles frei und erreichbar ist."""
-	F = Polygon(r['floor'])
+	F = ground(r)
 	free = F.buffer(-.21, join_style=2)
 	for p in pits(r):
 		free = free.difference(p.buffer(.22))
@@ -153,7 +161,8 @@ def trench(r):
 	if 'channel' not in r:
 		return None
 	c = r['channel']
-	return box(-1, c['b'] - c['w'] / 2, 60, c['b'] + c['w'] / 2).intersection(Polygon(r['floor']))
+	a0, a1 = c.get('a', (-1, 90))
+	return box(a0, c['b'] - c['w'] / 2, a1, c['b'] + c['w'] / 2).intersection(ground(r))
 
 
 # ------------------------------------------------------------------ Bauen
@@ -239,7 +248,7 @@ def build(r):
 		o.visible_shadow = shadow
 
 	T = r['_style']
-	F = Polygon(r['floor'])
+	F = ground(r)
 	flip = lambda g: Polygon([(x, -y) for x, y in g.exterior.coords], [[(x, -y) for x, y in i.coords] for i in g.interiors]) if g.geom_type == 'Polygon' else unary_union([flip(q) for q in getattr(g, 'geoms', [])])
 	doors = door_spots(r)
 	holes = pits(r)
@@ -254,7 +263,7 @@ def build(r):
 	w = .6
 	lanes = []
 	for k, fix, at in doors:
-		lanes.append(box(at - w, fix, at + w, 60) if k == 'R' else box(fix, at - w, 60, at + w))
+		lanes.append(box(at - w, fix, at + w, 90) if k == 'R' else box(fix, at - w, 90, at + w))
 	for q in r.get('lanes', []):
 		lanes.append(box(*q))
 	lane = unary_union(lanes).intersection(keep)
@@ -338,6 +347,10 @@ def build(r):
 	if canal is not None:
 		walls.canal(c, r, canal)
 	giants = walls.depth(c, r, F, seed)
+	if r['region'] == 'sewers':
+		lake = Shape(seed + 14)
+		walls.lake(lake, F, canal, seed)
+		out(lake, 'see', 25)
 	out(u, 'unterbau', 21)
 	out(ul, 'unterdeckel', 23)
 	out(ug, 'untergrund_g', 22, False)
@@ -377,6 +390,12 @@ def build(r):
 					prop('rand', s0, fix - .18, 0, rail, False)
 				else:
 					prop('rand', fix - .18, s1, 90, rail, False)
+		elif k in 'QK':
+			def low(c, L=hi - lo):
+				walls.rail(c, T, L)
+				return [(0, -.12), (L, -.12), (L, .12), (0, .12)]
+			if hi - lo > .8:
+				prop('rand', *((lo, fix + .16, 0) if k == 'Q' else (fix + .16, hi, 90)), low, False)
 	if canal is not None:
 		# Stege liegen flach im Boden und kommen als eigenes Bild über das Wasser
 		for a in r['channel']['bridges']:
@@ -386,7 +405,7 @@ def build(r):
 	rng = np.random.default_rng(seed)
 	walkway = F.buffer(-.5)
 	solid = unary_union([Polygon(place(ft, a, b, y)).buffer(.1) for _, a, b, y, ft in footprints_cache(r) if ft] + holes + ([canal] if canal is not None else []))
-	for _ in range(9):
+	for _ in range(round(F.area / 16)):
 		a, b = rng.uniform(*F.bounds[::2]), rng.uniform(*F.bounds[1::2])
 		if walkway.contains(Point(a, b)) and not solid.contains(Point(a, b)):
 			(walls.litter if rng.random() < .55 else walls.scree)(rb, T, a, -b, rng)
@@ -409,8 +428,9 @@ def build(r):
 	for a, b, yaw, name, z, k in giants:
 		side = 1 if a > (x0 + x1) / 2 else -1
 		L('SPOT', 'rot', 4200, (a + 4 * side + .6, -b + 4 * side, 1.0 + z), (a, -b, z + 1.8), size=.3, angle=50, blend=.7)
-	L('AREA', 'fuell', 420, (x1 + 2, -y1 - 3.5, 9), (6, -5, 0), size=8)
-	L('AREA', 'tiefe', 900, (x1 + 3, -y1 - 4.5, -9), ((x0 + x1) / 2, -(y0 + y1) / 2, -5), size=9)
+	k = max(1, (x1 + y1) / 27)
+	L('AREA', 'fuell', 420 * k * k, (x1 + 2 * k, -y1 - 3.5 * k, 9 * k), ((x0 + x1) / 2, -(y0 + y1) / 2, 0), size=8 * k)
+	L('AREA', 'tiefe', 900 * k * k, (x1 + 3, -y1 - 4.5, -9), ((x0 + x1) / 2, -(y0 + y1) / 2, -5), size=9 * k)
 	return scene, info, windows, list(Ctx.flames), list(Ctx.halos)
 
 
@@ -441,9 +461,8 @@ def render(r, half):
 	stage.PPU = 60 if half else 112.5
 	_, info, windows, flames, halos = build(r)
 	v = stage.View(*frame(r))
-	L = stage.layers(v, 'raum' + ('h' if half else ''), 6, 1.0 if half else .66)
-	for q in 'np':
-		L[q] = L[q].astype(np.float16)
+	L = stage.layers(v, r['key'].replace('/', '_') + ('h' if half else ''), 6, 1.0 if half else .66)
+	L['n'] = L['n'].astype(np.float16)
 	L['col'], L['id'] = L['col'].astype(np.float16), L['id'].astype(np.int16)
 	name = CACHE % (stage.TMP, r['key'].replace('/', '_'), half)
 	pickle.dump((L, info, windows, flames, halos, v.box, stage.PPU), open(name, 'wb'), 4)
@@ -454,11 +473,9 @@ def paint(r, half):
 	import ink
 	import stage
 	L, info, windows, flames, halos, view, ppu = pickle.load(open(CACHE % (stage.TMP, r['key'].replace('/', '_'), half), 'rb'))
-	for q in ('n', 'p', 'col'):
-		L[q] = L[q].astype(np.float32)
 	L['id'] = L['id'].astype(np.int32)
 	T = r['_style']
-	F = Polygon(r['floor'])
+	F = ground(r)
 	tex, k = floor_drawing(r, T)
 	a0, b0 = F.bounds[0], F.bounds[1]
 
@@ -503,17 +520,18 @@ def paint(r, half):
 
 
 def auto_pools(r):
-	F = Polygon(r['floor'])
+	F = ground(r)
 	c = F.representative_point() if not F.contains(F.centroid) else F.centroid
-	res = [(c.x, c.y, 3.2, .95)]
-	for s in r['spawns'][:3]:
-		res.append((s[0], s[1], 2.1, .5))
+	k = math.sqrt(max(1, F.area / 160))
+	res = [(c.x, c.y, 3.2 * k, .95)]
+	for s in r['spawns']:
+		res.append((s[0], s[1], 2.1 * k, .5))
 	return res
 
 
 def floor_drawing(r, T):
 	"""Eingelegte Linien in den Feldern zwischen den Wegen, dazu Tuschespritzer."""
-	F = Polygon(r['floor'])
+	F = ground(r)
 	x0, y0, x1, y1 = F.bounds
 	k = 140
 	im = np.zeros((int((y1 - y0) * k) + 2, int((x1 - x0) * k) + 2), np.uint8)
@@ -639,7 +657,7 @@ def export(r, L, img, ex, info, windows, flames, halos, view, ppu, colors):
 	m, c = low(ok, 9), low(ex['light'] * ok[..., None], 9)
 	c = cv2.GaussianBlur(c, (0, 0), 5) / (cv2.GaussianBlur(m, (0, 0), 5)[..., None] + 1e-3)
 	cv2.imwrite(str(out / 'lichtkarte.png'), (np.clip(c, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)[..., ::-1])
-	deep = (small == 0) | (z < -1.2)
+	deep = (small == 0) | (z < (-.8 if r['region'] == 'sewers' else -1.2))
 	cv2.imwrite(str(out / 'tiefe.png'), cv2.GaussianBlur(low(deep.astype(np.uint8) * 255, 4), (0, 0), 6))
 	covers = []
 	for q in info:
@@ -682,22 +700,22 @@ def tscn(r):
 	"""Schreibt die Szene. Marker heißen wie in den alten Räumen, damit old_town.gd nichts merkt."""
 	vec = lambda ps: ', '.join(f'{x:g}, {y:g}' for x, y in ps)
 	out = [('Script', 'res://district/painted_room.gd', '1')]
-	if r.get('pits'):
+	if r.get('pits') or r['voids']:
 		out.append(('Script', 'res://scripts/rooms/abyss_pit.gd', '2'))
 	if 'channel' in r:
 		out.append(('Script', 'res://scripts/rooms/sluice_channel.gd', '3'))
 	if 'sluice' in r:
 		out.append(('PackedScene', 'res://scenes/hub/modules/sluice.tscn', 'sluice'))
 	t = '[gd_scene format=3]\n\n' + ''.join(f'[ext_resource type="{a}" path="{b}" id="{c}"]\n' for a, b, c in out)
-	walls = ', '.join(str(i) for k, _, _, _, i in edges(r) if k in 'RL')
+	walls = ', '.join(str(i) for k, _, _, _, i in edges(r) if k in 'RL' and i is not None)
 	t += f'\n[node name="Layout" type="Node2D"]\nscript = ExtResource("1")\nfolder = "res://art/raeume/{r["key"]}"\noutline = PackedVector2Array({vec(world(r, *q) for q in r["floor"])})\nwall_edges = PackedInt32Array({walls})\n'
 	marks = {'PlayerStart': r['start'], 'Lamp': r['lamp']} | {f'Spawn{i}': s for i, s in enumerate(r['spawns'])}
 	marks |= {f'Door{i}': (at, fix) if k == 'R' else (fix, at) for i, (k, fix, at) in enumerate(door_spots(r))}
 	marks['Station'] = r['station']
 	for n, q in marks.items():
 		t += f'\n[node name="{n}" type="Marker2D" parent="."]\nposition = Vector2({vec([world(r, *q)])})\n'
-	for i, h in enumerate(pits(r)):
-		t += f'\n[node name="Pit{i}" type="StaticBody2D" parent="."]\nvisible = false\nscript = ExtResource("2")\noutline = PackedVector2Array({vec(world(r, *q) for q in list(h.exterior.coords)[:-1])})\n'
+	for i, h in enumerate([list(q.exterior.coords)[:-1] for q in pits(r)] + r['voids']):
+		t += f'\n[node name="Pit{i}" type="StaticBody2D" parent="."]\nvisible = false\nscript = ExtResource("2")\noutline = PackedVector2Array({vec(world(r, *q) for q in h)})\n'
 	if 'channel' in r:
 		c = r['channel']
 		lo, hi = trench(r).bounds[0], trench(r).bounds[2]

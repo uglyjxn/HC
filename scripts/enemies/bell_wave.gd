@@ -4,7 +4,7 @@ extends Node2D
 # Schallring einer Glocke. Er läuft über den Boden nach außen und trifft genau einmal.
 # Wer im richtigen Moment hindurchspringt, bleibt unverletzt.
 const SPEED := 380.0
-const REACH := 900.0
+const REACH := 1200.0
 const THICK := 20.0
 const BRONZE := Color("ffb552")
 var source: Revenant

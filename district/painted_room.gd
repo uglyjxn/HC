@@ -178,12 +178,11 @@ func add_mist() -> void:
 	mist.material = paint
 	add_child(mist)
 
-func walkable(point: Vector2, inner: Array[PackedVector2Array], holes: Array[PackedVector2Array], props: Array[CourtProp]) -> bool:
+func obstacles() -> Array[PackedVector2Array]:
+	var result := super()
 	for foot: PackedVector2Array in feet:
-		for grown: PackedVector2Array in Geometry2D.offset_polygon(foot,CLEARANCE):
-			if Geometry2D.is_point_in_polygon(point,grown):
-				return false
-	return super(point,inner,holes,props)
+		result.append_array(Geometry2D.offset_polygon(foot,CLEARANCE))
+	return result
 
 # Licht am Boden unter einer Figur, 0 bis 1 je Kanal.
 func light_at(point: Vector2) -> Color:
