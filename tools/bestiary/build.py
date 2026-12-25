@@ -166,7 +166,7 @@ def build(model, pool=None):
 	from forge import DENSITY
 	t0 = time.time()
 	a, P = book.build(model)
-	half, top, bottom = 150, 190, 90
+	half, top, bottom = 170, 190, 120
 	OUT.mkdir(exist_ok=True)
 	specs = {c: (n, 0) for c, n in catalog.BASIC.items()}
 	specs.update(catalog.clips(model))

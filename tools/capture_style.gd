@@ -13,6 +13,9 @@ func play(seconds: float) -> void:
 		await get_tree().physics_frame
 
 func shot(file: String) -> void:
+	for layer: CanvasLayer in get_tree().root.find_children("*","CanvasLayer",true,false):
+		layer.hide()
+	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT+file+".png"))
 	print("Bild: ",OUT,file)
@@ -81,7 +84,7 @@ func _ready() -> void:
 	var region := MapGenerator.AREAS[area]
 	if "film" in args:
 		await film(region.pool.slice(0,3),6.0)
-		if region.pool.size() > 4:
+		if region.pool.size() > 3:
 			await film(region.pool.slice(3),6.0)
 		await film([region.mini],8.0)
 		await film([region.boss],10.0)

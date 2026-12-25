@@ -643,9 +643,9 @@ def rattenkoenig():
 
 
 NEW = dict(count=severin, glockengiesser=veit, wassermann=wassermann, dog=kirchengrimm, rattenkoenig=rattenkoenig, hakenmann=hakenmann)
-FRAME = dict(count=(210, 225, 110), dog=(210, 260, 110), glockengiesser=(230, 260, 140), hakenmann=(250, 270, 160), wassermann=(230, 250, 140), rattenkoenig=(190, 170, 110))
+FRAME = dict(count=(210, 225, 110), dog=(210, 260, 110), glockengiesser=(245, 260, 140), hakenmann=(258, 295, 160), wassermann=(230, 255, 140), rattenkoenig=(190, 170, 110))
 # Diese Hiebe ragen oben über den Rahmen hinaus.
-HIGH = {('hakenmann', 'smash'): 300, ('glockengiesser', 'toll'): 295}
+HIGH = {('count', 'summon'): 250, ('count', 'spiral'): 250, ('hakenmann', 'smash'): 300, ('glockengiesser', 'toll'): 295}
 
 
 def frame(name, clip):
