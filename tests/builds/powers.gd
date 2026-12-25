@@ -246,7 +246,7 @@ func impact() -> void:
 	check(hero.push == Vector2.ZERO,"Bärenhaut steht fest")
 	await frames(490)
 	var sprite := hero.get_node("Sprite") as Node2D
-	check(hit(foe,100) == 100 and sprite.self_modulate == Color.WHITE,"Bärenhaut endet")
+	check(hit(foe,100) == 100 and sprite.modulate == Color.WHITE,"Bärenhaut endet")
 	await frames(20)
 	check(sprite.scale.is_equal_approx(powers.full_size()),"Bärenhaut schrumpft")
 	done.append("Bärenhaut")

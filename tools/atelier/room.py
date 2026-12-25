@@ -490,13 +490,16 @@ def paint(r, half):
 	base = {'fuell': '4a58a8', 'tiefe': '2a9a9a', 'rot': 'ff2f4a', 'tor': 'a45cff', 'fenster': '8a5cff'} | hue
 	colors = {g: (base[g], power[g]) for g in Q}
 	img, cov, ex = ink.draw(L, colors, decal, weight=.62 if half else 1.0, snow=r.get('snow', T['snow']), exposure=r.get('exposure', 1.12))
+	# Belichtung: ein Drittel des Bodens soll klar lesbar sein, egal wie dunkel die Farben des Raums sind
+	on = L['id'][::2, ::2][:h, :w] % 10 == 4
+	lum = img[on].max(-1)
+	img *= np.clip(.115 / np.percentile(lum, 68), .85, 1.75)
 	cv2.imwrite(f'{stage.TMP}/atelier_{r["key"].replace("/", "_")}.png', ink.grade(img)[..., ::-1])
 	if not half:
 		export(r, L, img, ex, info, windows, flames, halos, view, ppu, colors)
 		tscn(r)
 	m = ink.grade(img).max(-1)
-	on = L['id'][::2, ::2][:h, :w] % 10 == 4
-	print(r['key'], img.shape, 'Boden unter 90:', round(float((m[on] < 90).mean()) * 100), '%', flush=True)
+	print(r['key'], img.shape, 'Boden unter 90:', round(float((m[on] < 90).mean()) * 100), '%, Belichtung', round(float(.115 / np.percentile(lum, 68)), 2), flush=True)
 
 
 def auto_pools(r):

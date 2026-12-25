@@ -291,7 +291,7 @@ func apply(rule: EffectRule, target: Fighter, amount: int, seconds: float) -> vo
 			bear = seconds
 			bear_power = amount*0.01
 			var sprite := hero.get_node("Sprite") as Node2D
-			sprite.self_modulate = Color("c4f08a")
+			sprite.modulate = Color("c4f08a")
 			sprite.create_tween().tween_property(sprite,"scale",full_size()*1.3,0.25)
 			build.executor.flare(hero.position,"Veles",190)
 			Sound.play("howl",hero.global_position)
@@ -308,7 +308,7 @@ func calm() -> void:
 	bear = 0
 	bear_power = 0
 	var sprite := hero.get_node("Sprite") as Node2D
-	sprite.self_modulate = Color.WHITE
+	sprite.modulate = Color.WHITE
 	sprite.create_tween().tween_property(sprite,"scale",full_size(),0.25)
 
 # Blitzschritt: sofort am Ziel, Wände und Abgründe halten auf.

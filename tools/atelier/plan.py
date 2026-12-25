@@ -48,6 +48,9 @@ def room(key, style, floor, doors, start, lamp, station, spawns, hue, items, **m
 		c = h(r['hue']['mond'])
 		cool = colorsys.hsv_to_rgb(c[0], .62, 1)
 		r['hue']['tor'] = 'a45cff' if gap(r['hue']['mond'], r['hue']['A']) < .12 else ''.join(f'{round(x * 255):02x}' for x in cool)
+	# Ohne eigenen Versatz liegt die Raummitte bei (720, 500), dort suchen Spiel und Tests nach freiem Boden.
+	x, y = [(a - b) * 70.711 for a, b in floor], [(a + b) * 70.711 for a, b in floor]
+	more.setdefault('shift', (round(720 - (min(x) + max(x)) / 2), round(500 - (min(y) + max(y)) / 2)))
 	ROOMS[f"{s['region']}/{key}"] = r | more | {'_style': s, 'region': s['region'], 'key': f"{s['region']}/{key}"}
 
 
@@ -62,7 +65,7 @@ room('court', 'kirche', L(14, 11.5, 11.2, 7.6), [('L', 4), ('R', 3.6), ('R', 10.
 	[(2.2, 6.2), (12.3, 2.6), (7.0, 2.4), (12.4, 6.6)], '38c884 34f0b4 ff8a34 8a5cff a45cff',
 	[('shrine', 4.6, 7.6, 0), ('tomb', 1.4, 9.0, 90), ('broken_tomb', 11.6, 4.9, 12), ('statue', 7.0, .85, 0, dict(who='mourner')), ('statue', 9.9, 9.6, 30, dict(who='kneeler')),
 	 ('candles', .8, 1.0, 40), ('candles', 13.2, .9, 0), ('urns', .85, 6.7, 90), ('bell', 1.2, 10.7, 60, dict(k=.9))],
-	centre=('uhr', 7.0, 4.9, 1.9), glass=('violet', 'amber', 'teal'))
+	centre=('uhr', 7.0, 4.9, 1.9), glass=('violet', 'amber', 'teal'), shift=(712, -250))
 room('alley', 'haus', L(15.5, 9.6, 12.4, 6.6, 3.2, 2.2), [('L', 5.5), ('R', 6.2), ('R', 12.6)], (10.8, 8.4), (8.2, 6.1), (6.6, 8.4),
 	[(2.0, 4.1), (13.6, 2.4), (9.4, 1.9), (14.2, 5.2)], '4a7ae0 ffa040 ffb868 5a7cff 5ab0ff',
 	[('lamppost', 4.4, 5.2, 0), ('crates', 4.4, .95, 0), ('cart', 10.4, 3.9, 24), ('kegs', 9.4, .85, 0), ('kegs', 1.0, 7.6, 90), ('lamppost', 11.2, 7.4, 0), ('crates', 3.6, 8.4, 60), ('gargoyle', 14.8, 1.0, 0)])

@@ -1,47 +1,39 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/rooms/room_layout.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/rooms/court_block.gd" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/hub/modules/lamp.tscn" id="lamp"]
+[ext_resource type="Script" path="res://district/painted_room.gd" id="1"]
 
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
-outline = PackedVector2Array(-100, 0, 1380, 0, 1380, 260, 1510, 390, 1510, 670, 1190, 990, 90, 990, -230, 670, -230, 390, -100, 260)
-wall_edges = PackedInt32Array(0)
+folder = "res://art/raeume/old_town/graveyard"
+outline = PackedVector2Array(0, 0, 1025.3, 1025.3, 332.3, 1718.3, 113.1, 1499.1, -113.1, 1725.3, -919.2, 919.2)
+wall_edges = PackedInt32Array(0, 5)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(640, 760)
+position = Vector2(-141.4, 1499.1)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(790, 365)
+position = Vector2(-212.1, 1230.4)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(640, 210)
+position = Vector2(-424.3, 763.7)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1132, 220)
+position = Vector2(650.5, 1131.4)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(154, 465)
+position = Vector2(325.3, 693)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(1126, 465)
+position = Vector2(311.1, 1470.8)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(160, 0)
+position = Vector2(-396, 396)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(640, 0)
+position = Vector2(268.7, 268.7)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(1120, 0)
+position = Vector2(763.7, 763.7)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(640, 350)
-
-[node name="Lamp1" parent="." instance=ExtResource("lamp")]
-position = Vector2(0, 100)
-
-[node name="Lamp2" parent="." instance=ExtResource("lamp")]
-position = Vector2(1280, 100)
+position = Vector2(-495, 1117.2)
