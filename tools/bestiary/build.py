@@ -50,7 +50,7 @@ def quant(img):
 
 def frame(job):
 	import book
-	from forge import render
+	from ink import render
 	model, pose, yaw, half, top, bottom = job
 	a, P = book.build(model)
 	return render(a.fig, P, pose, yaw, half, top, bottom)
@@ -75,7 +75,8 @@ def still(fig, poses):
 def boss_frame(job):
 	"""Ein Bild eines Bosses, auf den sichtbaren Teil beschnitten: (x, y, Bild, angeschnitten)."""
 	import book, bosses, cv2
-	from forge import DENSITY, render
+	from forge import DENSITY
+	from ink import render
 	cv2.setNumThreads(1)
 	model, clip, k, yaw = job
 	a, P = book.build(model)

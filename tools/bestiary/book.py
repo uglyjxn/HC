@@ -4,6 +4,10 @@ import models_old as old
 import models_new as new
 import bosses
 import models_water as water
+import hades_town
+import hades_bosses
+import hades_crypt
+import hades_sewer
 
 MODELS = {
 	'dead': lambda: old.revenant(), 'dead_elite': lambda: old.revenant(True),
@@ -16,6 +20,10 @@ MODELS.update({n: getattr(new, n) for n in NEW})
 WATER = ['ertrunkener', 'unke', 'tatzelwurm', 'nixe', 'wasserross', 'kettenkrebs']
 MODELS.update({n: getattr(water, n) for n in WATER})
 MODELS.update(bosses.NEW)
+MODELS.update(hades_bosses.NEW)
+MODELS.update(hades_crypt.NEW)
+MODELS.update(hades_sewer.NEW)
+MODELS.update(hades_town.NEW)
 FRAME = {'guard': (105, 165, 75), 'guard_elite': (105, 165, 75), 'nightmare': (80, 150, 40), 'nightmare_elite': (80, 150, 40)}
 FRAME.update({n: (100, 150, 60) for n in NEW + WATER})
 FRAME.update(bosses.FRAME)
