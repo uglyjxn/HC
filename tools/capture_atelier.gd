@@ -106,17 +106,18 @@ func film(key: String) -> void:
 	enter(key)
 	room.hero.position = room.layout.get_node("PlayerStart").position
 	main.view.snap()
-	if not RunManager.current.peaceful():
-		for i: int in 3:
-			room.spawn(FOES[key.get_slice("/",0)][i],room.layout.get_node("Spawn%d" % (i+1)).position)
 	print("Filmbeginn ",key,": ",Engine.get_frames_drawn())
 	var goals: Array[Vector2] = []
-	for spot: String in ["Spawn3","Spawn1","Spawn2","Spawn0"]:
-		goals.append(room.layout.get_node(spot).position)
-	var left := 330
+	# Erst zu den Toren hinten, damit Mauern und Licht zu sehen sind, dann stehen Gegner auf.
+	for spot: String in ["Door1","Spawn0","Spawn1","Spawn2"]:
+		goals.append(open_near(room.layout.get_node(spot).position+Vector2(0,120 if spot == "Door1" else 0)))
+	var left := 420
 	for goal: Vector2 in goals:
 		while left > 0:
 			left -= 1
+			if left == 260 and not RunManager.current.peaceful():
+				for i: int in 3:
+					room.spawn(FOES[key.get_slice("/",0)][i],room.layout.get_node("Spawn%d" % i).position)
 			var near: Revenant = null
 			for enemy: Revenant in room.enemies:
 				if is_instance_valid(enemy) and enemy.position.distance_to(room.hero.position) < 130:
