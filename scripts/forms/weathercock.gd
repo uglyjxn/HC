@@ -9,6 +9,9 @@ const AIR := 0.5
 const DIVE := 0.09
 const HEIGHT := 170.0
 const JUMPS := 3
+# Folgesprünge des Dreisprungs landen so knapp vor dem Gegner und ziehen ihm im Flug so schnell nach.
+const SHY := 40.0
+const CHASE := 420.0
 
 var beat := 0
 # Unter 0: es wird nicht gezielt, beziehungsweise Elias steht auf dem Boden.
@@ -23,6 +26,8 @@ var drop := 0.0
 # Dreisprung: wievielter Sprung der Kette und wie lange der nächste noch frei ist.
 var jumps := 0
 var again := 0.0
+# Gegner, den der nächste oder laufende Folgesprung sucht.
+var prey: Revenant
 var mark: FormFx
 
 func pace() -> float:
@@ -45,6 +50,7 @@ func update(dt: float) -> void:
 	again -= dt
 	if again <= 0 and held < 0:
 		jumps = 0
+	seek()
 	if dash.remaining > 0:
 		held = -1
 		leave()
@@ -62,6 +68,9 @@ func update(dt: float) -> void:
 	if owner.cooldown > 0 or dash.remaining > 0:
 		return
 	if called():
+		if prey:
+			leap(landing(prey))
+			return
 		# In der Kette ist der Stab schon gespannt.
 		held = FULL if again > 0 else 0.0
 	elif pressed():
@@ -73,24 +82,51 @@ func poke(index: int) -> void:
 	hero.push = hero.facing*(150.0 if index == 2 else 210.0)
 	blow(index)
 
-func aim(dt: float) -> void:
-	held += dt
-	to = Footing.furthest(hero,hero.position,hero.position+hero.facing*lerpf(SHORT,FAR,clampf(held/FULL,0,1)))
+# Dreisprung: Solange der nächste Sprung frei ist, zeigt die Marke auf den nächsten Gegner,
+# den eine Landung trifft. Ohne einen wird wie sonst mit der Maus gezielt.
+func seek() -> void:
+	if held >= 0:
+		return
+	prey = null
+	if again > 0:
+		for foe: Revenant in foes(hero.position,FAR+SHY):
+			if foe.visible and landing(foe).distance_to(foe.position) < reach(3)*0.8:
+				prey = foe
+				break
+	if prey:
+		point(landing(prey))
+	else:
+		leave()
+
+func landing(foe: Revenant) -> Vector2:
+	var way := hero.position.direction_to(foe.position)
+	return Footing.furthest(hero,hero.position,hero.position+way*clampf(hero.position.distance_to(foe.position)-SHY,0,FAR))
+
+func point(at: Vector2) -> void:
 	if not is_instance_valid(mark):
 		mark = fx("landing",hero.position,0,true)
 	mark.position = hero.position
-	mark.tip = to-hero.position
+	mark.tip = at-hero.position
+
+func aim(dt: float) -> void:
+	held += dt
+	to = Footing.furthest(hero,hero.position,hero.position+hero.facing*lerpf(SHORT,FAR,clampf(held/FULL,0,1)))
+	point(to)
 	if Input.is_action_pressed("special") or held < 0.12:
 		return
+	leap(to)
+
+func leap(goal: Vector2) -> void:
 	leave()
 	held = -1
 	flight = 0
 	from = hero.position
+	to = goal
 	hero.push = Vector2.ZERO
 	diving = false
 	dive = -1
 	jumps += 1
-	act("vault",AIR)
+	act("vault",AIR,from.direction_to(prey.position) if prey else Vector2.ZERO)
 	owner.struck.emit(3)
 	special()
 
@@ -103,6 +139,11 @@ func fly(dt: float) -> void:
 			land()
 		return
 	flight += dt
+	# Weicht das Ziel aus, zieht der Sprung nach, aber nur über festen Boden.
+	if is_instance_valid(prey) and prey.health.current > 0:
+		var goal := to.move_toward(prey.position-from.direction_to(prey.position)*SHY,CHASE*dt)
+		if from.distance_to(goal) <= FAR and Footing.open(hero,goal):
+			to = goal
 	var t := clampf(flight/AIR,0,1)
 	hero.position = from.lerp(to,t)
 	lift = sin(PI*t)*HEIGHT

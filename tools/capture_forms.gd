@@ -1,7 +1,7 @@
 extends "res://tools/capture_hits.gd"
 
 # Waffenformen und Augments in Aktion: <godot> --path . --write-movie film.avi --fixed-fps 60 res://tools/capture_forms.tscn -- <name>
-# Formen: pair, vane, dragon, turnstile. Augments: sabre, spear, gun, door, forged.
+# Formen: pair, vane, dragon, turnstile. Augments: sabre, spear, gun, door, forged, hops.
 var origin := Vector2.ZERO
 var facing_foe := false
 
@@ -82,7 +82,7 @@ func _ready() -> void:
 	room.delay = 0
 	origin = open_spot()
 	home()
-	if form not in ["forged","gait","gait_old"]:
+	if form not in ["forged","hops","gait","gait_old"]:
 		wear(form)
 	get_tree().current_scene.view.snap()
 	look(400,60)
@@ -230,3 +230,19 @@ func forged() -> void:
 	hoard([Vector2(100,0),Vector2(-100,40),Vector2(40,110)],700)
 	await hold("special",110)
 	await wait(60)
+
+# Stiche der Silberlanze, dann der Dreisprung: Nur der erste Sprung wird gezielt.
+func hops() -> void:
+	wear("spear")
+	hoard([Vector2(165,0),Vector2(195,55)],600)
+	await combo(3,24)
+	await wait(20)
+	wear("vane","skip_jump")
+	hoard([Vector2(300,20),Vector2(60,-190),Vector2(-190,90)],500)
+	look(300,20)
+	await hold("special",24)
+	look(4000,20)
+	for i: int in 2:
+		await wait(48)
+		await press("special",4)
+	await wait(50)

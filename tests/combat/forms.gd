@@ -286,11 +286,32 @@ func spears() -> void:
 			await frames(1)
 		assert(form.jumps == jump and (hero.attack.cooldown <= 0) == (jump < 3))
 		if jump < 3:
-			# Kurz tippen reicht, der Stab ist noch gespannt. Der Boden bleibt der gleiche.
-			hero.facing = (Vector2.RIGHT if hero.position.x < spot.x else Vector2.LEFT)
+			# Kurz tippen reicht. Elias schaut weg, der Sprung sucht den Gegner trotzdem.
+			foe().position = spot+(Vector2.LEFT if hero.position.x > spot.x else Vector2.RIGHT)*120
+			hero.facing = -hero.position.direction_to(foe().position)
+			await frames(2)
+			assert(form.prey == foe() and is_instance_valid(form.mark))
+			var hurt := lost()
 			await tap("special",3)
 			await frames(3)
-			foe().position = form.to+Vector2(20,0)
+			assert(hero.attack.bound() and not is_instance_valid(form.mark))
+			# Das Ziel weicht aus, der Sprung zieht nach.
+			foe().position += Vector2(0,60)
+			while hero.attack.bound():
+				await frames(1)
+			assert(lost() > hurt and hero.position.distance_to(foe().position) < 60)
+	# Danach zielt wieder die Maus.
+	await frames(2)
+	assert(form.prey == null and form.again <= 0)
+	# Ohne Gegner in Reichweite zielt auch der Folgesprung mit der Maus.
+	await stage("vane",[Vector2(170,0)],"skip_jump",5000)
+	form = hero.attack.form
+	form.again = 0.9
+	foe().set_physics_process(false)
+	foe().position = spot+Vector2(3000,0)
+	await tap("special",3)
+	assert(form.prey == null and (form.held >= 0 or hero.attack.bound()))
+	await frames(60)
 
 func guns() -> void:
 	# Bajonett: Stich ohne Munition.
