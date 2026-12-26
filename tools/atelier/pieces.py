@@ -245,7 +245,7 @@ def column(s, x, y, z0, z1, r=.2, col=TRIM, ribs=0, base=True):
 
 
 def portal(s, lids, x, w=.95, h=2.3, rich=True, cols=('6c787c', '87949a', '74828a', '98a4a6'), trim=TRIM):
-	"""Tor: gestufte Bögen mit Säulchen, bei rich dazu Wimperg, Krabben und Fialen."""
+	"""Tor: gestufte Bögen mit Säulchen, bei rich dazu Wimperg und Krabben."""
 	with s.push((x, 0, 0)):
 		s.prism(arch(w, h), .5, .56, '0a0d12')
 		for i, (k, y) in enumerate(((0, .3), (.2, .08), (.4, -.16), (.6, -.42))):
@@ -277,13 +277,6 @@ def portal(s, lids, x, w=.95, h=2.3, rich=True, cols=('6c787c', '87949a', '74828
 				e = np.array((o[0], 0, o[1]))
 				f = np.array((d[0], 0, d[1]))
 				s.tube([q, q + e * .16, q + e * .27 + f * .08, q + e * .2 + f * .17], [.07, .06, .06, .02], '98a4a6', 7)
-			# Fialen
-			with s.push((m * (w + 1.12), -.3, 0)):
-				lids.stone((-.24, -.24, 0), (.24, .4, h + .3), '7e8a8e', .03)
-				for z in (.5, 1.4):
-					lids.prism([(a * .8, b + z) for a, b in arch(.12, .5)], -.26, -.2, '39434a')
-				lids.lathe([(.2, h + .3), (.21, h + .4), (.13, h + .5), (.02, h + 1.35)], '8c989c', sq=4)
-				lids.lathe([(.02, h + 1.3), (.07, h + 1.4), (.02, h + 1.52)], '8c989c', 8)
 		s.lathe([(.05, tip + 1.0), (.12, tip + 1.14), (.04, tip + 1.3), (.01, tip + 1.6)], '98a4a6', 10)
 		# Feld im Wimperg: Uhrrosette mit dreizehn Speichen
 		c = tip + .42
