@@ -29,7 +29,7 @@ func wodan() -> void:
 	await call_god(110)
 
 func perun() -> void:
-	await blessed("Himmelshammer:  jeder vierte Treffer",["sky_hammer"])
+	await blessed("Himmelshammer:  jeder vierte Treffer",["sky_hammer"],[Vector2(75,-25),Vector2(75,30),Vector2(120,0),Vector2(230,50)])
 	await combo(5,20)
 	await wait(25)
 	await blessed("Funkenflug:  Dash",["spark_flight"])

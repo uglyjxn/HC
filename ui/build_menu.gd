@@ -199,6 +199,8 @@ class OverviewRow extends Control:
 			note += "   "+collected+"."
 		var info := UiStyle.label(self,note,"text",16,Color("dce2f3"),Vector2(96,40),920)
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# Die Zeile ist vor dem Umbruch schon auf Textbreite gewachsen.
+		info.set_deferred("size",Vector2(920,40))
 	func _draw() -> void:
 		var ids := entry.item.patron.split(" + ")
 		var tone := Seal.tone(ids[0])
