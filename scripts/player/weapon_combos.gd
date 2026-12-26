@@ -165,7 +165,7 @@ func pips() -> Array[int]:
 # ---- Ladungen und Resets ----
 
 func spares() -> int:
-	var count := roundi(build.stat("special_charges"))
+	var count := roundi(build.stat("special_charges"))+RunManager.count("fuse")
 	for key: String in SPARE:
 		count += roundi(n(key,1))
 	return count

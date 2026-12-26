@@ -117,7 +117,7 @@ func shelf(entries:Array,c:Vector2,limit:int)->Vector2:
 			var v:=c+Vector2(0,-GEM+3)
 			face.draw_colored_polygon(PackedVector2Array([v+Vector2(0,-6),v+Vector2(6,0),v+Vector2(0,6),v+Vector2(-6,0)]),FactCard.rank_tone(entry))
 		if entry.level>1:
-			label(c.x-9,c.y+21,18,str(entry.level),12,PAPER,"zahl")
+			label(c.x-9,c.y+21,18,"×2" if entry.item.slot=="Augment" else str(entry.level),12,PAPER,"zahl")
 		var off:=(get_viewport().get_mouse_position()-c).abs()
 		if off.x+off.y<GEM:
 			hovered=entry
@@ -264,6 +264,9 @@ func watch_room()->void:
 		if not known.has(entry.item.title):
 			if entry.item.slot=="Augment":banner.announce("Umgeschmiedet",entry.item.title)
 		elif entry.level>known[entry.item.title]:
+			if entry.item.slot=="Augment":
+				banner.announce("Augment verdoppelt",entry.item.title,entry.item.patron)
+				continue
 			banner.announce("Segen verstärkt","%s   ·   Stufe %d"%[entry.item.title,entry.level],entry.item.patron)
 	known=now
 	primed=true

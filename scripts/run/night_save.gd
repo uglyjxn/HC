@@ -6,8 +6,8 @@ extends RefCounted
 # Kämpfe selbst werden nicht festgehalten, ein angefangener Raum beginnt von vorn.
 
 # Erhöhen, sobald alte Nächte nicht mehr passen. Der Fortschritt (meta_save.json) bleibt davon unberührt.
-const VERSION := 4
-const RUN_KEYS := ["run_seed","base_memories","remaining","gold","receipt","cleared","soaked","ride","ambush","foresight","sorrow","toast","parting","favor","aboard"]
+const VERSION := 5
+const RUN_KEYS := ["run_seed","base_memories","remaining","gold","receipt","cleared","soaked","ride","ambush","foresight","sorrow","toast","parting","favor","aboard","pen","favour"]
 const STOP_KEYS := ["kind","event_id","area","depth","lane","layout","reward","bonus","visited","echo","ambush"]
 const DICE := ["builds","combat","cosmetic","map","rewards","encounters"]
 const KINDS := ["fight","event","elite","shop","curse","rest","treasure","mini","boss"]
@@ -24,17 +24,17 @@ static func capture(town: OldTown) -> Dictionary:
 	var build := town.build
 	return {
 		"version": VERSION, "runs": GameState.runs, "echo": GameState.echo, "met": GameState.met,
-		"run": run, "dice": dice,
+		"run": run, "bag": RunManager.bag, "dice": dice,
 		"rows": write_plan(RunManager.rows), "deeper": write_plan(RunManager.deeper),
 		"current": spot(RunManager.current),
 		"marked": RunManager.marked.map(spot),
 		"chalk": RunManager.chalk.map(write_line),
 		"hero": {"maximum": hero.health.maximum, "current": hero.health.current, "lives": hero.health.lives,
 			"power": hero.stats.power, "dashes": hero.dash.charges},
-		"build": {"active": build.active.map(write_entry), "choices": build.choices.map(write_entry), "queue": build.queue,
+		"build": {"asked": build.asked, "active": build.active.map(write_entry), "choices": build.choices.map(write_entry), "queue": build.queue,
 			"charge": build.charge, "kills": build.kills, "hits": build.hits,
 			"crow_hits": build.powers.crow_hits, "crows": build.powers.crows.size(), "hoard": build.hoard},
-		"stock": town.stock,
+		"stock": town.stock, "goods": town.goods,
 	}
 
 # Karte, Zufall und Folgen der Begegnungen. Ändert nichts, wenn der Stand unbrauchbar ist.
@@ -55,6 +55,7 @@ static func restore(data: Dictionary) -> bool:
 	RunManager.pending_seed = -1
 	for key: String in RUN_KEYS:
 		RunManager.set(key,type_convert(data.run[key],typeof(RunManager.get(key))))
+	RunManager.bag = GameState.counts(data.bag,999999)
 	RunManager.marked.clear()
 	for place: Variant in data.marked:
 		var stop := find(rows,place)
@@ -82,6 +83,8 @@ static func dress(town: OldTown, data: Dictionary) -> void:
 	build.note_finds()
 	build.choices.assign(read_entries(build,saved.choices))
 	build.queue.assign(saved.queue)
+	# JSON macht aus der Seltenheit eine Kommazahl.
+	build.asked = [] if saved.asked.is_empty() else saved.asked.slice(0,3)+[int(saved.asked[3])]
 	build.charge = saved.charge
 	build.kills = int(saved.kills)
 	build.hits = int(saved.hits)
@@ -100,17 +103,17 @@ static func dress(town: OldTown, data: Dictionary) -> void:
 static func usable(data: Dictionary) -> bool:
 	if data.get("version") != VERSION or data.get("runs") != GameState.runs:
 		return false
-	for key: String in ["run","dice","hero","build","met"]:
+	for key: String in ["run","bag","dice","hero","build","met"]:
 		if not data.get(key) is Dictionary:
 			return false
-	for key: String in ["rows","deeper","current","marked","chalk","stock"]:
+	for key: String in ["rows","deeper","current","marked","chalk","stock","goods"]:
 		if not data.get(key) is Array:
 			return false
 	if not data.run.has_all(RUN_KEYS) or not data.dice.has_all(DICE) or data.rows.is_empty() or typeof(data.get("echo")) not in [TYPE_INT,TYPE_FLOAT]:
 		return false
 	if not data.hero.has_all(["maximum","current","lives","power","dashes"]):
 		return false
-	if not data.build.has_all(["active","choices","queue","charge","kills","hits","crow_hits","crows","hoard"]):
+	if not data.build.has_all(["asked","active","choices","queue","charge","kills","hits","crow_hits","crows","hoard"]):
 		return false
 	for plan: Array in [data.rows,data.deeper]:
 		for row: Variant in plan:

@@ -9,6 +9,10 @@ var actions: Dictionary = {}
 var last := ""
 # Begegnungen laufen als Gespräch statt als Liste.
 var talk := EncounterTalk.new()
+# Nachtmarkt und Martas Stand in der Zuflucht. page: leer = Auslage, sonst die Ware, die noch nach etwas fragt.
+var board := MarketBoard.new(self)
+var market := false
+var page := ""
 
 func setup(room: OldTown) -> void:
 	town = room
@@ -23,9 +27,11 @@ func setup(room: OldTown) -> void:
 	list.custom_minimum_size.x = 608
 	list.add_theme_constant_override("separation",12)
 	add_child(list)
+	add_child(board)
 	add_child(talk)
 	talk.finished.connect(conclude)
 	room.station_requested.connect(open)
+	room.stall_requested.connect(open_market)
 	room.parley_requested.connect(parley)
 	room.build.changed.connect(resume)
 
@@ -37,6 +43,11 @@ func open() -> void:
 	if RunManager.cleared:
 		return
 	last = ""
+	if RunManager.current.kind == "shop":
+		open_market()
+		return
+	market = false
+	board.hide()
 	var event := RunManager.current.kind == "event"
 	art.visible = not event
 	list.visible = not event
@@ -47,13 +58,36 @@ func open() -> void:
 		changed.emit()
 		return
 	art.kind=RunManager.current.kind
-	list.position.y=117 if art.kind=="shop" else 190
+	list.position.y=190
 	show()
 	refresh()
 	changed.emit()
 
+func open_market() -> void:
+	market = true
+	page = ""
+	last = ""
+	board.kept = ""
+	art.hide()
+	list.hide()
+	talk.hide()
+	show()
+	refresh()
+	changed.emit()
+
+# B oder Esc: von einer Unterseite zur Auslage, vom kleinen Stand zurück in den Raum. Den Markt beendet nur „Weiterziehen“.
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and market and town.build.choices.is_empty() and event.is_action_pressed("ui_cancel"):
+		if page:
+			choose("back")
+		elif RunManager.current.kind != "shop":
+			choose("leave")
+		get_viewport().set_input_as_handled()
+
 # Wortwechsel vor dem Kampf gegen Severin, ohne Auswahl.
 func parley(lines: Array) -> void:
+	market = false
+	board.hide()
 	art.hide()
 	list.hide()
 	show()
@@ -93,6 +127,13 @@ func option(id: String, title: String, price := 0, enabled := true) -> void:
 		button.pressed.connect(choose.bind(id))
 
 func refresh() -> void:
+	if market:
+		actions.clear()
+		match page:
+			"letter": board.gods()
+			"polish","mirror": board.finds(page)
+			_: board.shelf(last if last else "„%s“" % Market.hello(RunManager.current))
+		return
 	for child: Node in list.get_children():
 		list.remove_child(child)
 		child.queue_free()
@@ -101,13 +142,6 @@ func refresh() -> void:
 	line(RunManager.current.title().to_upper(),30)
 	line("%d Gold     /     %d von %d LP" % [RunManager.gold,hp.current,hp.maximum])
 	match RunManager.current.kind:
-		"shop":
-			line("Marta, Nachtapothekerin   ·   Jede Ware einmal pro Besuch.")
-			option("tonic","Nachtelixier   +35 LP",25,hp.current < hp.maximum)
-			option("power","Silberschliff   +15 % Schaden",45)
-			option("blessing","Segen auswählen",55)
-			option("augment","Augment auswählen",75,town.build.can_forge())
-			option("leave","Weiterziehen")
 		"rest":
 			line("Im Licht der letzten Kerze   ·   Eine Wahl")
 			option("rest","50 % der maximalen LP heilen",0,hp.current < hp.maximum)
@@ -136,7 +170,12 @@ func choose(id: String) -> void:
 	if talk.visible:
 		talk.choose(id)
 		return
-	if not visible or not actions.has(id) or town.build.choices.size() > 0 or RunManager.cleared:
+	if not visible or not actions.has(id) or town.build.choices.size() > 0:
+		return
+	if market:
+		trade(id)
+		return
+	if RunManager.cleared:
 		return
 	var price: int = actions[id]
 	if price > RunManager.gold:
@@ -147,28 +186,91 @@ func choose(id: String) -> void:
 	var offer := ""
 	last = ""
 	match id:
-		"tonic","rest":
-			var amount := 35 if id == "tonic" else ceili(hp.maximum*0.5)
+		"rest":
+			var amount := ceili(hp.maximum*0.5)
 			var before := hp.current
 			hp.current = mini(hp.maximum,hp.current+amount)
 			last = "+%d LP" % (hp.current-before)
-		"power":
-			town.hero.stats.power += 0.15
-			last = "+15 % Schaden"
 		"coins":
 			RunManager.gold += 80
 			last = "+80 Gold"
 		"upgrade": offer = "Stufe"
-		"blessing": offer = "Segen"
 		"augment": offer = "Augment"
-	if RunManager.current.kind == "shop" and id != "leave":
-		town.stock.append(id)
-		refresh()
-		if offer:
-			town.build.offer(offer)
-		town.checkpoint()
-		return
 	town.service_result = offer if offer else (last if last else "Weg frei")
 	hide()
 	town.finish_room(offer)
 	changed.emit()
+
+# Eine Karte auf der Auslage oder einer ihrer Unterseiten.
+func trade(id: String) -> void:
+	match id:
+		"leave":
+			hide()
+			board.hide()
+			if RunManager.current.kind == "shop":
+				town.service_result = "Handel"
+				town.finish_room()
+			changed.emit()
+		"back":
+			page = ""
+			refresh()
+		"letter","polish","mirror":
+			# Bezahlt wird erst mit der Wahl.
+			page = id
+			refresh()
+		_:
+			var ware := page if page else id
+			page = ""
+			if RunManager.gold < Market.price(ware):
+				refresh()
+				return
+			RunManager.gold -= Market.price(ware)
+			if ware not in town.stock:
+				town.stock.append(ware)
+			last = "„%s“   %s" % [Market.WARES[ware].say,hand_over(ware,id.get_slice(":",1))]
+			refresh()
+			town.checkpoint()
+
+# Gibt die Ware heraus. pick: gewählter Gott oder Platz des Funds. Zurück kommt, was es gebracht hat.
+func hand_over(ware: String, pick: String) -> String:
+	var hero := town.hero
+	var hp := hero.health
+	var build := town.build
+	match ware:
+		"tonic":
+			var before := hp.current
+			hp.current = mini(hp.maximum,hp.current+35)
+			return "+%d LP" % (hp.current-before)
+		"power":
+			hero.stats.power += 0.15
+			return "+15 % Schaden"
+		"heart":
+			hp.maximum += 25
+			hp.current += 25
+			return "+25 maximale LP"
+		"candle":
+			hp.lives += 1
+			return "+1 Leben"
+		"fuse","tooth":
+			RunManager.add(ware,1)
+		"hook":
+			RunManager.add("hook",1)
+			hero.ammo += 1
+		"heel":
+			RunManager.add("heel",1)
+			build.rebuild()
+		"dice": RunManager.add("dice",Market.REROLLS)
+		"crackers": RunManager.add("crackers",Market.BANG_FIGHTS)
+		"letter":
+			RunManager.pen = pick
+			RunManager.add("letters",Market.LETTERS)
+			return "Post an %s" % pick
+		"polish":
+			RunManager.add("polish",1)
+			build.shine(build.active[int(pick)])
+		"mirror": build.double(build.active[int(pick)])
+		"blessing": build.offer("Segen",Market.patron(RunManager.current))
+		"augment": build.offer("Augment")
+		"seal": build.offer("Segen","",BuildManager.TIERS.size()-1)
+		"duo": build.offer_duos()
+	return ""

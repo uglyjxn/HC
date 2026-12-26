@@ -263,6 +263,7 @@ func killed(foe: Revenant) -> void:
 		build.heal(build.stat("kindle"))
 	build.combos.killed(foe)
 	build.divine.killed(foe)
+	Market.popped(build,foe)
 	fire("kill",foe)
 
 func streak(from: Vector2, to: Vector2, tint: Color, seconds: float) -> void:

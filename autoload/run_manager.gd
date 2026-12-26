@@ -44,6 +44,12 @@ var haul: Array[String] = []
 var spoils := Vector2.ZERO
 # Elias wählt noch, was ihm die Fahrt gebracht hat. Bis zur ersten Welle ist jede Wahl gesichert.
 var aboard := false
+# Von Marta: wie oft Elias eine Ware trägt oder was davon noch übrig ist (Market). Gilt für eine Nacht.
+var bag: Dictionary[String,int] = {}
+# Gott, an den der Brief ging. Er wirkt, solange bag noch "letters" zählt.
+var pen := ""
+# Marta schuldet Elias etwas: Für den Rest der Nacht kostet alles bei ihr die Hälfte.
+var favour := false
 
 const GOLD := 40
 # Augments dieser Nacht. Jede Waffenform kennt 15. Bleiben keine drei mehr zur Wahl, führt der Amboss zu einem Segen.
@@ -161,8 +167,24 @@ func clear_omens() -> void:
 	parting = ""
 	favor = ""
 	aboard = false
+	bag.clear()
+	pen = ""
+	favour = false
 	finds.clear()
 	forged = 0
+
+func price(base: int) -> int:
+	return ceili(base/2.0) if favour else base
+
+func count(what: String) -> int:
+	return bag.get(what,0)
+
+func add(what: String, amount: int) -> void:
+	bag[what] = maxi(0,count(what)+amount)
+
+# Goldzahn: 5 % mehr Schaden je 100 Gold in der Tasche.
+func greed() -> float:
+	return 1.0+gold*0.0005*count("tooth")
 
 # Kurze Hinweise fürs HUD, solange eine Begegnung nachwirkt.
 func omens() -> Array[String]:
@@ -175,6 +197,13 @@ func omens() -> Array[String]:
 		found.append("Im nächsten Kampf entfällt Welle 1")
 	if toast:
 		found.append("Severin kommt ohne Rüstung")
+	if count("crackers") > 0:
+		var fights := count("crackers")
+		found.append("Knallfrösche   ·   Knall in %d Kills   ·   noch %s" % [Market.BANG_EVERY-count("pops") % Market.BANG_EVERY,"1 Kampf" if fights == 1 else "%d Kämpfe" % fights])
+	if count("letters") > 0:
+		found.append("Post von %s   ·   noch %s" % [pen,"1 Segenswahl" if count("letters") == 1 else "%d Segenswahlen" % count("letters")])
+	if count("tooth") > 0:
+		found.append("Goldzahn   ·   +%d %% Schaden" % roundi((greed()-1)*100))
 	return found
 
 # Räume, in die man von hier aus gehen kann. Die Kutsche überspringt eine Reihe.
@@ -281,6 +310,8 @@ func claim(hero: Hunter) -> void:
 		receipt += " · Echo +%d Erinnerungen" % ECHO_MEMORIES
 		Ledger.work("echo")
 	Ledger.clear(current)
+	if current.kind in ["fight","elite","curse"]:
+		add("crackers",-1)
 	var factor := current.factor()
 	match current.reward:
 		0:

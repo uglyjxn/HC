@@ -33,6 +33,8 @@ var ground := MapGround.new()
 var marks := Node2D.new()
 var side := Node2D.new()
 var hover: MapGenerator.Stop
+# Bild der Rarität. Muss gehalten werden, sonst ist die Textur beim Zeichnen schon wieder weg.
+var rare_art: Texture2D
 var highlight := ""
 var reach: Dictionary[MapGenerator.Stop,bool] = {}
 var drawing := false
@@ -194,6 +196,13 @@ func draw_detail() -> void:
 	write(stop.title(),Vector2(COLUMN,520),25,MINT if here else HUES[stop.kind],"titel")
 	write(status,Vector2(COLUMN,545),15,SOFT)
 	side.draw_multiline_string(UiStyle.font("text"),Vector2(COLUMN,573),("Dahinter geht es tiefer. Wohin, weiß niemand." if stop.area < MapGenerator.AREAS.size()-1 else "Ende der Nacht") if stop.kind == "boss" else stop.prize(),HORIZONTAL_ALIGNMENT_LEFT,256,17,2,TEXT)
+	if stop.kind == "shop":
+		# Die Rarität steht schon fest, danach lässt sich der Weg planen.
+		var rare := Market.rarity(stop)
+		write("Rarität   ·   %d Gold" % Market.price(rare),Vector2(COLUMN+52,606),14,SOFT)
+		write(Market.title(rare,stop),Vector2(COLUMN+52,627),18,HUES.treasure)
+		rare_art = load("res://assets/wares/%s.png" % rare)
+		side.draw_texture_rect(rare_art,Rect2(COLUMN,588,44,44),false)
 	if stop.echo:
 		write("Echo: +%d Erinnerungen" % RunManager.ECHO_MEMORIES,Vector2(COLUMN,622),15,ECHO)
 

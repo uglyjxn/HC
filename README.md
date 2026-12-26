@@ -24,7 +24,7 @@ Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Go
 | Kampf | Zwei Wellen, ab Station 5 drei, mit Wiedergängern, Irrlichtern, Grabwächtern und Alben im wachsenden Gegnerpool |
 | Elite | Verstärkter Gegner pro Welle, Goldrand und Rüstung, doppelte Grundprämie |
 | Kirchengrimm | Steht einmal pro Nacht hinter dem Fluss auf der Karte und lässt sich umgehen, Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
-| Nachtmarkt | Nachtelixier für 25 Gold, Silberschliff für 45, Segen für 55, Augment für 75. Jede Ware höchstens einmal. Zum Abschließen „Weiterziehen“ wählen. |
+| Nachtmarkt | Sechs Waren: Nachtelixier und ein Segen, bei dem der Gott schon dransteht, drei wechselnde aus einem Topf von zwölf und eine teure Rarität. Die Rarität zeigt schon die Karte. Jede Ware höchstens einmal, nur Politur gibt es, solange das Gold reicht. Zum Abschließen „Weiterziehen“ wählen. |
 | Begegnung | Gespräch mit Wahl, sieben verschiedene, siehe unten |
 | Zuflucht | 50 % der maximalen LP heilen oder eine Auswahl mit bevorzugten Segensverbesserungen |
 | Schatz | Augment wählen oder 80 Gold nehmen |
