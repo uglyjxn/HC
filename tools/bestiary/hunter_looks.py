@@ -1,4 +1,4 @@
-"""Fünf Entwürfe für einen neuen Elias. Skelett, Bewegungen und Waffen bleiben, nur Körper, Kopf und Kleidung sind neu.
+"""Elias mit Glutkapuze (im Spiel) und die übrigen Entwürfe vom 26.12.2026. Skelett, Bewegungen und Waffen bleiben, nur Körper, Kopf und Kleidung sind neu.
 
 Auswahl über die Umgebungsvariable ELIAS (sturm, wolf, dreispitz, rabe, elfenbein, mit Kapuze glut, feder, haupt), siehe hunter.body().
 Maße wie in hunter.py: vorn ist -y, Glieder zeigen nach -z, 10 Einheiten = 1 Meter.
@@ -7,7 +7,8 @@ import numpy as np
 from carve import *
 
 BASE = dict(gold='1c0c10 8a4a10 f0a828 ffe890', skin='2a0e1c 8a4238 d88a5c ffc896', leather='12060a 40201a 7a4426 b87a44',
-	steel='0a1424 4a6a88 b8d4e4 ffffff', shirt='1c1c34 6c7090 ccd0dc ffffff', eye='1c1c34 b8c0d8 f4f8ff ffffff', dark='05050c 0a0a16 12121f 1e1e32')
+	steel='0a1424 4a6a88 b8d4e4 ffffff', shirt='1c1c34 6c7090 ccd0dc ffffff', eye='1c1c34 b8c0d8 f4f8ff ffffff', dark='05050c 0a0a16 12121f 1e1e32',
+	coal='07071a 1e2142 464e86 a4b0e4', hair='04040a 0c0a14 1e1826 443848')
 
 
 class Kit:
@@ -339,6 +340,8 @@ def hood(c, mat, lining, eyes=None, peak=0.0, back=1.0, trim=None):
 		c.head(lining, loft([p + V(s * .03, -.05, 0) for p in R], [.09, .15, .18, .18, .12], 1, 4), line=961)
 		if trim:
 			c.head(trim, loft([p + V(s * .1, .32, .1) for p in R], [.05, .1, .12, .12, .08], .8, 4), line=962)
+	# Hinterkopf aus einem Stück, damit hinten keine Fugen wie ein Gesicht wirken
+	c.head(mat, sym((1.3, .3, 2.35), (1.5, .2, 1.4), (1.5, .6, -.4), (.95, 1.5, 2.2), (1.1, 1.7, .4), (0, 1.0, 3.05), (0, 2.1, 2.2), (0, 2.2, .3)), line=960)
 	c.head(mat, blade((0, .8, 2.3), (.1, 1.9 + 1.2 * back, .3), 1.15, .8, (0, .55, .5), (1, 0, 0), .3, .9), line=960)
 
 
@@ -351,7 +354,7 @@ def glut(Hero):
 	"""Rote Kapuze mit Halbumhang, glühende Augen, ein Arm bloß, der andere gepanzert."""
 	c = Kit(Hero, 'ffb070', 1.2, coat='05050e 11142a 232a4e 4a5a96', lining='1c0410 5a0c20 a81830 e84838', red='3a0414 8c0c22 d81e30 ff6a48', trouser='05050c 0e1020 1c2038 343c60', plate='08080f 262844 565c88 b4c0e8', void='020206 020206 030308 05050c')
 	c.P.glow('gleam', 'b03000', 'ff8a18', 'ffe070')
-	c.f.legs, c.f.chin, c.f.wide = 1.14, 8, .12
+	c.f.legs, c.f.chin, c.f.wide = 1.14, 8, 0
 	legs(c, 'trouser', 'coat', 'plate', .95, .5)
 	torso(c, 'coat', 2.3, 1.12)
 	c('chest', 'leather', loft([(-1.7, -1.45, 3.2), (-.2, -1.98, 1.8), (1.4, -1.3, -.1)], .32, .5, 4, (.7, 0, .7)))

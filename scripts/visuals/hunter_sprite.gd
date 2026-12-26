@@ -1,7 +1,7 @@
 class_name HunterSprite
 extends AnimatedSprite2D
 
-# Elias mit Jägerhut. Wählt Clip und Richtung aus dem Zustand des Jägers.
+# Elias mit Glutkapuze. Wählt Clip und Richtung aus dem Zustand des Jägers.
 # Die Spiellogik bleibt unberührt: Treffer und Schaden kommen weiter aus AttackController.
 const DIRECTIONS: Array[String] = ["S","SE","E","NE","N","NW","W","SW"]
 # Laufclips nach Laufrichtung relativ zum Blick, in Achteldrehungen zu Elias' linker Seite.
@@ -14,7 +14,7 @@ const SIZE := 1.1
 const DENSITY := 1.5
 # Bildmitte über dem Fußpunkt, in Bildpunkten.
 const LIFT := Vector2(0,-41*DENSITY)
-# Höhe vom Fußpunkt bis zur Hutkrempe im 256er-Bild (169 - 79).
+# Höhe vom Fußpunkt bis über die Kapuze im 256er-Bild (169 - 79).
 const HEAD := 90.0
 const COMBO: Array[String] = ["slash","reverse","finish","special","dash_attack"]
 # Elias ohne Domschild.

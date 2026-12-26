@@ -41,8 +41,8 @@ const LIST: Array[Dictionary] = [
 		"id": "muenzerin", "title": "Die blinde Münzerin", "portrait": "muenzerin", "prop": "res://district/event.png", "tint": Color("ffc861"),
 		"speakers": {"M": "Die blinde Münzerin"},
 		"first": [
-			["M", "Halt. Du trägst Silber links, Schulden rechts, und dein Hut ist nicht bezahlt."],
-			["E", "Der Hut war ein Geschenk."],
+			["M", "Halt. Du trägst Silber links, Schulden rechts, und deine Kapuze ist nicht bezahlt."],
+			["E", "Die Kapuze war ein Geschenk."],
 			["M", "Das sagen sie alle, kurz bevor ich recht behalte. Komm, wir wechseln. Lebenszeit gegen Gold, der Kurs ist heute mild."],
 		],
 		"again": [

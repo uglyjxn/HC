@@ -150,7 +150,7 @@ func quickdraw() -> bool:
 	word("Aus der Hüfte!")
 	return true
 
-# Zähler über dem Hut: [Stand, Höchststand] oder leer.
+# Zähler über der Kapuze: [Stand, Höchststand] oder leer.
 func pips() -> Array[int]:
 	if chant > 0:
 		return [chant,5]

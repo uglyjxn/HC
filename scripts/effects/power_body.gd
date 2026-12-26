@@ -412,15 +412,15 @@ func guard() -> void:
 		shape(PackedVector2Array([at+Vector2(0,-17),at+Vector2(8,-4),at+Vector2(4,15),at+Vector2(-5,13),at+Vector2(-8,-5)]),Color(tone,see),2)
 		draw_line(at+Vector2(0,-14),at+Vector2(-1,10),Color(1,1,1,see),2,true)
 
-# Eisfigur: ein grober Umriss mit Hut, der vor dem Zerspringen zittert.
+# Eisfigur: ein grober Umriss mit Kapuze, der vor dem Zerspringen zittert.
 func statue() -> void:
 	shadow(20)
 	var shake := Vector2(sin(age*90)*3*maxf(0,age/life-0.5),0) if life > 0 else Vector2.ZERO
 	draw_set_transform(shake)
 	shape(PackedVector2Array([Vector2(-19,0),Vector2(-15,-46),Vector2(-21,-58),Vector2(-8,-68),Vector2(8,-68),Vector2(21,-58),Vector2(15,-46),Vector2(19,0)]),Color(tone,0.9))
-	shape(PackedVector2Array([Vector2(-9,-66),Vector2(-10,-82),Vector2(10,-82),Vector2(9,-66)]),Color(tone.lerp(Color.WHITE,0.4),0.95))
-	shape(PackedVector2Array([Vector2(-23,-81),Vector2(-11,-87),Vector2(-8,-101),Vector2(8,-101),Vector2(11,-87),Vector2(23,-81)]),tone)
-	for line: Array in [[Vector2(-12,-10),Vector2(-6,-56)],[Vector2(6,-14),Vector2(11,-50)],[Vector2(-4,-85),Vector2(-3,-98)]]:
+	shape(PackedVector2Array([Vector2(-15,-64),Vector2(-16,-84),Vector2(-9,-97),Vector2(0,-103),Vector2(9,-97),Vector2(16,-84),Vector2(15,-64)]),Color(tone.lerp(Color.WHITE,0.4),0.95))
+	shape(PackedVector2Array([Vector2(-9,-68),Vector2(-10,-82),Vector2(0,-92),Vector2(10,-82),Vector2(9,-68)]),tone.darkened(0.45))
+	for line: Array in [[Vector2(-12,-10),Vector2(-6,-56)],[Vector2(6,-14),Vector2(11,-50)],[Vector2(-13,-72),Vector2(-12,-86)]]:
 		draw_line(line[0],line[1],Color(1,1,1,0.85),2.4,true)
 	draw_set_transform(Vector2.ZERO)
 

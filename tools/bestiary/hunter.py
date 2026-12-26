@@ -33,10 +33,11 @@ def tones():
 
 
 def body(k=1.24):
-	"""k = Größe des Kopfes gegenüber dem alten Modell. ELIAS=<entwurf> nimmt einen Entwurf aus hunter_looks.py."""
-	if os.environ.get('ELIAS'):
+	"""k = Größe des Kopfes gegenüber dem alten Modell. Im Spiel ist die Glutkapuze aus hunter_looks.py; ELIAS=<entwurf> nimmt eine andere, ELIAS=hut die alte Figur mit Hut."""
+	look = os.environ.get('ELIAS', 'glut')
+	if look != 'hut':
 		import hunter_looks
-		return hunter_looks.build(os.environ['ELIAS'], Hero)
+		return hunter_looks.build(look, Hero)
 	f, P = Hero(), tones()
 	f.height = 18.0
 	f.scale = 5.818

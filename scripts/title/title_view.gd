@@ -17,8 +17,8 @@ const START_TICK := 41
 const MARGIN := 40.0
 const HERO := Vector2(851, 756)
 # Fußpunkt und Größe einer Zelle in elias.webp.
-const HERO_FOOT := Vector2(173.5, 656)
-const HERO_CELL := Vector2(460, 676)
+const HERO_FOOT := Vector2(179.5, 675)
+const HERO_CELL := Vector2(475, 695)
 const BRASS := Color("ffd873")
 const INK := Color("05050c")
 
