@@ -27,6 +27,11 @@ func _ready() -> void:
 	# Aufrecht trotz gestauchter Welt. Die Tür liegt mit ihrer Schwelle am Boden.
 	if kind != "door":
 		scale.y = UP
+	if kind in ["word","blade","rod","door","lance"]:
+		# Leuchtet von selbst, sonst verschluckt das Raumlicht Schrift und Geisterklingen.
+		var glow := CanvasItemMaterial.new()
+		glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		material = glow
 	z_index = 4 if kind == "word" else (3 if kind in ["blade","lance"] else 0)
 	if kind == "phantom":
 		var original := get_parent().get_node("Player/Sprite") if get_parent().has_node("Player/Sprite") else null
@@ -73,7 +78,7 @@ func _draw() -> void:
 			var pop := 1.0+0.5*pow(maxf(0,1.0-age/0.14),2)
 			var size := roundi(30*pop)
 			var at := Vector2(-200,-150-age*40)
-			var font := UiStyle.font("titel")
+			var font := UiStyle.font("fett")
 			var tone := Color(GOLD,clampf(left*3,0,1))
 			draw_string_outline(font,at,text,HORIZONTAL_ALIGNMENT_CENTER,400,size,9,Color(DARK,tone.a))
 			draw_string(font,at,text,HORIZONTAL_ALIGNMENT_CENTER,400,size,tone)
@@ -84,7 +89,7 @@ func _draw() -> void:
 			var root := tip-way*74
 			if not homing:
 				shadow(13)
-			draw_line(root,tip,Color(GHOST,0.22*fade),20)
+			draw_line(root,tip,Color(GHOST,0.3*fade),24)
 			shape([tip,tip-way*20+side*6,root+side*4,root-side*4,tip-way*20-side*5],Color(GHOST,0.75*fade),2.5)
 			shape([root+side*13,root+side*13-way*5,root-side*13-way*5,root-side*13],Color(GOLD,fade),2.5)
 			draw_line(root-way*5,root-way*20,Color("6b3f33",fade),7)
@@ -123,6 +128,8 @@ func _draw() -> void:
 			shape([Vector2(0,-high),Vector2(9,-high-26),Vector2(0,-high-34),Vector2(-9,-high-26)],Color.WHITE,3)
 		"door":
 			var rise := minf(1,age*6)*fade
+			if rise < 0.02:
+				return
 			var side := aim.orthogonal()*WeaponCombos.DOOR_HALF
 			# Quer zum Blick wäre die Tür nur ein Strich, deshalb steht sie immer etwas schräg.
 			side.x += (1.0 if side.x >= 0 else -1.0)*(WeaponCombos.DOOR_HALF-absf(side.x))*0.4

@@ -217,8 +217,8 @@ func paint()->void:
 		col.a=clampf(1.6-f.t*1.9,0,1)
 		# Springt groß auf und zieht sich in 0,12 s zusammen.
 		var size:=roundi((28 if f.heavy else 20)*(1.0+(0.7 if f.heavy else 0.4)*pow(maxf(0.0,1.0-f.t/0.12),2)))
-		face.draw_string_outline(UiStyle.font("zahl"),at,f.text,HORIZONTAL_ALIGNMENT_CENTER,120,size,5,Color(0,0,0,col.a))
-		face.draw_string(UiStyle.font("zahl"),at,f.text,HORIZONTAL_ALIGNMENT_CENTER,120,size,col)
+		face.draw_string_outline(UiStyle.font("zahl"),at-Vector2(60,0),f.text,HORIZONTAL_ALIGNMENT_CENTER,240,size,5,Color(0,0,0,col.a))
+		face.draw_string(UiStyle.font("zahl"),at-Vector2(60,0),f.text,HORIZONTAL_ALIGNMENT_CENTER,240,size,col)
 	if subtitle_time>0:
 		face.draw_rect(Rect2(240,560,800,40),Color(0,0,0,.72))
 		label(250,587,780,subtitle,19,Color.WHITE)

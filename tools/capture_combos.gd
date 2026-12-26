@@ -13,6 +13,7 @@ func scene(caption: String, ids: Array, places: Array, life := 500, still := 20.
 	hero.ammo = Hunter.MAX_AMMO
 	hoard(places,life,["revenant"],still)
 	get_tree().current_scene.view.snap()
+	get_tree().current_scene.hud.banner.offset.y = -500
 	get_tree().current_scene.hud.say(caption,5)
 	await wait(26)
 
@@ -65,7 +66,8 @@ func gun() -> void:
 	await wait(20)
 	await scene("Aus der Hüfte + Zielwasser:  Angriff, Spezial, Angriff",["quickdraw","tracer","ricochet"],[Vector2(170,0),Vector2(240,60),Vector2(240,-60)],900)
 	await press("attack",22)
-	await press("special",36)
+	await hold("special",22)
+	await wait(30)
 	await press("attack",45)
 
 func door() -> void:
