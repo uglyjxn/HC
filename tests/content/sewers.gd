@@ -57,8 +57,10 @@ func tides() -> void:
 	var channel := room.layout.channel
 	var wheel := room.layout.get_node("Sluice1") as CourtProp
 	var swimmer := room.spawn("tatzelwurm",channel.middle(700)+Vector2(0,-60))
-	var walker := room.spawn("ertrunkener",channel.middle(600))
-	var crab := room.spawn("kettenkrebs",channel.middle(1000))
+	# Zwischen den Stegen liegt offenes Wasser.
+	var open := func(gap: int) -> Vector2: return channel.middle((channel.bridges[gap]+channel.bridges[gap+1])*0.5)
+	var walker := room.spawn("ertrunkener",open.call(0))
+	var crab := room.spawn("kettenkrebs",open.call(1))
 	for unit: Revenant in [swimmer,walker,crab]:
 		unit.timer = 60
 	hero.position = channel.middle(channel.bridges[0])
@@ -71,11 +73,11 @@ func tides() -> void:
 	assert(channel.flooding() and hero.health.current == before)
 	assert(not is_instance_valid(walker) or walker.health.current <= 0)
 	assert(crab.health.current > 0 and swimmer.health.current > 0)
-	hero.position = channel.middle(850)
+	hero.position = open.call(1)-Vector2(30,30)
 	hero.health.immune = 0
 	await frames(12)
 	assert(hero.health.current < before)
-	hero.position = Vector2(850,1180)
+	hero.position = room.layout.get_node("PlayerStart").position
 	assert(channel.holds(swimmer.position) and swimmer.submerged)
 	channel.clock = 0.02
 	await frames(4)
@@ -146,9 +148,9 @@ func _ready() -> void:
 	room.clear_warnings()
 	room.delay = 0
 	for id: String in MapGenerator.AREAS[2].pool:
-		var unit := room.spawn(id,Vector2(850,250))
+		var unit := room.spawn(id,room.layout.get_node("Spawn2").position)
 		assert(EnemySprite.model_for(unit.data) == id)
-		hero.position = Vector2(850,322)
+		hero.position = unit.position+Vector2(0,72)
 		unit.timer = 0
 		await frames(5)
 		assert(unit.state == Revenant.State.TELEGRAPH,id)
@@ -165,12 +167,13 @@ func _ready() -> void:
 	await frames(55)
 	var boss := room.boss
 	assert(boss.data.title == "Der Hakenmann" and boss.pattern is HookPattern)
-	boss.position = Vector2(640,250)
-	hero.position = Vector2(1000,250)
+	var yard: Vector2 = room.layout.get_node("Spawn0").position
+	boss.position = yard-Vector2(180,0)
+	hero.position = yard+Vector2(180,0)
 	await act(boss,"hook")
 	await frames(45)
 	assert(hero.position.distance_to(boss.position) < 230)
-	hero.position = Vector2(1000,250)
+	hero.position = yard+Vector2(180,0)
 	boss.state = Revenant.State.IDLE
 	boss.cancel_preview()
 	boss.facing = Vector2.RIGHT
@@ -178,7 +181,7 @@ func _ready() -> void:
 	boss.state = Revenant.State.TELEGRAPH
 	boss.timer = 0.1
 	boss.pattern.prepare(boss)
-	hero.position = Vector2(640,400)
+	hero.position = boss.position+Vector2(0,150)
 	await frames(36)
 	assert(boss.stranded > 0)
 	await act(boss,"smash")
@@ -189,7 +192,7 @@ func _ready() -> void:
 	await act(boss,"tide")
 	var channel := room.layout.channel
 	assert(channel.tide == SluiceChannel.Tide.SURGE)
-	boss.position = channel.middle(640)
+	boss.position = channel.middle((channel.bridges[1]+channel.bridges[2])*0.5)
 	boss.health.immune = 0
 	var life := boss.health.current
 	channel.clock = 0.02

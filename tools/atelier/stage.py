@@ -165,9 +165,11 @@ def layers(view, tag, samples=14, scale=1.0):
 	del rows, row
 	r['light'] = {}
 	import cv2
-	soft = View(*view.box)
-	soft.w, soft.h = round(view.w * scale), round(view.h * scale)
 	for lg in [g.name for g in bpy.context.view_layer.lightgroups]:
+		soft = View(*view.box)
+		# Weiches Fülllicht hat keine scharfen Schatten, dafür reicht die halbe Größe
+		k = scale * (.5 if lg in ('fuell', 'tiefe', 'rot') else 1)
+		soft.w, soft.h = round(view.w * k), round(view.h * k)
 		l = soft.shoot(tag, True, samples, lg)
 		c = l['Combined'] if 'Combined' in l else np.dstack([l['Combined.' + k] for k in 'RGB'])
 		r['light'][lg] = cv2.resize(np.maximum(c[..., :3].mean(-1), 0) / .8, (view.w, view.h), interpolation=cv2.INTER_LINEAR)

@@ -9,11 +9,15 @@ var time := randf()*50.0
 var box := Rect2()
 var outline := PackedVector2Array()
 
+# Dichte wie in den alten kleinen Räumen, gedeckelt fürs Tempo.
+var plenty := 1.0
+
 func _ready() -> void:
 	z_index = 8
 	var room := get_parent() as RoomLayout
 	box = room.camera_bounds()
 	outline = room.outline
+	plenty = clampf(box.get_area()/5.0e6,1.0,2.4)
 
 func _process(delta: float) -> void:
 	time += delta
@@ -24,14 +28,14 @@ func _draw() -> void:
 	if region == "old_town":
 		snow(tone)
 		return
-	motes(tone,120 if region == "catacombs" else 70)
-	drips(Color(0.62,0.92,0.88),8 if region == "catacombs" else 26)
+	motes(tone,roundi((120 if region == "catacombs" else 70)*plenty))
+	drips(Color(0.62,0.92,0.88),roundi((8 if region == "catacombs" else 26)*plenty))
 
 # Drei Ebenen: ferne Körner, Flocken und wenige große ganz vorn.
 func snow(tone: Color) -> void:
 	var gust := 0.5+0.5*sin(time*0.23)+0.3*sin(time*0.71)
-	for i: int in 420:
-		var near := 0 if i < 250 else (1 if i < 400 else 2)
+	for i: int in roundi(420*plenty):
+		var near := 0 if i % 21 < 13 else (1 if i % 21 < 20 else 2)
 		var pace: float = [62.0,118.0,230.0][near]
 		var size: float = [1.9,3.4,6.0][near]*(0.7+0.6*fposmod(i*0.618,1.0))
 		var drift := pace*(0.35+0.4*gust)

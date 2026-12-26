@@ -84,9 +84,9 @@ func _ready() -> void:
 	room.clear_warnings()
 	room.delay = 0
 	for id: String in MapGenerator.AREAS[1].pool:
-		var unit := room.spawn(id,Vector2(800,640))
+		var unit := room.spawn(id,room.layout.get_node("Spawn0").position)
 		assert(EnemySprite.model_for(unit.data) == id)
-		hero.position = Vector2(800,712)
+		hero.position = unit.position+Vector2(0,72)
 		unit.timer = 0
 		await frames(5)
 		assert(unit.state == Revenant.State.TELEGRAPH,id)
