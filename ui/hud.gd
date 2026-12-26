@@ -235,8 +235,9 @@ func watch_room()->void:
 	banner.top=96.0 if is_instance_valid(town.boss) else 14.0
 	if stop!=last_stop:
 		last_stop=stop
-		if stop.area>last_area:banner.announce(RunManager.region().name,["","Unter dem Dom, wo die Stadt ihre Toten stapelt","Unter den Toten, wo die Stadt ihr Wasser lässt"][stop.area])
-		last_area=stop.area
+		if stop.kind=="porch":banner.announce(stop.title(),"Nimm dir etwas mit in die Nacht")
+		elif stop.area>last_area:banner.announce(RunManager.region().name,["","Unter dem Dom, wo die Stadt ihre Toten stapelt","Unter den Toten, wo die Stadt ihr Wasser lässt"][stop.area])
+		if stop.kind!="porch":last_area=stop.area
 		last_wave=-1
 		was_cleared=RunManager.cleared
 	if not stop.peaceful() and stop.waves.size()>1 and town.wave!=last_wave and town.wave>0 and not RunManager.cleared:

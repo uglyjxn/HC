@@ -43,7 +43,7 @@ static func restore(data: Dictionary) -> bool:
 		return false
 	var rows := read_plan(data.rows)
 	var deeper := read_plan(data.deeper)
-	var current := find(rows,data.current)
+	var current := MapGenerator.porch(rows[0][0]) if data.current.size() == 2 and data.current[0] < 0 else find(rows,data.current)
 	if current == null:
 		return false
 	RunManager.clear_omens()
@@ -169,7 +169,7 @@ static func read_plan(saved: Array) -> Array[Array]:
 				plan[depth][i].exits.append(plan[depth+1][int(next)])
 	return plan
 
-# Ein Raum auf der Karte als [Reihe, Spalte].
+# Ein Raum auf der Karte als [Reihe, Spalte]. Der Kreuzgang davor hat die Reihe -1.
 static func spot(stop: MapGenerator.Stop) -> Array:
 	return [stop.depth,stop.lane]
 

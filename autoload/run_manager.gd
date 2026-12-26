@@ -40,6 +40,8 @@ var finds: Dictionary[String,int] = {}
 var favor := ""
 # Kutsche: Gebiet, in dem die Nacht beginnt, und was die übersprungenen Räume hergeben.
 var pending_area := 0
+# Die Nacht beginnt im Kreuzgang. Der Hof setzt das, Testszenen springen gleich in den ersten Raum.
+var pending_porch := false
 var haul: Array[String] = []
 var spoils := Vector2.ZERO
 # Elias wählt noch, was ihm die Fahrt gebracht hat. Bis zur ersten Welle ist jede Wahl gesichert.
@@ -85,6 +87,10 @@ func begin() -> void:
 	pending_area = 0
 	while current.area < goal:
 		ride_through()
+	if pending_porch:
+		pending_porch = false
+		current.visited = false
+		current = MapGenerator.porch(current)
 
 # Die Kutsche fährt einen Weg bis zum Boss ab und nimmt mit, was in den Räumen läge. Erinnerungen und Echo bleiben liegen.
 func ride_through() -> void:
@@ -197,7 +203,7 @@ func region() -> Dictionary:
 
 # Wie viele Räume tief Elias in dieser Nacht ist, über alle Gebiete gezählt.
 func reached() -> int:
-	return MapGenerator.offset(current.area)+current.depth
+	return MapGenerator.offset(current.area)+maxi(0,current.depth)
 
 # Erster Raum des nächsten Gebiets. Beim ersten Aufruf wird es ausgelost.
 func below() -> MapGenerator.Stop:
@@ -366,7 +372,8 @@ func claim(hero: Hunter) -> void:
 	if cleared:
 		return
 	cleared = true
-	base_memories += 5
+	if current.kind != "porch":
+		base_memories += 5
 	receipt = current.base_prize()
 	if current.echo:
 		current.echo = false

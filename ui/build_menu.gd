@@ -79,7 +79,11 @@ func offer() -> void:
 	viewing = false
 	pending = null
 	var kind := build.shelf(build.choices[0].item)
-	clear("Der Amboss   /   Wähle ein Augment" if kind == "Augment" else "Wähle einen Segen")
+	var single := build.choices.size() == 1
+	if single:
+		clear("Ein Augment für dich" if kind == "Augment" else "Ein Segen für dich")
+	else:
+		clear("Der Amboss   /   Wähle ein Augment" if kind == "Augment" else "Wähle einen Segen")
 	for i: int in build.choices.size():
 		var entry := build.choices[i]
 		var anchor := Vector2(650-build.choices.size()*194 + i*388,122)
@@ -87,7 +91,7 @@ func offer() -> void:
 		var old := build.conflict(entry.item)
 		if old:
 			text("Ersetzt " + old.item.title,anchor+Vector2(12,FactCard.SIZE.y-38),Vector2(344,30),16,"ffab91")
-		var btn := skin(button("Verbessern" if build.owned(entry.item) else "Wählen",anchor+Vector2(0,FactCard.SIZE.y+12),Vector2(368,56),choose.bind(entry)),FactCard.rank_tone(entry))
+		var btn := skin(button("Verbessern" if build.owned(entry.item) else ("Nehmen" if single else "Wählen"),anchor+Vector2(0,FactCard.SIZE.y+12),Vector2(368,56),choose.bind(entry)),FactCard.rank_tone(entry))
 		if i == 0:
 			btn.grab_focus()
 	legend()

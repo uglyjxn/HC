@@ -269,6 +269,7 @@ func open(id: String) -> void:
 func depart(area := 0) -> void:
 	leaving = true
 	RunManager.pending_area = area
+	RunManager.pending_porch = true
 	get_tree().change_scene_to_file.call_deferred("res://scenes/main/old_town.tscn")
 
 # Hintergrund hinter dem Hof: Dächer der Domstadt mit leichter Parallaxe.

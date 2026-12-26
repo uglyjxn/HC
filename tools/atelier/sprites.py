@@ -112,6 +112,8 @@ LIST = {
 	'district/rest': (props.shrine, {}, 'old_town', 30),
 	'district/treasure': (props.chest, {}, 'old_town', 20),
 	'district/well': (props.bloodwell, {}, 'rot', 15),
+	'district/gift_boon': (props.font, {}, 'old_town', 0),
+	'district/gift_anvil': (props.anvil, {}, 'old_town', 18),
 	'district/event': (props.mint, {}, 'catacombs', 15),
 	'district/books': (props.letters, {}, 'catacombs', 15),
 	'district/ossuary': (props.court_of_bones, {}, 'old_town', 8),

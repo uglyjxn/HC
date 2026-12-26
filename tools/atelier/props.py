@@ -832,6 +832,48 @@ def altar(c):
 	return rect(2.2, 1.4)
 
 
+def font(c):
+	"""Kreuzgang: Taufstein der Alten, aus dem Licht steigt. Sechs Kerzen am Rand, eine je Gott."""
+	s = c.q
+	s.lathe([(.98, 0), (.98, .13), (.02, .14)], '66727a', 24)
+	s.lathe([(.62, .14), (.58, .26), (.32, .36), (.27, .7), (.4, .82), (.72, .96), (.84, 1.16), (.84, 1.3), (.7, 1.3), (.62, 1.18)], '8c989c', 28, close=False)
+	for z, r in ((.3, .52), (1.22, .86)):
+		s.ring((0, 0, z), r, .035, BRASS, n=28)
+	c.g.lathe([(.68, 1.2), (.68, 1.235)], c.core('A', .7), 24)
+	c.g.lathe([(.34, 1.236), (.34, 1.245)], c.core('A', .95), 20)
+	for i in range(6):
+		a = TAU * i / 6 + .26
+		x, y, h = math.cos(a) * .77, math.sin(a) * .77, .2 + .07 * (i % 3)
+		with s.push((x, y, 1.3)):
+			s.lathe([(.075, 0), (.06, .03), (.055, h)], 'cabf9c', 9)
+		c.flame(x, y, 1.3 + h, 'B')
+	c.light('A', 0, -.1, 1.9, 200)
+	c.light('B', 0, -1.1, 1.6, 90)
+	c.halo(0, 0, 1.35, 105, 'A')
+	return disc(.98, 12)
+
+
+def anvil(c):
+	"""Kreuzgang: Amboss auf Eichenklotz, darauf ein glühendes Eisen und der Hammer."""
+	s = c.q
+	s.lathe([(.98, 0), (.98, .13), (.02, .14)], '66727a', 24)
+	s.lathe([(.56, .14), (.52, .3), (.5, .74)], WOOD[0], 11)
+	for z in (.28, .6):
+		s.ring((0, 0, z), .53, .035, IRON2, n=22)
+	s.box((-.42, -.27, .74), (.42, .27, .86), '3a4450', .03)
+	s.box((-.24, -.17, .86), (.24, .17, 1.08), '3a4450', .03)
+	s.box((-.52, -.25, 1.08), (.46, .25, 1.32), '5a6674', .03)
+	s.hull([(-.5, y, z) for y in (-.23, .23) for z in (1.1, 1.31)] + [(-1.02, 0, 1.27), (-1.0, 0, 1.31)], '5a6674')
+	c.g.box((-.22, -.07, 1.33), (.62, .05, 1.4), 'ffb04a', .02)
+	c.g.box((-.1, -.05, 1.39), (.4, .03, 1.43), 'fff0b0', .01)
+	beam(s, (.1, .1, 1.42), (.42, -.62, 1.36), .06, WOOD[3])
+	s.box((-.1, .02, 1.34), (.2, .24, 1.56), '4a5460', .02)
+	c.light('B', .1, -.2, 1.95, 190)
+	c.light('B', 0, -1.1, 1.2, 80)
+	c.halo(.15, 0, 1.4, 95, 'B')
+	return disc(.98, 12)
+
+
 def counter(c):
 	"""Laden: Tresen mit Waage, Flaschen, Laterne und Plane."""
 	stall(c, 'violett')

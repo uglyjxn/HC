@@ -395,6 +395,18 @@ func offer_duos(free := false) -> void:
 		prepared.append(make_entry(pool.pop_at(RNG.builds.randi_range(0,pool.size()-1))))
 	offer("Bereit")
 
+# Gabe im Kreuzgang: ein einziger zufälliger Fund, abgerufen mit offer("Bereit"). Die Münze im Brunnen lenkt auch ihn.
+func prepare_gift(kind: String) -> void:
+	var god := RunManager.favor if kind == "Segen" else ""
+	var pool := catalog.filter(func(item: BuildItem) -> bool:
+		return shelf(item) == kind and item.slot != "Duo" and (not god or item.patron == god) and eligible(item) and useful(item) and not owned(item) and not conflict(item))
+	prepared.clear()
+	if pool.is_empty():
+		return
+	if god:
+		RunManager.favor = ""
+	prepared.append(make_entry(pool[RNG.builds.randi_range(0,pool.size()-1)],roll_tier()))
+
 # Politur: eine Seltenheit höher.
 func shine(entry: Entry) -> void:
 	entry.tier = mini(entry.tier+1,TIERS.size()-1)

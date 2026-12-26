@@ -44,6 +44,12 @@ Altstadt: Domplatz, Eingestürzte Gasse, Einsturzmarkt, Friedhofsgasse, Brunnenp
 
 Neuer Raum: Bauplan in `tools/atelier/plan.py` (Umriss, Tore, Startpunkt, Laterne, Spawnpunkte, Lichtfarben, Requisiten), dann `python tools/atelier/room.py <gebiet>/<name>`. Das prüft den Grundriss, rendert ihn in Blender, zeichnet das Tuschebild nach art/raeume und schreibt die Szene nach scenes/rooms. Danach den Namen in `MapGenerator.AREAS` und die Datei in `OldTown.LAYOUTS`, `BELOW` oder `SEWERS` an derselben Stelle eintragen. tests/content/rooms.tscn prüft alle Räume, tools/capture_atelier.tscn macht Screenshots und Filme.
 
+### Kreuzgang
+
+Jede Nacht beginnt im Kreuzgang zwischen Hof und Stadt, auch nach einer Fahrt mit der Kutsche. Dort gibt es keine Gegner. Am Taufstein liegt ein zufälliger Segen, am Amboss ein zufälliges Augment, eins von beiden darf Elias umsonst nehmen. Danach geht das Tor zum ersten Raum auf. Die Münze aus dem Brunnen bestimmt den Gott des Segens, Geschenke des Geläuts und der Fund der Kutsche kommen davor. Der Gang zählt nicht als Raum, bringt keine Erinnerungen, und die Uhr der „Kurzen Nacht“ steht dort still.
+
+Er steht als Typ `porch` außerhalb der Karte (`MapGenerator.porch`), sein Bild ist old_town/gang aus tools/atelier. Der Hof schaltet ihn mit `RunManager.pending_porch` ein, Testszenen ohne das beginnen gleich im ersten Raum. tests/content/porch.tscn prüft alles, tools/capture_porch.tscn filmt den Weg.
+
 ## Eliten und Trophäen
 
 | Elite | Kampf | Trophäe |

@@ -4,16 +4,26 @@ const FOOT := 110.0
 var art: Texture2D
 # Martas kleiner Stand neben der Kerze. Er bleibt offen, auch wenn der Raum geschafft ist.
 var stall := false
+# Gabe im Kreuzgang: „Segen“ oder „Augment“. Sie bleibt stehen, erlischt aber, sobald Elias gewählt hat.
+var gift := ""
+var time := 0.0
 
 func _process(_delta: float) -> void:
 	var hero := (get_parent().get_parent() as OldTown).hero
 	if is_instance_valid(hero):
 		var v := hero.global_position-global_position
 		modulate.a = move_toward(modulate.a,0.28 if v.y<0 and v.y> -415 and absf(v.x)<135 else 1.0, _delta*4)
-	if not stall and (RunManager.cleared or (get_parent().get_parent() as OldTown).duel > 0):
+	if gift:
+		time += _delta
+		self_modulate = self_modulate.lerp(Color(0.5,0.5,0.62) if RunManager.cleared else Color.WHITE,minf(1.0,_delta*4))
+		queue_redraw()
+	elif not stall and (RunManager.cleared or (get_parent().get_parent() as OldTown).duel > 0):
 		hide()
 
 func _draw() -> void:
+	if gift:
+		draw_gift()
+		return
 	var kind := "shop" if stall else RunManager.current.kind
 	var tint := Color("71e4c8") if kind == "rest" else Color("f6ce88")
 	if kind in ["shop","event","rest","treasure"]:
@@ -48,3 +58,21 @@ func _draw() -> void:
 		draw_string(UiStyle.font("menu_fett"),Vector2(-40,5),"?" if kind == "event" else "G",HORIZONTAL_ALIGNMENT_CENTER,80,34,tint)
 	draw_string(UiStyle.font("menu_fett"),Vector2(-160,-65),RunManager.current.title(),HORIZONTAL_ALIGNMENT_CENTER,320,26,tint)
 	draw_string(UiStyle.font("menu_fett"),Vector2(-160,66),"E / A   ·   Benutzen",HORIZONTAL_ALIGNMENT_CENTER,320,21,Color.WHITE)
+
+func draw_gift() -> void:
+	draw_set_transform(Vector2.ZERO,0,Vector2(1,1.0/WorldView.PROJECTION))
+	art = load("res://district/gift_%s.png" % ("boon" if gift == "Segen" else "anvil"))
+	var extent := art.get_size()*0.5
+	draw_texture_rect(art,Rect2(Vector2(-extent.x*0.5,FOOT-extent.y),extent),false)
+	if RunManager.cleared:
+		return
+	# Dasselbe Medaillon wie über den Toren.
+	var at := Vector2(0,FOOT-extent.y-52+sin(time*2.2)*4)
+	for i: int in 5:
+		draw_circle(at,50+i*7,Color(1.0,0.78,0.36,0.06))
+	DoorSign.put(self,"medal",at,Color.WHITE,104)
+	DoorSign.put(self,"boon" if gift == "Segen" else "anvil",at,Color.WHITE,62)
+	var room := get_parent().get_parent() as OldTown
+	var near := is_instance_valid(room.hero) and room.hero.position.distance_to(position) <= 130
+	DoorSign.write(self,gift,UiStyle.font("menu_fett"),28,Vector2(0,at.y-60),260,Color.WHITE,9)
+	DoorSign.write(self,"E / A   •   Nehmen" if near else "Geschenk",UiStyle.font("fett"),20,Vector2(0,92),260,DoorSign.CREAM,6)

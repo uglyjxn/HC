@@ -28,6 +28,9 @@ func refresh() -> void:
 	queue_redraw()
 
 static func at(stop: MapGenerator.Stop) -> Vector2:
+	if stop.depth < 0:
+		# Der Kreuzgang liegt neben dem ersten Raum.
+		return Vector2(CENTER-70,STAIRS if stop.area > 0 else START)
 	if stop.area > 0:
 		if stop.depth == MapGenerator.last(stop.area):
 			return PIT

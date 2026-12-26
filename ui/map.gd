@@ -179,7 +179,7 @@ func draw_side() -> void:
 	if not RunManager.current:
 		return
 	write(RunManager.region().name,Vector2(COLUMN,62),30,TEXT,"titel")
-	write("Raum %d von %d" % [RunManager.current.depth+1,RunManager.rows.size()],Vector2(COLUMN,90),17,SOFT)
+	write("Vor dem ersten Raum" if RunManager.current.kind == "porch" else "Raum %d von %d" % [RunManager.current.depth+1,RunManager.rows.size()],Vector2(COLUMN,90),17,SOFT)
 	var y := LEGEND_TOP
 	for kind: String in LEGEND:
 		var fade := 0.35 if highlight != "" and highlight != kind else 1.0
@@ -213,6 +213,8 @@ func draw_marks() -> void:
 		return
 	# Hellere Wege zuletzt, damit gesperrte sie nicht überdecken
 	for layer: int in 3:
+		if RunManager.current.kind == "porch":
+			draw_way(RunManager.current,RunManager.current.exits[0],layer)
 		for row: Array in RunManager.rows:
 			for stop: MapGenerator.Stop in row:
 				for next: MapGenerator.Stop in stop.exits:

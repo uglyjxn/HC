@@ -4,6 +4,13 @@ func frames(n: int) -> void:
 	for i: int in n:
 		await get_tree().physics_frame
 
+# Aus dem Kreuzgang in den ersten Raum, ohne eine Gabe zu nehmen.
+func leave_porch(town: OldTown) -> void:
+	assert(RunManager.current.kind == "porch" and town.gifts.size() == 2)
+	town.skip()
+	assert(town.build.choices.is_empty() and RunManager.base_memories == 0 and RunManager.advance(town.doors[0].target))
+	town.enter()
+
 # Zeile wählen und auslösen, wie mit Tastatur oder Gamepad.
 func act(tower: Node, key: String) -> void:
 	tower.panel.rows[key].grab_focus()
@@ -83,6 +90,7 @@ func _ready() -> void:
 	var main := get_tree().current_scene
 	var town := main.get_node("Room") as OldTown
 	main.hitstop_enabled = false
+	leave_porch(town)
 	await frames(55)
 	assert(town.hero.attack.weapon.returning)
 	town.foe.position = town.hero.position + Vector2(180,0)
@@ -108,6 +116,7 @@ func _ready() -> void:
 	await get_tree().scene_changed
 	main = get_tree().current_scene
 	town = main.get_node("Room")
+	leave_porch(town)
 	for room: int in MapGenerator.offset(MapGenerator.AREAS.size()):
 		town.skip()
 		if town.doors.is_empty():
@@ -151,6 +160,7 @@ func _ready() -> void:
 	assert(town.build.active.size() == 2)
 	town.build.active.clear()
 	town.build.rebuild()
+	leave_porch(town)
 	await frames(60)
 	assert(town.hero.health.maximum == 120 and town.hero.health.lives == 0)
 	assert(town.hero.dash.maximum == 3 and RunManager.gold == 15)

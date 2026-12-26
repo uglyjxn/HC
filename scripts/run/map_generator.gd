@@ -83,19 +83,21 @@ class Stop:
 		if champion():
 			return champion().alias
 		var region := AREAS[area]
+		if kind == "porch":
+			return "Kreuzgang"
 		if area > 0 and depth == 0 and not visited:
 			return "Treppe in die Tiefe"
 		return {"elite":"Elite","mini":region.mini_title,"boss":region.boss_title,"shop":"Nachtmarkt","event":"Begegnung","rest":"Zuflucht","treasure":"Schatz","curse":"Fluch"}.get(kind,region.names[layout])
 
 	func peaceful() -> bool:
-		return kind in ["shop","event","rest","treasure"]
+		return kind in ["shop","event","rest","treasure","porch"]
 
 	func factor() -> int:
 		return 2 if kind in ["curse","elite","mini"] else 1
 
 	func base_prize() -> String:
 		if peaceful():
-			return {"event":"Entscheidung","shop":"Handel","rest":"Heilung / Stufe","treasure":"Freie Wahl"}[kind]
+			return {"event":"Entscheidung","shop":"Handel","rest":"Heilung / Stufe","treasure":"Freie Wahl","porch":"Segen oder Augment"}[kind]
 		if factor() == 2:
 			return ["+%d Gold" % (2*RunManager.GOLD),"+30 Max-LP","+20 % Schaden"][reward]
 		if reward == 0:
@@ -122,6 +124,18 @@ class Stop:
 	# Was die Elite des Totentanzes zusätzlich hergibt.
 	func spoil() -> String:
 		return champion().trophy.title if champion() else "Augment"
+
+# Der Kreuzgang vor dem ersten Raum der Nacht. Er steht nicht auf der Karte und zählt nicht als Raum.
+static func porch(first: Stop) -> Stop:
+	var stop := Stop.new()
+	stop.kind = "porch"
+	stop.area = first.area
+	stop.depth = -1
+	stop.lane = first.lane
+	stop.reward = -1
+	stop.visited = true
+	stop.exits.append(first)
+	return stop
 
 static func last(area: int) -> int:
 	return AREAS[area].last

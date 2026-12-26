@@ -26,8 +26,11 @@ var feud: SeverinFeud
 var stock: Array[String] = []
 var goods: Array[String] = []
 var stall: Node2D
+# Die beiden Gaben im Kreuzgang, eine davon darf Elias nehmen.
+var gifts: Array[Node2D] = []
 var service_result := ""
 const SPECIAL := {
+	"porch": preload("res://scenes/rooms/old_town/gang.tscn"),
 	"mini": preload("res://scenes/rooms/old_town/graveyard.tscn"),
 	"boss": preload("res://scenes/rooms/old_town/cathedral_gate.tscn"),
 	"rest": preload("res://scenes/rooms/old_town/rest.tscn"),
@@ -141,6 +144,7 @@ func enter(saved := {}) -> void:
 	stock.clear()
 	goods = Market.lay_out(RunManager.current,build)
 	stall = null
+	gifts.clear()
 	service_result = ""
 	duel = 0
 	if RunManager.sorrow > 0 and saved.is_empty():
@@ -176,7 +180,10 @@ func enter(saved := {}) -> void:
 		SluiceWheel.attach(self,wheel)
 	wave = 0
 	unscathed = true
-	if RunManager.current.peaceful():
+	if RunManager.current.kind == "porch":
+		place_gifts()
+		delay = 0
+	elif RunManager.current.peaceful():
 		var station := preload("res://scripts/rooms/station.gd").new()
 		station.position = layout.get_node("Station").position
 		layout.add_child(station)
@@ -232,7 +239,7 @@ func unlock() -> void:
 
 func room_scene() -> PackedScene:
 	var stop := RunManager.current
-	if stop.area > 0:
+	if stop.area > 0 and stop.kind != "porch":
 		var deep: Array = DEPTHS[stop.area]
 		return load("res://scenes/rooms/%s/%s.tscn" % [deep[0],deep[2].get(stop.kind,deep[1][stop.layout])])
 	return SPECIAL.get(stop.kind,LAYOUTS[stop.layout])
@@ -333,6 +340,22 @@ func place_stall(station: Vector2) -> void:
 	stall.stall = true
 	stall.position = best
 	layout.add_child(stall)
+
+func place_gifts() -> void:
+	for i: int in 2:
+		var station := preload("res://scripts/rooms/station.gd").new()
+		station.gift = ["Segen","Augment"][i]
+		station.position = layout.get_node(["Station","Station2"][i]).position
+		layout.add_child(station)
+		gifts.append(station)
+
+# Elias nimmt eine Gabe, das Tor in die Stadt geht auf.
+func take_gift(kind: String) -> void:
+	if RunManager.cleared:
+		return
+	build.prepare_gift(kind)
+	service_result = kind
+	finish_room("Bereit")
 
 func roomy(at: Vector2, radius: float) -> bool:
 	for turn: int in 12:
@@ -605,7 +628,7 @@ func _physics_process(dt: float) -> void:
 		return
 	if RunManager.expired:
 		return
-	if GameState.rung("short") > 0:
+	if GameState.rung("short") > 0 and RunManager.current.kind != "porch":
 		RunManager.remaining = maxf(0,RunManager.remaining-dt)
 		if RunManager.remaining <= 0:
 			RunManager.expired = true
@@ -628,6 +651,12 @@ func _physics_process(dt: float) -> void:
 		duel -= dt
 		if duel <= 0:
 			end_duel(false)
+	elif RunManager.current.kind == "porch":
+		if Input.is_action_just_pressed("interact"):
+			for gift: Node2D in gifts:
+				if hero.position.distance_to(gift.position) <= 130:
+					take_gift(gift.gift)
+					return
 	elif RunManager.current.peaceful():
 		if Input.is_action_just_pressed("interact") and hero.position.distance_to(layout.get_node("Station").position) <= 115:
 			station_requested.emit()

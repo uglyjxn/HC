@@ -87,6 +87,8 @@ func whereabouts() -> String:
 	if night.is_empty():
 		return "Zurück in den Glockenturm"
 	var region := MapGenerator.AREAS[int(night.rows[0][0].area)]
+	if int(night.current[0]) < 0:
+		return "Kreuzgang, vor dem ersten Raum"
 	return "%s, Raum %d von %d" % [region.name,int(night.current[0])+1,night.rows.size()]
 
 func entries() -> Array[Array]:

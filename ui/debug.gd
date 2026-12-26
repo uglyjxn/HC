@@ -24,6 +24,7 @@ func setup(main: Node, room: Node) -> void:
 		button("Mit diesem Seed neu starten", func() -> void:
 			if field.text.is_valid_int() and field.text.to_int() >= 0 and field.text.to_int() <= 4294967295:
 				RunManager.pending_seed = field.text.to_int()
+				RunManager.pending_porch = true
 				get_tree().paused = false
 				get_tree().reload_current_scene()
 			else:

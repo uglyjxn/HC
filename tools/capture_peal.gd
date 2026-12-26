@@ -56,6 +56,7 @@ func _ready() -> void:
 	tower.panel.close()
 	RunManager.pending_seed = 11
 	tower.open("gate")
+	RunManager.pending_porch = false
 	await get_tree().scene_changed
 	await wait(1.6)
 	var main: Node = get_tree().current_scene

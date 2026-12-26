@@ -223,6 +223,13 @@ room('hof', 'kirche', L(16.2, 15.8, 12.6, 12.2), [('R', 6.3)], (4.4, 4.4), (12.4
 	 ('candles', .8, .9, 40), ('tree', 13.6, 8.6, 0), ('books', 11.2, 6.2, 90), ('urns', .8, 12.3, 0), ('gargoyle', 15.4, 4.0, 90), ('statue', 15.0, 10.6, 30, dict(who='kneeler')), ('lamppost', 14.9, 1.0, 0), ('crates', 1.2, 14.6, 90), ('lamppost', 5.6, 14.6, 0), ('graves', 10.4, 13.2, 0)],
 	centre=('uhr', 5.87, 5.87, 2.1), shift=(0, -830), glass=('teal', 'violet', 'amber'))
 
+# Kreuzgang: der Weg aus dem Hof in die Nacht. Links das Tor zum Hof, hinten das in die Stadt. Zwei Gaben stehen am Weg.
+room('gang', 'kirche', U((0, 0, 5.6, 20.4), (5.6, 5.4, 9.2, 13.0)), [('L0', 17.4), ('R0', 2.8)], (2.4, 17.4), (2.6, 14.6), (2.9, 10.9),
+	[(2.8, 4.6), (7.4, 11.4), (4.6, 6.0), (4.2, 12.4)], '4a78e0 ffb050 40e8d0 7a6cff ffb860',
+	[('pillar', 4.9, 4.3, 0), ('pillar', 4.9, 16.2, 0), ('statue', .9, 13.4, 90, dict(who='bearer')), ('statue', .9, 6.6, 90, dict(who='mourner')),
+	 ('statue', 8.3, 12.1, 40, dict(who='kneeler')), ('candles', .8, 8.4, 90, dict(group='B')), ('candles', .8, 15.0, 90), ('candles', .8, 4.2, 90), ('candles', 8.4, 6.2, 0), ('bell', 1.3, 19.4, 30, dict(k=.85)), ('urns', 5.0, 19.6, 0)],
+	centre=('uhr', 4.75, 9.05, 1.5), station2=(6.6, 7.2), glass=('violet', 'teal', 'amber'))
+
 # ---------------------------------------------------------------- Katakomben
 room('ossuary', 'gruft', U((6, 6, 16, 16), (18, 0, 26, 9), (16, 6, 18, 9), (0, 18, 9, 26), (6, 16, 9, 18), (11, 19, 22, 26), (12, 16, 15, 19), (19, 11, 27, 18), (16, 12, 19, 15), (19.2, 18, 21.8, 19)),
 	[('L0', 22.0), ('R6', 10.6), ('R0', 22.0)], (16.6, 24.2), (11.2, 11.2), (9.0, 13.4),

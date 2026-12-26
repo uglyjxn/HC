@@ -132,6 +132,8 @@ def check(r, feet):
 		return [f'{r["key"]}: Start liegt nicht frei']
 	d = 56 / 100 * C45
 	spots = {'lamp': (lamp[0] + d, lamp[1] + d), 'station': r['station']}
+	if 'station2' in r:
+		spots['station2'] = r['station2']
 	spots |= {f'spawn{i}': s for i, s in enumerate(r['spawns'])}
 	for i, (k, fix, at) in enumerate(door_spots(r)):
 		p = (at, fix) if k == 'R' else (fix, at)
@@ -719,6 +721,8 @@ def tscn(r):
 	marks = {'PlayerStart': r['start'], 'Lamp': r['lamp']} | {f'Spawn{i}': s for i, s in enumerate(r['spawns'])}
 	marks |= {f'Door{i}': (at, fix) if k == 'R' else (fix, at) for i, (k, fix, at) in enumerate(door_spots(r))}
 	marks['Station'] = r['station']
+	if 'station2' in r:
+		marks['Station2'] = r['station2']
 	for n, q in marks.items():
 		t += f'\n[node name="{n}" type="Marker2D" parent="."]\nposition = Vector2({vec([world(r, *q)])})\n'
 	for i, h in enumerate([list(q.exterior.coords)[:-1] for q in pits(r)] + r['voids']):
