@@ -39,7 +39,7 @@ func begin(room: OldTown) -> void:
 	data.patterns = patterns(town.build)
 	var unit := body(data,marker("Station"))
 	unit.id = "doppel"
-	unit.get_node("Sprite").self_modulate = MirrorAlly.TINT
+	unit.get_node("Sprite").self_modulate = Color(0.42,0.72,1.7)
 	town.boss = unit
 	Ink.spawn(unit.get_parent(),unit.position,"ring",Color("8fb8ff"),210,.6)
 	town.remark.emit("Der andere Elias: „Nach dir. Ach nein, ich bin ja schon da.“")

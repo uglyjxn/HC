@@ -41,8 +41,7 @@ func _ready() -> void:
 			enter("mini",3)
 		"tasse":
 			RunManager.soul = "free"
-			for i: int in 2:
-				main.menu.go_down(main,room)
+			main.menu.go_down(main,room,2)
 			enter("boss",0)
 		_:
 			await parley("spiegel" if id == "begleiter" else id,PLAYS[id])
@@ -75,8 +74,7 @@ func enter(kind: String, depth: int) -> void:
 func parley(id: String, choice: String) -> void:
 	for i: int in Encounters.LIST.size():
 		if Encounters.LIST[i].id == id:
-			while RunManager.area() not in Encounters.LIST[i].areas:
-				main.menu.go_down(main,room)
+			main.menu.go_down(main,room,Encounters.LIST[i].areas[0])
 			main.menu.open_talk(main,room,i)
 	hero.position = room.layout.get_node("Station").position+Vector2(-150,60)
 	main.view.snap()

@@ -38,8 +38,7 @@ func _ready() -> void:
 			start = int(argument.trim_prefix("from="))
 	for i: int in range(start,Encounters.LIST.size()):
 		var id: String = Encounters.LIST[i].id
-		while RunManager.area() not in Encounters.LIST[i].get("areas",[RunManager.area()]):
-			main.menu.go_down(main,room)
+		main.menu.go_down(main,room,Encounters.LIST[i].get("areas",[0])[0])
 		main.menu.open_talk(main,room,i)
 		room.hero.position = room.layout.get_node("Station").position+Vector2(-150,60)
 		main.view.snap()
