@@ -5,7 +5,7 @@
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
 folder = "res://art/raeume/old_town/hof"
-outline = PackedVector2Array(0, -830, 961.7, 131.7, 240.4, 852.9, 28.3, 640.8, -183.8, 852.9, -933.4, 103.4)
+outline = PackedVector2Array(0, -830, 1145.5, 315.5, 282.8, 1178.2, 28.3, 923.6, -226.3, 1178.2, -1117.2, 287.2)
 wall_edges = PackedInt32Array(0, 5)
 
 [node name="PlayerStart" type="Marker2D" parent="."]

@@ -69,7 +69,7 @@ func enter(key: String) -> void:
 
 # Nächster freier Punkt des Wegrasters.
 func open_near(at: Vector2) -> Vector2:
-	for reach: int in 20:
+	for reach: int in 60:
 		for turn: int in 12:
 			var point := at+Vector2.from_angle(turn*TAU/12)*reach*16
 			var cell := Vector2i((point/room.paths.cell_size).round())
