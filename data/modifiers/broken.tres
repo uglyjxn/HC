@@ -3,7 +3,8 @@
 [resource]
 script = ExtResource("1")
 title = "Gebrochener Morgen"
-detail = "−1 Extraleben · erfordert Letzter Atemzug"
+detail = "Nimmt dir Extraleben von Letzter Atemzug"
 cost = 0
-limit = 1
-points = 2
+limit = 3
+points = 1
+strokes = PackedStringArray("−1 Leben", "−2 Leben", "−3 Leben")

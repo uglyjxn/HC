@@ -258,6 +258,26 @@ def restless():
 	return p
 
 
+def dance():
+	"""Totentanz: tanzendes Gerippe mit Zylinder im Laternenlicht."""
+	p = Prop(58, rim='c08aff')
+	p.shrink = .92
+	bone = lambda *q: tube([V(*a) for a in q], [.62, .5, .55][:len(q)])
+	p.each('velvetb', [cyl((.9, 6.9, 0), (1.5, 9.9, 0), 1.75, 1.95, .2, 20), cyl((.8, 6.5, 0), (.95, 7.1, 0), 3.0, 3.0, .15, 24)], .11)
+	p.each('blood', [cyl((.92, 7.05, 0), (1.05, 7.7, 0), 1.85, 1.85, .1, 20)], .08)
+	p.fuse('bone', [ball((.5, 4.6, 0), (2.1, 2.0, 1.9)), box((.4, 2.9, .4), (1.2, .9, 1.1), bevel=.3), ball((-.3, 4.5, 1.6), (.65, .7, .9)).cut(), ball((1.3, 4.6, 1.6), (.65, .7, .9)).cut()], .4, .11)
+	p.each('ember', [ball((-.3, 4.5, 1.2), .36), ball((1.3, 4.6, 1.2), .36)], .06)
+	p.each('bone', [bone((.2, 1.8, 0), (-.3, -.6, .2), (0, -3.2, 0))], .1)
+	p.each('bone', [tube([(-2.3 + i * .2, .9 - i * 1.0, .2), (-.1, 1.2 - i * 1.0, 1.0), (2.2 - i * .25, .9 - i * 1.0, .2)], [.4, .5, .4]) for i in range(3)], .09)
+	p.fuse('bone', [ball((0, -3.5, 0), (1.9, 1.0, 1.0))], .3, .1)
+	p.each('bone', [bone((-2.2, 1.2, 0), (-5.0, 2.6, .5), (-5.4, 6.0, .8)), bone((2.2, 1.2, 0), (4.9, -.4, .6), (7.2, 1.9, .8)),
+		bone((-1.0, -3.8, .3), (-3.6, -5.6, 1.0), (-2.2, -8.8, .4)), bone((1.0, -3.8, .3), (4.4, -4.4, 1.0), (5.0, -8.0, .2))], .1)
+	p.each('bone', [ball(q, .85) for q in ((-5.0, 2.6, .5), (4.9, -.4, .6), (-3.6, -5.6, 1.0), (4.4, -4.4, 1.0))], .09)
+	p.each('bone', [tube([(-5.4, 6.0, .8), (-5.4 + dx, 7.9, 1.0)], [.38, .2]) for dx in (-.9, 0, .9)] + [tube([(7.2, 1.9, .8), (8.3, 1.9 + dy, 1.0)], [.38, .2]) for dy in (.2, 1.2, 2.1)], .07)
+	p.each('bone', [tube([(-2.2, -8.8, .4), (-4.3, -9.2, .9)], [.6, .35]), tube([(5.0, -8.0, .2), (7.0, -8.0, .8)], [.6, .35])], .09)
+	return p
+
+
 def short():
 	"""Mond als Zifferblatt, die Zeiger kurz vor Schluss."""
 	p = Prop(56, rim='8a9aff')
@@ -301,7 +321,7 @@ def plinth():
 
 
 # Name: Maßstab, größte Ausdehnung im Bildraum (0 = nicht einpassen), halbe Breite, halbe Höhe in Spielpunkten
-SIZES = {f: (8.0, 16.8, 70, 70) for f in (aim, blood, breath, lore, pocket, shadow, silver, reset, broken, cold, hunger, iron, restless, short, wrath)}
+SIZES = {f: (8.0, 16.8, 70, 70) for f in (aim, blood, breath, lore, pocket, shadow, silver, reset, broken, cold, hunger, iron, restless, dance, short, wrath)}
 SIZES.update({sabre: (9.0, 33, 160, 160), spear: (9.0, 33, 160, 160), plinth: (9.0, 0, 170, 80)})
 
 

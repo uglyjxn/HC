@@ -295,10 +295,13 @@ func offer(kind: String, patron := "", least := 0) -> void:
 	if kind == "Augment" and not can_forge():
 		offer("Segen")
 		return
-	# Zwischenbosse lassen einen Segen ab Selten zurück.
-	if kind == "Selten":
+	if kind == "Duo":
+		offer_duos(true)
+		return
+	# Zwischenbosse lassen einen Segen ab Selten zurück, das Geläut schenkt auch einen ab Episch.
+	if kind in ["Selten","Episch"]:
+		least = maxi(least,TIERS.find(kind))
 		kind = "Segen"
-		least = maxi(least,1)
 	# Die Münze im Brunnen lenkt die erste Segensauswahl der Nacht.
 	var god := patron
 	var pen := ""
@@ -384,9 +387,9 @@ func draw(skip := []) -> void:
 func duos() -> Array[BuildItem]:
 	return catalog.filter(func(item: BuildItem) -> bool: return item.slot == "Duo" and not owned(item) and eligible(item) and useful(item))
 
-# Bis zu drei Duos zur Wahl.
-func offer_duos() -> void:
-	var pool := duos()
+# Bis zu drei Duos zur Wahl. free: ohne die Segen, die sie sonst brauchen.
+func offer_duos(free := false) -> void:
+	var pool := catalog.filter(func(item: BuildItem) -> bool: return item.slot == "Duo" and not owned(item)) if free else duos()
 	prepared.clear()
 	while prepared.size() < 3 and not pool.is_empty():
 		prepared.append(make_entry(pool.pop_at(RNG.builds.randi_range(0,pool.size()-1))))
@@ -414,7 +417,8 @@ func offer_all(kinds: Array[String]) -> void:
 		offer(queue.pop_front())
 
 func equip(entry: Entry, confirmed := false) -> bool:
-	if not eligible(entry.item):
+	# Ein geschenktes Duo liegt auch ohne seine Bedingungen zur Wahl.
+	if not eligible(entry.item) and not (entry.item.slot == "Duo" and entry in choices):
 		return false
 	var old := conflict(entry.item)
 	if old and not confirmed:
@@ -550,5 +554,5 @@ func gain(amount: float) -> void:
 
 func heal(amount: float) -> void:
 	if hero.health.current > 0:
-		var scale := (0.75 if "cold" in GameState.bells else 1.0)
+		var scale := 1.0-0.25*GameState.rung("cold")
 		hero.health.current = mini(hero.health.maximum,hero.health.current+roundi(amount*scale))

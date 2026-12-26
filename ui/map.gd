@@ -261,6 +261,8 @@ func draw_stop(stop: MapGenerator.Stop) -> void:
 		marks.draw_arc(p,r+5,0,TAU,48,TEXT,2,true)
 	if stop.echo:
 		badge(marks,"echo",p+Vector2(14,-14),8,fade)
+	if stop.dance:
+		badge(marks,"elite",p+Vector2(-14,-14),8,fade)
 
 # Flache Scheibe mit Zeichen. Nur der Zwischenboss ist gefüllt, er kommt einmal pro Nacht vor.
 func badge(on: CanvasItem, kind: String, p: Vector2, r: float, fade := 1.0) -> void:

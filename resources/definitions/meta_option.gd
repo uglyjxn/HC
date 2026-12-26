@@ -6,3 +6,5 @@ extends Resource
 @export var cost: int
 @export var limit := 1
 @export var points := 0
+# Glocken: Wirkung bei einem, zwei und drei Schlägen.
+@export var strokes := PackedStringArray()

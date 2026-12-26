@@ -20,7 +20,10 @@ const LEFT := 611.0
 const WIDE := 560.0
 const TITLES: Array[String] = ["Das Uhrwerk", "Die Rüstkammer", "Das Geläut"]
 const TALENTS: Array[String] = ["blood", "aim", "breath", "lore", "pocket", "shadow", "silver"]
-const BELLS: Array[String] = ["cold", "hunger", "iron", "restless", "short", "wrath", "broken"]
+const BELLS: Array[String] = ["cold", "hunger", "iron", "restless", "dance", "short", "wrath", "broken"]
+# Siegel für einen Rekord ab 4, 12 und 20 Schlägen: Zinn, Silber, Gold.
+const WAX: Array[Color] = [Color("8d8791"), Color("cfe0ee"), Color("ffcf5a")]
+const WAX_NAMES: Array[String] = ["Zinn", "Silber", "Gold"]
 const TALK: Dictionary[String, String] = {
 	"blood": "Falkenbrücker Blut gerinnt schnell. Muss es auch.",
 	"aim": "Die Hand zittert erst danach.",
@@ -42,6 +45,7 @@ const TALK: Dictionary[String, String] = {
 	"hunger": "Sie haben lange nichts Warmes gegessen.",
 	"iron": "Wer hat den Toten den Schmied gezeigt?",
 	"restless": "Einer steht auf, und schon will keiner liegen bleiben.",
+	"dance": "Darf ich bitten? Er wartet die Antwort nicht ab.",
 	"short": "Irgendwer hat an der Uhr gedreht.",
 	"wrath": "Der Graf hat schlecht geschlafen. Und zwar lange.",
 	"broken": "Nicht jede Nacht hat einen Morgen übrig.",
@@ -77,7 +81,7 @@ func _init() -> void:
 func _process(delta: float) -> void:
 	if visible and is_instance_valid(piece):
 		time += delta
-		piece.position.y = 222 + sin(time * 1.6) * 5
+		piece.position.y = (222 if mode < 2 else 262) + sin(time * 1.6) * 5
 
 func open(kind: int) -> void:
 	mode = kind
@@ -143,7 +147,7 @@ func use() -> void:
 				GameState.select_weapon(chosen)
 		2:
 			GameState.toggle(chosen)
-			if chosen in GameState.bells:
+			if GameState.rung(chosen) > 0:
 				Sound.play("bell_low")
 	changed.emit()
 	build()
@@ -170,7 +174,7 @@ func weapon(key: String) -> WeaponData:
 
 # Schlüssel der Zeile, die Elias gerade trägt.
 func worn() -> String:
-	return GameState.form if GameState.form in GameState.FORMS else GameState.weapon
+	return GameState.worn()
 
 func art(key: String) -> Texture2D:
 	if mode == 1:
@@ -205,7 +209,8 @@ func verb() -> String:
 	if mode == 2:
 		if not GameState.can_ring(chosen):
 			return "Braucht Letzter Atemzug"
-		return "Verstummen lassen" if chosen in GameState.bells else "Einläuten"
+		var strokes := GameState.rung(chosen)
+		return "Verstummen lassen" if strokes == GameState.most(chosen) else ["Einmal läuten", "Zweimal läuten", "Dreimal läuten"][strokes]
 	if chosen == "reset":
 		return "Wirklich alles?" if asking else "Alles zurückholen"
 	return "Vollendet" if full(chosen) else ("Freischalten" if GameState.level(chosen) == 0 else "Verstärken")
@@ -236,7 +241,7 @@ func build() -> void:
 	canvas(self, Vector2.ZERO, paint_stage)
 	UiStyle.label(self, TITLES[mode], "titel", 34, Color("f3d59a"), Vector2(76, 66), 0, HORIZONTAL_ALIGNMENT_LEFT, 5)
 	if mode == 2:
-		UiStyle.label(self, "+%d %% Erinnerungen" % (GameState.points() * 10), "menu_fett", 20, MINT, Vector2(330, 80), 212, HORIZONTAL_ALIGNMENT_RIGHT)
+		UiStyle.label(self, "%d Schläge  ·  +%d %% Erinnerungen" % [GameState.points(), GameState.points() * 5], "menu_fett", 17, MINT, Vector2(270, 83), 278, HORIZONTAL_ALIGNMENT_RIGHT)
 	else:
 		canvas(self, Vector2(470, 90), func(c: Control) -> void: wisp(c, Vector2.ZERO, 13))
 		UiStyle.label(self, str(GameState.memories), "zahl", 28, UiStyle.TEXT, Vector2(488, 72))
@@ -266,9 +271,12 @@ func build() -> void:
 
 func show_detail() -> void:
 	UiStyle.clear(detail)
+	if mode == 2:
+		canvas(detail, Vector2.ZERO, paint_gifts)
+		canvas(detail, Vector2.ZERO, paint_records)
 	piece = canvas(detail, Vector2(AXIS, 222), func(c: Control) -> void:
 		glow(c, Vector2.ZERO, 170, Color(1, 0.7, 0.35, 0.32) if mode == 1 else Color(MINT, 0.28))
-		picture(c, art(chosen), Vector2.ZERO, 286 if mode == 1 else 212))
+		picture(c, art(chosen), Vector2.ZERO, 286 if mode == 1 else 212 if mode == 0 else 168))
 	UiStyle.title(detail, heading(chosen), 36 if heading(chosen).length() < 13 else 30 if heading(chosen).length() < 17 else 25, Vector2(LEFT - 40, 436), WIDE + 80)
 	UiStyle.label(detail, "„%s“" % TALK[chosen], "kursiv", 19, UiStyle.SOFT, Vector2(LEFT, 487), WIDE, HORIZONTAL_ALIGNMENT_CENTER)
 	match mode:
@@ -314,8 +322,8 @@ func detail_weapon() -> void:
 
 func detail_bell() -> void:
 	var option := GameState.modifiers[chosen]
-	center(option.detail, 522)
-	center("Bonus:  +%d %% Erinnerungen" % (option.points * 10), 552, 18, MINT)
+	center(option.detail, 516, 18, UiStyle.SOFT)
+	canvas(detail, Vector2.ZERO, paint_strokes)
 	deed(Rect2(LEFT + 90, 592, WIDE - 180, 50))
 
 func center(value: String, y: float, extent := 19, tone := UiStyle.TEXT) -> void:
@@ -383,17 +391,20 @@ static func wisp(c: CanvasItem, p: Vector2, s: float) -> void:
 # Nische mit Lichtkegel und Sockel.
 func paint_stage(c: Control) -> void:
 	c.draw_rect(STAGE, Color("0a0b16"))
-	var arch := PackedVector2Array([Vector2(640, 656)])
+	# Beim Geläut stehen oben die Geschenke und an den Seiten die Rekorde, der Bogen ist dort kleiner.
+	var edge := 92 if mode == 2 else 0
+	var rise := 150 if mode == 2 else 226
+	var arch := PackedVector2Array([Vector2(640 + edge, 656)])
 	for side: int in 2:
 		for i: int in 49:
 			var t := i / 48.0 if side == 0 else 1 - i / 48.0
-			var reach := 251 * sin(t * PI / 2) * t
-			arch.append(Vector2(640 + reach if side == 0 else 1142 - reach, 300 - 226 * sin(t * PI / 2)))
-	arch.append(Vector2(1142, 656))
+			var reach := (251 - edge) * sin(t * PI / 2) * t
+			arch.append(Vector2(640 + edge + reach if side == 0 else 1142 - edge - reach, 300 - rise * sin(t * PI / 2)))
+	arch.append(Vector2(1142 - edge, 656))
 	c.draw_colored_polygon(arch, Color("151a33"))
 	for i: int in 5:
 		var w := 46.0 + i * 34
-		c.draw_colored_polygon(PackedVector2Array([Vector2(AXIS - w * 0.25, 76), Vector2(AXIS + w * 0.25, 76), Vector2(AXIS + w, 420), Vector2(AXIS - w, 420)]), Color(0.65, 0.85, 1, 0.035))
+		c.draw_colored_polygon(PackedVector2Array([Vector2(AXIS - w * 0.25, 302 - rise), Vector2(AXIS + w * 0.25, 302 - rise), Vector2(AXIS + w, 420), Vector2(AXIS - w, 420)]), Color(0.65, 0.85, 1, 0.035))
 	c.draw_polyline(arch, Brass.GOLD, 3, true)
 	c.draw_line(STAGE.position, Vector2(STAGE.position.x, STAGE.end.y), Color(Brass.GOLD, 0.4), 1)
 	c.draw_texture_rect(hold(ART + "plinth.png"), Rect2(AXIS - 170, 292, 340, 160), false)
@@ -445,15 +456,89 @@ func paint_weapon(c: Button, key: String) -> void:
 		c.draw_polyline(PackedVector2Array([Vector2(30, 0), Vector2(30, y), Vector2(50, y)]), Color(EDGE, 0.7), 2)
 	write(c, heading(key), "menu_fett", 23 if variant else 26, UiStyle.TEXT, Vector2(96 + shift, y + 8))
 	if worn() == key:
-		gem(c, Vector2(356, y), 6, true, Color("ffcf7a"))
-		write(c, "ausgerüstet", "menu", 18, Color("ffcf7a"), Vector2(372, y + 6))
+		gem(c, Vector2(324, y), 6, true, Color("ffcf7a"))
+		write(c, "ausgerüstet", "menu", 18, Color("ffcf7a"), Vector2(338, y + 6))
+	# Das Siegel für den Rekord dieser Form hängt neben ihr am Ständer.
+	var strokes: int = GameState.records.get(key, 0)
+	if GameState.seal(strokes) > 0:
+		seal(c, Vector2(454, y), 13, strokes)
 
 func paint_bell(c: Button, key: String) -> void:
 	var y := c.size.y / 2
-	var on := key in GameState.bells
+	var on := GameState.rung(key) > 0
 	var shut := not GameState.can_ring(key)
 	var lit := paint_row(c, key, Vector2(44, y), 54, shut)
 	write(c, heading(key), "menu_fett", 23, UiStyle.SOFT if shut and not lit else UiStyle.TEXT, Vector2(88, y + 8))
-	write(c, "läutet" if on else "stumm", "menu", 18, Color("ffcf7a") if on else UiStyle.MUTED, Vector2(312, y + 7), 70, HORIZONTAL_ALIGNMENT_RIGHT)
-	for i: int in GameState.modifiers[key].points:
-		gem(c, Vector2(416 + i * 22, y), 8, on, Color("ffcf7a"))
+	write(c, GameState.modifiers[key].strokes[GameState.rung(key) - 1] if on else "stumm", "menu", 16, Color("ffcf7a") if on else UiStyle.MUTED, Vector2(268, y + 6), 130, HORIZONTAL_ALIGNMENT_RIGHT)
+	for i: int in 3:
+		gem(c, Vector2(420 + i * 22, y), 8, i < GameState.rung(key), Color("ffcf7a") if i < GameState.most(key) else UiStyle.MUTED)
+
+# Die drei Schläge der gewählten Glocke nebeneinander, die geläuteten leuchten.
+func paint_strokes(c: Control) -> void:
+	var strokes := GameState.modifiers[chosen].strokes
+	var wide := WIDE / 3
+	for i: int in strokes.size():
+		var lit := GameState.rung(chosen) == i + 1
+		var box := Rect2(LEFT + i * wide + 4, 543, wide - 8, 40)
+		c.draw_rect(box, Color("5a2030") if lit else Color(1, 1, 1, 0.04))
+		c.draw_rect(box, Color("ffcf7a") if lit else Color(EDGE, 0.35), false, 1.6 if lit else 1.0)
+		c.draw_string(UiStyle.font("fett"), Vector2(box.position.x + 4, 568), strokes[i], HORIZONTAL_ALIGNMENT_CENTER, box.size.x - 8, 15, UiStyle.TEXT if lit else UiStyle.SOFT if i < GameState.most(chosen) else UiStyle.MUTED)
+
+# Leiter der Geschenke: Je mehr Schläge, desto stärker beginnt Elias die Nacht.
+func paint_gifts(c: Control) -> void:
+	var total := GameState.points()
+	var from := Vector2(LEFT + 36, 92)
+	var step := (WIDE - 72) / (RunManager.GIFTS.size() - 1)
+	c.draw_line(from, from + Vector2(WIDE - 72, 0), Color("4c4350"), 3)
+	var reach := clampf((total - 4) / 16.0, 0, 1) * (WIDE - 72)
+	if total >= 4:
+		c.draw_line(from, from + Vector2(reach, 0), Color("ffcf7a"), 3)
+	for i: int in RunManager.GIFTS.size():
+		var gift: Array = RunManager.GIFTS[i]
+		var at := from + Vector2(i * step, 0)
+		var lit: bool = total >= gift[0]
+		if lit:
+			glow(c, at, 30, Color(1, 0.8, 0.4, 0.5))
+		c.draw_circle(at, 17, Color("5a2030") if lit else Color("0c0d18"), true, -1, true)
+		c.draw_arc(at, 17, 0, TAU, 40, Color("ffcf7a") if lit else EDGE, 2, true)
+		c.draw_string(UiStyle.font("zahl"), at + Vector2(-20, 7), str(gift[0]), HORIZONTAL_ALIGNMENT_CENTER, 40, 18, UiStyle.TEXT if lit else UiStyle.SOFT)
+		c.draw_string_outline(UiStyle.font("fett"), at + Vector2(-62, 36), gift[2], HORIZONTAL_ALIGNMENT_CENTER, 124, 13, 4, Color("0a0b16"))
+		c.draw_string(UiStyle.font("fett"), at + Vector2(-62, 36), gift[2], HORIZONTAL_ALIGNMENT_CENTER, 124, 13, Color("ffe2a8") if lit else UiStyle.SOFT)
+
+# Rekord jeder Waffenform, vier links und vier rechts der Glocke. Was Elias noch nicht hat, bleibt ein Schatten.
+func paint_records(c: Control) -> void:
+	var forms: Array[String] = []
+	for id: String in GameState.WEAPONS:
+		forms.append(id)
+		forms.append(GameState.FORMS.keys().filter(func(other: String) -> bool: return GameState.form_data(other).family == id)[0])
+	for i: int in forms.size():
+		var side := i % 2
+		var at := Vector2(LEFT + 48 if side == 0 else LEFT + WIDE - 48, 172 + i / 2 * 66)
+		var known := GameState.carries(forms[i])
+		if GameState.worn() == forms[i]:
+			c.draw_circle(at, 29, Color("ffcf7a", 0.16), true, -1, true)
+			c.draw_arc(at, 29, 0, TAU, 48, Color("ffcf7a", 0.8), 1.5, true)
+		if not held.has("record_" + forms[i]):
+			held["record_" + forms[i]] = weapon(forms[i]).picture
+		picture(c, held["record_" + forms[i]], at, 52, Color.WHITE if known else Color(0.12, 0.12, 0.2))
+		var best: int = GameState.records.get(forms[i], 0)
+		var mark := at + Vector2(50 if side == 0 else -50, 0)
+		if best > 0:
+			seal(c, mark, 14, best)
+		elif known:
+			c.draw_string(UiStyle.font("zahl"), mark + Vector2(-16, 6), "–", HORIZONTAL_ALIGNMENT_CENTER, 32, 18, UiStyle.MUTED)
+
+# Siegel mit der Zahl der Schläge. Unter vier Schlägen ist es nur ein leerer Ring.
+static func seal(c: CanvasItem, at: Vector2, s: float, strokes: int) -> void:
+	var rank := GameState.seal(strokes)
+	if rank > 0:
+		var tone := WAX[rank - 1]
+		var edge := PackedVector2Array()
+		for i: int in 48:
+			edge.append(at + Vector2.from_angle(i * TAU / 48) * s * (1.12 + 0.09 * sin(i * TAU / 48 * 9)))
+		c.draw_colored_polygon(edge, tone.darkened(0.35))
+		c.draw_circle(at, s * 0.92, tone, true, -1, true)
+		c.draw_arc(at, s * 0.74, PI * 1.05, PI * 1.6, 16, Color(1, 1, 1, 0.75), 1.6, true)
+	else:
+		c.draw_arc(at, s, 0, TAU, 40, EDGE, 1.5, true)
+	c.draw_string(UiStyle.font("zahl"), at + Vector2(-s * 1.4, s * 0.42), str(strokes), HORIZONTAL_ALIGNMENT_CENTER, s * 2.8, roundi(s * 1.15), Color("1a1220") if rank else UiStyle.TEXT)

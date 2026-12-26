@@ -21,20 +21,25 @@ const TOLL_SIZE := 84.0
 const SWEEP := 3.6
 const SONG := 1.6
 const PULL := 165.0
+# Bei diesem Lebensanteil beginnt die Zugabe.
+const ENCORE := 0.2
 
 # Angriffsfolgen der Akte und die Lebensanteile, bei denen der nächste beginnt.
 static func acts(data: EnemyData) -> Array[PackedStringArray]:
 	var found: Array[PackedStringArray] = [data.patterns]
-	for sequence: PackedStringArray in [data.second,data.third]:
+	for sequence: PackedStringArray in [data.second,data.third,data.encore]:
 		if not sequence.is_empty():
 			found.append(sequence)
 	return found
 
 static func marks(data: EnemyData) -> Array[float]:
-	match acts(data).size():
-		2: return [0.5]
-		3: return [0.7,0.35]
-	return []
+	var found: Array[float] = []
+	match acts(data).size()-int(not data.encore.is_empty()):
+		2: found = [0.5]
+		3: found = [0.7,0.35]
+	if not data.encore.is_empty():
+		found.append(ENCORE)
+	return found
 
 func clear() -> void:
 	for warning: Node2D in warnings:

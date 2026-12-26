@@ -58,7 +58,13 @@ func turn(act: int) -> void:
 	act_changed.emit(act)
 	if build and data.barks.size() > act:
 		build.town.bark.emit(data.barks[act-1])
-	if data.third.is_empty():
+	var encore := act == AttackPattern.acts(data).size() and not data.encore.is_empty()
+	if encore:
+		# Für die Zugabe legt er noch einmal Rüstung an und holt schneller aus.
+		health.max_armor = maxi(health.max_armor,ceili(health.maximum*0.1))
+		health.armor = ceili(health.maximum*0.1)
+		data.warning *= 0.85
+	if data.third.is_empty() and not encore:
 		return
 	cancel_preview()
 	state = State.IDLE

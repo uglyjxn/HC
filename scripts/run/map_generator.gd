@@ -74,6 +74,8 @@ class Stop:
 	var echo := false
 	# Die beiden Alben aus dem Koffer eröffnen diesen Raum.
 	var ambush := false
+	# Glocke „Totentanz“: In der letzten Welle wartet eine Elite, ihr Lohn kommt zum Lohn des Raums dazu.
+	var dance := false
 
 	func title() -> String:
 		if kind == "event" and visited:
@@ -102,7 +104,7 @@ class Stop:
 
 	# Die Elite dieses Raums. Sie steht vorn in der letzten Welle.
 	func champion() -> EnemyData:
-		if kind != "elite" or roster.is_empty() or roster[-1][0] not in CHAMPIONS.values():
+		if not (kind == "elite" or dance) or roster.is_empty() or roster[-1][0] not in CHAMPIONS.values():
 			return null
 		return load("res://data/enemies/%s.tres" % roster[-1][0]) as EnemyData
 
@@ -113,7 +115,13 @@ class Stop:
 	func prize() -> String:
 		if bonus == "":
 			return base_prize()
+		if dance:
+			return "%s · %s · %s" % [base_prize(),lure(),spoil()]
 		return base_prize() + " · " + (champion().trophy.title if champion() else {"Selten":"Segen ab Selten"}.get(lure(),lure()))
+
+	# Was die Elite des Totentanzes zusätzlich hergibt.
+	func spoil() -> String:
+		return champion().trophy.title if champion() else "Augment"
 
 static func last(area: int) -> int:
 	return AREAS[area].last

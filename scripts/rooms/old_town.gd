@@ -111,12 +111,14 @@ func _ready() -> void:
 
 # Was die Kutsche unterwegs eingesammelt hat: LP und Schaden sofort, Segen und Augments nacheinander zur Wahl.
 func unload() -> void:
-	if RunManager.haul.is_empty():
+	# Erst die Geschenke des Geläuts, dann der Fund der Fahrt.
+	var offers := RunManager.unwrap()
+	if offers.is_empty() and RunManager.haul.is_empty():
 		return
+	RunManager.aboard = true
 	hero.health.maximum += roundi(RunManager.spoils.x)
 	hero.health.current = hero.health.maximum
 	hero.stats.power += RunManager.spoils.y
-	var offers: Array[String] = []
 	for what: String in RunManager.haul:
 		if what in MapGenerator.CHAMPIONS.values():
 			build.trophies.triumph()
@@ -411,6 +413,8 @@ func announce(seconds: float) -> void:
 # Die Alben aus dem Koffer kommen davor und bleiben normal.
 func strong(place: int, turn: int) -> bool:
 	var stop := RunManager.current
+	if stop.dance:
+		return place == 0 and turn == stop.roster.size()-1
 	return stop.kind == "elite" and place == 0 and not (stop.ambush and turn == 0) and (stop.champion() == null or turn == stop.roster.size()-1)
 
 func clear_warnings() -> void:
@@ -494,16 +498,13 @@ func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Rev
 		data.life = ceili(data.life*1.5)
 		data.damage = roundi(data.damage*1.2)
 		data.warning *= 0.9
-	if "hunger" in GameState.bells:
-		data.damage = roundi(data.damage*1.2)
-	if "iron" in GameState.bells:
-		data.armor += 20
+	data.damage = roundi(data.damage*(1.0+0.15*GameState.rung("hunger")))
+	data.armor += 20*GameState.rung("iron")
 	if id == "ancient_vampire" and RunManager.toast:
 		data.armor = 0
 	if not data.second.is_empty():
 		boss = enemy
-		if "wrath" in GameState.bells:
-			data.warning *= 0.75
+		vex(id,data)
 	enemy.minion = summoned
 	enemy.position = at
 	enemy.target = hero
@@ -516,6 +517,23 @@ func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Rev
 	enemy.health.died.connect(on_kill.bind(enemy))
 	Ledger.met_foe(data.title)
 	return enemy
+
+# Glocke „Zorn der Alten“: Alle Bosse holen schneller aus, Zwischenbosse können mehr, und die großen geben eine Zugabe.
+const TRICKS: Dictionary[String,String] = {"church_grim":"blasts","rattenkoenig_alt":"spiral","hakenmann":"swarm"}
+const ENCORES: Dictionary[String,PackedStringArray] = {
+	"ancient_vampire":["toll","waltz","hands","blasts","spiral","swarm"],
+	"glockengiesser":["toll","bells","charge","pour","charge","smash"],
+	"wassermann":["cups","pour","flood","fan","pour","smash"],
+}
+func vex(id: String, data: EnemyData) -> void:
+	var strokes := GameState.rung("wrath")
+	if strokes > 0:
+		data.warning *= 0.75
+	if strokes > 1 and RunManager.current.kind == "mini" and TRICKS.has(id):
+		data.patterns.insert(1,TRICKS[id])
+		data.second.insert(1,TRICKS[id])
+	if strokes > 2 and RunManager.current.kind == "boss" and ENCORES.has(id):
+		data.encore = ENCORES[id]
 
 # Severin steht vom Tisch auf: kurzer Kampf auf Zeit statt bis zum Ende.
 func start_duel() -> void:
@@ -644,6 +662,11 @@ func finish_room(extra := "") -> void:
 				offers.append(offer)
 		if RunManager.current.kind == "mini":
 			RunManager.hound = ""
+		if RunManager.current.dance:
+			if RunManager.current.champion():
+				build.claim_trophy(RunManager.current.champion().trophy)
+			else:
+				offers.append("Augment")
 		build.offer_all(offers)
 		checkpoint()
 	else:
@@ -665,7 +688,7 @@ func _physics_process(dt: float) -> void:
 		return
 	if RunManager.expired:
 		return
-	if "short" in GameState.bells:
+	if GameState.rung("short") > 0:
 		RunManager.remaining = maxf(0,RunManager.remaining-dt)
 		if RunManager.remaining <= 0:
 			RunManager.expired = true

@@ -17,7 +17,14 @@ const FORMS: Dictionary[String,String] = {
 var talents: Dictionary[String,MetaOption] = {}
 var modifiers: Dictionary[String,MetaOption] = {}
 var ranks: Dictionary[String,int] = {}
-var bells: Array[String] = []
+# Geläutete Glocken und wie oft jede schlägt (1 bis 3).
+var bells: Dictionary[String,int] = {}
+# Meiste Schläge einer gewonnenen Nacht je Waffenform (Schlüssel aus WEAPONS und FORMS).
+var records: Dictionary[String,int] = {}
+# Hat die letzte Nacht einen Rekord gebracht? Dann steht hier, mit wie vielen Schlägen.
+var topped := 0
+# Ab so vielen Schlägen gibt es ein Siegel: Zinn, Silber, Gold.
+const SEALS: Array[int] = [4,12,20]
 var weapon := "sabre"
 # Getragene Form: "base" oder Schlüssel aus FORMS.
 var form := "base"
@@ -86,8 +93,11 @@ func load_profile() -> void:
 		if typeof(saved.get(key)) in [TYPE_INT,TYPE_FLOAT]:
 			ranks[key] = clampi(int(saved[key]),0,talents[key].limit)
 	for id: Variant in data.get("bells",[]):
-		if id is String and can_ring(id) and id not in bells:
-			bells.append(id)
+		# Vor dem Geläut waren Glocken nur an oder aus, das zählt als ein Schlag.
+		if id is String and can_ring(id):
+			bells[id] = clampi(counts(data.get("strokes"),9).get(id,1),1,most(id))
+	records = counts(data.get("records"),99)
+	topped = 0
 	loaded = true
 
 # Liest Stücke des Auftragsbuchs, jedes höchstens einmal.
@@ -119,7 +129,7 @@ func start_over() -> bool:
 func persist() -> void:
 	if loaded:
 		SaveManager.save({"version":SaveManager.VERSION,"memories":memories,"runs":runs,"wins":wins,
-			"best":best,"weapon":weapon,"form":form,"pieces":pieces,"fresh":fresh,"bought":bought,"deeds":deeds,"codex":codex,"patron":patron,"talents":ranks,"bells":bells,"echo":echo,"past":past,"met":met,"nemesis":nemesis})
+			"best":best,"weapon":weapon,"form":form,"pieces":pieces,"fresh":fresh,"bought":bought,"deeds":deeds,"codex":codex,"patron":patron,"talents":ranks,"bells":bells.keys(),"strokes":bells,"records":records,"echo":echo,"past":past,"met":met,"nemesis":nemesis})
 
 func level(key: String) -> int:
 	return ranks.get(key,0)
@@ -148,22 +158,41 @@ func refund() -> void:
 	persist()
 
 func can_ring(key: String) -> bool:
-	return "bells" in pieces and key in modifiers and (key != "broken" or level("breath") > 0)
+	return "bells" in pieces and key in modifiers and most(key) > 0
 
-func toggle(key: String) -> void:
+# So oft kann eine Glocke höchstens schlagen. Gebrochener Morgen nimmt nur Leben, die Elias hat.
+func most(key: String) -> int:
+	return mini(modifiers[key].limit,level("breath")) if key == "broken" else modifiers[key].limit
+
+func rung(key: String) -> int:
+	return bells.get(key,0)
+
+func ring(key: String, strokes: int) -> void:
 	if not can_ring(key):
 		return
-	if key in bells:
+	bells[key] = clampi(strokes,0,most(key))
+	if bells[key] == 0:
 		bells.erase(key)
-	else:
-		bells.append(key)
 	persist()
+
+# Ein Schlag mehr, nach dem letzten schweigt die Glocke wieder.
+func toggle(key: String) -> void:
+	if can_ring(key):
+		ring(key,(rung(key)+1) % (most(key)+1))
 
 func points() -> int:
 	var total := 0
 	for key: String in bells:
-		total += modifiers[key].points
+		total += modifiers[key].points*bells[key]
 	return total
+
+# Getragene Form als ein Schlüssel.
+func worn() -> String:
+	return form if form in FORMS else weapon
+
+# 0 = kein Siegel, 1 Zinn, 2 Silber, 3 Gold.
+static func seal(strokes: int) -> int:
+	return SEALS.filter(func(least: int) -> bool: return strokes >= least).size()
 
 # Den Säbel hat Elias immer, alles andere kommt aus dem Auftragsbuch.
 func carries(id: String) -> bool:
@@ -205,7 +234,7 @@ func form_name(family: String, id: String) -> String:
 func apply_to(hero: Hunter) -> void:
 	hero.attack.weapon = weapon_data()
 	hero.health.setup(100+10*level("blood"))
-	hero.health.lives = maxi(0,level("breath")-int("broken" in bells))
+	hero.health.lives = maxi(0,level("breath")-rung("broken"))
 	hero.dash.maximum = 2+level("shadow")
 	hero.dash.charges = hero.dash.maximum
 	hero.stats.crit = 0.05+0.02*level("aim")
@@ -213,8 +242,12 @@ func apply_to(hero: Hunter) -> void:
 func settle(earned: int, victory: bool) -> void:
 	memories += earned
 	runs += 1
+	topped = 0
 	if victory:
 		wins += 1
 		best = maxi(best,points())
+		if points() > records.get(worn(),0):
+			records[worn()] = points()
+			topped = points()
 	Ledger.settle()
 	persist()

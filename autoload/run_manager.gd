@@ -80,10 +80,10 @@ func begin() -> void:
 	place_echo(rows)
 	place_anvils(rows)
 	base_memories = 0
-	remaining = 480.0
+	remaining = hours()
 	expired = false
 	settled = false
-	unrest(rows)
+	strike_up(rows)
 	current = rows[0][0]
 	current.visited = true
 	cleared = false
@@ -107,10 +107,12 @@ func ride_through() -> void:
 	while true:
 		current.visited = true
 		var offer := "Segen" if current.kind == "treasure" else current.lure()
-		if current.champion():
+		if current.champion() and not current.dance:
 			offer = current.roster[-1][0]
 		if offer:
 			haul.append(offer)
+		if current.dance:
+			haul.append(current.roster[-1][0] if current.champion() else "Augment")
 		match current.reward:
 			0: gold += GOLD*current.factor()
 			1: spoils.x += 15*current.factor()
@@ -133,17 +135,71 @@ func resume() -> bool:
 	resumed = saved
 	return true
 
-# Glockenschlag „Unruhige Gräber“: eine kleine Welle mehr in jedem Kampfraum.
-func unrest(plan: Array[Array]) -> void:
-	if "restless" not in GameState.bells:
+# Glocke „Unruhige Gräber“: eine kleine Welle mehr in jedem dritten, zweiten oder in jedem Kampf dieser Nacht.
+func unrest() -> void:
+	var strokes := GameState.rung("restless")
+	if strokes == 0 or current.peaceful():
 		return
+	add("unrest",1)
+	if count("unrest") % (4-strokes) != 0:
+		return
+	var pool: Array = MapGenerator.AREAS[current.area].pool
+	current.waves.push_front(PackedInt32Array([1,2]))
+	current.roster.push_front(PackedStringArray([pool[0],pool[1]]))
+
+# Glocke „Totentanz“: In jedem vierten, dritten oder zweiten normalen Kampf der Karte wartet am Ende eine Elite.
+# In der Altstadt reihum eine mit Namen, unten ein verstärkter Gegner. Rührt keinen Run-Zufall an.
+func strike_up(plan: Array[Array]) -> void:
+	var strokes := GameState.rung("dance")
+	if strokes == 0:
+		return
+	var fights: Array[MapGenerator.Stop] = []
 	for row: Array in plan:
 		for stop: MapGenerator.Stop in row:
-			if stop.peaceful():
-				continue
-			var pool: Array = MapGenerator.AREAS[stop.area].pool
-			stop.waves.push_front(PackedInt32Array([1,2]))
-			stop.roster.push_front(PackedStringArray([pool[0],pool[1]]))
+			if stop.kind == "fight" and stop.depth > 1:
+				fights.append(stop)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([run_seed,plan[0][0].area,"Totentanz"])
+	var masks: Array[String] = []
+	# Je Block aus vier, drei oder zwei Kämpfen einer. Der Reihe nach verteilt, damit jeder Weg welche hat.
+	for first: int in range(0,fights.size(),5-strokes):
+		var pick := first+dice.randi_range(0,4-strokes)
+		if pick >= fights.size():
+			break
+		var stop := fights[pick]
+		stop.dance = true
+		if masks.is_empty():
+			for id: String in MapGenerator.AREAS[stop.area].pool:
+				if MapGenerator.CHAMPIONS.has(id):
+					masks.append(MapGenerator.CHAMPIONS[id])
+		if not masks.is_empty():
+			stop.roster[-1][0] = masks.pop_at(dice.randi_range(0,masks.size()-1))
+
+# Zeit je Gebiet. Sie läuft nur, wenn „Kurze Nacht“ läutet.
+func hours() -> float:
+	return 600.0-60.0*maxi(1,GameState.rung("short"))
+
+# Was es zu Beginn der Nacht geschenkt gibt: ab so vielen Schlägen, Auswahl für BuildManager.offer, Aufschrift.
+const GIFTS: Array[Array] = [
+	[4,"Augment","Augment"],
+	[8,"Selten","Segen ab Selten"],
+	[12,"","+1 Spezial, +1 Kette"],
+	[16,"Episch","Segen ab Episch"],
+	[20,"Duo","Freies Duo"],
+]
+
+# Legt die Geschenke des Geläuts bereit und nennt die Auswahlen, die Elias dafür bekommt.
+func unwrap() -> Array[String]:
+	var offers: Array[String] = []
+	for gift: Array in GIFTS:
+		if GameState.points() < gift[0]:
+			break
+		if gift[1]:
+			offers.append(gift[1])
+		else:
+			add("fuse",1)
+			add("hook",1)
+	return offers
 
 # Gebiet, in dem Elias gerade steht, und seine Beschreibung.
 func area() -> int:
@@ -160,7 +216,7 @@ func reached() -> int:
 func below() -> MapGenerator.Stop:
 	if deeper.is_empty():
 		deeper = MapGenerator.generate(current.area+1)
-		unrest(deeper)
+		strike_up(deeper)
 		place_echo(deeper)
 		place_anvils(deeper)
 	return deeper[0][0]
@@ -268,6 +324,7 @@ func routes() -> Array[MapGenerator.Stop]:
 
 # Beim Betreten eines Kampfraums lösen sich Koffer und Brief ein.
 func settle_omens() -> void:
+	unrest()
 	if current.kind not in ["fight","elite","curse"]:
 		return
 	if ferry and current.bonus == ferry:
@@ -335,7 +392,7 @@ func advance(destination: MapGenerator.Stop) -> bool:
 		deeper = []
 		chalk.clear()
 		marked.clear()
-		remaining = 480.0
+		remaining = hours()
 		hound = ""
 	current = destination
 	current.visited = true
@@ -374,7 +431,7 @@ func claim(hero: Hunter) -> void:
 			hero.stats.power += 0.1*factor
 
 func payout() -> int:
-	return roundi(base_memories*(1.0+GameState.points()*0.1))
+	return roundi(base_memories*(1.0+GameState.points()*0.05))
 
 func finish(victory: bool) -> void:
 	if settled:
