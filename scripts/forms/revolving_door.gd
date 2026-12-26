@@ -12,8 +12,8 @@ var second := false
 # Unter 0: Die Tür steht.
 var held := -1.0
 var angle := 0.0
-# Mitfahrer und ihr Platz auf dem Kreis.
-var guests: Dictionary[Revenant,float] = {}
+# Mitfahrer und ihr Platz auf dem Kreis. Ohne Typ, sonst lässt sich ein freigegebener Gegner nicht mehr löschen.
+var guests := {}
 # Von Mitfahrern Angerempelte: Gegner-ID -> Pause bis zum nächsten Mal.
 var bumped: Dictionary[int,float] = {}
 var shots := 0

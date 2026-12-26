@@ -7,15 +7,20 @@ var rays: Array[PackedVector2Array] = []
 var tint := Color("8f6bff")
 var time := randf()*30.0
 var dust: Array[Vector3] = []
+var box := Rect2()
 
 func _ready() -> void:
 	material = CourtGlow.shared_material()
+	box = Rect2(rays[0][0],Vector2.ZERO)
+	for ray: PackedVector2Array in rays:
+		box = box.expand(ray[0]).expand(ray[1])
 	for i: int in 26:
 		dust.append(Vector3(randf(),randf(),randf()))
 
 func _process(delta: float) -> void:
 	time += delta
-	queue_redraw()
+	if (get_global_transform_with_canvas()*box).grow(50).intersects(get_viewport_rect()):
+		queue_redraw()
 
 # u quer (0 bis 1), v hoch am Fenster (0 bis 1), t Weg vom Fenster zum Boden.
 func at(u: float, v: float, t: float) -> Vector2:
