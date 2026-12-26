@@ -277,7 +277,7 @@ const LIST: Array[Dictionary] = [
 		],
 		"again": [
 			[
-				["Z", "Der mit dem Hut ist wieder da!"],
+				["Z", "Der mit der Kapuze ist wieder da!"],
 				["I", "Ruhig. Er hat das letzte Mal sicher alles vergessen."],
 				["E", "Hat er nicht."],
 				["I", "Lauft."],
@@ -377,8 +377,8 @@ const LIST: Array[Dictionary] = [
 		"first": [
 			["A", "Du bist spät dran. Ich stand hier schon gestern."],
 			["E", "Das ist ein Spiegel."],
-			["A", "Von deiner Seite aus. Von meiner aus ist es ein Fenster, und dahinter steht einer mit schiefem Hut."],
-			["E", "Der Hut sitzt gerade."],
+			["A", "Von deiner Seite aus. Von meiner aus ist es ein Fenster, und dahinter steht einer mit schiefer Kapuze."],
+			["E", "Die Kapuze sitzt gerade."],
 			["A", "Das dachte ich auch, bis ich gestorben bin. Ich habe noch meine Segen von letzter Nacht. Willst du sie dir holen, oder fragst du nett?"],
 		],
 		"again": [
@@ -396,7 +396,7 @@ const LIST: Array[Dictionary] = [
 		],
 		"after": {
 			"duel": [["A", "Gut. Ich kenne jeden deiner Tricks. Leider kennst du meine auch."]],
-			"hand": [["A", "Oh. Das habe ich mich nie getraut."], ["A", "Geh vor. Im nächsten Kampf steige ich aus und helfe dir. Und schau nicht auf meinen Hut."]],
+			"hand": [["A", "Oh. Das habe ich mich nie getraut."], ["A", "Geh vor. Im nächsten Kampf steige ich aus und helfe dir. Und schau nicht auf meine Kapuze."]],
 			"leave": [["A", "Er dreht den Spiegel um. Sehr reif. Jetzt sehe ich eine Wand. Die Wand hat mehr Charakter."]],
 		},
 	},
@@ -438,7 +438,7 @@ const LIST: Array[Dictionary] = [
 		],
 		"again": [
 			[
-				["T", "Schritte! Hut, Stiefel, ein wenig Blut. Du bist es!"],
+				["T", "Schritte! Kapuze, Stiefel, ein wenig Blut. Du bist es!"],
 				["E", "Du bist wieder unter der Tasse."],
 				["T", "Er spült jede Nacht ab. Man gewöhnt sich an fast alles, nur nicht an die Bürste."],
 			],

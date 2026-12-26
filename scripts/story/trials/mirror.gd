@@ -7,7 +7,7 @@ const ATTACKS: Dictionary[String,String] = {
 	"Wodan": "fan", "Perun": "blasts", "Morrígan": "blink", "Perchta": "spiral", "Veles": "swarm", "Brigid": "smash",
 }
 const WON: Array[String] = [
-	"Der andere Elias: „Der Hut sitzt wirklich gerade. Nimm dir etwas, du brauchst es noch.“",
+	"Der andere Elias: „Die Kapuze sitzt wirklich gerade. Nimm dir etwas, du brauchst es noch.“",
 	"Der andere Elias: „Gut. Dann mache ich heute die Wäsche.“",
 ]
 
