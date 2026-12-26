@@ -90,16 +90,18 @@ func still(key: String) -> void:
 			enemy.target = null
 			enemy.facing = enemy.position.direction_to(room.hero.position)
 	main.view.snap()
+	await play(1.2)
+	for sign: Node in main.find_children("*","Banner",true,false):
+		sign.hide()
 	if "ganz" in args:
 		var box := room.layout.camera_bounds()
-		main.view.set_process(false)
-		main.view.set_physics_process(false)
 		var size := get_viewport().get_visible_rect().size
 		var zoom := minf(size.x/box.size.x,size.y/(box.size.y*WorldView.PROJECTION))
-		await play(1.0)
+		main.process_mode = Node.PROCESS_MODE_DISABLED
+		await get_tree().process_frame
 		get_viewport().canvas_transform = Transform2D(Vector2(zoom,0),Vector2(0,zoom*WorldView.PROJECTION),size*0.5-box.get_center()*Vector2(zoom,zoom*WorldView.PROJECTION))
-	await play(1.2)
 	await shot(key.replace("/","_"))
+	main.process_mode = Node.PROCESS_MODE_INHERIT
 
 # Elias läuft durch den Raum und schlägt zu, sobald jemand nah genug ist.
 func film(key: String) -> void:

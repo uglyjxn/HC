@@ -119,6 +119,8 @@ func _ready() -> void:
 
 func speed() -> void:
 	await fresh(["eight_hooves"],Vector2(60,-200))
+	# Freie Strecke quer über den Platz.
+	hero.position = Vector2(450,320)
 	var start := hero.position.x
 	Input.action_press("move_right")
 	await frames(15)

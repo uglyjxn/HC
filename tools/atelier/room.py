@@ -416,9 +416,16 @@ def build(r):
 		stage.lamp(kind, group, e, pos, aim, frame=R45, **kw)
 	L('SUN', 'mond', 2.6, (-3.2, 2.2, 7), (0, 0, 0), size=.02)
 	for right, fix, at, kind in windows:
-		pos = (at, -fix + 7.5, 8.6) if right else (fix - 7.5, -at, 8.6)
+		# Steht hinter der Mauer schon die nächste Kammer, rückt der Strahler näher heran, sonst trifft er deren Mauerkrone.
+		d = 7.5
+		while d > 2.4 and (LineString([(at, fix - 1.6), (at, fix - d)]) if right else LineString([(fix - 1.6, at), (fix - d, at)])).buffer(1.3).intersects(F.buffer(.8).difference(box(at - 4, fix - 1.6, at + 4, fix + 9) if right else box(fix - 1.6, at - 4, fix + 9, at + 4))):
+			d -= .3
+		near = d / 7.5
+		pos = (at, -fix + d, 3 + 5.6 * near) if right else (fix - d, -at, 3 + 5.6 * near)
 		aim = (at, -fix, 3.0) if right else (fix, -at, 3.0)
-		L('SPOT', 'fenster', 9000, pos, aim, size=.05, angle=19, blend=.05)
+		L('SPOT', 'fenster', 9000 * near ** 2, pos, aim, size=.05, angle=2 * math.degrees(math.atan(math.tan(math.radians(9.5)) / near)), blend=.05)
+		if near < 1:
+			print(r['key'], 'Fensterlicht näher', round(at, 1), round(d, 1))
 	for k, fix, at in doors:
 		for y, z, e in ((-.1, 1.2, 150), (-1.2, 1.4, 80)):
 			L('POINT', 'tor', e, (at, -fix + y, z) if k == 'R' else (fix - y, -at, z), size=.2)
