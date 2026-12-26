@@ -61,6 +61,13 @@ func _ready() -> void:
 	press(&"ui_cancel")
 	assert(not tower.panel.visible and not tower.pause_menu.visible)
 	press(&"pause")
+	# Testhilfe im Menü: sofort gutgeschrieben und gespeichert.
+	var before := GameState.memories
+	tower.pause_menu.open()
+	tower.pause_menu.choose(3)
+	assert(GameState.memories == before + 100 and int(SaveManager.read_file(SaveManager.path).memories) == before + 100)
+	GameState.memories = before
+	GameState.persist()
 	tower.pause_menu.choose(5)
 	await get_tree().scene_changed
 	await frames(2)

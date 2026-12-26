@@ -78,6 +78,7 @@ func _ready() -> void:
 	$Interface.move_child(overlay,0)
 	pause_menu.hub = true
 	pause_menu.quit.connect(func() -> void: get_tree().change_scene_to_file.call_deferred("res://scenes/title/title.tscn"))
+	pause_menu.changed.connect(refresh)
 	add_child(pause_menu)
 	UiStyle.label(overlay,"Esc  ·  Menü","menu",17,GOLD,Vector2(1166,684))
 	place_buttons()
