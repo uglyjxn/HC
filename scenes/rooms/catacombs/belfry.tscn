@@ -5,35 +5,41 @@
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
 folder = "res://art/raeume/catacombs/belfry"
-outline = PackedVector2Array(635, -320, 1653.2, 698.2, 1045.1, 1306.3, 818.8, 1080.1, 578.4, 1320.5, -213.5, 528.5)
-wall_edges = PackedInt32Array(0, 5)
+outline = PackedVector2Array(1604.1, 450, 755.6, -398.5, 189.9, 167.2, 48.4, 25.8, 119.2, -44.9, -587.9, -752.1, -1295.1, -44.9, -587.9, 662.2, -163.7, 237.9, 189.9, 591.5, 48.4, 732.9, -93, 591.5, -630.4, 1128.9, -64.7, 1694.5, 472.7, 1157.1, 260.6, 945, 402, 803.6, 684.8, 1086.4, 826.3, 945, 967.7, 1086.4, 798, 1256.1, 1293, 1751.1, 1745.5, 1298.6, 1250.5, 803.6, 1179.8, 874.3, 1038.4, 732.9, 1250.5, 520.7, 2028.3, 1298.6, 2735.5, 591.5, 2099.1, -44.9)
+wall_edges = PackedInt32Array(0, 1, 4, 5, 28, 29)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(536, 1108.4)
+position = Vector2(-78.8, 1397.6)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(493.6, 811.4)
+position = Vector2(387.9, 336.9)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(352.2, 302.3)
+position = Vector2(-899.1, 11.6)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1313.8, 783.1)
+position = Vector2(2183.9, 803.6)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(804.7, 189.1)
+position = Vector2(727.3, -30.8)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(1016.8, 1080.1)
+position = Vector2(1222.2, 1397.6)
+
+[node name="Spawn4" type="Marker2D" parent="."]
+position = Vector2(1024.3, 435.9)
+
+[node name="Spawn5" type="Marker2D" parent="."]
+position = Vector2(-305.1, -129.8)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(380.4, -65.4)
+position = Vector2(-969.8, -370.2)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(-15.5, 330.5)
+position = Vector2(1137.4, -16.7)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(1299.7, 344.7)
+position = Vector2(2438.5, 294.5)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(210.7, 783.1)
+position = Vector2(642.4, 619.7)
