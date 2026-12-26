@@ -2,6 +2,8 @@
 
 Jeder Knochen hat seinen eigenen Raum: Ursprung am Gelenk, Glieder zeigen nach -z, vorn ist -y, 10 Einheiten = 1 Meter.
 """
+import os
+
 import numpy as np
 from carve import *
 
@@ -31,7 +33,10 @@ def tones():
 
 
 def body(k=1.24):
-	"""k = Größe des Kopfes gegenüber dem alten Modell."""
+	"""k = Größe des Kopfes gegenüber dem alten Modell. ELIAS=<entwurf> nimmt einen Entwurf aus hunter_looks.py."""
+	if os.environ.get('ELIAS'):
+		import hunter_looks
+		return hunter_looks.build(os.environ['ELIAS'], Hero)
 	f, P = Hero(), tones()
 	f.height = 18.0
 	f.scale = 5.818
