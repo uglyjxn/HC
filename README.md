@@ -226,19 +226,43 @@ Die folgenden Einträge beschreiben den jeweiligen historischen Stand. Die Angab
 
 Öffne project.godot und starte mit F5. Die Startszene ist scenes/hub/clock_tower.tscn. Gehe mit WASD oder dem linken Stick zu einer Station und drücke E oder A. Alternativ kannst du die Station anklicken. Esc oder B am Controller schließt das Menü.
 
+Beim ersten Start steht nur das Stadttor offen, alles andere bringt das Auftragsbuch nach und nach (nächster Abschnitt).
+
 - Die Domuhr verwaltet sieben Talente. Der Preis steigt je Stufe um die Grundkosten. Zweimaliges Bestätigen des Zurücksetzens erstattet die gesamten Kosten.
-- Am Waffenständer stehen Jägersäbel und Silberlanze sofort zur Wahl. Die Lanze sticht in schmalen Winkeln. Rechtsklick oder RT wirft sie und trifft jedes Ziel einmal pro Flugrichtung.
-- Jede Waffe hat eine zweite Form für 60 Erinnerungen: Säbelpaar, Wetterhahn, Pechdrache und Drehtür (Abschnitt Waffenformen).
-- An den Glockenseilen kannst du nach dem ersten Domtorsieg sieben Regeln kombinieren. Die Nacht ist kürzer begrenzt die Altstadt auf acht Minuten ohne Menüpausen. Zorn der Alten verkürzt vorläufig die Warnzeit am Domtor. Gebrochener Morgen setzt ein Extraleben voraus.
+- Am Waffenständer hängt der Jägersäbel und jede Waffe und Form, die du schon freigeschaltet hast. Die Lanze sticht in schmalen Winkeln. Rechtsklick oder RT wirft sie und trifft jedes Ziel einmal pro Flugrichtung.
+- Im Brunnen liegt höchstens eine Münze für einen Gott. Die erste Segensauswahl der nächsten Nacht kommt nur von ihm.
+- Die Kutsche beginnt die Nacht in einem Gebiet, das du schon erreicht hast, in die Katakomben immer. Unterwegs wählst du Segen und Augments der übersprungenen Räume, Gold, LP und Schaden kommen dazu, Erinnerungen nicht.
+- An den Glockenseilen kannst du sieben Regeln kombinieren. Die Nacht ist kürzer begrenzt die Altstadt auf acht Minuten ohne Menüpausen. Zorn der Alten verkürzt vorläufig die Warnzeit am Domtor. Gebrochener Morgen setzt ein Extraleben voraus.
 - Am Stadttor beginnt eine neue Nacht. Pro abgeschlossenem Raum gibt es fünf Erinnerungen, am Domtor zusätzlich 25. Jeder Schwierigkeitspunkt erhöht den Gesamtbetrag um zehn Prozent. Tod, Zeitablauf und Sieg rechnen einmalig ab. Enter oder A führt zurück in den Turm. Die Zahlen sind Testwerte.
+
+## Auftragsbuch und Freischaltungen
+
+Alle Stücke, Ereignisse, Preise und Aufträge stehen in scripts/hub/ledger.gd. Erst geschieht ein Ereignis, dann steht das Stück im Buch und kostet Erinnerungen. Je Rückkehr geht ein bezahltes Stück.
+
+| Stück | Preis | Ereignis | Spätestens |
+|---|---|---|---|
+| Domuhr | frei | erste Rückkehr | |
+| Bücherschrank | frei | zweite Rückkehr | |
+| Silberlanze und Waffenständer | 20 | Kirchengrimm erreicht | 3 Nächte |
+| Brunnen | 20 | vier Nächte gespielt | |
+| Bockbüchse | 30 | Kirchengrimm besiegt | 6 Nächte |
+| Domschild | 40 | Severin erreicht | 8 Nächte |
+| Kutsche | 40 | Severin besiegt | 10 Nächte |
+| Glockenseile | 30 | Severin besiegt | 12 Nächte |
+| Säbelpaar, Wetterhahn | je 60 | Kirchengrimm mit der Waffe besiegt | 3 Nächte mit der Waffe |
+| Pechdrache, Drehtür | je 60 | mit der Waffe bis zu Severin | 3 Nächte mit der Waffe |
+
+Vier weitere Aufträge bringen nur Erinnerungen, einmalig und sofort. Das Buch (ui/order_book.gd) führt außerdem Segen, Augments und Wesen, denen Elias begegnet ist.
+
+Der Hof (scripts/hub/hof_room.gd) ist ein leerer Raum, über dem jede Station als eigenes Stück liegt. `python3 tools/atelier/hof_stufen.py <leerer Hof>` schneidet die Stücke aus zwei Renderings, `buch_bilder.py` erzeugt die kleinen Bilder für Buch und Kutsche. Neue Stücke zeigt der Hof bei der Rückkehr einzeln mit Licht und Glockenschlag. Zum Testen schaltet Esc, „Hof freischalten“ alles auf einmal frei (nur im Editor). tools/capture_ledger.tscn fotografiert alles.
 
 ## Schnelltest
 
-Wähle die Lanze und starte eine Nacht. Teste den Wurf. F1 bietet „+100 Erinnerungen für diesen Lauf“ und „Nacht beenden und abrechnen“. Das schreibt den Bonus dauerhaft auf denselben Spielstand. Kaufe im Turm ein Talent und starte das Projekt erneut. Waffe, Talente und Erinnerungen sollten erhalten sein. Für den ersten Sieg kannst du über F1 Räume abschließen, jeweils eine Karte wählen und die nächste Tür benutzen.
+Öffne im Hof mit Esc das Menü und wähle „Hof freischalten“. Wähle die Lanze und starte eine Nacht. Teste den Wurf. F1 bietet „+100 Erinnerungen für diesen Lauf“ und „Nacht beenden und abrechnen“. Das schreibt den Bonus dauerhaft auf denselben Spielstand. Kaufe im Turm ein Talent und starte das Projekt erneut. Waffe, Talente und Erinnerungen sollten erhalten sein. Für den ersten Sieg kannst du über F1 Räume abschließen, jeweils eine Karte wählen und die nächste Tür benutzen.
 
 ## Spielstand
 
-Das Profil liegt unter user://meta_save.json. Im Godot-Editor öffnet „Projekt → Benutzerdatenordner öffnen“ den Speicherort. Beim Speichern wird eine temporäre Datei geprüft und eine Sicherung unter meta_save.json.bak geführt. Gespeichert werden Erinnerungen, Talente, Waffenwahl, Glockenschläge, abgeschlossene Nächte, Siege und höchste gewonnene Schwierigkeit. Die laufende Nacht liegt daneben in meta_save_nacht.json. Sie wird am Eingang jedes Raums, nach jedem geschafften Raum und nach jedem Einkauf gesichert, ein angefangener Kampf beginnt beim Fortsetzen von vorn. Mit dem Ergebnis der Nacht verschwindet die Datei. Der direkte F5-Neustart beginnt eine neue Nacht. Die Abrechnung erfolgt erst am Ergebnisbildschirm. Der Turm ist der Einstieg für das Profil. Die Altstadt allein per F6 bleibt eine isolierte Testszene.
+Das Profil liegt unter user://meta_save.json. Im Godot-Editor öffnet „Projekt → Benutzerdatenordner öffnen“ den Speicherort. Beim Speichern wird eine temporäre Datei geprüft und eine Sicherung unter meta_save.json.bak geführt. Gespeichert werden Erinnerungen, Talente, Waffenwahl, Glockenschläge, Freischaltungen, Nachschlagewerk, abgeschlossene Nächte, Siege und höchste gewonnene Schwierigkeit. Stände aus der Zeit vor dem Auftragsbuch (Version 1) werden beim ersten Start als meta_save_vor_auftragsbuch.json beiseitegelegt, das Spiel beginnt dann bei null. Die laufende Nacht liegt daneben in meta_save_nacht.json. Sie wird am Eingang jedes Raums, nach jedem geschafften Raum und nach jedem Einkauf gesichert, ein angefangener Kampf beginnt beim Fortsetzen von vorn. Mit dem Ergebnis der Nacht verschwindet die Datei. Der direkte F5-Neustart beginnt eine neue Nacht. Die Abrechnung erfolgt erst am Ergebnisbildschirm. Der Turm ist der Einstieg für das Profil. Die Altstadt allein per F6 bleibt eine isolierte Testszene.
 
 Der Integrationstest tests/meta/profile.tscn verwendet eine separate temporäre Datei im Godot-Cache. Mit F6 starten und auf PASS achten. QUELLTEXT_5.md enthält alle vollständigen Projektdateien für diesen Stand. Die früheren Abschnitte dokumentieren den jeweiligen Entwicklungsstand.
 

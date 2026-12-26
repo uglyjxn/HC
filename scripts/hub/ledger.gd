@@ -93,9 +93,9 @@ static func open_all() -> void:
 static func place(id: String) -> String:
 	return "rack" if id in GameState.WEAPONS or id in GameState.FORMS else id
 
-# Tiefstes Gebiet, in das die Kutsche fährt.
+# Fährt die Kutsche in dieses Gebiet? In die Katakomben immer, auch wenn sie erst nach zehn Nächten ohne Sieg über Severin kam.
 static func reachable(area: int) -> bool:
-	return area == 0 or GameState.deeds.get("area_%d" % area,0) > 0
+	return area == 0 or (area == 1 and owns("coach")) or GameState.deeds.get("area_%d" % area,0) > 0
 
 # ---------- Ereignisse ----------
 

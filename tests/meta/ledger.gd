@@ -106,6 +106,12 @@ func progress() -> void:
 				break
 	assert(["spear","well","gun","door","coach","bells","pair"].all(Ledger.owns))
 	assert(not Ledger.offered("vane"))
+	# Eine Kutsche ohne Sieg über Severin hat trotzdem ein Ziel.
+	var coach := CoachMenu.new()
+	add_child(coach)
+	coach.open()
+	assert(coach.keys() == ["1"] and coach.rows.size() == 1)
+	coach.free()
 	GameState.select_weapon("spear")
 	for i: int in 3:
 		GameState.settle(0,false)
