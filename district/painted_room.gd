@@ -235,7 +235,9 @@ func tint(actor: Node2D, delta: float) -> void:
 	var goal := Color(0.62+light.r*0.75,0.62+light.g*0.62,0.66+light.b*0.72)
 	for node: Node in actor.get_children():
 		if node is HunterSprite or node is EnemySprite:
-			node.self_modulate = (node.self_modulate as Color).lerp(goal,minf(1.0,delta*6.0))
+			# Elias behält mehr von seinen eigenen Farben, damit er im bunten Licht sofort zu finden ist.
+			var own := goal.lerp(Color(1.06,1.06,1.06),0.6) if node is HunterSprite else goal
+			node.self_modulate = (node.self_modulate as Color).lerp(own,minf(1.0,delta*6.0))
 
 func _process(delta: float) -> void:
 	time += delta

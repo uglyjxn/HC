@@ -334,15 +334,12 @@ func apply(rule: EffectRule, target: Fighter, amount: int, seconds: float) -> vo
 			bear_power = amount*0.01
 			var sprite := hero.get_node("Sprite") as Node2D
 			sprite.modulate = Color("c4f08a")
-			sprite.create_tween().tween_property(sprite,"scale",full_size()*1.3,0.25)
+			sprite.create_tween().tween_property(sprite,"scale",HunterSprite.full_size()*1.3,0.25)
 			build.executor.flare(hero.position,"Veles",190)
 			Sound.play("howl",hero.global_position)
 		"meteors":
 			for i: int in 7:
 				stones.append({"node":null,"wait":i*0.18,"left":0.45,"at":Vector2.ZERO,"amount":amount,"radius":rule.radius,"index":i})
-
-func full_size() -> Vector2:
-	return Vector2(HunterSprite.SIZE,HunterSprite.SIZE/WorldView.PROJECTION)
 
 func calm() -> void:
 	if bear <= 0 and bear_power == 0:
@@ -351,7 +348,7 @@ func calm() -> void:
 	bear_power = 0
 	var sprite := hero.get_node("Sprite") as Node2D
 	sprite.modulate = Color.WHITE
-	sprite.create_tween().tween_property(sprite,"scale",full_size(),0.25)
+	sprite.create_tween().tween_property(sprite,"scale",HunterSprite.full_size(),0.25)
 
 # Blitzschritt: sofort am Ziel, Wände und Abgründe halten auf.
 func blink(amount: int) -> void:

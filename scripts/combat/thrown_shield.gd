@@ -128,5 +128,5 @@ func _draw() -> void:
 		draw_line(from,to,Color(1,0.62,0.2,0.30*fade),34*fade,true)
 		draw_line(from,to,Color(1,0.9,0.6,0.5*fade),9*fade,true)
 	var side := SHEET.get_height()
-	draw_set_transform(rise,0,Vector2(HunterSprite.SIZE,HunterSprite.SIZE/WorldView.PROJECTION))
+	draw_set_transform(rise,0,HunterSprite.full_size())
 	draw_texture_rect_region(SHEET,Rect2(-side*0.5,-side*0.5,side,side),Rect2(int(age*40)%PHASES*side,0,side,side),Color(1,1,1,1 if share >= 1 else 0.5))

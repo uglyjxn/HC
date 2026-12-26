@@ -10,6 +10,10 @@ const GAITS: Array[String] = ["run","run_l45","run_l90","run_l135","run_back","r
 const TIMING := "res://assets/elias/timing.json"
 # Gesamtgröße der Figur auf dem Bildschirm (Elias ist so etwa 100 px hoch).
 const SIZE := 1.1
+# Bildpunkte je Einheit in den Bildbögen (FINE in tools/bestiary/hunter_build.py).
+const DENSITY := 1.5
+# Bildmitte über dem Fußpunkt, in Bildpunkten.
+const LIFT := Vector2(0,-41*DENSITY)
 # Höhe vom Fußpunkt bis zur Hutkrempe im 256er-Bild (169 - 79).
 const HEAD := 90.0
 const COMBO: Array[String] = ["slash","reverse","finish","special","dash_attack"]
@@ -49,8 +53,8 @@ static var shader: Shader = preload("res://scripts/visuals/flash.gdshader")
 
 func _ready() -> void:
 	actor = get_parent() as Hunter
-	scale = Vector2(SIZE, SIZE / WorldView.PROJECTION)
-	offset = Vector2(0, -41)
+	scale = full_size()
+	offset = LIFT
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(TIMING))
 	clips = data.clips if data is Dictionary else {}
 	basis = clips
@@ -82,6 +86,9 @@ func _ready() -> void:
 	last_position = actor.global_position
 	show_clip("idle")
 	play()
+
+static func full_size() -> Vector2:
+	return Vector2(SIZE,SIZE/WorldView.PROJECTION)/DENSITY
 
 # Bildschirmhöhe über dem Fußpunkt, für Balken und Texte.
 func head_height() -> float:
@@ -187,7 +194,7 @@ func sway(delta: float) -> void:
 	held += HitFeel.real
 	# In zwei Bildern nach vorn, dann weich zurück.
 	position = step*minf(1.0,stepped/0.035)*exp(-9.0*maxf(0.0,stepped-0.05))
-	scale = Vector2(SIZE,SIZE/WorldView.PROJECTION)
+	scale = full_size()
 	skew = 0.0
 	if actor.attack.form:
 		position.y -= actor.attack.form.lift
