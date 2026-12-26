@@ -11,7 +11,7 @@ const ITEMS := [
 	["Fortsetzen", "Zurück in die Nacht"],
 	["Einstellungen", "Bild, Ton und Trefferpause"],
 	["Steuerung", "Tasten und Knöpfe"],
-	["", ""],
+	["+100 Erinnerungen", "Zum Testen, sofort im Glockenturm nutzbar"],
 	["Aufgeben", "Die Nacht endet wie ein Tod"],
 	["Beenden", "Zurück zum Glockenturm"],
 ]
@@ -58,7 +58,8 @@ func open(focus := 0) -> void:
 			item = ["Hauptmenü", leave_note]
 		if hub and i == 0:
 			item = ["Fortsetzen", "Zurück in den Hof"]
-		if item[0] == "":
+		# Testhilfe, fehlt im fertig exportierten Spiel.
+		if i == 3 and not OS.is_debug_build():
 			continue
 		var button := UiStyle.button(page, item[0], Vector2(RECT.position.x, RECT.position.y + 104 + (4 if hub and i == 5 else i) * 44), RECT.size.x, choose.bind(i), 25)
 		button.disabled = i == 4 and not can_give_up
@@ -70,7 +71,7 @@ func open(focus := 0) -> void:
 	info = UiStyle.footer(page, RECT)
 	show()
 	changed.emit()
-	var index := clampi(focus if focus < 3 else focus - 1, 0, buttons.size() - 1)
+	var index := clampi(focus, 0, buttons.size() - 1)
 	buttons[index].grab_focus()
 
 func show_controls() -> void:
@@ -108,6 +109,11 @@ func choose(index: int) -> void:
 			page = null
 			settings.open()
 		2: show_controls()
+		3:
+			GameState.memories += 100
+			GameState.persist()
+			info.text = ("Du hast jetzt %d Erinnerungen" % GameState.memories).to_upper()
+			changed.emit()
 		4:
 			close()
 			give_up.emit()
