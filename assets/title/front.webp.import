@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c35eapul8r24a"
-path="res://.godot/imported/nave.png-111c35071cae42fe64345a6ccbb73bc3.ctex"
+uid="uid://c5ft2mmar0a5m"
+path="res://.godot/imported/front.webp-4f67b14017aeebeed150713676308555.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/title/nave.png"
-dest_files=["res://.godot/imported/nave.png-111c35071cae42fe64345a6ccbb73bc3.ctex"]
+source_file="res://assets/title/front.webp"
+dest_files=["res://.godot/imported/front.webp-4f67b14017aeebeed150713676308555.ctex"]
 
 [params]
 

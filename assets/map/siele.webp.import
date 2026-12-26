@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://miiniy4kxoet"
-path="res://.godot/imported/city_far.png-2bebc39e3b91e94cbdb61d5ae45dde4a.ctex"
+uid="uid://cuoq4floycigv"
+path="res://.godot/imported/siele.webp-82147d6565fce41a74f9e9ac6464bed6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/title/city_far.png"
-dest_files=["res://.godot/imported/city_far.png-2bebc39e3b91e94cbdb61d5ae45dde4a.ctex"]
+source_file="res://assets/map/siele.webp"
+dest_files=["res://.godot/imported/siele.webp-82147d6565fce41a74f9e9ac6464bed6.ctex"]
 
 [params]
 

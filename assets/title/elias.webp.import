@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhjna0b1vtm6w"
-path="res://.godot/imported/hand_minute.png-cf4b7c4b8e128d21870e834ef85cc9be.ctex"
+uid="uid://b6mkq2vy8is0q"
+path="res://.godot/imported/elias.webp-9803513af50955935e37fda799a608c8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/title/hand_minute.png"
-dest_files=["res://.godot/imported/hand_minute.png-cf4b7c4b8e128d21870e834ef85cc9be.ctex"]
+source_file="res://assets/title/elias.webp"
+dest_files=["res://.godot/imported/elias.webp-9803513af50955935e37fda799a608c8.ctex"]
 
 [params]
 

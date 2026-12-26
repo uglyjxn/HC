@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://u5mo1yo3chy3"
-path="res://.godot/imported/gargoyle.png-593ff90411a94367dca097a1bf7d2263.ctex"
+uid="uid://c7dqldtqyofeb"
+path="res://.godot/imported/katakomben.webp-a200f72e6b4574a4bd25b2b91ba512d5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/title/gargoyle.png"
-dest_files=["res://.godot/imported/gargoyle.png-593ff90411a94367dca097a1bf7d2263.ctex"]
+source_file="res://assets/map/katakomben.webp"
+dest_files=["res://.godot/imported/katakomben.webp-a200f72e6b4574a4bd25b2b91ba512d5.ctex"]
 
 [params]
 
