@@ -14,6 +14,7 @@ kit.MATS.update({
 	'flash': ('2a7ad0 5cc0ff b0ecff f0ffff ffffff ffffff', 0, 1, .4, 0, 1.0),
 	'cork': ('2a160c 5e3a20 9c6c40 cc9c64 ecc898 fff0d0', .3, .6, .8, 0, 0),
 	'bottle': ('06241c 0e4a34 1c8054 48b87c 9cecb4 e8fff0', .1, .8, .4, .8, .15),
+	'leaf': ('06281c 0e5430 1c9048 4cc868 a4f090 f0ffd0', .2, .7, .5, 0, .15),
 	'claw': ('10081c 2c1840 54306c 8450a0 bc8cd0 f0d8ff', .3, .6, .6, .4, 0),
 })
 
@@ -686,10 +687,180 @@ def tithe():
 	return p
 
 
+# ------------------------------------------------------------ Dritter Satz
+def dial(p, c, r, a, b, w, mat, z=-.4, head=2.2):
+	"""Kreispfeil von Winkel a nach b."""
+	p.each(mat, [poly([tuple(polar(r + w / 2, t, 0, c)[:2]) for t in np.linspace(a, b, 26)] + [tuple(polar(r - w / 2, t, 0, c)[:2]) for t in np.linspace(b, a, 26)], z, z + .5)], .1)
+	e, s = V(*polar(r, b, 0, c)[:2]), 1 if b > a else -1
+	d = V(-math.sin(math.radians(b)) * s, math.cos(math.radians(b)) * s)
+	n = V(-d[1], d[0])
+	p.each(mat, [poly([tuple((e + n * head * .85)[:2]), tuple((e - n * head * .85)[:2]), tuple((e + d * head * 1.3)[:2])], z - .1, z + .7)], .1)
+
+
+def da_capo():
+	p = start(121, 'sabre')
+	p.shrink = .84
+	for r, m, w, z in ((7.6, 'spirit', 2.0, -.6), (4.3, 'ghost', 1.4, -.2)):
+		for a in (20, 200):
+			p.each(m, [poly(arc((0, 0), r, a, a + 140, w, .15, 18), z, z + .5)], .1)
+	for s in (1, -1):
+		T = euler(0, 0, 45 * s)
+		sabre(p, lambda a, b, z=0.0, T=T, s=s: tuple(T @ V(a * s, b - 5.4, z + 1.2 + s * 1.1) + V(0, -.6, 0)), 12.0, .8)
+	spark(p, 0, -.2, 3.4, 2.4, 'lamp')
+	p.each('jewel', [ball((s * 6.0, y, 1.4), .95) for s in (-1, 1) for y in (-1.6, 1.6)], .1)
+	return p
+
+
+def notches():
+	p = start(122, 'sabre')
+	at = frame(-24, 0, 0)
+	p.each('plank', [box(at(0, -2.6, 0), (2.5, 5.6, 1.5), (0, 0, -24), .7)], .14)
+	p.fuse('brass', [box(at(0, 3.6, .2), (5.0, 1.0, 1.7), (0, 0, -24), .4)] + [ball(at(k * 4.9, 3.6, .2), 1.35) for k in (-1, 1)], .2, .12)
+	p.each('brass', [ball(at(0, -8.6, 0), (2.6, 1.7, 1.8), (0, 0, -24))], .11)
+	p.each('silver', [poly([at(*q)[:2] for q in ((-1.7, 4.4), (0, 4.4), (0, 10.6), (-1.7, 9.4))], -.4, .5)], .1)
+	p.each('white', [poly([at(*q)[:2] for q in ((0, 4.4), (1.7, 4.4), (1.7, 8.2), (0, 10.6))], -.4, .5)], .1)
+	for y in (-.4, -4.8):
+		p.each('ember', [box(at(k * .95, y, 1.6), (.26, 1.35, .3), (0, 0, -24), .08) for k in (-1.5, -.5, .5, 1.5)], .08)
+		p.each('lamp', [tube([at(-2.1, y - 1.0, 2.1), at(2.1, y + 1.0, 2.1)], .28)], .08)
+	return p
+
+
+def ovation():
+	p = start(123, 'sabre')
+	at = frame(-68, -6.4, -7.0)
+	sabre(p, at, 14.0, 1.0)
+	c = (.6, 3.0)
+	p.fuse('bottle', [tube([(1.0, 2.0, .4), (3.8, -.6, .4), (5.4, -3.4, .4)], [.5, .45, .35])], 0, .1)
+	for x, y, t in ((4.6, .4, -30), (2.6, -1.8, 150)):
+		f = frame(t, x, y)
+		p.each('bottle', [poly([f(*q)[:2] for q in ((0, -.6), (1.1, .8), (0, 3.0), (-1.1, .8))], .3, .8)], .1)
+	for n, r, w, m, z in ((5, 2.5, 2.1, 'red', .6), (5, 1.35, 1.6, 'jewel', 1.3), (3, .6, 1.0, 'ember', 2.0)):
+		for i in range(n):
+			q = polar(r, i * 360 / n + n * z * 20, z, c)
+			p.each(m, [ball(tuple(q), (w, w * .8, .8), (0, 0, i * 360 / n + n * z * 20))], .1)
+	for x, y, t in ((-6.4, 5.2, 30), (-4.2, 8.0, -40), (6.6, 6.4, 60)):
+		p.each('red', [ball((x, y, .3), (1.1, .65, .4), (0, 0, t))], .09)
+	return p
+
+
+def spare_lance():
+	p = start(124, 'spear')
+	p.shrink = .84
+	for x, t, m in ((-1.5, 9, 0), (1.7, -9, 1)):
+		at = frame(t, x, -1.0)
+		shaft(p, at, -4.0, 4.4, .62)
+		tip(p, lambda a, b, z=0.0, at=at: at(a, b + 5.6, z), .85)
+		if m:
+			e = at(0, 9.2)
+			spark(p, e[0] + 1.2, e[1] - .2, 1.4, 2.5, 'lamp')
+	p.fuse('leather', [cyl((0, -9.0, .6), (0, .8, .6), 2.9, 3.9, .3, 22)], 0, .14)
+	p.each('brass', [cyl((0, y, .6), (0, y + 1.1, .6), r, r, .1, 24) for y, r in ((-.2, 4.15), (-8.6, 3.2))], .11)
+	p.each('brass', [poly([(0, -1.8), (1.4, -3.8), (0, -5.8), (-1.4, -3.8)], 4.2, 4.6)], .1)
+	return p
+
+
+def whetted_tip():
+	p = start(125, 'spear')
+	p.each('stone', [box((2.4, -4.6, -.4), (6.4, 2.6, 1.6), (0, 0, 14), .5)], .14)
+	p.each('pale', [box((2.0, -2.6, .4), (6.0, .7, 1.4), (0, 0, 14), .3)], .11)
+	at = frame(-118, -4.4, 4.6)
+	shaft(p, at, -4.4, 0, .75)
+	tip(p, at, 1.5)
+	e = at(0, 6.6)
+	spark(p, e[0], e[1], 1.6, 3.0, 'fire')
+	spark(p, e[0], e[1], 2.1, 1.6, 'lamp')
+	for a, r in ((20, 5.0), (48, 6.6), (74, 5.6), (100, 4.6)):
+		p.each('fire', [tube([(e[0] + math.cos(math.radians(a)) * 2.6, e[1] + math.sin(math.radians(a)) * 2.6, 1.4), (e[0] + math.cos(math.radians(a)) * r, e[1] + math.sin(math.radians(a)) * r, 1.4)], [.45, .06])], .08)
+	return p
+
+
+def second_wind():
+	p = start(126, 'spear')
+	p.shrink = .84
+	dial(p, (0, 0), 6.8, 60, 372, 2.0, 'spirit', -.8, 2.6)
+	lance(p, -38, 0, 0, -8.4, 4.6, 1.0)
+	return p
+
+
+def double_load():
+	p = start(127, 'gun')
+	for t, m, z in ((36, 'jewel', -.8), (-36, 'silver', 1.8)):
+		at = frame(t, 0, -.2)
+		shell(p, lambda a, b, zz=0.0, at=at, z=z: at(a, b, zz + z), 1.6, m)
+	spark(p, 6.6, 6.0, 3.0, 2.0, 'lamp')
+	return p
+
+
+def bounty_list():
+	p = start(128, 'gun')
+	p.each('cream', [poly([(-5.6, -8.2), (-2.4, -7.6), (.4, -8.4), (3.0, -7.6), (5.8, -8.2), (5.4, 7.4), (-5.4, 7.8)], -.6, 0)], .14)
+	p.each('brass', [ball((0, 7.2, .5), 1.0)], .1)
+	for x, y, cross in ((-2.5, 3.0, 1), (2.6, 3.0, 1), (-2.5, -3.4, 1), (2.6, -3.4, 0)):
+		skull(p, x, y, .92, .4)
+		if cross:
+			p.fuse('ember', [tube([(x - 2.1, y - 2.2 * k, 2.6), (x + 2.1, y + 2.0 * k, 2.6)], .38) for k in (-1, 1)], 0, .09)
+	return p
+
+
+def lucky_round():
+	p = start(129, 'gun')
+	at = frame(-14, 0, -.4)
+	shell(p, at, 1.95, 'red')
+	c = at(0, 2.6)
+	z = 3.2
+	p.fuse('bottle', [tube([(c[0], c[1], z), (c[0] + .9, c[1] - 3.4, z)], [.4, .3])], 0, .09)
+	for i in range(4):
+		f = frame(i * 90 + 31, c[0], c[1])
+		p.fuse('leaf', [ball(f(k * .78, 1.95, z + .2), (1.15, 1.25, .5)) for k in (-1, 1)] + [poly([f(*q)[:2] for q in ((0, 0), (1.5, 1.6), (-1.5, 1.6))], z, z + .6)], .15, .1)
+	spark(p, -5.8, 5.8, .6, 1.9, 'lamp')
+	return p
+
+
+def second_wing():
+	p = start(130, 'door')
+	p.shrink = .84
+	c = (3.2, 2.4)
+	p.each('spirit', [disk(*c, 6.0, -2.0, -1.4)], .12)
+	p.each('pane_b', [disk(*c, 4.9, -1.5, -1.0)], .1)
+	p.fuse('spirit', [box((*c, -.8), (.6, 4.4, .2), bevel=.1), box((*c, -.8), (4.4, .6, .2), bevel=.1)], 0, .09)
+	shield(p, -2.6, -2.0, 6.0, .6)
+	return p
+
+
+def brick_by_brick():
+	p = start(131, 'door')
+	for y, xs in ((-7.0, (-5.6, 0, 5.6)), (-3.8, (-2.9, 2.9)), (-.6, (-.2,))):
+		for i, x in enumerate(xs):
+			p.each('stone' if (i + int(y)) % 2 else 'pale', [box((x, y, 0), (2.7, 1.5, 1.4), (0, 0, p.u(-3, 3)), .3)], .13)
+	p.each('lamp', [box((.2, 4.0, .3), (2.8, 1.6, 1.4), (0, 0, 6), .3)], .13)
+	for a in (15, 52, 90, 128, 165):
+		p.each('fire', [tube([polar(3.9, a, .2, (.2, 4.2)), polar(5.6, a, .2, (.2, 4.2))], [.42, .06])], .08)
+	return p
+
+
+def open_house():
+	p = start(132, 'door')
+	half = [(-5.4, -7.4), (-5.4, 1.8), (-4.2, 5.2), (-2.2, 7.6), (0, 8.8)]
+	full = half + [(-x, y) for x, y in half[::-1][1:]]
+	p.each('stone', [poly(full[::-1], -1.6, -.8)], .14)
+	p.each('fire', [poly([(x * .8, y * .86 - .3) for x, y in full][::-1], -.8, -.5)], .1)
+	p.each('lamp', [poly([(x * .5, y * .8 - .6) for x, y in full][::-1], -.5, -.3)], .08)
+	p.each('lamp', [poly([(-4.0, -6.8), (4.0, -6.8), (7.0, -9.4), (-7.0, -9.4)][::-1], -.4, -.1)], .1)
+	for s in (-1, 1):
+		wing = [(s * 4.6, -6.8), (s * 8.4, -8.4), (s * 8.4, 3.0), (s * 7.0, 5.4), (s * 4.6, 5.0)]
+		p.each('plank', [poly(wing[::-s], .2, 1.0)], .13)
+		for y in (-4.6, 1.4):
+			p.each('iron', [tube([(s * 4.9, y + .2, 1.2), (s * 7.8, y - .5, 1.2)], [.55, .35])], .09)
+		p.each('brass', [ring((s * 7.4, -2.0, 1.3), (0, 0, 1), .8, .26)], .08)
+	return p
+
+
 CATALOG = [open_wounds, red_thread, riposte, art_pause, air_cut, cross_step, hook_cut, flurry, coup, ghost_blades, encore,
 	bullseye, shish, triple, backstep, rod, windmill, pitchfork, rain, sewing, phantom, counter,
 	tracer, powder_keg, rocket_jump, ricochet, hot_shells, fast_hands, skeet, last_shell, trip_mine, quickdraw, high_noon,
-	squash, stand_firm, big_bell, plow, ghost_door, stained_glass, wrecking, foundation, liturgy, bouncer, tithe]
+	squash, stand_firm, big_bell, plow, ghost_door, stained_glass, wrecking, foundation, liturgy, bouncer, tithe,
+	da_capo, notches, ovation, spare_lance, whetted_tip, second_wind,
+	double_load, bounty_list, lucky_round, second_wing, brick_by_brick, open_house]
 
 
 if __name__ == '__main__':
