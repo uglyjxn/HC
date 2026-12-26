@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/mare_pattern.gd" id="2"]
+[ext_resource type="Resource" path="res://data/trophies/night_shade.tres" id="3"]
+[resource]
+script = ExtResource("1")
+title = "Alb"
+alias = "Der Nachtmahr"
+line = "Wo er eben noch stand, solltest du nicht bleiben."
+trophy = ExtResource("3")
+brain = ExtResource("2")
+bulk = 1.2
+life = 700
+speed = 112.0
+damage = 15
+reach = 460.0
+warning = 0.7
+armor = 90
+elite = true
+tint = Color(0.882, 0.42, 0.8, 1)
+patterns = PackedStringArray("haunt", "haunt", "shot")
+second = PackedStringArray()

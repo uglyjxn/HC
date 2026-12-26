@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/trophies/grave_bell.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "grave_bell"
+amount = 44
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Totenglocke"
+patron = ""
+slot = "Trophäe"
+description = "Trifft dein Schlusshieb, läuft vom Gegner aus eine Druckwelle durch den Raum: {a} Schaden für alle anderen, die sie erreicht."
+requires = PackedStringArray()
+icon = ExtResource("3")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

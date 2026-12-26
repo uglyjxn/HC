@@ -379,7 +379,7 @@ static func replacements(build: BuildManager, given: BuildManager.Entry) -> Arra
 	var gods := given.item.patron.split(" + ")
 	var pool: Array[BuildManager.Entry] = []
 	for item: BuildItem in build.catalog:
-		if item.slot in ["Augment","Duo"] or item == given.item or item.patron in gods or build.owned(item) or not build.eligible(item) or not build.useful(item):
+		if BuildManager.shelf(item) != "Segen" or item.slot == "Duo" or item == given.item or item.patron in gods or build.owned(item) or not build.eligible(item) or not build.useful(item):
 			continue
 		pool.append(build.make_entry(item,mini(given.tier+1,BuildManager.TIERS.size()-1)))
 	return draw(pool)

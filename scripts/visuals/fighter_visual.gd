@@ -103,7 +103,7 @@ func draw_overlay() -> void:
 		# Eliten tragen ihren Namen dauerhaft, alle anderen stellen sich nur kurz vor.
 		var shown := 1.0 if data.elite else clampf((INTRO-age)*2.0,0,1)
 		if shown > 0 and (data.title != "Wiedergänger" or data.elite):
-			var title := data.title
+			var title := data.alias if data.alias else data.title
 			if data.elite and data.second.is_empty():
 				title = "Elite · "+title
 			write(title,top-(32 if marks() == "" else 40),20 if data.elite else 17,Color("ffd77a") if data.elite else data.tint.lightened(0.45),shown)
@@ -113,9 +113,10 @@ func draw_overlay() -> void:
 	if line != "":
 		write(line,top-21,16,Color("ffe5a0"))
 	var hp := actor.health
-	bar(top, float(hp.current)/hp.maximum, color)
+	var wide := 92.0 if actor is Revenant and actor.data.alias else 46.0
+	bar(top, float(hp.current)/hp.maximum, color, wide)
 	if hp.max_armor > 0:
-		bar(top-7, float(hp.armor)/hp.max_armor, Color("ffce68"))
+		bar(top-7, float(hp.armor)/hp.max_armor, Color("ffce68"), wide)
 
 # Fortschritt einer Tastenfolge über dem Hut.
 func combo_pips(top: float) -> void:
@@ -190,7 +191,7 @@ func retribution(top: float) -> void:
 		overlay.draw_rect(Rect2(frame.position+Vector2(2,2),Vector2(58*rage,5)),Color("ffb63c").lerp(Color("ff4a32"),rage))
 		overlay.draw_string(UiStyle.font("zahl"),Vector2(-60,top-15),"+%d" % attack.door.stored,HORIZONTAL_ALIGNMENT_CENTER,120,17,Color("ffe3a0"))
 
-func bar(y: float, ratio: float, color: Color) -> void:
-	overlay.draw_rect(Rect2(-23,y,46,5),Color("0c0d13"))
+func bar(y: float, ratio: float, color: Color, wide := 46.0) -> void:
+	overlay.draw_rect(Rect2(-wide*0.5,y,wide,5),Color("0c0d13"))
 	if ratio > 0:
-		overlay.draw_rect(Rect2(-22,y+1,44*ratio,3),color)
+		overlay.draw_rect(Rect2(1-wide*0.5,y+1,(wide-2)*ratio,3),color)

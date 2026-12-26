@@ -163,7 +163,7 @@ func confirm() -> void:
 
 func overview() -> void:
 	viewing = true
-	clear("Elias Dorn   /   Segen und Augments")
+	clear("Elias Dorn   /   Segen, Augments und Trophäen")
 	UiStyle.panel(page,"inventar",Rect2(84,118,1112,480))
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(110,140)
@@ -189,7 +189,7 @@ class OverviewRow extends Control:
 		var tone := Seal.tone(ids[0])
 		UiStyle.label(self,entry.item.title,"titel",24,Color("fff1d2"),Vector2(96,4),560)
 		var augment := entry.item.slot == "Augment"
-		UiStyle.label(self,"%s   ·   %s" % ([entry.label(),FactCard.effort(entry)] if augment else [entry.origin(),entry.label()]),"menu",15,FactCard.rank_tone(entry),Vector2(600,12),420,HORIZONTAL_ALIGNMENT_RIGHT)
+		UiStyle.label(self,"%s   ·   %s" % ([entry.label(),FactCard.effort(entry)] if augment else [entry.item.patron,entry.label()]) if entry.item.slot != "Trophäe" else entry.label(),"menu",15,FactCard.rank_tone(entry),Vector2(600,12),420,HORIZONTAL_ALIGNMENT_RIGHT)
 		var note := entry.info()
 		if augment:
 			note = entry.item.combo+".   "+note

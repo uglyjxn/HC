@@ -7,7 +7,9 @@ const LAST := 12
 const WALKS := 6
 # Der Fluss liegt zwischen dieser und der nächsten Reihe.
 const RIVER := 6
-const FIXED := {0:"fight",1:"fight",RIVER:"treasure",LAST-1:"rest",LAST:"boss"}
+# So viele Reihen vor dem Boss liegt der Zwischenboss. Die ganze Reihe gehört ihm, darum führt jeder Weg zu ihm.
+const LAIR := 3
+const FIXED := {0:"fight",1:"fight",RIVER:"treasure",LAST-LAIR:"mini",LAST-1:"rest",LAST:"boss"}
 const WEIGHTS := {"fight":42.0,"event":24.0,"elite":15.0,"shop":9.0,"curse":6.0,"rest":7.0}
 const MINIMUM := {"shop":2,"elite":3,"event":4,"curse":1}
 # Diese Räume folgen nie direkt auf ihresgleichen.
@@ -38,6 +40,8 @@ const AREAS: Array[Dictionary] = [
 ]
 # Von diesen steht höchstens einer in jeder Welle.
 const SOLO := ["pestmaid","lehmgolem","wasserross","kettenkrebs"]
+# Gegner -> Elite, die aus ihm wird (data/enemies). Ohne Eintrag bleibt es beim verstärkten Gegner mit Augment.
+const CHAMPIONS: Dictionary[String,String] = {"revenant":"sargtraeger","will_o_wisp":"laternenfrau","grave_guard":"kuester","nightmare":"nachtmahr"}
 # Schützen je Welle. Mehr Geschosse gleichzeitig lassen sich kaum noch lesen.
 const SHOOTERS := ["will_o_wisp","basilisk","nixe"]
 const SHOOTER_LIMIT := 4
@@ -74,6 +78,8 @@ class Stop:
 	func title() -> String:
 		if kind == "event" and visited:
 			return Encounters.at(event_id).title
+		if champion():
+			return champion().alias
 		var region := AREAS[area]
 		if area > 0 and depth == 0 and not visited:
 			return "Treppe in die Tiefe"
@@ -94,12 +100,20 @@ class Stop:
 			return "+%d Gold" % RunManager.GOLD
 		return REWARDS[reward]
 
+	# Die Elite dieses Raums. Sie steht vorn in der letzten Welle.
+	func champion() -> EnemyData:
+		if kind != "elite" or roster.is_empty() or roster[-1][0] not in CHAMPIONS.values():
+			return null
+		return load("res://data/enemies/%s.tres" % roster[-1][0]) as EnemyData
+
 	# Was es hinter der Tür wirklich gibt: Sind die Augments aufgebraucht, ist der Amboss kalt.
 	func lure() -> String:
 		return "Segen" if bonus == "Augment" and RunManager.forged >= RunManager.FORGE_LIMIT else bonus
 
 	func prize() -> String:
-		return base_prize() + (" · " + lure() if bonus != "" else "")
+		if bonus == "":
+			return base_prize()
+		return base_prize() + " · " + (champion().trophy.title if champion() else {"Selten":"Segen ab Selten"}.get(lure(),lure()))
 
 static func last(area: int) -> int:
 	return AREAS[area].last
@@ -111,11 +125,11 @@ static func offset(area: int) -> int:
 		total += last(i)+1
 	return total
 
-# Feste Reihen: Anfang, Schatz vor dem Fluss, Zuflucht vor dem Boss.
+# Feste Reihen: Anfang, Schatz vor dem Fluss, Zwischenboss, Zuflucht vor dem Boss.
 static func fixed(area: int) -> Dictionary:
 	if area == 0:
 		return FIXED
-	return {0:"fight",1:"fight",AREAS[area].river:"treasure",last(area)-1:"rest",last(area):"boss"}
+	return {0:"fight",1:"fight",AREAS[area].river:"treasure",last(area)-LAIR:"mini",last(area)-1:"rest",last(area):"boss"}
 
 static func generate(area := 0) -> Array[Array]:
 	var final := last(area)
@@ -154,6 +168,7 @@ static func generate(area := 0) -> Array[Array]:
 			var node: Stop = row[i]
 			node.reward = (first + i) % 3
 			fill(node)
+	assign_champions(all)
 	assign_events(all)
 	return rows
 
@@ -240,7 +255,6 @@ static func allowed(all: Array[Stop], node: Stop, kind: String) -> bool:
 static func assign_kinds(rows: Array[Array], all: Array[Stop]) -> void:
 	var open: Array[Stop] = []
 	var area := all[0].area
-	var river: int = AREAS[area].river
 	var least: Dictionary = AREAS[area].minimum
 	var set_rows := fixed(area)
 	for node: Stop in all:
@@ -275,13 +289,21 @@ static func assign_kinds(rows: Array[Array], all: Array[Stop]) -> void:
 				break
 			spots[RNG.map.randi_range(0,spots.size()-1)].kind = kind
 			have += 1
-	# Genau ein Elite-Raum hinter dem Fluss wird zum Zwischenboss.
-	var lairs := open.filter(func(n: Stop) -> bool: return n.kind == "elite" and n.depth > river)
-	if lairs.is_empty():
-		lairs = open.filter(func(n: Stop) -> bool: return n.kind == "fight" and n.depth > river)
-	if lairs.is_empty():
-		lairs = open.filter(func(n: Stop) -> bool: return n.depth > river)
-	lairs[RNG.map.randi_range(0,lairs.size()-1)].kind = "mini"
+
+# Reihum verteilt, damit auf einem Weg möglichst verschiedene Eliten warten.
+static func assign_champions(all: Array[Stop]) -> void:
+	var bag: Array[String] = []
+	for node: Stop in all:
+		if node.kind != "elite":
+			continue
+		if bag.is_empty():
+			for id: String in AREAS[node.area].pool:
+				if CHAMPIONS.has(id):
+					bag.append(CHAMPIONS[id])
+		if bag.is_empty():
+			return
+		node.roster[-1][0] = bag.pop_at(RNG.encounters.randi_range(0,bag.size()-1))
+		node.bonus = "Trophäe"
 
 # Reihum verteilt: Eine Begegnung kehrt erst wieder, wenn alle anderen auf der Karte liegen.
 static func assign_events(all: Array[Stop]) -> void:
@@ -318,8 +340,10 @@ static func fill(node: Stop) -> void:
 		node.waves.clear()
 		node.waves.append(PackedInt32Array([0]))
 		node.roster.append(PackedStringArray([region[node.kind]]))
-		# Nach dem letzten Boss endet die Nacht, sonst lässt er ein Augment zurück.
-		if node.kind == "mini" or node.area < AREAS.size()-1:
+		if node.kind == "mini":
+			node.bonus = "Selten"
+		elif node.area < AREAS.size()-1:
+			# Nach dem letzten Boss endet die Nacht, sonst lässt er ein Augment zurück.
 			node.bonus = "Augment"
 		return
 	if node.kind == "curse":

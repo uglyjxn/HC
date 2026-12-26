@@ -85,6 +85,7 @@ func _draw() -> void:
 		"ice": ice()
 		"stone": stone()
 		"shot": shot()
+		"lid": CoffinLid.paint(self,age,0.85)
 		"glass": glass()
 		"spear": spear()
 		"tornado": tornado()

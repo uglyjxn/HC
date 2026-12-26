@@ -109,7 +109,14 @@ func unload() -> void:
 	hero.health.maximum += roundi(RunManager.spoils.x)
 	hero.health.current = hero.health.maximum
 	hero.stats.power += RunManager.spoils.y
-	build.offer_all(RunManager.haul.duplicate())
+	var offers: Array[String] = []
+	for what: String in RunManager.haul:
+		if what in MapGenerator.CHAMPIONS.values():
+			build.trophies.triumph()
+			build.claim_trophy(catalog[what].trophy)
+		else:
+			offers.append(what)
+	build.offer_all(offers)
 
 # Mit saved geht es in einem gesicherten Raum weiter, dessen Eintritt schon abgerechnet ist.
 func enter(saved := {}) -> void:
@@ -236,10 +243,11 @@ func place_doors() -> void:
 func enemy_models() -> Array[String]:
 	var models: Array[String] = []
 	var stop := RunManager.current
-	for types: PackedStringArray in stop.roster:
+	for turn: int in stop.roster.size():
+		var types := stop.roster[turn]
 		for i: int in types.size():
 			var data := catalog[types[i]]
-			if stop.kind == "elite" and i == 0:
+			if strong(i,turn):
 				data = data.duplicate() as EnemyData
 				data.elite = true
 			var found: Array[String] = [EnemySprite.model_for(data)]
@@ -309,10 +317,11 @@ func announce(seconds: float) -> void:
 		layout.add_child(mark)
 		warnings.append(mark)
 
-# Der erste Gegner jeder Welle eines Elite-Raums. Die Alben aus dem Koffer kommen davor und bleiben normal.
+# Die Elite steht vorn in der letzten Welle. Wo es keine mit Namen gibt, ist der erste Gegner jeder Welle verstärkt.
+# Die Alben aus dem Koffer kommen davor und bleiben normal.
 func strong(place: int, turn: int) -> bool:
 	var stop := RunManager.current
-	return stop.kind == "elite" and place == 0 and not (stop.ambush and turn == 0)
+	return stop.kind == "elite" and place == 0 and not (stop.ambush and turn == 0) and (stop.champion() == null or turn == stop.roster.size()-1)
 
 func clear_warnings() -> void:
 	for mark: SpawnMark in warnings:
@@ -328,7 +337,7 @@ func spawn_wave() -> void:
 	wave += 1
 	for i: int in slots.size():
 		var at := spots[slots[i]]
-		var unit := spawn(types[i],at,strong(i,turn))
+		var unit := spawn(types[i],at,strong(i,turn) and RunManager.current.champion() == null)
 		unit.squad = turn*MapGenerator.CAMPS+slots[i] % MapGenerator.CAMPS
 		unit.dozing = unit.data.second.is_empty()
 	lull = 0
@@ -458,6 +467,8 @@ func on_kill(enemy: Revenant) -> void:
 			feud.won()
 			end_feud()
 	build.executor.killed(enemy)
+	if enemy.data.elite and enemy.data.second.is_empty():
+		build.trophies.triumph()
 	if RunManager.cleared:
 		return
 	if not enemies.is_empty():
@@ -506,7 +517,9 @@ func finish_room(extra := "") -> void:
 	if not doors.is_empty():
 		var offer := extra if extra else RunManager.current.lure()
 		var offers: Array[String] = []
-		if offer:
+		if offer == "Trophäe":
+			build.claim_trophy(RunManager.current.champion().trophy)
+		elif offer:
 			offers.append(offer)
 		build.offer_all(offers)
 		checkpoint()

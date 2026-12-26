@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/sexton_pattern.gd" id="2"]
+[ext_resource type="Resource" path="res://data/trophies/grave_bell.tres" id="3"]
+[resource]
+script = ExtResource("1")
+title = "Grabwächter"
+alias = "Der Küster"
+line = "Er läutet für jeden, der noch steht."
+trophy = ExtResource("3")
+brain = ExtResource("2")
+bulk = 1.2
+life = 860
+speed = 86.0
+damage = 22
+reach = 129.0
+warning = 0.85
+armor = 120
+elite = true
+tint = Color(0.788, 0.58, 0.38, 1)
+patterns = PackedStringArray("knell", "smash", "knell")
+second = PackedStringArray()

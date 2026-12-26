@@ -47,9 +47,10 @@ const ATTACKS: Dictionary[String,String] = {
 	"bite":"bite", "howl":"howl", "smash":"blast", "charge":"charge", "blink":"blink",
 	"swarm":"blast", "blasts":"blast", "summon":"summon", "waltz":"blink", "hands":"hands",
 	"shot":"", "fan":"", "spiral":"", "toll":"", "bells":"", "pour":"gas_burst",
-	"croak":"croak", "stomp":"splash", "song":"siren", "hook":"spear_throw", "tide":"door_slam", "cups":"porcelain", "flood":"flood"
+	"croak":"croak", "stomp":"splash", "song":"siren", "hook":"spear_throw", "tide":"door_slam", "cups":"porcelain", "flood":"flood",
+	"knell":"blast", "volley":"", "whirl":"wave", "lid":"", "haunt":""
 }
-const HEAVY := ["smash","charge","blasts","howl","swarm","claws","summon","waltz","hands","toll","bells","pour","stomp","croak","hook","tide","cups","flood"]
+const HEAVY := ["smash","charge","blasts","howl","swarm","claws","summon","waltz","hands","toll","bells","pour","stomp","croak","hook","tide","cups","flood","knell","whirl","lid","haunt"]
 const FAR := ["far_bell","far_owl","far_owl","far_dog","far_creak"]
 # Hebt alle Geräusche gegenüber der Musik an.
 const LIFT := 4.0

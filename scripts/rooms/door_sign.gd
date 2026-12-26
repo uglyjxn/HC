@@ -10,7 +10,7 @@ const ART := "res://assets/signs/%s.png"
 const CREAM := Color("ffeccb")
 const LOCKED := Color(0.5,0.49,0.62)
 const REWARDS: Array[String] = ["gold","life","blade"]
-const BONUS: Dictionary[String,String] = {"Segen":"boon","Stufe":"step","Augment":"anvil"}
+const BONUS: Dictionary[String,String] = {"Segen":"boon","Stufe":"step","Augment":"anvil","Selten":"boon"}
 # Hält die Bilder fest, sonst sind sie vor dem Zeichnen schon wieder entladen.
 static var cache: Dictionary[String,Texture2D] = {}
 # Mitte der Uhr über dem Tor
@@ -49,10 +49,18 @@ static func draw(c: CanvasItem, stop: MapGenerator.Stop, open: bool, near: bool,
 		for i: int in 5:
 			c.draw_circle(CLOCK,54+i*7+pulse*4,Color(1.0,0.78,0.36,0.075))
 	put(c,"medal",CLOCK,light)
-	put(c,icon(stop),CLOCK+Vector2(0,sin(time*2.4)*1.5 if open else 0.0),light,70)
+	var champion := stop.champion()
+	if champion:
+		# Die Trophäe ist der eigentliche Lohn, die Grundprämie rückt in die kleine Münze.
+		c.draw_texture_rect(champion.trophy.icon,Rect2(CLOCK+Vector2(-38,-38+(sin(time*2.4)*1.5 if open else 0.0)),Vector2(76,76)),false,light)
+	else:
+		put(c,icon(stop),CLOCK+Vector2(0,sin(time*2.4)*1.5 if open else 0.0),light,70)
 	if danger(stop):
 		put(c,danger(stop),CLOCK+Vector2(0,-50),light,46)
-	if BONUS.has(stop.lure()):
+	if champion:
+		put(c,"coinlet",CLOCK+Vector2(41,34),light)
+		put(c,icon(stop),CLOCK+Vector2(41,34),light,33)
+	elif BONUS.has(stop.lure()):
 		put(c,"coinlet",CLOCK+Vector2(41,34),light)
 		put(c,BONUS[stop.lure()],CLOCK+Vector2(41,34),light,37)
 	if near and open:

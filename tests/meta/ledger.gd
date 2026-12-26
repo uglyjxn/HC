@@ -45,7 +45,10 @@ func table() -> void:
 	# Jedes Wesen des Spiels steht genau einmal im Nachschlagewerk.
 	var titles: Array[String] = []
 	for file: String in ResourceLoader.list_directory("res://data/enemies/"):
-		titles.append((load("res://data/enemies/"+file) as EnemyData).title)
+		var foe := load("res://data/enemies/"+file) as EnemyData
+		# Eliten mit Namen sind besondere Fassungen eines Wesens und zählen zu ihm.
+		if foe.alias == "":
+			titles.append(foe.title)
 	var known: Array[String] = []
 	for group: Array in OrderBook.FOES:
 		known.append_array(Array(group,TYPE_STRING,"",null))
@@ -167,7 +170,10 @@ func ride() -> void:
 	await get_tree().process_frame
 	var main := get_tree().current_scene
 	var town := main.get_node("Room") as OldTown
-	var count := RunManager.haul.size()
+	var trophies := RunManager.haul.filter(func(what: String) -> bool: return what in MapGenerator.CHAMPIONS.values()).size()
+	var count := RunManager.haul.size()-trophies
+	assert(town.build.active.reduce(func(sum: int, entry: BuildManager.Entry) -> int: return sum+entry.level,0) == trophies)
+	var kept := town.build.active.size()
 	assert(town.build.choices.size() == 3 and town.build.queue.size() == count-1 and main.builds.visible and town.steady())
 	assert(town.build.equip(town.build.choices[0],true))
 	await get_tree().process_frame
@@ -180,7 +186,7 @@ func ride() -> void:
 	await get_tree().process_frame
 	main = get_tree().current_scene
 	town = main.get_node("Room")
-	assert(RunManager.aboard and town.build.active.size() == 1 and town.build.queue.size() == count-2 and town.build.choices.size() == 3)
+	assert(RunManager.aboard and town.build.active.size() == kept+1 and town.build.queue.size() == count-2 and town.build.choices.size() == 3)
 	while not town.build.choices.is_empty():
 		assert(town.build.equip(town.build.choices[0],true))
 	main.builds.hide()

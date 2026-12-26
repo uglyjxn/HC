@@ -13,7 +13,7 @@ func signature(value: int, area := 0) -> String:
 			# Kein Gegner verirrt sich ins andere Gebiet.
 			for types: PackedStringArray in node.roster:
 				for id: String in types:
-					assert(id in region.pool or id in [region.mini,region.boss])
+					assert(id in region.pool or id in [region.mini,region.boss] or MapGenerator.CHAMPIONS.find_key(id) in region.pool)
 				for solo: String in MapGenerator.SOLO:
 					assert(types.count(solo) <= 1)
 			assert(node.exits.is_empty() == (node.depth == rows.size()-1))
@@ -43,7 +43,7 @@ func signature(value: int, area := 0) -> String:
 				assert(Encounters.at(node.event_id).id not in region.without)
 				assert(node.event_id not in talks or talks.size() >= Encounters.LIST.size()-1-region.without.size())
 				talks.append(node.event_id)
-	assert(kinds.size() == 9 and kinds.mini == 1 and kinds.shop >= region.minimum.shop and kinds.event >= region.minimum.event)
+	assert(kinds.size() == 9 and kinds.mini == rows[region.last-MapGenerator.LAIR].size() and kinds.shop >= region.minimum.shop and kinds.event >= region.minimum.event)
 	return result
 
 # Auf zufälligen Wegen durch viele Nächte: Jeder Raum kommt vor, Wiederholungen bleiben selten,
@@ -156,7 +156,9 @@ func _ready() -> void:
 			await frames(110)
 			assert(main.get_node("Result").visible and RunManager.final_boss() and RunManager.parting != "")
 			break
-		if not node.peaceful() or node.kind == "rest":
+		if node.champion():
+			assert(room.build.choices.is_empty() and room.build.owned(node.champion().trophy))
+		elif not node.peaceful() or node.kind == "rest":
 			assert(room.build.choices.size() == 3)
 			main.builds.choose(room.build.choices[0])
 			if main.builds.pending:

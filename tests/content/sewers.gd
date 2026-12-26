@@ -148,6 +148,10 @@ func _ready() -> void:
 	room.clear_warnings()
 	room.delay = 0
 	for id: String in MapGenerator.AREAS[2].pool:
+		# Ohne die Wellen des Raums, sonst drängen andere Gegner ihn in die Rinne.
+		calm()
+		room.clear_warnings()
+		room.delay = 0
 		var unit := room.spawn(id,room.layout.get_node("Spawn2").position)
 		assert(EnemySprite.model_for(unit.data) == id)
 		hero.position = unit.position+Vector2(0,72)

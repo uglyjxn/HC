@@ -24,9 +24,9 @@ func _ready() -> void:
 	for item: BuildItem in build.catalog:
 		items[item.resource_path.get_file().get_basename()] = item
 		assert(not item.effects.is_empty() and not build.make_entry(item).info().contains("{"))
-		if item.slot not in ["Duo","Augment"]:
+		if item.slot not in ["Duo","Augment","Trophäe"]:
 			patrons[item.patron] = patrons.get(item.patron,0)+1
-	assert(items.size() == 222)
+	assert(items.size() == 226)
 	assert(patrons == {"Wodan":20,"Perun":21,"Morrígan":21,"Veles":20,"Perchta":20,"Brigid":19})
 	for duo: String in ["sleet","hunt","alchemy","thaw","feud","rough_nights","pyre","storm_night","moor_frost","soul_toll","elmo_fire","soul_escort","forge_storm","battle_storm","dead_silence","thunder_ride","twin_ravens","sky_forge","skittles","fate_bond","sky_ride"]:
 		assert(not build.eligible(items[duo]))

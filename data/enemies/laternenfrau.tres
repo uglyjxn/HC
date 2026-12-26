@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Script" path="res://resources/definitions/enemy_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/lantern_pattern.gd" id="2"]
+[ext_resource type="Resource" path="res://data/trophies/wisp_lantern.tres" id="3"]
+[resource]
+script = ExtResource("1")
+title = "Irrlicht"
+alias = "Die Laternenfrau"
+line = "Drei Lichter, und keines zeigt dir den Weg."
+trophy = ExtResource("3")
+brain = ExtResource("2")
+bulk = 1.25
+life = 640
+speed = 120.0
+damage = 11
+reach = 470.0
+warning = 0.75
+armor = 90
+elite = true
+tint = Color(0.647, 0.518, 0.98, 1)
+patterns = PackedStringArray("volley", "whirl")
+second = PackedStringArray()

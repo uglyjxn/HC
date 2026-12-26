@@ -12,6 +12,8 @@ const TIERS := ["Gewöhnlich","Selten","Episch","Legendär"]
 const SCALE := [1.0,1.4,1.9,2.6]
 # Duos haben keine Seltenheit, sie wirken immer gleich stark.
 const DUO_SCALE := 1.5
+# So viel stärker wird eine Trophäe mit jedem weiteren Sieg über dieselbe Elite, ohne Grenze.
+const TROPHY_STEP := 0.5
 # Kleine Werte, bei denen die Stelle hinter dem Komma zählt.
 const FINE: Array[String] = ["ledger","reforge","insatiable","conductor","year_rings","fatten"]
 # Diese Werte würden mit voller Seltenheit das Spiel sprengen. So viel vom Aufschlag kommt an.
@@ -65,6 +67,8 @@ class Entry:
 	var level := 1
 
 	func factor() -> float:
+		if item.slot == "Trophäe":
+			return 1.0+(level-1)*TROPHY_STEP
 		return (DUO_SCALE if item.slot == "Duo" else SCALE[tier]) * (1.0 + (level-1)*0.25)
 
 	# Stärke einer einzelnen Operation, manche wachsen langsamer.
@@ -117,7 +121,7 @@ class Entry:
 	func origin() -> String:
 		if item.slot == "Augment":
 			return GameState.weapon_named(item.weapon).title
-		return item.patron
+		return "Trophäe" if item.slot == "Trophäe" else item.patron
 
 	static func amount_text(amount: float, fine: bool) -> String:
 		return seconds_text(amount) if fine else str(roundi(amount))
@@ -130,8 +134,8 @@ class Entry:
 	func label() -> String:
 		if item.slot == "Augment":
 			return "%s · %s" % [GameState.form_name(item.weapon,item.form),TIERS[tier]]
-		if item.slot == "Duo":
-			return "Duo · Stufe %d" % level
+		if item.slot in ["Duo","Trophäe"]:
+			return "%s · Stufe %d" % [item.slot,level]
 		return "%s · %s · Stufe %d" % [SLOT_NAMES.get(item.slot,item.slot), TIERS[tier], level]
 
 var catalog: Array[BuildItem] = []
@@ -143,6 +147,7 @@ var executor: EffectExecutor
 var powers := WildPowers.new()
 var combos := WeaponCombos.new()
 var divine := DivinePowers.new()
+var trophies := TrophyPowers.new()
 var charge := 0.0
 # Was „ohne Grenze“ wächst und die ganze Nacht bleibt: Name -> bisher gesammelte Prozente.
 var hoard: Dictionary[String,float] = {}
@@ -160,7 +165,7 @@ func setup(room: OldTown) -> void:
 	town = room
 	hero = room.hero
 	hero.build = self
-	for folder: String in ["res://data/blessings/", "res://data/augments/"]:
+	for folder: String in ["res://data/blessings/", "res://data/augments/", "res://data/trophies/"]:
 		var files := ResourceLoader.list_directory(folder)
 		files.sort()
 		for file: String in files:
@@ -174,6 +179,8 @@ func setup(room: OldTown) -> void:
 	powers.setup(self)
 	add_child(divine)
 	divine.setup(self)
+	add_child(trophies)
+	trophies.setup(self)
 	add_child(combos)
 	combos.setup(self)
 
@@ -184,7 +191,7 @@ func owned(item: BuildItem) -> Entry:
 	return null
 
 func conflict(item: BuildItem) -> Entry:
-	if item.slot in ["Passiv","Duo","Augment"]:
+	if item.slot in ["Passiv","Duo","Augment","Trophäe"]:
 		return null
 	for entry: Entry in active:
 		if entry.item.slot == item.slot and entry.item != item:
@@ -265,7 +272,7 @@ func roll_tier() -> int:
 
 # Welcher Art von Auswahl ein Fund angehört.
 static func shelf(item: BuildItem) -> String:
-	return "Augment" if item.slot == "Augment" else "Segen"
+	return item.slot if item.slot in ["Augment","Trophäe"] else "Segen"
 
 # Gibt es noch genug Augments für eine Auswahl?
 func can_forge() -> bool:
@@ -284,7 +291,7 @@ func offer(kind: String) -> void:
 		offer("Segen")
 		return
 	# Die Münze im Brunnen lenkt die erste Segensauswahl der Nacht.
-	var god := RunManager.favor if kind == "Segen" else ""
+	var god := RunManager.favor if kind in ["Segen","Selten"] else ""
 	var pool: Array[BuildItem] = []
 	var priority: Array[BuildItem] = []
 	for item: BuildItem in catalog:
@@ -327,7 +334,7 @@ func offer(kind: String) -> void:
 			new_duos += 1
 		if about_status(pick):
 			status_cards += 1
-		choices.append(make_entry(pick,roll_tier()))
+		choices.append(make_entry(pick,maxi(roll_tier(),int(kind == "Selten"))))
 	if god:
 		RunManager.favor = ""
 	offer_ready.emit()
@@ -358,6 +365,15 @@ func equip(entry: Entry, confirmed := false) -> bool:
 		offer(queue.pop_front())
 	return true
 
+# Die Kraft einer besiegten Elite. Wer dieselbe noch einmal besiegt, macht sie stärker.
+func claim_trophy(item: BuildItem) -> void:
+	var entry := make_entry(item)
+	active.erase(owned(item))
+	active.append(entry)
+	rebuild()
+	note_finds()
+	changed.emit()
+
 # Merkt sich die Segen dieser Nacht für die Briefe der nächsten.
 func note_finds() -> void:
 	RunManager.finds.clear()
@@ -365,7 +381,7 @@ func note_finds() -> void:
 	for entry: Entry in active:
 		if entry.item.slot == "Augment":
 			RunManager.forged += 1
-		else:
+		elif shelf(entry.item) == "Segen":
 			RunManager.finds[key(entry.item)] = entry.tier
 	if GameState.loaded:
 		Ledger.carry(active.map(func(entry: Entry) -> BuildItem: return entry.item))
@@ -421,6 +437,7 @@ func strike(target: Fighter, amount: int, impulse: Vector2, kind: String, step :
 	target.receive(roundi(amount*scale), powers.shove(target,impulse,kind))
 	powers.landed(target,kind)
 	combos.landed(target,kind,step)
+	trophies.landed(target,kind,step)
 	powers.share(target,roundi(amount*scale))
 	var health := target.health
 	if not health.elite and health.current > 0 and health.current < health.maximum*stat("execute")*0.01:
@@ -453,6 +470,8 @@ func collect(what: String, amount: float) -> void:
 # Was ein Fund bisher gesammelt hat, für die Übersicht.
 func collected(item: BuildItem) -> String:
 	for rule: EffectRule in item.effects:
+		if rule.operation == "lantern":
+			return "Lichter: %d" % trophies.lights()
 		var name := rule.operation.trim_prefix("forge_")
 		if hoard.get(name,0.0) > 0:
 			return "Bisher gesammelt: +%s %s" % [Entry.seconds_text(hoard[name]),"LP" if name == "fatten" else "%"]

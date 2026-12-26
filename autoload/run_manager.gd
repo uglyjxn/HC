@@ -88,6 +88,8 @@ func ride_through() -> void:
 	while true:
 		current.visited = true
 		var offer := "Segen" if current.kind == "treasure" else current.lure()
+		if current.champion():
+			offer = current.roster[-1][0]
 		if offer:
 			haul.append(offer)
 		match current.reward:
@@ -173,15 +175,21 @@ func omens() -> Array[String]:
 		found.append("Zwei Alben warten im nächsten Kampf")
 	if foresight:
 		found.append("Im nächsten Kampf entfällt Welle 1")
+	if ride and blocked():
+		found.append("Der Kutscher fährt erst hinter dem %s weiter" % region().mini_title)
 	if toast:
 		found.append("Severin kommt ohne Rüstung")
 	return found
+
+# Am Zwischenboss kommt auch die Kutsche nicht vorbei.
+func blocked() -> bool:
+	return current.exits.any(func(stop: MapGenerator.Stop) -> bool: return stop.kind == "mini")
 
 # Räume, in die man von hier aus gehen kann. Die Kutsche überspringt eine Reihe.
 func routes() -> Array[MapGenerator.Stop]:
 	if current.kind == "boss" and not final_boss():
 		return [below()]
-	if not ride:
+	if not ride or blocked():
 		return current.exits
 	var far: Array[MapGenerator.Stop] = []
 	for near: MapGenerator.Stop in current.exits:
@@ -248,7 +256,7 @@ func toggle_mark(stop: MapGenerator.Stop) -> void:
 func advance(destination: MapGenerator.Stop) -> bool:
 	if not cleared or destination not in routes():
 		return false
-	if ride:
+	if ride and not blocked():
 		ride = false
 		for passed: MapGenerator.Stop in current.exits:
 			if destination in passed.exits:
