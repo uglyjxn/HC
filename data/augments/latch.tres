@@ -20,4 +20,7 @@ requires = PackedStringArray()
 icon = ExtResource("3")
 weapon = "door"
 form = "base"
+combo = "Blocken › Dash › Halten › Loslassen"
+hard = true
+partners = PackedStringArray("church_glass", "plow")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

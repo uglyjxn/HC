@@ -20,4 +20,7 @@ requires = PackedStringArray()
 icon = ExtResource("3")
 weapon = "gun"
 form = ""
+combo = "Dash › Angriff"
+hard = false
+partners = PackedStringArray("rocket_jump", "skeet")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

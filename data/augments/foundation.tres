@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/foundation.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_foundation"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Grundstein"
+patron = ""
+slot = "Augment"
+description = "Drückst du gleich nach dem Dash das Spezial, rammst du den Schild in den Boden: 55 Schaden rundum und 0,8 s Betäubung."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "door"
+form = ""
+combo = "Dash › Spezial"
+hard = false
+partners = PackedStringArray("liturgy", "bouncer")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -10,7 +10,6 @@ var rows: Array[Array] = []
 var deeper: Array[Array] = []
 var current: MapGenerator.Stop
 var gold := 0
-var gold_bonus := 0.0
 var receipt := ""
 var cleared := false
 var pending_seed := -1
@@ -37,8 +36,9 @@ var parting := ""
 # Segen dieser Nacht (Dateiname -> Seltenheit) für die Briefe der nächsten.
 var finds: Dictionary[String,int] = {}
 
-# Augments dieser Nacht. Ist die Zahl erreicht, führt eine Tür mit Amboss zu einem Segen.
-const FORGE_LIMIT := 2
+const GOLD := 40
+# Augments dieser Nacht. Jede Waffenform kennt 15. Bleiben keine drei mehr zur Wahl, führt der Amboss zu einem Segen.
+const FORGE_LIMIT := 13
 var forged := 0
 
 func begin() -> void:
@@ -60,7 +60,6 @@ func begin() -> void:
 	current.visited = true
 	cleared = false
 	gold = GameState.level("pocket")*15
-	gold_bonus = 0.0
 	receipt = ""
 	clear_omens()
 
@@ -225,9 +224,6 @@ func advance(destination: MapGenerator.Stop) -> bool:
 	cleared = false
 	return true
 
-func gold_value() -> int:
-	return roundi(40 * (1.0 + gold_bonus * 0.01))
-
 func claim(hero: Hunter) -> void:
 	if cleared:
 		return
@@ -242,7 +238,7 @@ func claim(hero: Hunter) -> void:
 	var factor := current.factor()
 	match current.reward:
 		0:
-			gold += gold_value()*factor
+			gold += GOLD*factor
 		1:
 			hero.health.maximum += 15*factor
 			hero.health.current += 15*factor
@@ -278,7 +274,6 @@ func leave() -> void:
 	chalk.clear()
 	marked.clear()
 	gold = 0
-	gold_bonus = 0
 	base_memories = 0
 	cleared = false
 	expired = false

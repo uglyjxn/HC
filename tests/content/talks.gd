@@ -218,9 +218,9 @@ func _ready() -> void:
 				waves = node.waves.size()
 	enter_fight()
 	check(waves > 1 and RunManager.current.waves.size() == waves-1 and RunManager.current.roster.size() == waves-1,"Brief Weg")
-	# Gericht: anderer Gott, eine Seltenheit höher. Ein Relikt wird zu Schaden.
+	# Gericht: anderer Gott, eine Seltenheit höher. Ein Augment wird zu Schaden.
 	meet("gericht")
-	check(not enabled("relic"),"Gericht ohne Relikt")
+	check(not enabled("augment"),"Gericht ohne Augment")
 	pick("blessing")
 	check(station.talk.offered.size() == build.active.size(),"Beweisstücke")
 	var given := build.active[int(station.talk.offered[0].id.get_slice(":",1))]
@@ -231,13 +231,13 @@ func _ready() -> void:
 	main.builds.choose(build.choices[0])
 	if main.builds.pending:
 		main.builds.confirm()
-	build.equip(build.make_entry(item("Relikt")))
+	build.equip(build.make_entry(item("Augment")))
 	var relics := build.active.size()
 	var power := hero.stats.power
 	meet("gericht")
-	pick("relic")
+	pick("augment")
 	pick(station.talk.offered[0].id)
-	check(build.active.size() == relics-1 and is_equal_approx(hero.stats.power,power+0.25) and RunManager.cleared,"Gericht Relikt")
+	check(build.active.size() == relics-1 and is_equal_approx(hero.stats.power,power+0.25) and RunManager.cleared,"Gericht Augment")
 	# Severin: Trinkspruch, Umstände, Duell gewonnen und verloren.
 	meet("severin")
 	var maximum := hero.health.maximum
@@ -256,7 +256,7 @@ func _ready() -> void:
 		check(room.duel > 0 and room.enemies.size() == 1 and room.boss.health.current == 300 and not RunManager.cleared and not get_tree().paused,"Duell läuft")
 		if won:
 			room.boss.receive(9999,Vector2.ZERO)
-			check(build.choices.size() == 3 and build.choices[0].item.slot == "Relikt","Duell Relikt")
+			check(build.choices.size() == 3 and build.choices[0].item.slot == "Augment","Duell Augment")
 			main.builds.choose(build.choices[0])
 		else:
 			room.duel = 0.01

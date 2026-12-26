@@ -10,7 +10,7 @@ const ART := "res://assets/signs/%s.png"
 const CREAM := Color("ffeccb")
 const LOCKED := Color(0.5,0.49,0.62)
 const REWARDS: Array[String] = ["gold","life","blade"]
-const BONUS: Dictionary[String,String] = {"Segen":"boon","Relikt":"relic","Stufe":"step","Augment":"anvil"}
+const BONUS: Dictionary[String,String] = {"Segen":"boon","Stufe":"step","Augment":"anvil"}
 # Hält die Bilder fest, sonst sind sie vor dem Zeichnen schon wieder entladen.
 static var cache: Dictionary[String,Texture2D] = {}
 # Mitte der Uhr über dem Tor

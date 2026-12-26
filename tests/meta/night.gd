@@ -100,11 +100,11 @@ func _ready() -> void:
 	town.hero.health.current = 20
 	main.station.open()
 	main.station.choose("tonic")
-	main.station.choose("relic")
+	main.station.choose("augment")
 	await frames(2)
 	before = snapshot()
 	await leave_and_continue()
-	assert(snapshot() == before and town.stock == ["tonic","relic"] and RunManager.gold == 400 and town.hero.health.current == 55)
+	assert(snapshot() == before and town.stock == ["tonic","augment"] and RunManager.gold == 400 and town.hero.health.current == 55)
 	town.build.equip(town.build.choices[0],true)
 	main.station.open()
 	assert(not main.station.actions.has("tonic") and main.station.actions.has("power"))

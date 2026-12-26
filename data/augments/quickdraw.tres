@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/quickdraw.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_quickdraw"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Aus der Hüfte"
+patron = ""
+slot = "Augment"
+description = "Gleich nach einem Treffer ist dein Spezial sofort voll geladen. Beim Pechdrachen brennt das Pech schon, wenn es landet."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "gun"
+form = ""
+combo = "Angriff › Spezial › Angriff"
+hard = false
+partners = PackedStringArray("tracer")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

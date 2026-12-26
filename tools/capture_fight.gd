@@ -37,7 +37,7 @@ func _ready() -> void:
 		room.build.kills = 47
 		RunManager.base_memories = 18
 		for i: int in 9:
-			room.build.offer("Relikt" if i % 3 == 0 else "Segen")
+			room.build.offer("Augment" if i % 3 == 0 else "Segen")
 			take()
 		await frames_later(20)
 		main.finish_run(options.result == "win")

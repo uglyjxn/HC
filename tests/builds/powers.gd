@@ -1,6 +1,6 @@
 extends Node
 
-# Funktionstest für die Segen, Duos und Relikte vom 22.12.2026, die das Spielgefühl ändern.
+# Funktionstest für die Segen und Duos vom 22.12.2026, die das Spielgefühl ändern.
 # Prüft nur, ob jeder Effekt greift. Die Werte sind kein Balancing.
 var items: Dictionary[String,BuildItem] = {}
 var main: Node
@@ -109,8 +109,7 @@ func _ready() -> void:
 	await impact()
 	await tricks()
 	await duos()
-	await relics()
-	check(done.size() == 27,"alle 27 Funde geprüft, sind "+str(done.size()))
+	check(done.size() == 23,"alle 23 Funde geprüft, sind "+str(done.size()))
 	if failed:
 		get_tree().quit(1)
 		return
@@ -330,7 +329,7 @@ func duos() -> void:
 	powers.gallop = 1
 	await frames(2)
 	Input.action_release("move_right")
-	check(lost(foe) == 20,"Donnerritt "+str(lost(foe)))
+	check(lost(foe) == 25,"Donnerritt "+str(lost(foe)))
 	done.append("Donnerritt")
 
 	await fresh(["recall","murder","twin_ravens"],Vector2(260,0))
@@ -358,31 +357,3 @@ func duos() -> void:
 	await frames(12)
 	check(lost(foe) >= 31 and lost(pin) >= 30,"Kegelbahn "+str([lost(foe),lost(pin)]))
 	done.append("Kegelbahn")
-
-func relics() -> void:
-	await fresh(["spring"])
-	check(hero.dash.maximum == 1,"Sprungfeder Dash")
-	await dash()
-	check(hero.dash.charges == 0,"Sprungfeder verbraucht")
-	hit(foe,1,"attack",4)
-	check(hero.dash.charges == 1,"Sprungfeder lädt")
-	done.append("Sprungfeder")
-
-	await fresh(["glass_heart"])
-	check(hit(foe,100) == 160 and hero.health.maximum == 50,"Gläsernes Herz")
-	done.append("Gläsernes Herz")
-
-	await fresh(["tuning_fork"],Vector2(260,0))
-	var shot := EnemyProjectile.new()
-	hero.get_parent().add_child(shot)
-	shot.launch(foe,Vector2.LEFT)
-	shot.position = hero.position+Vector2(70,0)
-	await dash()
-	await frames(30)
-	check(lost(foe) == 40 and hero.health.current == 100,"Stimmgabel "+str([lost(foe),hero.health.current]))
-	done.append("Stimmgabel")
-
-	await fresh(["metronome"])
-	powers.beat = 0
-	check(hit(foe,100) == 85 and hit(foe,100) == 85 and hit(foe,100) == 85 and hit(foe,100) == 255,"Metronom")
-	done.append("Metronom")

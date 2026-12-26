@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/rod.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_rod"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Blitzableiter"
+patron = ""
+slot = "Augment"
+description = "Trifft dein Spezial, steckt dort 6 s lang ein Blitzableiter. Von jedem Gestochenen springt ein Blitz zu ihm: 18 Schaden an allen dazwischen."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "spear"
+form = ""
+combo = "Spezial › Angriff"
+hard = false
+partners = PackedStringArray("sewing", "triple", "phantom")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

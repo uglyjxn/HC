@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Funkenschlag"
 patron = "Brigid"
 slot = "Dash"
-description = "Am Ende des Dashs erhalten Gegner im Umkreis zwei Stapel Brennen für {d} s (Stärke {f} %)."
+description = "Am Ende des Dashs erhalten Gegner im Umkreis zwei Stapel Brennen für {d} s ({s})."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

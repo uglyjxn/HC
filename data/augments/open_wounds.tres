@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/open_wounds.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_open_wounds"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Offene Wunden"
+patron = ""
+slot = "Augment"
+description = "Leichte Hiebe ritzen Schnitte ein, bis zu fünf je Gegner. Der Schlusshieb reißt alle auf: 12 Schaden je Schnitt."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "sabre"
+form = ""
+combo = "Angriff › Angriff › Schlusshieb"
+hard = false
+partners = PackedStringArray("red_thread", "hook_cut", "cross_step")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -97,7 +97,7 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 		return
 	if owner.special_buffer > 0 or Input.is_action_pressed("special"):
 		owner.special_buffer = 0
-		aiming = 0
+		aiming = AIM_FULL if actor.build and actor.build.combos.quickdraw() else 0.0
 	elif owner.buffer > 0 or Input.is_action_pressed("attack"):
 		# Der letzte Lauf zählt als Schlusshieb der Combo.
 		scatter(actor,2 if shells == 1 else 0)
@@ -108,9 +108,13 @@ func load_shells(actor: Fighter) -> void:
 	tried = false
 	GunBlast.eject(actor,capacity()-shells)
 	reloading.emit(reload)
+	if actor.build:
+		actor.build.combos.reloaded()
 
 func spend(actor: Fighter, index: int, clip: String) -> void:
-	shells -= 1
+	# Zwölf Uhr mittags: Der Schuss kostet nichts.
+	if actor.build == null or actor.build.combos.noon <= 0:
+		shells -= 1
 	quiet = 0
 	owner.buffer = 0
 	owner.cooldown = owner.weapon.recovery[index]/(1.0 if index == 3 else owner.tempo(actor))
@@ -179,6 +183,6 @@ func hurt(actor: Fighter, foe: Fighter, base: int, force: float, kind: String, i
 	var amount := actor.stats.roll(base)
 	var impulse := actor.position.direction_to(foe.position)*force
 	if actor.build:
-		actor.build.strike(foe,amount,impulse,kind,index,actor.stats.critical)
+		actor.build.strike(foe,amount,impulse,kind,index)
 	else:
 		foe.receive(amount,impulse)

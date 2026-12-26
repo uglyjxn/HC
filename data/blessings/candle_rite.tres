@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Kerzenweihe"
 patron = "Brigid"
 slot = "Cast"
-description = "Wo die Silberkette zupackt, brennen alle Gegner im Umkreis für {d} s (Stärke {f} %)."
+description = "Wo die Silberkette zupackt, brennen alle Gegner im Umkreis für {d} s ({s})."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

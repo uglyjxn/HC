@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/hot_shells.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_hot_shells"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Heiße Hülsen"
+patron = ""
+slot = "Augment"
+description = "Beim Nachladen fliegen glühende Hülsen rundum: 24 Schaden und Rückstoß. Beim Pechdrachen, sobald der Kessel abgekühlt ist."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "gun"
+form = ""
+combo = "Nah ran › Nachladen"
+hard = false
+partners = PackedStringArray("fast_hands", "rocket_jump")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -78,28 +78,61 @@ func offer() -> void:
 			return
 	viewing = false
 	pending = null
-	clear({"Relikt":"Wähle ein Relikt","Augment":"Der Amboss   /   Wähle ein Augment"}.get(build.choices[0].item.slot,"Wähle einen Segen"))
-	var colors := ["d2d7de","81cbff","d3a2ff","ffc564"]
+	var kind := build.shelf(build.choices[0].item)
+	clear("Der Amboss   /   Wähle ein Augment" if kind == "Augment" else "Wähle einen Segen")
 	for i: int in build.choices.size():
 		var entry := build.choices[i]
-		var item := entry.item
-		var anchor := Vector2(68 + i*388,155)
-		var panel := preload("res://district/seal.gd").new()
-		panel.position = anchor
-		panel.patron=item.patron
-		panel.icon=item.icon
-		var tone:=panel.tone(item.patron.split(" + ")[0]).to_html(false)
-		page.add_child(panel)
-		text(entry.origin(),anchor+Vector2(12,136),Vector2(344,42),18,tone)
-		text(item.title,anchor+Vector2(12,167),Vector2(344,72),23,"fff1d2")
-		text(entry.label(),anchor+Vector2(12,219),Vector2(344,50),17,colors[entry.tier])
-		text(entry.info(),anchor+Vector2(30,263),Vector2(308,114),18,"e2e8ef")
-		var old := build.conflict(item)
+		var anchor := Vector2(68 + i*388,122)
+		card(entry,anchor,build.owned(entry.item))
+		var old := build.conflict(entry.item)
 		if old:
-			text("Ersetzt " + old.item.title,anchor+Vector2(12,372),Vector2(344,48),16,"ffab91")
-		var btn := skin(button("Verbessern" if build.owned(item) else "Wählen",anchor+Vector2(0,432),Vector2(368,56),choose.bind(entry)),Color(tone))
+			text("Ersetzt " + old.item.title,anchor+Vector2(12,FactCard.SIZE.y-38),Vector2(344,30),16,"ffab91")
+		var btn := skin(button("Verbessern" if build.owned(entry.item) else "Wählen",anchor+Vector2(0,FactCard.SIZE.y+12),Vector2(368,56),choose.bind(entry)),FactCard.rank_tone(entry))
 		if i == 0:
 			btn.grab_focus()
+	if kind != "Augment":
+		legend()
+
+# Karte mit Seltenheit oben, dann Gott, Name, Wirkung und Zusatz.
+func card(entry: BuildManager.Entry, anchor: Vector2, before: BuildManager.Entry = null) -> void:
+	var item := entry.item
+	var panel := FactCard.new()
+	panel.position = anchor
+	panel.patron = item.patron
+	panel.icon = item.icon
+	panel.entry = entry
+	page.add_child(panel)
+	var tone := Seal.tone(item.patron.split(" + ")[0]).to_html(false)
+	text(FactCard.rank(entry),anchor+Vector2(12,9),Vector2(344,34),20,FactCard.rank_tone(entry).to_html(false))
+	text(entry.origin() if item.patron else entry.label(),anchor+Vector2(12,163),Vector2(344,30),17,tone)
+	text(item.title,anchor+Vector2(12,184),Vector2(344,40),25,"fff1d2")
+	if item.slot == "Augment":
+		var row := KeyRow.new(item.combo)
+		row.position = anchor+Vector2(14,234)
+		page.add_child(row)
+		text(entry.info(),anchor+Vector2(26,302),Vector2(316,104),17,"e2e8ef")
+		var known := build.partners(item)
+		var names: Array = (known if known else build.catalog.filter(func(other: BuildItem) -> bool: return BuildManager.key(other) in item.partners and other.fits(build.hero.attack.weapon))).map(func(other: BuildItem) -> String: return other.title)
+		if known:
+			text("Combo mit deinem Augment: "+", ".join(names),anchor+Vector2(20,412),Vector2(328,44),16,"ffd86b")
+		elif names:
+			text("Passt zu: "+", ".join(names),anchor+Vector2(20,412),Vector2(328,44),15,"a9a294")
+		return
+	var step := "Stufe %d" % entry.level
+	if before:
+		step = "Stufe %d → %d" % [before.level,entry.level]
+		if before.tier != entry.tier:
+			step += "   ·   %s → %s" % [BuildManager.TIERS[before.tier],BuildManager.TIERS[entry.tier]]
+	text("%s   ·   %s" % [BuildManager.SLOT_NAMES.get(item.slot,item.slot),step],anchor+Vector2(12,229),Vector2(344,28),17,"b9f5c4" if before else "cfd5de")
+	text(entry.info(before),anchor+Vector2(28,274),Vector2(312,120),18,"e2e8ef")
+	if entry.gift():
+		text("Geschenk: "+entry.gift(),anchor+Vector2(20,380),Vector2(328,44),16,"ffc564")
+
+# Was die vier Seltenheiten bedeuten, immer unter der Segenswahl.
+func legend() -> void:
+	for tier: int in BuildManager.TIERS.size():
+		var value := "%s   %d %%" % [BuildManager.TIERS[tier],roundi(BuildManager.SCALE[tier]*100)]
+		text(value+(" + Geschenk" if tier == 3 else ""),Vector2(150+tier*230,672),Vector2(290 if tier == 3 else 220,28),16,UiStyle.RARITY[tier].to_html(false))
 
 func choose(entry: BuildManager.Entry) -> void:
 	var old := build.conflict(entry.item)
@@ -107,26 +140,15 @@ func choose(entry: BuildManager.Entry) -> void:
 		build.equip(entry)
 		return
 	pending = entry
-	clear("Segen im Slot %s ersetzen?" % BuildManager.SLOT_NAMES.get(entry.item.slot,entry.item.slot))
-	var colors := ["d2d7de","81cbff","d3a2ff","ffc564"]
+	clear("%s ersetzen?" % BuildManager.SLOT_NAMES.get(entry.item.slot,entry.item.slot))
 	for i: int in 2:
-		var candidate: BuildManager.Entry = [old,entry][i]
-		var anchor := Vector2(178 + 556*i,130)
-		var card := preload("res://district/seal.gd").new()
-		card.position = anchor
-		card.patron = candidate.item.patron
-		page.add_child(card)
-		var tone := Seal.tone(candidate.item.patron.split(" + ")[0]).to_html(false)
-		text("Bisher" if i == 0 else "Neu",anchor+Vector2(12,14),Vector2(344,34),17,"ffab91" if i == 0 else "b9f5c4")
-		text(candidate.origin(),anchor+Vector2(12,136),Vector2(344,42),18,tone)
-		text(candidate.item.title,anchor+Vector2(12,167),Vector2(344,72),23,"fff1d2")
-		text(candidate.label(),anchor+Vector2(12,219),Vector2(344,50),17,colors[candidate.tier])
-		text(candidate.info(),anchor+Vector2(30,263),Vector2(308,140),18,"e2e8ef")
+		var anchor := Vector2(178 + 556*i,122)
+		card([old,entry][i],anchor)
+		text("Bisher" if i == 0 else "Neu",anchor+Vector2(12,FactCard.SIZE.y-38),Vector2(344,30),17,"ffab91" if i == 0 else "b9f5c4")
 	var arrow := text("»",Vector2(560,300),Vector2(160,80),54,"dfa963")
 	arrow.add_theme_font_override("font",UiStyle.font("titel"))
-	var gold := UiStyle.Brass.GOLD
-	skin(button("Zurück",Vector2(260,590),Vector2(320,56),back),gold).grab_focus()
-	skin(button("Ersetzen",Vector2(700,590),Vector2(320,56),confirm),Seal.tone(entry.item.patron.split(" + ")[0]))
+	skin(button("Zurück",Vector2(260,606),Vector2(320,56),back),UiStyle.Brass.GOLD).grab_focus()
+	skin(button("Ersetzen",Vector2(700,606),Vector2(320,56),confirm),Seal.tone(entry.item.patron.split(" + ")[0]))
 
 func back() -> void:
 	if debug_choice:
@@ -139,7 +161,7 @@ func confirm() -> void:
 
 func overview() -> void:
 	viewing = true
-	clear("Elias Dorn   /   Segen, Relikte und Augments")
+	clear("Elias Dorn   /   Segen und Augments")
 	UiStyle.panel(page,"inventar",Rect2(84,118,1112,480))
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(110,140)
@@ -164,8 +186,14 @@ class OverviewRow extends Control:
 		var ids := entry.item.patron.split(" + ")
 		var tone := Seal.tone(ids[0])
 		UiStyle.label(self,entry.item.title,"titel",24,Color("fff1d2"),Vector2(96,4),560)
-		UiStyle.label(self,"%s   ·   %s" % [entry.origin(),entry.label()],"menu",15,tone,Vector2(660,12),360,HORIZONTAL_ALIGNMENT_RIGHT)
-		var info := UiStyle.label(self,entry.info(),"text",16,Color("dce2f3"),Vector2(96,40),920)
+		var augment := entry.item.slot == "Augment"
+		UiStyle.label(self,"%s   ·   %s" % ([entry.label(),FactCard.rank(entry)] if augment else [entry.origin(),entry.label()]),"menu",15,FactCard.rank_tone(entry),Vector2(600,12),420,HORIZONTAL_ALIGNMENT_RIGHT)
+		var note := entry.info()
+		if augment:
+			note = entry.item.combo+".   "+note
+		elif entry.gift():
+			note += "   Geschenk: "+entry.gift()+"."
+		var info := UiStyle.label(self,note,"text",16,Color("dce2f3"),Vector2(96,40),920)
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	func _draw() -> void:
 		var ids := entry.item.patron.split(" + ")
@@ -173,7 +201,7 @@ class OverviewRow extends Control:
 		draw_rect(Rect2(0,0,size.x,size.y),Color("0d121e"))
 		draw_rect(Rect2(0,0,size.x,size.y),Color(tone,.07))
 		draw_rect(Rect2(0,size.y-1,size.x,1),Color(tone,.35))
-		draw_rect(Rect2(0,0,3,size.y),Color(tone,.8))
+		draw_rect(Rect2(0,0,4,size.y),FactCard.rank_tone(entry))
 		for j in ids.size():
 			var c := Vector2(44 + j*12 - (ids.size()-1)*6,42)
 			var col := Seal.tone(ids[j])

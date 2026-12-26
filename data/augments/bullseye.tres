@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/bullseye.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_bullseye"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Dreimal ins Schwarze"
+patron = ""
+slot = "Augment"
+description = "Triffst du einen Gegner dreimal mit der Spitze, kracht es: 70 Schaden im Umkreis, und er ist 1,2 s betäubt."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "spear"
+form = ""
+combo = "Mit der Spitze treffen, dreimal"
+hard = true
+partners = PackedStringArray("steel_spring", "backstep", "sewing")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

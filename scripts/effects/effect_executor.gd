@@ -23,13 +23,12 @@ var sister_share := 0.0
 var slow_time := 0.0
 var slow_rate := 1.0
 var stasis := 0.0
-var clock := 0.0
-var fight_time := 0.0
 var shed_used := false
 var powers: WildPowers
 
 func reset_room() -> void:
 	powers.reset_room()
+	build.combos.reset_room()
 	fields.clear()
 	volleys.clear()
 	strikes.clear()
@@ -42,8 +41,6 @@ func reset_room() -> void:
 	dismiss_sisters()
 	slow_time = 0
 	stasis = 0
-	clock = 0
-	fight_time = 0
 	shed_used = false
 
 func fire(trigger: String, target: Fighter) -> void:
@@ -51,8 +48,6 @@ func fire(trigger: String, target: Fighter) -> void:
 		dash_origin = build.hero.position
 		powers.dashed()
 	for entry: BuildManager.Entry in build.active:
-		if entry.spent:
-			continue
 		for rule: EffectRule in entry.item.effects:
 			if rule.trigger != trigger or trigger == "stat":
 				continue
@@ -176,7 +171,6 @@ func inflict(target: Fighter, kind: String, amount: int, duration: float) -> voi
 	var cap := 5 if kind in ["burn","frost"] else 3
 	if kind == "poison":
 		cap = 10 + roundi(build.stat("poison_cap"))
-		amount *= 1 + roundi(build.stat("poison_extra"))
 	target.status.stack(kind,amount,duration,cap)
 	Sound.play({"weak":"curse","vulnerable":"curse"}.get(kind,kind),target.global_position)
 	# Nur neu gesetzte Effekte prüfen, Sekundärschaden löst keine Trefferkette aus.
@@ -264,7 +258,9 @@ func show_area(at: Vector2, radius: float, seconds: float, tint: Color) -> void:
 
 func killed(foe: Revenant) -> void:
 	build.kills += 1
-	powers.claim(foe)
+	if build.stat("kindle") > 0 and build.kills % 3 == 0:
+		build.heal(build.stat("kindle"))
+	build.combos.killed(foe)
 	fire("kill",foe)
 
 func streak(from: Vector2, to: Vector2, tint: Color, seconds: float) -> void:
@@ -306,12 +302,6 @@ func nearest(origin: Fighter, limit: int, radius: float) -> Array[Revenant]:
 func front(target: Fighter, amount: int) -> void:
 	flare(target.position,"Perun",70)
 	lightning(target,amount)
-
-# Splitter der Domrose.
-func shards(target: Fighter, amount: int) -> void:
-	for foe: Revenant in nearest(target,2,260):
-		streak(target.position,foe.position,Color("e27f9c"),0.18)
-		foe.receive(roundi(amount*build.hero.stats.force()),Vector2.ZERO,false,true)
 
 # Kerzenweihe: der Haken der Silberkette zündet beim Zupacken.
 func candle(at: Vector2) -> void:
@@ -406,14 +396,6 @@ func echo(weapon: WeaponData, index: int, power: int) -> void:
 func _physics_process(dt: float) -> void:
 	slow_time = maxf(0,slow_time-dt)
 	stasis = maxf(0,stasis-dt)
-	if fight_time > 0 or not build.town.enemies.is_empty():
-		fight_time += dt
-	if build.stat("clock") > 0 and not build.town.enemies.is_empty():
-		clock += dt
-		if clock >= 13:
-			clock = 0
-			stasis = 1.3
-			Ink.spawn(build.town.layout,build.hero.position,"ring",Seal.tone(""),300,0.6)
 	if sister_time > 0:
 		sister_time -= dt
 		follow_sisters()

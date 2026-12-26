@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/air_cut.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_air_cut"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Luftschnitt"
+patron = ""
+slot = "Augment"
+description = "Der Schlusshieb wirft eine Klingenwelle nach vorn, 22 Schaden. Nach einer Kunstpause sind es drei."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "sabre"
+form = ""
+combo = "Angriff › Angriff › Schlusshieb"
+hard = false
+partners = PackedStringArray("art_pause", "headsman")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

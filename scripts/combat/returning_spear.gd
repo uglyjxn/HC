@@ -92,7 +92,7 @@ func _physics_process(dt: float) -> void:
 		if share < 1:
 			child.receive(roundi(amount*share),Vector2.ZERO,false,true)
 		elif hero.build:
-			hero.build.strike(child,amount,direction*weapon.push[3],"special",3,hero.stats.critical)
+			hero.build.strike(child,amount,direction*weapon.push[3],"special",3)
 		else:
 			child.receive(amount,direction*weapon.push[3])
 		if returning and forged("barb") and child.health.current > 0 and child.data.second.is_empty():

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/trip_mine.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_trip_mine"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Tretmine"
+patron = ""
+slot = "Augment"
+description = "Jeder Dash legt eine Mine ab, höchstens drei. Tritt ein Gegner darauf oder triffst du sie, explodiert sie für 50."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "gun"
+form = ""
+combo = "Dash › Gegner anlocken"
+hard = true
+partners = PackedStringArray("powder_keg", "rocket_jump")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

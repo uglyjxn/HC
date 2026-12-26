@@ -20,4 +20,7 @@ requires = PackedStringArray()
 icon = ExtResource("3")
 weapon = "sabre"
 form = ""
+combo = "Geschoss abpassen › Angriff"
+hard = true
+partners = PackedStringArray("flurry")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -46,7 +46,7 @@ func _ready() -> void:
 	give(build, "Special", "Brigid", 2)
 	give(build, "Cast", "Perchta", 0)
 	give(build, "Passiv", "", 0)
-	give(build, "Relikt", "", 0)
+	give(build, "Augment", "", 0)
 	build.charge = 65
 	room.hero.health.max_armor = 30
 	room.hero.health.armor = 18
@@ -56,7 +56,7 @@ func _ready() -> void:
 	await wait(1.2)
 	await shot("1_hud.png")
 	main.hud.say("Elias: „Die Uhr schlägt zwei. Wieder einmal.“", 4)
-	main.hud.banner.announce("Neues Relikt", "Gesprungene Taschenuhr", "relikt_watch")
+	main.hud.banner.announce("Umgeschmiedet", "Klingensturm", "")
 	await wait(0.6)
 	await shot("2_banner.png")
 	build.offer("Segen")
@@ -64,9 +64,9 @@ func _ready() -> void:
 	await shot("3_segenswahl.png")
 	main.builds.close()
 	build.choices.clear()
-	build.offer("Relikt")
+	build.offer("Augment")
 	await wait(0.4)
-	await shot("4_reliktwahl.png")
+	await shot("4_augmentwahl.png")
 	main.builds.close()
 	build.choices.clear()
 	main.builds.overview()

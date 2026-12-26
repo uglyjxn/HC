@@ -150,7 +150,7 @@ func _ready() -> void:
 	BronzePool.pour(boss,hero.position,40,0,1)
 	await frames(6)
 	assert(hero.health.current < before)
-	# Der Glockengießer lässt ein Relikt zurück und öffnet die Treppe in die Siele.
+	# Der Glockengießer lässt ein Augment zurück und öffnet die Treppe in die Siele.
 	boss.health.immune = 0
 	boss.receive(9999,Vector2.ZERO)
 	boss.receive(9999,Vector2.ZERO)

@@ -20,4 +20,7 @@ requires = PackedStringArray()
 icon = ExtResource("3")
 weapon = "gun"
 form = "base"
+combo = "Nachladen › Angriff im hellen Feld"
+hard = true
+partners = PackedStringArray("last_shell", "hot_shells")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

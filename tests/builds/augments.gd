@@ -1,6 +1,6 @@
 extends Node
 
-# Augments: nur für die getragene Waffe und Form, höchstens zwei je Nacht, Amboss auf der Karte, Rüstkammer und Spielstand.
+# Augments: nur für die getragene Waffe und Form, fünfzehn je Form, passende Partner, Amboss auf der Karte, Rüstkammer und Spielstand.
 func offered(room: OldTown) -> Array:
 	return room.build.choices.map(func(e: BuildManager.Entry) -> String: return e.item.slot)
 
@@ -12,7 +12,7 @@ func _ready() -> void:
 	var room: OldTown = main.get_node("Room")
 	var build := room.build
 	var all := build.catalog.filter(func(item: BuildItem) -> bool: return item.slot == "Augment")
-	assert(all.size() == 24)
+	assert(all.size() == 68)
 	var gear: Array[String] = []
 	gear.assign(GameState.WEAPONS.keys()+GameState.FORMS.keys())
 	for id: String in gear:
@@ -22,29 +22,33 @@ func _ready() -> void:
 		build.rebuild()
 		build.note_finds()
 		var fitting := all.filter(func(item: BuildItem) -> bool: return build.eligible(item))
-		assert(fitting.size() == 4 and fitting.all(func(item: BuildItem) -> bool: return item.weapon == data.family and item.form in ["",data.variant] and item.icon))
-		for turn: int in 2:
+		assert(fitting.size() == 15 and fitting.all(func(item: BuildItem) -> bool: return item.weapon == data.family and item.form in ["",data.variant] and item.icon and item.combo and not item.partners.is_empty()))
+		for turn: int in RunManager.FORGE_LIMIT:
 			build.offer("Augment")
 			assert(offered(room) == ["Augment","Augment","Augment"])
 			for entry: BuildManager.Entry in build.choices:
 				assert(entry.item in fitting and entry.tier == 0 and not build.owned(entry.item) and build.conflict(entry.item) == null)
+				assert(build.catalog.filter(func(other: BuildItem) -> bool: return BuildManager.key(other) in entry.item.partners).size() == entry.item.partners.size())
 				assert(entry.origin() == GameState.weapon_named(data.family).title and entry.label() != "")
+			# Gibt es noch einen passenden Partner, liegt er mit aus.
+			if fitting.any(func(item: BuildItem) -> bool: return build.eligible(item) and not build.partners(item).is_empty()):
+				assert(build.choices.any(func(entry: BuildManager.Entry) -> bool: return not build.partners(entry.item).is_empty()))
 			assert(build.equip(build.choices[0]) and RunManager.forged == turn+1 and not build.eligible(build.active[turn].item))
-		# Nach zweien gibt es am Amboss einen Segen, und die Tür sagt das auch.
+		# Sind keine drei mehr übrig, gibt es am Amboss einen Segen, und die Tür sagt das auch.
 		build.offer("Augment")
-		assert("Augment" not in offered(room) and "Relikt" not in offered(room))
+		assert("Augment" not in offered(room))
 		var door := MapGenerator.Stop.new()
 		door.bonus = "Augment"
 		assert(door.lure() == "Segen" and RunManager.finds.is_empty())
 		# Andere Waffe: Die alten Augments passen nicht mehr.
 		room.hero.attack.weapon = GameState.weapon_named("spear" if data.family != "spear" else "gun")
 		assert(fitting.all(func(item: BuildItem) -> bool: return not build.eligible(item)))
-	for kind: String in ["Segen","Relikt","Stufe","Siegel"]:
+	for kind: String in ["Segen","Stufe"]:
 		for i: int in 20:
 			build.offer(kind)
 			assert("Augment" not in offered(room))
-	# Begegnungen handeln nicht mit Augments.
-	assert(Encounters.upgradable(build).is_empty() and Encounters.evidence(build,true).is_empty() and Encounters.evidence(build,false).is_empty())
+	# Begegnungen verbessern keine Augments, nur das Gericht nimmt sie als Pfand.
+	assert(Encounters.upgradable(build).is_empty() and Encounters.evidence(build,false).is_empty() and Encounters.evidence(build,true).size() == 3)
 	maps()
 	await armoury()
 	print("PASS: augments offers anvils armoury save")
@@ -65,8 +69,8 @@ func maps() -> void:
 			for row: Array in plan:
 				for stop: MapGenerator.Stop in row:
 					if stop.bonus == "Augment":
-						assert(stop.kind == "fight" and stop.prize().contains("Augment") and DoorSign.BONUS.has(stop.lure()))
-						count += 1
+						assert(stop.kind in ["fight","elite","curse","mini","boss"] and stop.prize().contains("Augment") and DoorSign.BONUS.has(stop.lure()))
+						count += int(stop.kind == "fight")
 			met += int(count > 0)
 	assert(met > 170)
 

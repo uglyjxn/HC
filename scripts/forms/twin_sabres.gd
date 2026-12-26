@@ -38,6 +38,9 @@ func stance() -> String:
 func bound() -> bool:
 	return dancing
 
+func finisher() -> bool:
+	return beat % 5 == 4
+
 func update(dt: float) -> void:
 	if not is_instance_valid(ring):
 		ring = fx("takt",hero.position,0,true)
@@ -64,7 +67,7 @@ func update(dt: float) -> void:
 		var last_beat := beat % 5 == 4
 		swing(2 if last_beat else beat % 2,"duo_x" if last_beat else ("duo_a" if beat % 2 == 0 else "duo_b"),0.05,strike.bind(2 if last_beat else beat % 2))
 		owner.cooldown *= 1.0-0.035*takt
-		owner.timeout = owner.cooldown+0.65
+		owner.timeout = owner.cooldown+0.65+(hero.build.combos.patience() if hero.build else 0.0)
 		beat += 1
 
 func strike(index: int) -> void:

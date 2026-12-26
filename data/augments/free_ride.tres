@@ -20,4 +20,7 @@ requires = PackedStringArray()
 icon = ExtResource("3")
 weapon = "door"
 form = "turnstile"
+combo = "Spezial halten › Laufen"
+hard = false
+partners = PackedStringArray("carousel", "big_bell")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

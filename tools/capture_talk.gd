@@ -23,7 +23,7 @@ func _ready() -> void:
 	add_child(main)
 	room = main.get_node("Room")
 	await wait(0.5)
-	for slot: String in ["Attack","Dash","Relikt"]:
+	for slot: String in ["Attack","Dash","Augment"]:
 		for item: BuildItem in room.build.catalog:
 			if item.slot == slot and room.build.eligible(item) and not room.build.conflict(item):
 				room.build.equip(room.build.make_entry(item,1),true)

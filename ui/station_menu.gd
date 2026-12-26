@@ -71,7 +71,6 @@ func line(value: String, size := 18) -> void:
 	list.add_child(label)
 
 func option(id: String, title: String, price := 0, enabled := true) -> void:
-	price = ceili(price*town.build.multiplier("market"))
 	var button := Button.new()
 	var sold := id in town.stock
 	button.text = title + ("   ·   Ausverkauft" if sold else ("   /   %d Gold" % price if price else ""))
@@ -104,11 +103,10 @@ func refresh() -> void:
 	match RunManager.current.kind:
 		"shop":
 			line("Marta, Nachtapothekerin   ·   Jede Ware einmal pro Besuch.")
-			var free := town.build.stat("sampler") > 0
-			option("tonic","Nachtelixier   +35 LP" + ("   ·   Gratis" if free else ""),0 if free else 25,hp.current < hp.maximum)
+			option("tonic","Nachtelixier   +35 LP",25,hp.current < hp.maximum)
 			option("power","Silberschliff   +15 % Schaden",45)
 			option("blessing","Segen auswählen",55)
-			option("relic","Relikt auswählen",75,available_relics() >= 3)
+			option("augment","Augment auswählen",75,town.build.can_forge())
 			option("leave","Weiterziehen")
 		"rest":
 			line("Im Licht der letzten Kerze   ·   Eine Wahl")
@@ -116,17 +114,10 @@ func refresh() -> void:
 			option("upgrade","Einen Segen verbessern oder neu wählen")
 		"treasure":
 			line("Der vergessene Koffer   ·   Eine Wahl")
-			option("relic","Relikt auswählen",0,available_relics() >= 3)
+			option("augment","Augment auswählen",0,town.build.can_forge())
 			option("coins","80 Gold nehmen")
 	if last:
 		line(last)
-
-func available_relics() -> int:
-	var count := 0
-	for item: BuildItem in town.build.catalog:
-		if item.slot == "Relikt" and town.build.eligible(item):
-			count += 1
-	return count
 
 # Das Gespräch ist zu Ende: Raum abschließen oder das Duell beginnen.
 func conclude(result: Dictionary) -> void:
@@ -157,7 +148,7 @@ func choose(id: String) -> void:
 	last = ""
 	match id:
 		"tonic","rest":
-			var amount := 35 if id == "tonic" else ceili(hp.maximum*0.5*town.build.multiplier("mending"))
+			var amount := 35 if id == "tonic" else ceili(hp.maximum*0.5)
 			var before := hp.current
 			hp.current = mini(hp.maximum,hp.current+amount)
 			last = "+%d LP" % (hp.current-before)
@@ -169,7 +160,7 @@ func choose(id: String) -> void:
 			last = "+80 Gold"
 		"upgrade": offer = "Stufe"
 		"blessing": offer = "Segen"
-		"relic": offer = "Relikt"
+		"augment": offer = "Augment"
 	if RunManager.current.kind == "shop" and id != "leave":
 		town.stock.append(id)
 		refresh()

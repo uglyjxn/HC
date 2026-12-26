@@ -196,7 +196,7 @@ func storm(actor: Fighter, dt: float) -> void:
 		var side := signf(rush_direction.cross(child.position-actor.position))
 		var way := rush_direction.rotated(0.35*side)*lerpf(BULL_PUSH[0],BULL_PUSH[1],bull_charge)
 		if actor.build:
-			actor.build.strike(child,bull_power,way,"attack",2,actor.stats.critical)
+			actor.build.strike(child,bull_power,way,"attack",2)
 		else:
 			child.receive(bull_power,way)
 		if rammed.size() == 1:
@@ -258,7 +258,7 @@ func charge(actor: Fighter, dt: float) -> void:
 		if not is_instance_valid(foe) or foe.health.current <= 0:
 			continue
 		if actor.build:
-			actor.build.strike(foe,power,rush_direction*owner.weapon.push[4],"attack",4,actor.stats.critical)
+			actor.build.strike(foe,power,rush_direction*owner.weapon.push[4],"attack",4)
 		else:
 			foe.receive(power,rush_direction*owner.weapon.push[4])
 	if actor.build:

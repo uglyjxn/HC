@@ -106,10 +106,10 @@ func fight() -> void:
 func visit(kind: String) -> void:
 	match kind:
 		"rest": room.finish_room("Stufe")
-		"treasure": room.finish_room("Relikt")
+		"treasure": room.finish_room("Augment")
 		"event": room.finish_room("Segen" if dice.randf() < 0.5 else "")
 		"shop":
-			for ware: Array in [["Segen",55],["Relikt",75]]:
+			for ware: Array in [["Segen",55],["Augment",75]]:
 				if RunManager.gold >= ware[1]:
 					RunManager.gold -= ware[1]
 					room.build.offer(ware[0])

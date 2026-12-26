@@ -96,6 +96,7 @@ func draw_overlay() -> void:
 			shells(top)
 			retribution(top)
 			pressure(top)
+			combo_pips(top)
 			return
 	if actor is Revenant:
 		var data: EnemyData = actor.data
@@ -108,6 +109,7 @@ func draw_overlay() -> void:
 			write(title,top-(32 if marks() == "" else 40),20 if data.elite else 17,Color("ffd77a") if data.elite else data.tint.lightened(0.45),shown)
 	for i: int in actor.status.count(&"mark"):
 		overlay.draw_circle(Vector2(-10+i*10,top-15),4,Color("ffe7a2"))
+	forge_marks(top)
 	var line := marks()
 	if line != "":
 		write(line,top-21,16,Color("ffe5a0"))
@@ -115,6 +117,33 @@ func draw_overlay() -> void:
 	bar(top, float(hp.current)/hp.maximum, color)
 	if hp.max_armor > 0:
 		bar(top-7, float(hp.armor)/hp.max_armor, Color("ffce68"))
+
+# Zeichen der Waffen-Augments rechts neben dem Balken: Schnitte, Zielscheibe, Fadenkreuz.
+func forge_marks(top: float) -> void:
+	var at := Vector2(34,top+2)
+	var cuts := actor.status.count(WeaponCombos.CUT)
+	for i: int in cuts:
+		overlay.draw_line(at+Vector2(i*6-3,7),at+Vector2(i*6+3,-7),Color("ff4a3c"),2.5,true)
+	if cuts > 0:
+		at.x += cuts*6+12
+	if actor.status.count(WeaponCombos.HOLE) > 0:
+		for ring: Array in [[9,"f4ecd8"],[6,"d8323f"],[3,"f4ecd8"]]:
+			overlay.draw_circle(at,ring[0],Color(ring[1]))
+		at.x += 22
+	if actor.status.count(WeaponCombos.AIMED) > 0:
+		overlay.draw_arc(at,7,0,TAU,24,Color("ffd24a"),2,true)
+		for way: Vector2 in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
+			overlay.draw_line(at+way*4,at+way*11,Color("ffd24a"),2,true)
+
+# Fortschritt einer Tastenfolge über dem Hut.
+func combo_pips(top: float) -> void:
+	var state := actor.build.combos.pips()
+	if state.is_empty():
+		return
+	for i: int in state[1]:
+		var v := Vector2((i-(state[1]-1)*0.5)*13,top-24)
+		overlay.draw_circle(v,5.5,Color("0c0d13"))
+		overlay.draw_circle(v,4,Color("ffcf6b") if i < state[0] else Color("4a4650"))
 
 func marks() -> String:
 	var parts: PackedStringArray = []

@@ -67,17 +67,12 @@ func contact(area: Area2D) -> void:
 		target.receive(power,Vector2.ZERO,false,true)
 	elif source is Hunter and source.build:
 		var forge: WeaponAugments = source.attack.forge
-		var sharp := critical
 		var amount := power
 		if kind == "attack" and forge.has("steel_spring"):
-			# Federstahl: außen immer kritisch, ganz nah schwächer.
-			var part := global_position.distance_to(target.global_position)/size_fx
-			if part >= WeaponAugments.TIP and not sharp:
-				sharp = true
+			# Federstahl: außen immer kritisch.
+			if global_position.distance_to(target.global_position)/size_fx >= WeaponAugments.TIP and not critical:
 				amount = roundi(power*1.5)
-			elif part <= WeaponAugments.NEAR:
-				amount = roundi(power*0.8)
-		source.build.strike(target,amount,impulse,kind,step,sharp)
+		source.build.strike(target,amount,impulse,kind,step)
 		if kind == "attack" and lane_fx > 0:
 			forge.pin(target)
 	else:

@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Häutung"
 patron = "Veles"
 slot = "Passiv"
-description = "Unter 30 % Leben: 1 s unverwundbar, nahe Gegner erhalten fünf Stapel Gift für {d} s (Stärke {f} %). Einmal pro Raum."
+description = "Unter 30 % Leben: 1 s unverwundbar, nahe Gegner erhalten fünf Stapel Gift für {d} s ({s}). Einmal pro Raum."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

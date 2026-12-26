@@ -33,7 +33,7 @@ func stage(at: Array[Vector2], kinds: Array[String], life := 0, elite := false) 
 		foe.facing = foe.position.direction_to(hero.position)
 		foe.stagger(20)
 	target = at[0]
-	hero.ammo = hero.max_ammo
+	hero.ammo = Hunter.MAX_AMMO
 	await wait(35)
 
 func combo() -> void:
@@ -171,19 +171,12 @@ func _ready() -> void:
 			await stage([at+Vector2(400,0),at+Vector2(330,95)],["lehmgolem","revenant"],400)
 			await press("cast",30)
 			await combo()
-		"grapnel":
-			fund("grapnel","relics")
-			await stage([at+Vector2(400,0)],["lehmgolem"],600)
-			await press("cast",36)
-			await combo()
 		"cards":
-			var decks := [["live_links","brood","gallows"],["ice_links","annealed","slipstream"],["fate_bond","sky_ride","ember_wedge"],["chain_hook","grapnel","pulley"],["shackle","broken_link","mirror"]]
+			var decks := [["live_links","brood","gallows"],["ice_links","annealed","slipstream"],["fate_bond","sky_ride","ember_wedge"]]
 			for i: int in decks.size():
 				room.build.choices.clear()
 				for id: String in decks[i]:
-					for shelf: String in ["blessings","relics"]:
-						if ResourceLoader.exists("res://data/%s/%s.tres" % [shelf,id]):
-							room.build.choices.append(room.build.make_entry(load("res://data/%s/%s.tres" % [shelf,id])))
+					room.build.choices.append(room.build.make_entry(load("res://data/blessings/%s.tres" % id)))
 				room.build.offer_ready.emit()
 				for k: int in 50:
 					await get_tree().process_frame

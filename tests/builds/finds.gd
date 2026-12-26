@@ -1,6 +1,6 @@
 extends Node
 
-# Funktionstest für die 14 Segen, 4 Duos und 10 Relikte vom 21.12.2026.
+# Funktionstest für die 14 Segen, und 4 Duos vom 21.12.2026.
 # Prüft nur, ob jeder Effekt greift. Die Werte sind kein Balancing.
 var items: Dictionary[String,BuildItem] = {}
 var main: Node
@@ -60,9 +60,9 @@ func target(offset: Vector2, life := 1000, id := "revenant") -> Revenant:
 	unit.stagger(60)
 	return unit
 
-func hit(unit: Revenant, amount: int, kind := "attack", step := 0, critical := false) -> int:
+func hit(unit: Revenant, amount: int, kind := "attack", step := 0) -> int:
 	var before := unit.health.current
-	build.strike(unit,amount,Vector2.ZERO,kind,step,critical)
+	build.strike(unit,amount,Vector2.ZERO,kind,step)
 	return before-unit.health.current
 
 func _ready() -> void:
@@ -78,8 +78,7 @@ func _ready() -> void:
 		items[item.resource_path.get_file().get_basename()] = item
 	await blessings()
 	await duos()
-	await relics()
-	check(done.size() == 28,"alle 28 Funde geprüft, sind "+str(done.size()))
+	check(done.size() == 18,"alle 18 Funde geprüft, sind "+str(done.size()))
 	if failed:
 		get_tree().quit(1)
 		return
@@ -258,14 +257,6 @@ func duos() -> void:
 	check(foe.status.count(&"burn") == 3,"Schmiedesturm")
 	done.append("Schmiedesturm")
 
-	await fresh(["wheel_cross"],10)
-	foe.receive(1,Vector2(700,0))
-	await frames(20)
-	check(build.charge >= 15 and room.enemies.is_empty(),"Radkreuz Wand")
-	await fresh(["wheel_cross"])
-	foe.fall()
-	check(build.charge >= 15,"Radkreuz Abgrund")
-	done.append("Radkreuz")
 	wall.queue_free()
 
 	await fresh(["storm_front","beak","battle_storm"])
@@ -275,7 +266,7 @@ func duos() -> void:
 	foe = target(Vector2(60,0))
 	fx.inflict(foe,"weak",1,4)
 	foe.receive(9999,Vector2.ZERO)
-	check(other.health.current == 970,"Schlachtgewitter")
+	check(other.health.current == 962,"Schlachtgewitter "+str(other.health.current))
 	done.append("Schlachtgewitter")
 
 	await fresh(["beak","ice","dead_silence"])
@@ -286,116 +277,3 @@ func duos() -> void:
 	await frames(60)
 	check(absf(foe.timer-(1.4-1.0/1.4)) < 0.05,"Totenstille "+str(foe.timer))
 	done.append("Totenstille")
-
-func relics() -> void:
-	await fresh(["lantern"])
-	check(hit(foe,100) == 120,"Laterne nah")
-	foe.position = hero.position+Vector2(300,0)
-	check(hit(foe,100) == 90,"Laterne fern")
-	done.append("Laterne")
-
-	await fresh(["rose_shard"])
-	var others: Array[Revenant] = [target(Vector2(60,60)),target(Vector2(60,-60))]
-	check(hit(foe,100) == 100 and others[0].health.current == 1000,"Domrose ohne Krit")
-	check(hit(foe,100,"attack",0,true) == 80,"Domrose Krit")
-	check(others[0].health.current == 985 and others[1].health.current == 985,"Domrose Splitter")
-	hero.stats.crit = 1.0
-	hero.attack.strike(hero,0)
-	await frames(4)
-	check(others[0].health.current < 985,"Domrose im echten Angriff")
-	hero.stats.crit = 0.0
-	done.append("Splitter der Domrose")
-
-	await fresh(["sealed_letter"])
-	check(hit(foe,100) == 90,"Brief bremst")
-	for i: int in 3:
-		check(build.owned(items.sealed_letter).spent == false,"Brief noch zu")
-		RunManager.cleared = false
-		room.finish_room()
-		check(build.choices.size() == 3,"Raumauswahl")
-		if i < 2:
-			build.equip(build.choices[0],true)
-			check(build.choices.is_empty(),"nur eine Auswahl")
-	build.equip(build.choices[0],true)
-	check(build.choices.size() == 3 and main.builds.visible,"Brief öffnet zweite Auswahl")
-	for entry: BuildManager.Entry in build.choices:
-		check(entry.tier >= 2 and entry.item.slot != "Relikt","mindestens Episch")
-	build.equip(build.choices[0],true)
-	check(build.choices.is_empty() and not main.builds.visible,"Auswahl beendet")
-	check(build.stat("direct") == 0 and build.owned(items.sealed_letter).info() == "Aufgebraucht.","Brief verbraucht")
-	done.append("Versiegelter Brief")
-
-	await fresh(["candle_stub"])
-	check(hit(foe,100) == 125,"Kerzenstummel am Anfang")
-	fx.fight_time = 14.99
-	await frames(3)
-	check(hit(foe,100) == 90,"Kerzenstummel danach")
-	done.append("Kerzenstummel")
-
-	await fresh(["sexton_skull"])
-	check(hero.health.maximum == 75,"Schädel LP")
-	foe.receive(100,Vector2.ZERO)
-	check(is_equal_approx(build.charge,28),"Schädel lädt")
-	done.append("Schädel des Küsters")
-
-	await fresh(["chest_lock"])
-	RunManager.gold = 120
-	check(hit(foe,100) == 108,"Opfertruhe 120 Gold")
-	RunManager.gold = 900
-	check(hit(foe,100) == 120,"Opfertruhe Grenze")
-	await visit("shop")
-	check(main.station.actions.power == 57,"Opfertruhe Preis")
-	main.station.choose("leave")
-	done.append("Schloss der Opfertruhe")
-
-	await fresh(["sampler"])
-	hero.health.current = 20
-	await visit("shop")
-	main.station.choose("tonic")
-	check(hero.health.current == 55 and RunManager.gold == 0,"Probierset gratis")
-	main.station.choose("leave")
-	hero.health.current = 20
-	build.heal(20)
-	check(hero.health.current == 35,"Probierset andere Heilung")
-	await visit("rest")
-	main.station.choose("rest")
-	check(hero.health.current == 73,"Probierset Zuflucht "+str(hero.health.current))
-	done.append("Martas Probierset")
-
-	await fresh(["winter_apples"])
-	check(hero.stats.speed == 234,"Äpfel bremsen")
-	room.enter()
-	check(hero.health.current == 100,"kein Apfel bei vollem Leben")
-	for i: int in 3:
-		hero.health.current = 20
-		room.enter()
-		check(hero.health.current == 45,"Apfel heilt")
-	hero.health.current = 20
-	room.enter()
-	check(hero.health.current == 20 and hero.stats.speed == 260,"Äpfel aufgebraucht")
-	done.append("Winteräpfel")
-
-	await fresh(["clock_hand"])
-	check(hero.dash.maximum == 1 and hero.dash.charges == 1,"Zeiger Dash")
-	fx.clock = 12.99
-	await frames(3)
-	check(fx.pace(foe) == 0.0 and fx.pace() == 0.0,"Zeiger hält an")
-	var before := foe.timer
-	var count := target(Vector2(0,90),1000,"ancient_vampire")
-	check(fx.pace(count) == 0.5,"Zeiger am Boss")
-	await frames(30)
-	check(foe.timer == before,"Gegner steht still")
-	await frames(60)
-	check(fx.pace(foe) == 1.0 and foe.timer < before,"Zeiger endet")
-	done.append("Zeiger der Domuhr")
-
-func visit(kind: String) -> void:
-	for row: Array in RunManager.rows:
-		for node: MapGenerator.Stop in row:
-			if node.kind == kind:
-				RunManager.current = node
-				RunManager.cleared = false
-				room.enter()
-				main.station.open()
-				return
-	check(false,kind)

@@ -71,7 +71,7 @@ func pace() -> float:
 
 # Angriffstempo aus Segen und Wut.
 func tempo(actor: Fighter) -> float:
-	return actor.build.multiplier("haste") + 0.1*actor.status.count(&"rage")*actor.potency(&"rage") + actor.build.powers.tempo() if actor.build else 1.0
+	return 1.0 + 0.1*actor.status.count(&"rage")*actor.potency(&"rage") + actor.build.powers.tempo() if actor.build else 1.0
 
 func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	timeout -= dt
@@ -86,6 +86,8 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	# Special wird gepuffert, damit es während der Erholung nicht verloren geht.
 	if Input.is_action_just_pressed("special"):
 		special_buffer = 0.15
+		if actor.build:
+			actor.build.combos.called()
 	if form:
 		form.hero = actor as Hunter
 		form.dash = dash
@@ -126,7 +128,7 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 			strike(actor, combo)
 			# Henkershieb: Auf den ersten Hieb folgt gleich der schwere Schlusshieb.
 			combo = 2 if combo == 0 and forge.has("headsman") else (combo + 1) % 3
-			timeout = 0.65
+			timeout = 0.65+(actor.build.combos.patience() if actor.build else 0.0)
 
 func strike(actor: Fighter, index: int) -> void:
 	buffer = 0

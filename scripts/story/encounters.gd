@@ -175,9 +175,9 @@ const LIST: Array[Dictionary] = [
 		],
 		"after": {
 			"blessing": [["V", "Das Gericht sichtet die Beweisstücke. Welches davon gibt der Angeklagte her?"]],
-			"relic": [["V", "Fundsachen! Das Gericht liebt Fundsachen. Welche bleibt hier?"]],
+			"augment": [["V", "Ersatzteile! Das Gericht liebt Ersatzteile. Welches bleibt hier?"]],
 			"give_blessing": [["R", "Eingezogen!"], ["V", "Und ersetzt. Ein anderer Gott hat sich bereits beschwert, dass er nie gefragt wird."]],
-			"give_relic": [["L", "Hübsch. Kommt in mein Fach."], ["V", "Der Angeklagte wird um eine Last leichter und schlägt fortan härter zu. So lautet das Urteil."]],
+			"give_augment": [["L", "Hübsch. Kommt in mein Fach."], ["V", "Der Angeklagte wird um eine Last leichter und schlägt fortan härter zu. So lautet das Urteil."]],
 			"leave": [["V", "Berufung! Das Gericht zieht sich zur Beratung zurück."], ["R", "Wir können uns nicht zurückziehen, Herr Vorsitzender."], ["V", "Dann beraten wir eben hier. Wie seit 1614."]],
 		},
 	},
@@ -275,13 +275,13 @@ static func choices(entry: Dictionary, town: OldTown) -> Array[Dictionary]:
 		"gericht":
 			return [
 				choice("blessing","Einen Segen abgeben","Du wählst dafür einen von einem anderen Gott, eine Seltenheit höher",not evidence(town.build,false).is_empty(),"Du trägst keinen Segen"),
-				choice("relic","Ein Relikt abgeben","+25 % Schaden",not evidence(town.build,true).is_empty(),"Du trägst kein Relikt"),
+				choice("augment","Ein Augment abgeben","+25 % Schaden",not evidence(town.build,true).is_empty(),"Du trägst kein Augment"),
 				choice("leave","Berufung einlegen","Das Gericht berät. Es wird dauern")]
 		"severin":
 			return [
 				choice("toast","Mit ihm trinken","−%d maximale LP, am Domtor trägt er keine Rüstung" % TOAST_HP,hp.maximum > TOAST_HP,"Das würdest du nicht überleben"),
 				choice("decline","Ablehnen","+40 Gold für die Umstände"),
-				choice("attack","Angreifen","Nimm ihm in %d s %d LP ab, dann lässt er ein Relikt fallen" % [roundi(OldTown.DUEL_TIME),OldTown.DUEL_LIFE])]
+				choice("attack","Angreifen","Nimm ihm in %d s %d LP ab, dann lässt er ein Augment fallen" % [roundi(OldTown.DUEL_TIME),OldTown.DUEL_LIFE])]
 	return []
 
 # Führt eine Wahl aus. Rückgabe:
@@ -294,9 +294,9 @@ static func resolve(id: String, town: OldTown) -> Dictionary:
 		var given := build.active[int(id.get_slice(":",1))]
 		build.active.erase(given)
 		build.rebuild()
-		if given.item.slot == "Relikt":
+		if given.item.slot == "Augment":
 			town.hero.stats.power += 0.25
-			return {"say": "give_relic"}
+			return {"say": "give_augment"}
 		build.prepared = replacements(build,given)
 		return {"say": "give_blessing", "offer": "Bereit"}
 	match id:
@@ -332,9 +332,9 @@ static func resolve(id: String, town: OldTown) -> Dictionary:
 			return {"offer": "Bereit"}
 		"path": RunManager.foresight = true
 		"forget": RunManager.base_memories += 25
-		"blessing","relic":
+		"blessing","augment":
 			var asked: Array[Dictionary] = []
-			for entry: BuildManager.Entry in evidence(build,id == "relic"):
+			for entry: BuildManager.Entry in evidence(build,id == "augment"):
 				asked.append(choice("give:%d" % build.active.find(entry),entry.item.title,entry.label()+"   ·   "+entry.info()))
 			return {"ask": asked}
 		"toast":
@@ -347,14 +347,14 @@ static func resolve(id: String, town: OldTown) -> Dictionary:
 
 static func ride_heal(town: OldTown) -> int:
 	var hp := town.hero.health
-	return mini(hp.maximum-hp.current,ceili(hp.maximum*0.3*town.build.multiplier("mending")))
+	return mini(hp.maximum-hp.current,ceili(hp.maximum*0.3))
 
 static func upgradable(build: BuildManager) -> Array[BuildManager.Entry]:
-	return build.active.filter(func(e: BuildManager.Entry) -> bool: return BuildManager.shelf(e.item) == "Segen" and e.tier < BuildManager.TIERS.size()-1)
+	return build.active.filter(func(e: BuildManager.Entry) -> bool: return BuildManager.shelf(e.item) == "Segen" and e.item.slot != "Duo" and e.tier < BuildManager.TIERS.size()-1)
 
-# Bis zu drei Funde, die das Gericht sehen will. Aufgebrauchte Relikte nimmt es nicht.
-static func evidence(build: BuildManager, relics: bool) -> Array[BuildManager.Entry]:
-	var found := build.active.filter(func(e: BuildManager.Entry) -> bool: return BuildManager.shelf(e.item) == ("Relikt" if relics else "Segen") and not e.spent)
+# Bis zu drei Funde, die das Gericht sehen will.
+static func evidence(build: BuildManager, augments: bool) -> Array[BuildManager.Entry]:
+	var found := build.active.filter(func(e: BuildManager.Entry) -> bool: return BuildManager.shelf(e.item) == ("Augment" if augments else "Segen"))
 	return draw(found)
 
 # Zieht bis zu drei Einträge. Fragt die Oberfläche mehrmals, bleibt der Zufall pro Raum gleich.
@@ -379,7 +379,7 @@ static func replacements(build: BuildManager, given: BuildManager.Entry) -> Arra
 	var gods := given.item.patron.split(" + ")
 	var pool: Array[BuildManager.Entry] = []
 	for item: BuildItem in build.catalog:
-		if item.slot in ["Relikt","Augment","Duo"] or item == given.item or item.patron in gods or build.owned(item) or not build.eligible(item) or not build.useful(item):
+		if item.slot in ["Augment","Duo"] or item == given.item or item.patron in gods or build.owned(item) or not build.eligible(item) or not build.useful(item):
 			continue
 		pool.append(build.make_entry(item,mini(given.tier+1,BuildManager.TIERS.size()-1)))
 	return draw(pool)

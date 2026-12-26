@@ -12,8 +12,8 @@ signal ultimate_called
 
 # Würfe der Silberkette.
 const CHAIN_REFILL := 3.0
-var max_ammo := 2
-var ammo := 2
+const MAX_AMMO := 2
+var ammo := MAX_AMMO
 var chain_wait := 0.0
 var infinite_cast := false
 var reeling := 0.0
@@ -33,7 +33,7 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 		build.powers.dodged()
 	# Domschild: Von vorn prallt alles ab, Elias rutscht nur etwas zurück.
 	if attack.weapon.door and not secondary and health.immune <= 0 and not health.invincible and attack.door.blocks(impulse):
-		attack.door.absorb(roundi(base*(build.multiplier("incoming") if build else 1.0)))
+		attack.door.absorb(base)
 		if attack.door.bull <= 0:
 			push = impulse*0.3
 		return
@@ -68,16 +68,13 @@ func _physics_process(delta: float) -> void:
 
 # Eine Kettenladung nach der anderen kommt von selbst zurück.
 func rewind_chain(delta: float) -> void:
-	if ammo >= max_ammo:
+	if ammo >= MAX_AMMO:
 		chain_wait = 0
 		return
 	chain_wait += delta
-	if chain_wait >= chain_refill():
+	if chain_wait >= CHAIN_REFILL:
 		chain_wait = 0
 		ammo += 1
-
-func chain_refill() -> float:
-	return CHAIN_REFILL/(build.multiplier("chain_speed") if build else 1.0)
 
 func throw_chain() -> void:
 	if not infinite_cast:

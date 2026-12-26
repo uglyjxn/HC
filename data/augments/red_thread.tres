@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/red_thread.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_red_thread"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Roter Faden"
+patron = ""
+slot = "Augment"
+description = "Der Dash-Angriff setzt sofort drei Schnitte. Dein Spezial reißt alle Schnitte auf: je 14 Schaden und 1 LP für dich."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "sabre"
+form = ""
+combo = "Dash › Angriff › Spezial"
+hard = false
+partners = PackedStringArray("open_wounds", "encore", "flurry", "hook_cut")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

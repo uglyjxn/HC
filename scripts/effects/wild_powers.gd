@@ -30,7 +30,6 @@ var drum_left := 0.0
 # Überhitzt.
 var heat := 0.0
 var heat_rest := 0.0
-var beat := 0
 var crow_hits := 0
 var crows: Array[Dictionary] = []
 var axes: Array[PowerBody] = []
@@ -52,7 +51,6 @@ var bear_power := 0.0
 var trample := 0
 var trampled: Array[int] = []
 var dodged_now := false
-var sprung := false
 # Nach einem Zug der Silberkette: Restzeit für Sogwind und Ausgeglüht.
 var tug := 0.0
 var temper := 0.0
@@ -138,10 +136,10 @@ func swiftness() -> float:
 	return value
 
 func tempo() -> float:
-	return drum*build.stat("drum")*0.01 + (build.stat("slipstream")*0.01 if tug > 0 else 0.0) + (heat*HEAT_TEMPO if build.stat("heat") > 0 else 0.0)
+	return drum*build.stat("drum")*0.01 + (build.stat("slipstream")*0.01 if tug > 0 else 0.0) + (heat*HEAT_TEMPO if build.stat("heat") > 0 else 0.0) + build.combos.tempo()
 
 func reach() -> float:
-	return 1.4 if bear > 0 else 1.0
+	return (1.4 if bear > 0 else 1.0)*build.combos.reach()
 
 func behind(target: Fighter) -> bool:
 	return target is Revenant and target.facing.dot(target.position.direction_to(hero.position)) < -0.25
@@ -162,12 +160,6 @@ func weigh(target: Fighter, kind: String) -> float:
 		scale *= build.multiplier("ambush")
 		Ink.spawn(build.town.layout,target.position+Vector2(0,-46),"hit",Seal.tone("Veles"),105,0.35)
 		Sound.play("crit",target.global_position)
-	if weapon and build.stat("metronome") > 0:
-		beat += 1
-		if beat % 4 == 0:
-			scale *= build.multiplier("metronome")
-			Ink.spawn(build.town.layout,target.position,"ring",Seal.tone(""),80,0.35)
-			Sound.play("bell_small",target.global_position)
 	if weapon and temper > 0 and build.stat("annealed") > 0:
 		# Gilt für alle Ziele desselben Hiebs.
 		if temper > 0.15:
@@ -195,7 +187,7 @@ func haul(target: Fighter) -> Vector2:
 
 # ---- Meldungen aus dem Kampf ----
 
-func landed(target: Fighter, kind: String, step: int) -> void:
+func landed(target: Fighter, kind: String) -> void:
 	if build.stat("drum") > 0 and kind in ["attack","special","cast"]:
 		drum = mini(DRUM_LIMIT,drum+1)
 		drum_left = DRUM_TIME
@@ -209,9 +201,6 @@ func landed(target: Fighter, kind: String, step: int) -> void:
 		crow_hits += 1
 		if crow_hits % 3 == 0 and crows.size() < CROW_LIMIT:
 			crows.append({"node":null,"prey":null,"at":target.position,"angle":TAU*crows.size()/CROW_LIMIT})
-	if step == 4 and build.stat("spring") > 0 and not sprung:
-		sprung = true
-		hero.dash.charges = mini(hero.dash.maximum,hero.dash.charges+1)
 
 func hurt() -> void:
 	drum = 0
@@ -231,6 +220,7 @@ func swung(index: int) -> void:
 			build.executor.pulse(hero.position,170,roundi(build.stat("heat")),520)
 
 func special() -> void:
+	build.combos.special()
 	var flock := foes()
 	if flock.is_empty():
 		return
@@ -241,8 +231,8 @@ func special() -> void:
 			crows[i].prey = flock[i % flock.size()]
 
 func dashed() -> void:
+	build.combos.dashed()
 	dodged_now = false
-	sprung = false
 	trample = 0
 	trampled.clear()
 
@@ -251,6 +241,7 @@ func dodged() -> void:
 	if dodged_now:
 		return
 	dodged_now = true
+	build.combos.dodged()
 	build.executor.fire("dodge",hero)
 
 # ---- Silberkette ----
@@ -274,11 +265,6 @@ func share(target: Fighter, amount: int) -> void:
 		if foe != target and foe.status.count(&"mark") > 0:
 			bolt("Morrígan",target.position,foe.position)
 			foe.receive(roundi(amount*build.stat("fate_bond")*0.01),Vector2.ZERO,false,true)
-
-# Gesprungenes Glied: Der Tod eines Markierten gibt einen Wurf zurück.
-func claim(target: Fighter) -> void:
-	if build.stat("broken_link") > 0 and target.status.count(&"mark") > 0:
-		hero.ammo = mini(hero.max_ammo,hero.ammo+1)
 
 # Eiskette: Der Gepackte kommt als Eisblock an.
 func encase(foe: Fighter, seconds: float) -> void:
@@ -412,11 +398,6 @@ func throw(kind: String, patron: String, at: Vector2, way: Vector2, traits: Dict
 	missile.merge(traits,true)
 	missiles.append(missile)
 
-# Stimmgabel: Geschosse in der Nähe des Dashs fliegen auf den nächsten Gegner zurück.
-func reflect() -> void:
-	if turn_back(85,build.stat("reflect")) > 0:
-		Sound.play("bell_small",hero.global_position)
-
 # Wirft feindliche Geschosse im Umkreis zurück. cone: halber Winkel vor Elias. Gibt zurück, wie viele es waren.
 func turn_back(radius: float, amount: float, cone := PI) -> int:
 	var count := 0
@@ -485,8 +466,6 @@ func tick_dash() -> void:
 	if hero.dash.remaining <= 0:
 		trample = 0
 		return
-	if build.stat("reflect") > 0:
-		reflect()
 	if trample <= 0:
 		return
 	hero.health.immune = maxf(hero.health.immune,0.05)

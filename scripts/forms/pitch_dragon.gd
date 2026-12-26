@@ -14,6 +14,7 @@ static var tips: Dictionary
 
 var heat := 0.0
 var hot := false
+var warm := false
 var spraying := false
 var tick := 0.0
 # Ruhiger Atem: So lange trifft der Strahl noch doppelt.
@@ -55,6 +56,8 @@ func update(dt: float) -> void:
 	if waiting(dt):
 		show_breath()
 		return
+	if heat > 0 and heat <= dt*COOLING and warm:
+		cooled()
 	heat = maxf(0,heat-dt*COOLING)
 	if heat <= 0:
 		hot = false
@@ -77,13 +80,15 @@ func show_breath() -> void:
 func spray(dt: float) -> void:
 	owner.buffer = 0
 	spraying = true
-	heat += dt*HEATING
+	if hero.build == null or hero.build.combos.noon <= 0:
+		heat += dt*HEATING
 	if tick <= 0:
 		tick = TICK/owner.tempo(hero)
 		if owner.forge.breath() > 1:
 			strong = 1.0
 		owner.struck.emit(0)
 		scorch(0,2.0 if strong > 0 else 1.0)
+	warm = warm or heat > TANK*0.5
 	if heat < TANK:
 		return
 	if forged("overpressure"):
@@ -91,6 +96,12 @@ func spray(dt: float) -> void:
 	else:
 		hot = true
 		Sound.play("gas_burst",hero.global_position)
+
+# Zählt für Augments wie Nachladen, aber nur, wenn der Kessel vorher wenigstens halb heiß war.
+func cooled() -> void:
+	warm = false
+	if hero.build:
+		hero.build.combos.reloaded()
 
 # Alles im Kegel brennt, Pech fängt Feuer.
 func scorch(index: int, factor: float) -> void:
@@ -114,6 +125,7 @@ func puff() -> void:
 # Überdruck: Statt zu überhitzen bläst der Kessel ab.
 func vent() -> void:
 	heat = 0
+	cooled()
 	spraying = false
 	owner.cooldown = 0.35
 	fx("steam",hero.position,0.6)
@@ -131,9 +143,15 @@ func spit() -> void:
 	var glob := fx("blob",muzzle("slug"),0.32)
 	glob.tip = land-glob.position
 	after(0.32,pour.bind(land,88.0,8.0))
+	if hero.build and hero.build.combos.quickdraw():
+		# Aus der Hüfte: Das Pech brennt schon, wenn es landet.
+		after(0.34,func() -> void:
+			for pool: FormFx in living():
+				if pool.position == land:
+					ignite(pool))
 
 func pour(at: Vector2, radius: float, seconds: float) -> void:
-	var same := pools.filter(func(pool: FormFx) -> bool: return (pool.radius > 60) == (radius > 60))
+	var same := living().filter(func(pool: FormFx) -> bool: return (pool.radius > 60) == (radius > 60))
 	if same.size() >= (POOLS if radius > 60 else PUDDLES):
 		same[0].queue_free()
 		pools.erase(same[0])
@@ -151,8 +169,13 @@ func trail() -> void:
 		dropped = hero.position
 		pour(hero.position,46,5)
 
+# Abgebrannte Lachen vergessen. Ohne Typ, denn ein freigegebener Knoten passt in keinen.
+func living() -> Array[FormFx]:
+	pools = pools.filter(func(pool: Variant) -> bool: return is_instance_valid(pool) and not pool.is_queued_for_deletion())
+	return pools
+
 func tend(dt: float) -> void:
-	pools = pools.filter(func(pool: FormFx) -> bool: return is_instance_valid(pool) and not pool.is_queued_for_deletion())
+	living()
 	for pool: FormFx in pools.duplicate():
 		pool.beat -= dt
 		if pool.beat > 0:

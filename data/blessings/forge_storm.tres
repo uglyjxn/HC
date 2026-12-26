@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Schmiedesturm"
 patron = "Wodan + Brigid"
 slot = "Duo"
-description = "Ein Wandaufprall setzt drei Stapel Brennen im Umkreis für {d} s (Stärke {f} %)."
+description = "Ein Wandaufprall setzt drei Stapel Brennen im Umkreis für {d} s ({s})."
 requires = PackedStringArray("Sturmböe|Sturmlauf|Acht Hufe","Brigid")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

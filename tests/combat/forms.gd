@@ -213,7 +213,7 @@ func sabres() -> void:
 	assert(hero.attack.form.takt == 5)
 
 func spears() -> void:
-	# Federstahl: Spitze kritisch, ganz nah schwächer.
+	# Federstahl: Spitze kritisch, nah ganz normal.
 	await stage("spear",[Vector2(150,0)],"steel_spring")
 	await tap("attack")
 	await frames(2)
@@ -221,7 +221,7 @@ func spears() -> void:
 	await stage("spear",[Vector2(50,0)],"steel_spring")
 	await tap("attack")
 	await frames(2)
-	assert(lost() == roundi(hero.attack.weapon.damage[0]*0.8))
+	assert(lost() == hero.attack.weapon.damage[0])
 	# Spießgeselle: Wand dicht hinter dem Gegner.
 	await stage("spear",[Vector2(100,0)],"skewer")
 	var wall := StaticBody2D.new()

@@ -134,13 +134,11 @@ func enter(saved := {}) -> void:
 			node.viewer = hero
 	hero.position = layout.get_node("PlayerStart").position
 	hero.push = Vector2.ZERO
-	hero.ammo = hero.max_ammo
+	hero.ammo = Hunter.MAX_AMMO
 	hero.reeling = 0
 	hero.dash.remaining = 0
 	hero.dash.window = 0
 	hero.attack.refresh()
-	if saved.is_empty():
-		build.room_entered()
 	place_doors()
 	var wheel := layout.get_node_or_null("Sluice1") as CourtProp
 	if wheel:
@@ -382,7 +380,7 @@ func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Rev
 	enemy.collision_mask |= AbyssPit.LAYER
 	$Entities.add_child(enemy)
 	enemy.build = build
-	enemy.health.setup(roundi(data.life*build.multiplier("enemy_hp")),data.armor,data.elite)
+	enemy.health.setup(data.life,data.armor,data.elite)
 	enemies.append(enemy)
 	enemy.health.died.connect(on_kill.bind(enemy))
 	return enemy
@@ -405,7 +403,7 @@ func end_duel(won: bool) -> void:
 	foe = null
 	boss = null
 	service_result = "Andenken" if won else "Weg frei"
-	finish_room("Relikt" if won else "")
+	finish_room("Augment" if won else "")
 
 func minions() -> int:
 	var count := 0
@@ -488,8 +486,6 @@ func finish_room(extra := "") -> void:
 		var offers: Array[String] = []
 		if offer:
 			offers.append(offer)
-		if build.letter_opened():
-			offers.append("Siegel")
 		build.offer_all(offers)
 		checkpoint()
 	else:

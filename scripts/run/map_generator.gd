@@ -89,12 +89,12 @@ class Stop:
 		if peaceful():
 			return {"event":"Entscheidung","shop":"Handel","rest":"Heilung / Stufe","treasure":"Freie Wahl"}[kind]
 		if factor() == 2:
-			return ["+%d Gold" % (2*RunManager.gold_value()),"+30 Max-LP","+20 % Schaden"][reward]
+			return ["+%d Gold" % (2*RunManager.GOLD),"+30 Max-LP","+20 % Schaden"][reward]
 		if reward == 0:
-			return "+%d Gold" % RunManager.gold_value()
+			return "+%d Gold" % RunManager.GOLD
 		return REWARDS[reward]
 
-	# Was es hinter der Tür wirklich gibt: Nach zwei Augments ist der Amboss kalt.
+	# Was es hinter der Tür wirklich gibt: Sind die Augments aufgebraucht, ist der Amboss kalt.
 	func lure() -> String:
 		return "Segen" if bonus == "Augment" and RunManager.forged >= RunManager.FORGE_LIMIT else bonus
 
@@ -304,7 +304,7 @@ static func fill(node: Stop) -> void:
 	# Unten sind die Wellen von Anfang an so groß wie oben kurz vor dem Domtor.
 	var level: int = depth + region.swell
 	if depth < final:
-		node.bonus = "Relikt" if node.kind == "elite" else ("Stufe" if depth == region.step else "Segen")
+		node.bonus = "Augment" if node.kind == "elite" else ("Stufe" if depth == region.step else "Segen")
 	for wave: int in (3 if depth == final else 2):
 		node.waves.append(places(BASE + wave + floori(level / GROWTH)))
 	if depth == 0:
@@ -318,13 +318,13 @@ static func fill(node: Stop) -> void:
 		node.waves.clear()
 		node.waves.append(PackedInt32Array([0]))
 		node.roster.append(PackedStringArray([region[node.kind]]))
-		# Nach dem letzten Boss endet die Nacht, sonst lässt er ein Relikt zurück.
+		# Nach dem letzten Boss endet die Nacht, sonst lässt er ein Augment zurück.
 		if node.kind == "mini" or node.area < AREAS.size()-1:
-			node.bonus = "Relikt"
+			node.bonus = "Augment"
 		return
 	if node.kind == "curse":
 		node.waves.append(places(BASE + 1 + floori(level / GROWTH)))
-		node.bonus = "Relikt"
+		node.bonus = "Augment"
 	elif node.kind == "fight" and level >= 4:
 		# Spätere Kampfräume bekommen eine Zwischenwelle aus normalen Gegnern.
 		node.waves.insert(1,places(MIDDLE + int(level >= 10)))

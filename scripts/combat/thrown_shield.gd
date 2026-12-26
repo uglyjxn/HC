@@ -60,7 +60,7 @@ func strike(foe: Revenant) -> void:
 	if share < 1:
 		foe.receive(roundi(amount*share),Vector2.ZERO,false,true)
 	elif hero.build:
-		hero.build.strike(foe,amount,direction*weapon.push[3],"special",3,hero.stats.critical)
+		hero.build.strike(foe,amount,direction*weapon.push[3],"special",3)
 	else:
 		foe.receive(amount,direction*weapon.push[3])
 	Sound.play("door_guard",foe.global_position)

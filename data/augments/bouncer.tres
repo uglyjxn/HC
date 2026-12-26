@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/bouncer.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_bouncer"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Türsteher"
+patron = ""
+slot = "Augment"
+description = "Gegner an der Silberkette krachen in deinen Schild: 35 Schaden und Betäubung. Der nächste Stoß schleudert sie weit davon."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "door"
+form = ""
+combo = "Kette › Angriff"
+hard = false
+partners = PackedStringArray("wrecking", "foundation", "liturgy")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

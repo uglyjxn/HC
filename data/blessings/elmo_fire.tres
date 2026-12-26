@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Elmsfeuer"
 patron = "Perun + Brigid"
 slot = "Duo"
-description = "Kettenblitze entzünden ihre Ziele für {d} s (Stärke {f} %)."
+description = "Kettenblitze entzünden ihre Ziele für {d} s ({s})."
 requires = PackedStringArray("Donnerstahl","Brigid")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

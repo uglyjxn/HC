@@ -24,7 +24,6 @@ var hero: Hunter
 var state := State.OUT
 var direction: Vector2
 var left := REACH
-var grip := GRIP
 var hold := 0.0
 # Unter 1: Nebenkette von Hugin und Munin. Sie zieht nur Leichte heran, Elias selbst nie.
 var share := 1.0
@@ -38,20 +37,10 @@ func launch(actor: Hunter, turn := 0.0, part := 1.0) -> void:
 	share = part
 	position = actor.position
 	direction = actor.facing.rotated(turn)
-	left = REACH*(1.0+stat("chain_reach")*0.01)
-	grip = GRIP*(1.0+stat("chain_reach")*0.01)
 	z_index = 3
 
 func heavy(foe: Revenant) -> bool:
-	if not foe.data.second.is_empty():
-		return true
-	# Enterdraggen: Nur eine Elite in Rüstung stemmt sich noch dagegen.
-	if stat("grapnel") > 0:
-		return foe.health.elite and foe.health.armor > 0
-	return foe.health.elite or foe.data.life+foe.data.armor >= HEFT
-
-func daze() -> float:
-	return DAZE+stat("shackle")
+	return not foe.data.second.is_empty() or foe.health.elite or foe.data.life+foe.data.armor >= HEFT
 
 func stat(key: String) -> float:
 	return hero.build.stat(key) if hero.build else 0.0
@@ -81,7 +70,7 @@ func fly(dt: float) -> void:
 	var near: Array[Revenant] = []
 	for child: Node in get_parent().get_children():
 		var foe := child as Revenant
-		if foe and foe.health.current > 0 and foe not in held and Geometry2D.get_closest_point_to_segment(foe.position,position,end).distance_to(foe.position) <= grip:
+		if foe and foe.health.current > 0 and foe not in held and Geometry2D.get_closest_point_to_segment(foe.position,position,end).distance_to(foe.position) <= GRIP:
 			near.append(foe)
 	near.sort_custom(func(a: Revenant, b: Revenant) -> bool:
 		return position.distance_squared_to(a.position) < position.distance_squared_to(b.position))
@@ -109,14 +98,16 @@ func catch(foe: Revenant) -> void:
 	var amount := roundi(hero.stats.roll(DAMAGE)*share)
 	# Nur ein leichter Ruck beim Treffer. Den eigentlichen Zug gibt settle(), wenn die Kette straff ist.
 	if hero.build:
-		hero.build.strike(foe,amount,direction*40,"cast",-1,hero.stats.critical)
+		hero.build.strike(foe,amount,direction*40,"cast",-1)
 		hero.build.executor.candle(at)
 	else:
 		foe.receive(amount,direction*40)
 	foe.status.add(&"mark",get_instance_id(),MARK)
+	if hero.build:
+		hero.build.combos.caught(foe)
 	if foe.health.current <= 0 or heavy(foe):
 		return
-	foe.stagger(daze())
+	foe.stagger(DAZE)
 	# Galgenstrick.
 	if not foe.health.elite and foe.health.current < foe.health.maximum*minf(70,stat("gallows"))*0.01:
 		preload("res://district/ink.gd").spawn(get_parent(),at,"ring",Color("ce92ff"),70,0.4).patron = "Morrígan"
@@ -167,7 +158,7 @@ func settle() -> void:
 				anchor = foe
 			continue
 		var way: Vector2 = hero.position-foe.position
-		foe.stagger(daze())
+		foe.stagger(DAZE)
 		# Genau so viel Schwung, dass er kurz vor Elias zum Stehen kommt.
 		foe.push = way.normalized()*sqrt(3300*maxf(0,way.length()-GAP))
 	if anchor:
@@ -202,6 +193,7 @@ func arrive() -> void:
 		for foe: Variant in held:
 			if is_instance_valid(foe) and foe.health.current > 0 and not heavy(foe):
 				hero.build.executor.fire("hauled",foe)
+				hero.build.combos.hauled(foe)
 		if anchor and stat("sky_ride") > 0:
 			hero.build.executor.flare(hero.position,"Perun",140)
 			hero.build.executor.lightning_area(hero.position,140,roundi(stat("sky_ride")))

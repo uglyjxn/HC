@@ -1,6 +1,6 @@
 extends Node
 
-# Funktionstest für die Segen, Duos und Relikte, die die Silberkette verändern.
+# Funktionstest für die Segen und Duos, die die Silberkette verändern.
 # Prüft nur, ob jeder Effekt greift. Die Werte sind kein Balancing.
 const HOME := Vector2(600,460)
 var items: Dictionary[String,BuildItem] = {}
@@ -55,7 +55,7 @@ func fresh(ids: Array[String], offset := Vector2(300,0)) -> void:
 	foe = target(offset)
 	for id: String in ids:
 		check(build.equip(build.make_entry(items[id]),true),id)
-	hero.ammo = hero.max_ammo
+	hero.ammo = Hunter.MAX_AMMO
 	hero.chain_wait = 0
 	await frames(2)
 
@@ -86,8 +86,7 @@ func _ready() -> void:
 		items[item.resource_path.get_file().get_basename()] = item
 	await blessings()
 	await duos()
-	await relics()
-	check(done.size() == 13,"alle 13 Funde geprüft, sind "+str(done.size()))
+	check(done.size() == 8,"alle 8 Funde geprüft, sind "+str(done.size()))
 	if failed > 0:
 		print("FAIL: ",failed)
 		get_tree().quit(1)
@@ -145,7 +144,7 @@ func duos() -> void:
 	var mate := target(Vector2(300,120))
 	await cast()
 	var before := lost(mate)
-	check(hit(foe,100) == 115 and lost(mate)-before == 46,"Schicksalsband "+str(lost(mate)-before))
+	check(hit(foe,100) == 115 and lost(mate)-before == 57,"Schicksalsband "+str(lost(mate)-before))
 	done.append("Schicksalsband")
 
 	await fresh(["slipstream","live_links","sky_ride"],Vector2(0,200))
@@ -153,56 +152,5 @@ func duos() -> void:
 	golem.health.setup(1000)
 	hero.facing = Vector2.LEFT
 	await cast()
-	check(lost(golem) == 25+roundi(22*1.15)+roundi(60*1.15),"Himmelfahrt "+str(lost(golem)))
+	check(lost(golem) == 25+roundi(22*1.15)+roundi(75*1.15),"Himmelfahrt "+str(lost(golem)))
 	done.append("Himmelfahrt")
-
-func relics() -> void:
-	await fresh(["chain_hook"],Vector2(-240,0))
-	var chain := SilverChain.new()
-	hero.get_parent().add_child(chain)
-	chain.launch(hero)
-	check(is_equal_approx(chain.left,700) and hero.health.maximum == 90,"Flößerhaken")
-	chain.queue_free()
-	done.append("Flößerhaken")
-
-	await fresh(["grapnel"],Vector2(0,200))
-	var golem := target(Vector2(-240,0),1000,"lehmgolem")
-	hero.facing = Vector2.LEFT
-	await cast()
-	check(hero.position.distance_to(HOME) < 3 and gap(golem) < 130 and is_equal_approx(hero.chain_refill(),4.0),"Enterdraggen "+str(gap(golem)))
-	await fresh(["grapnel"],Vector2(0,200))
-	var knight := target(Vector2(-240,0),1000,"grave_guard",true)
-	hero.facing = Vector2.LEFT
-	await cast()
-	check(hero.position.distance_to(HOME) > 80,"Elite in Rüstung stemmt sich dagegen")
-	knight.health.armor = 0
-	await fresh(["grapnel"],Vector2(0,200))
-	knight = target(Vector2(-240,0),1000,"grave_guard",true)
-	knight.health.armor = 0
-	hero.facing = Vector2.LEFT
-	await cast()
-	check(hero.position.distance_to(HOME) < 3 and gap(knight) < 130,"Elite ohne Rüstung "+str(gap(knight)))
-	done.append("Enterdraggen")
-
-	await fresh(["pulley"])
-	check(hero.max_ammo == 1,"Flaschenzug nur ein Wurf")
-	await cast(80)
-	check(hero.ammo == 0,"Flaschenzug lädt")
-	await frames(15)
-	check(hero.ammo == 1,"Flaschenzug")
-	done.append("Flaschenzug")
-
-	await fresh(["shackle"])
-	foe.state = Revenant.State.IDLE
-	foe.timer = 9
-	await cast(20+90)
-	check(foe.state == Revenant.State.STUNNED,"Handschelle")
-	done.append("Rostige Handschelle")
-
-	await fresh(["broken_link"])
-	await cast(40)
-	check(hero.ammo == 1,"Glied verbraucht")
-	hit(foe,2000)
-	await frames(2)
-	check(hero.ammo == 2,"Gesprungenes Glied")
-	done.append("Gesprungenes Glied")

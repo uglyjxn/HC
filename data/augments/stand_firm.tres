@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/stand_firm.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_stand_firm"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Auflaufen lassen"
+patron = ""
+slot = "Augment"
+description = "Triffst du einen Gegner, während er ausholt, machst du 80 % mehr Schaden und betäubst alle um ihn herum 1,2 s."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "door"
+form = ""
+combo = "Warten, bis der Gegner ausholt › Angriff"
+hard = true
+partners = PackedStringArray("big_bell", "liturgy")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/plow.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_plow"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Schneepflug"
+patron = ""
+slot = "Augment"
+description = "Jeder Gegner, den dein Dash-Angriff rammt, lädt den nächsten Schlusshieb um 25 % auf, bis zu fünfmal."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "door"
+form = ""
+combo = "Dash › Angriff › Angriff › Schlusshieb"
+hard = false
+partners = PackedStringArray("big_bell", "wrecking")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

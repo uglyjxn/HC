@@ -6,7 +6,7 @@ extends RefCounted
 # Kämpfe selbst werden nicht festgehalten, ein angefangener Raum beginnt von vorn.
 
 # Erhöhen, sobald alte Nächte nicht mehr passen. Der Fortschritt (meta_save.json) bleibt davon unberührt.
-const VERSION := 1
+const VERSION := 2
 const RUN_KEYS := ["run_seed","base_memories","remaining","gold","receipt","cleared","soaked","ride","ambush","foresight","sorrow","toast","parting"]
 const STOP_KEYS := ["kind","event_id","area","depth","lane","layout","reward","bonus","visited","echo","ambush"]
 const DICE := ["builds","combat","cosmetic","map","rewards","encounters"]
@@ -33,7 +33,7 @@ static func capture(town: OldTown) -> Dictionary:
 			"power": hero.stats.power, "dashes": hero.dash.charges},
 		"build": {"active": build.active.map(write_entry), "choices": build.choices.map(write_entry), "queue": build.queue,
 			"charge": build.charge, "kills": build.kills, "hits": build.hits,
-			"beat": build.powers.beat, "crow_hits": build.powers.crow_hits, "crows": build.powers.crows.size()},
+			"crow_hits": build.powers.crow_hits, "crows": build.powers.crows.size()},
 		"stock": town.stock,
 	}
 
@@ -85,7 +85,6 @@ static func dress(town: OldTown, data: Dictionary) -> void:
 	build.charge = saved.charge
 	build.kills = int(saved.kills)
 	build.hits = int(saved.hits)
-	build.powers.beat = int(saved.beat)
 	build.powers.crow_hits = int(saved.crow_hits)
 	for i: int in int(saved.crows):
 		build.powers.crows.append({"node":null,"prey":null,"at":Vector2.ZERO,"angle":TAU*i/WildPowers.CROW_LIMIT})
@@ -109,7 +108,7 @@ static func usable(data: Dictionary) -> bool:
 		return false
 	if not data.hero.has_all(["maximum","current","lives","power","dashes"]):
 		return false
-	if not data.build.has_all(["active","choices","queue","charge","kills","hits","beat","crow_hits","crows"]):
+	if not data.build.has_all(["active","choices","queue","charge","kills","hits","crow_hits","crows"]):
 		return false
 	for plan: Array in [data.rows,data.deeper]:
 		for row: Variant in plan:
@@ -184,7 +183,7 @@ static func write_line(line: PackedVector2Array) -> Array:
 	return points
 
 static func write_entry(entry: BuildManager.Entry) -> Dictionary:
-	return {"item": entry.item.resource_path, "tier": entry.tier, "level": entry.level, "used": entry.used, "spent": entry.spent}
+	return {"item": entry.item.resource_path, "tier": entry.tier, "level": entry.level}
 
 # Funde, die es im Spiel nicht mehr gibt, fallen weg.
 static func read_entries(build: BuildManager, saved: Array) -> Array[BuildManager.Entry]:
@@ -196,7 +195,5 @@ static func read_entries(build: BuildManager, saved: Array) -> Array[BuildManage
 				entry.item = item
 				entry.tier = clampi(int(source.tier),0,BuildManager.TIERS.size()-1)
 				entry.level = int(source.level)
-				entry.used = int(source.used)
-				entry.spent = source.spent
 				found.append(entry)
 	return found

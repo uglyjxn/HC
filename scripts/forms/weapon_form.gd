@@ -37,6 +37,10 @@ func bound() -> bool:
 func gauge() -> float:
 	return -1.0
 
+# Steht als Nächstes der Schlusshieb an?
+func finisher() -> bool:
+	return false
+
 func leave() -> void:
 	pass
 
@@ -132,7 +136,7 @@ func hurt(foe: Fighter, damage: float, impulse: Vector2, index: int) -> void:
 		return
 	var amount := hero.stats.roll(roundi(damage))
 	if hero.build:
-		hero.build.strike(foe,amount,impulse,"special" if index == 3 else "attack",index,hero.stats.critical)
+		hero.build.strike(foe,amount,impulse,"special" if index == 3 else "attack",index)
 	else:
 		foe.receive(amount,impulse)
 

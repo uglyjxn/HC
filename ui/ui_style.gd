@@ -19,7 +19,7 @@ const BRASS := Color("c9a54a")
 const BLUE := Color("8fd0ff")
 const ORANGE := Color("ff9a5a")
 const FOOTER := Color("1d1c1e")
-const RARITY: Array[Color] = [Color("f2ede4"), Color("5fb0ff"), Color("c58bff"), Color("ffc564")]
+const RARITY: Array[Color] = [Color("b9bec8"), Color("5fb0ff"), Color("c58bff"), Color("ffc564")]
 const DUO := Color("d4f27a")
 const GODS: Dictionary[String, Color] = {
 	"Perun": Color("e8b93a"), "Brigid": Color("e2622a"), "Morrígan": Color("b0263e"),
@@ -36,7 +36,7 @@ const QUOTES: Dictionary[String, String] = {
 const SLOT_ORDER: Array[String] = ["Attack", "Special", "Cast", "Dash", "Ultimate"]
 const SLOT_NAMES: Dictionary[String, String] = {
 	"Attack": "Angriff", "Special": "Spezial", "Cast": "Silberkette", "Dash": "Dash",
-	"Ultimate": "Anrufung", "Passiv": "Passiv", "Duo": "Duo", "Relikt": "Relikt", "Augment": "Augment",
+	"Ultimate": "Anrufung", "Passiv": "Passiv", "Duo": "Duo", "Augment": "Augment",
 }
 const SLOT_ICONS: Dictionary[String, String] = {
 	"Attack": "angriff", "Special": "special", "Cast": "silberkeil", "Dash": "dash", "Ultimate": "ultimate",

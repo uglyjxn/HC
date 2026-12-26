@@ -129,8 +129,9 @@ func _ready() -> void:
 	assert(town.hero.health.maximum == 120 and town.hero.health.lives == 0)
 	assert(town.hero.dash.maximum == 3 and RunManager.gold == 15)
 	for item: BuildItem in town.build.catalog:
-		if item.title == "Gesprungene Taschenuhr":
-			town.build.equip(town.build.make_entry(item))
+		# Das Geschenk einer legendären Perchta ist ein weiterer Dash.
+		if item.title == "Starre":
+			town.build.equip(town.build.make_entry(item,3))
 	assert(town.hero.dash.maximum == 4)
 	RunManager.base_memories = 10
 	assert(RunManager.payout() == 21)

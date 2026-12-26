@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/liturgy.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_liturgy"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Liturgie"
+patron = ""
+slot = "Augment"
+description = "Wechselst du nach jedem Treffer die Angriffsart, steigt dein Schaden jedes Mal um 15 %, bis zu 75 %. Hält 3 s."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "door"
+form = ""
+combo = "Angriff › Spezial › Dash-Angriff › Kette"
+hard = true
+partners = PackedStringArray("big_bell", "foundation", "bouncer")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -111,6 +111,10 @@ func shelf(entries:Array,c:Vector2,limit:int)->Vector2:
 			Seal.glyph(face,ids[1],c+Vector2(8,1),.55,Seal.tone(ids[1]))
 		else:
 			Seal.glyph(face,ids[0],c,.8,hue)
+		if entry.item.slot!="Augment":
+			# Kleine Raute in der Farbe der Seltenheit.
+			var v:=c+Vector2(0,-GEM+3)
+			face.draw_colored_polygon(PackedVector2Array([v+Vector2(0,-6),v+Vector2(6,0),v+Vector2(0,6),v+Vector2(-6,0)]),FactCard.rank_tone(entry))
 		if entry.level>1:
 			label(c.x-9,c.y+21,18,str(entry.level),12,PAPER,"zahl")
 		var off:=(get_viewport().get_mouse_position()-c).abs()
@@ -183,30 +187,28 @@ func paint()->void:
 			face.draw_rect(Rect2(1280-w,0,w,720),c)
 	var mark:=282.0
 	for i in 2:
-		var n:=player.dash.maximum if i==0 else player.max_ammo
+		var n:=player.dash.maximum if i==0 else Hunter.MAX_AMMO
 		var amount:=player.dash.charges if i==0 else player.ammo
 		for j in n:
 			var v:=Vector2(mark,688)
 			var col:Color=(JADE if i==0 else GOLD) if j<amount else Color("524553")
-			if i==1 and j==amount:col=col.lerp(GOLD,.6*player.chain_wait/player.chain_refill())
+			if i==1 and j==amount:col=col.lerp(GOLD,.6*player.chain_wait/Hunter.CHAIN_REFILL)
 			face.draw_polyline(PackedVector2Array([v+Vector2(-6,4),v+Vector2(0,-4),v+Vector2(6,4)]),col,3,true)
 			mark+=18
 		mark+=16
 	note(952,678,"F   Anrufung   %d %%"%int(build.charge),14,PAPER,HORIZONTAL_ALIGNMENT_RIGHT)
 	bar(1112,688,140,7,build.charge/100,JADE)
-	# Segen außen, Relikte um eine halbe Raute versetzt in den Lücken, Augments eine Raute Abstand darunter.
-	var shelves:={"Segen":[],"Relikt":[],"Augment":[]}
+	# Segen außen, Augments um eine halbe Raute versetzt in den Lücken.
+	var shelves:={"Segen":[],"Augment":[]}
 	for entry in build.active:shelves[build.shelf(entry.item)].append(entry)
-	var augments:int=shelves["Augment"].size()
 	hovered=null
 	shelf(shelves["Segen"],Vector2(50,108),9)
-	var next:=shelf(shelves["Relikt"],Vector2(50+GEM_STEP*.5,108+GEM_STEP*.5),7-augments if augments else 8)
-	if augments:shelf(shelves["Augment"],next+Vector2(0,0.0 if shelves["Relikt"].is_empty() else GEM_STEP),9)
+	shelf(shelves["Augment"],Vector2(50+GEM_STEP*.5,108+GEM_STEP*.5),8)
 	if hovered:
 		var hue:=Seal.tone(hovered.item.patron.split(" + ")[0])
-		var kind:=build.shelf(hovered.item)
-		plate(112,hovered_y-21,330,43,hue)
-		label(127,hovered_y+6,300,hovered.item.title+"   ·   "+("Stufe "+str(hovered.level) if kind=="Segen" else kind),15)
+		var extra:=hovered.item.combo if hovered.item.slot=="Augment" else FactCard.rank(hovered)+"   ·   Stufe "+str(hovered.level)
+		plate(112,hovered_y-21,430,43,hue)
+		label(127,hovered_y+6,400,hovered.item.title+"   ·   "+extra,15)
 	var view:Object=get_parent().get("view")
 	for f in floaters:
 		if view==null:break
@@ -222,7 +224,7 @@ func paint()->void:
 		label(250,587,780,subtitle,19,Color.WHITE)
 
 
-# Banner für Wellen, geschaffte Räume, neue Relikte, verstärkte Segen und den Boss.
+# Banner für Wellen, geschaffte Räume, neue Augments, verstärkte Segen und den Boss.
 func watch_room()->void:
 	var stop:=RunManager.current
 	if stop==null:return
@@ -258,7 +260,7 @@ func watch_room()->void:
 		now[entry.item.title]=entry.level
 		if not primed:continue
 		if not known.has(entry.item.title):
-			if entry.item.slot in ["Relikt","Augment"]:banner.announce("Neues Relikt" if entry.item.slot=="Relikt" else "Umgeschmiedet",entry.item.title)
+			if entry.item.slot=="Augment":banner.announce("Umgeschmiedet",entry.item.title)
 		elif entry.level>known[entry.item.title]:
 			banner.announce("Segen verstärkt","%s   ·   Stufe %d"%[entry.item.title,entry.level],entry.item.patron)
 	known=now

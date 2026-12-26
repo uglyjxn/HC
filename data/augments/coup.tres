@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/coup.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_coup"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Gnadenstoß"
+patron = ""
+slot = "Augment"
+description = "Dein Dash-Angriff tötet Gegner unter 25 % Leben sofort, Eliten und Bosse trifft er dann doppelt. Jeder Kill damit lädt den Dash."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "sabre"
+form = ""
+combo = "Dash › Angriff › Dash › Angriff"
+hard = true
+partners = PackedStringArray("cross_step", "red_thread", "riposte")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

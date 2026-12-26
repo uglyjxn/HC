@@ -50,7 +50,7 @@ func _ready() -> void:
 	station.choose("blessing")
 	accept()
 	assert(station.visible and get_tree().paused and RunManager.gold == 75)
-	station.choose("relic")
+	station.choose("augment")
 	accept()
 	assert(RunManager.gold == 0)
 	station.choose("leave")
@@ -77,7 +77,7 @@ func _ready() -> void:
 	assert(hero.health.current == 1+ceili(hero.health.maximum*0.5))
 	visit("treasure")
 	station.open()
-	station.choose("relic")
+	station.choose("augment")
 	accept()
 	visit("curse")
 	assert(RunManager.current.factor() == 2 and RunManager.current.waves.size() == 3)
@@ -147,7 +147,7 @@ func _ready() -> void:
 			for unit: Revenant in room.enemies.duplicate():
 				unit.receive(9999,Vector2.ZERO)
 			await frames(3)
-			# Hinter dem Domtor geht es weiter: Relikt nehmen, die Treppe steht offen.
+			# Hinter dem Domtor geht es weiter: Augment nehmen, die Treppe steht offen.
 			assert(not main.get_node("Result").visible)
 			accept()
 			assert(room.doors.size() == 1 and room.doors[0].unlocked and room.doors[0].target.area == 1)

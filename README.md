@@ -24,11 +24,11 @@ Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Go
 | Kampf | Zwei Wellen, ab Station 5 drei, mit Wiedergängern, Irrlichtern, Grabwächtern und Alben im wachsenden Gegnerpool |
 | Elite | Verstärkter Gegner pro Welle, Goldrand und Rüstung, doppelte Grundprämie |
 | Kirchengrimm | Steht einmal pro Nacht hinter dem Fluss auf der Karte und lässt sich umgehen, Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
-| Nachtmarkt | Nachtelixier für 25 Gold, Silberschliff für 45, Segen für 55, Relikt für 75. Jede Ware höchstens einmal. Zum Abschließen „Weiterziehen“ wählen. |
+| Nachtmarkt | Nachtelixier für 25 Gold, Silberschliff für 45, Segen für 55, Augment für 75. Jede Ware höchstens einmal. Zum Abschließen „Weiterziehen“ wählen. |
 | Begegnung | Gespräch mit Wahl, sieben verschiedene, siehe unten |
 | Zuflucht | 50 % der maximalen LP heilen oder eine Auswahl mit bevorzugten Segensverbesserungen |
-| Schatz | Relikt wählen oder 80 Gold nehmen |
-| Fluch | Zusätzliche Gegnerwelle, doppelte Grundprämie und Reliktauswahl |
+| Schatz | Augment wählen oder 80 Gold nehmen |
+| Fluch | Zusätzliche Gegnerwelle, doppelte Grundprämie und Augmentauswahl |
 | Domtor | Graf Severin von Rabenau mit Teleport, dreifachen Klauenhieben und Projektilfächern. Ab 50 % LP kommen Schwarm, Beschwörungen, Projektilspiralen und Bodenexplosionen hinzu. |
 
 Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Der Glockenschlag „Unruhige Gräber“ fügt Kampfräumen eine Vorwelle hinzu. „Zorn der Alten“ verkürzt die Warnzeiten der beiden Bosse. Vor dem Domtor liegt immer eine Zuflucht.
@@ -45,7 +45,7 @@ Neuer Raum: Bauplan in `tools/atelier/plan.py` (Umriss, Tore, Startpunkt, Latern
 
 ### Katakomben
 
-Nach Severin steht die Treppe in die Tiefe offen, davor liegt ein Relikt. Das zweite Gebiet hat eine eigene Karte mit neun Stationen plus Endkampf (`MapGenerator.AREAS`). Kreide und Markierungen beginnen neu, Werte und Funde bleiben. Mit „Kurze Nacht“ läuft unten eine neue Frist.
+Nach Severin steht die Treppe in die Tiefe offen, davor liegt ein Augment. Das zweite Gebiet hat eine eigene Karte mit neun Stationen plus Endkampf (`MapGenerator.AREAS`). Kreide und Markierungen beginnen neu, Werte und Funde bleiben. Mit „Kurze Nacht“ läuft unten eine neue Frist.
 
 | Was | Inhalt |
 |---|---|
@@ -58,7 +58,7 @@ Kutsche und Severins Einladung kommen unten nicht vor. Ein Echo merkt sich die T
 
 ### Die Siele
 
-Veit lässt ein Relikt zurück, dahinter führt eine Treppe weiter hinab. Was dort liegt, verrät die Karte vorher nicht. Das dritte Gebiet ist aufgebaut wie das zweite: neun Stationen plus Endkampf.
+Veit lässt ein Augment zurück, dahinter führt eine Treppe weiter hinab. Was dort liegt, verrät die Karte vorher nicht. Das dritte Gebiet ist aufgebaut wie das zweite: neun Stationen plus Endkampf.
 
 | Was | Inhalt |
 |---|---|
@@ -81,8 +81,8 @@ E, Enter, A oder Linksklick blättern weiter, Esc oder B springt zur Wahl. Jede 
 | Die schwarze Kutsche | Nächsten Raum samt Belohnung überspringen und 30 % heilen · 80 Gold, aber zwei Alben im nächsten Kampf · weitergehen |
 | Der weinende Engel | Volle Heilung, drei Räume −20 % Schaden · 30 Gold, ein Segen steigt um eine Seltenheit · weitergehen |
 | Briefe an niemanden | Segen aus der letzten Nacht · im nächsten Kampf entfällt die erste Welle · 25 Erinnerungen |
-| Das Gericht der Gebeine | Segen gegen einen von einem anderen Gott, eine Seltenheit höher · Relikt gegen 25 % Schaden · weitergehen |
-| Severins Einladung (ab Raum 5) | −25 maximale LP, am Domtor hat er keine Rüstung · 40 Gold · Duell: 300 LP in 30 s für ein Relikt |
+| Das Gericht der Gebeine | Segen gegen einen von einem anderen Gott, eine Seltenheit höher · Augment gegen 25 % Schaden · weitergehen |
+| Severins Einladung (ab Raum 5) | −25 maximale LP, am Domtor hat er keine Rüstung · 40 Gold · Duell: 300 LP in 30 s für ein Augment |
 
 Texte, Wahl und Wirkung stehen in scripts/story/encounters.gd, das Gesprächsfenster in ui/encounter_talk.gd. Neue Begegnungen kommen ans Ende von `LIST`. Die Porträts in assets/portraits rendert `python tools/props/portraits.py <name>`. F1 öffnet jede Begegnung direkt, tests/content/talks.tscn prüft jede Wahl, tools/capture_talk.tscn macht Screenshots.
 
@@ -101,9 +101,83 @@ Neue Blätter in assets/turns, assets/elias und assets/foes im Import-Dock auf �
 
 Der Domschild (Code-Schlüssel weiter `door`, Logik in scripts/player/cathedral_door.gd): Klick stößt zu. Halten deckt nach vorn, dort kommt kein Schaden durch. Loslassen stürmt an, 70 % des gefangenen Schadens kommen dazu. Spezial wirft den Schild (scripts/combat/thrown_shield.gd), er springt auf bis zu vier Gegner und kehrt zurück. Bis dahin hat Elias leere Hände (assets/elias/elias_door_bare.tres). Schaden ohne Richtung, etwa Gift, Fallen und Pfützen, geht durch die Deckung.
 
-Augments gibt es hinter Türen mit dem Amboss, höchstens zwei je Nacht. Angeboten wird nur, was zur getragenen Waffe und Form passt. Am Ende der Nacht sind sie weg.
+Augments gibt es hinter Türen mit dem Amboss, bei Eliten, Flüchen, Zwischenbossen und Bossen, im Schatz und auf dem Nachtmarkt. Angeboten wird nur, was zur getragenen Waffe und Form passt, je Form fünfzehn Stück. Am Ende der Nacht sind sie weg. Kein Augment hat einen Nachteil.
 
-Neue Form: Skript nach scripts/forms (erbt von `WeaponForm`), Werte nach data/weapons/forms, Bilder nach assets/forms, Eintrag in `GameState.FORMS`. Neues Augment: Datei nach data/augments mit `forge_<name>`, abgefragt über `forge.has("<name>")`, Bild mit `python tools/props/augments.py <name>`. Der Dateiname darf keinem Segen oder Relikt gleichen. tests/combat/forms.tscn und tests/builds/augments.tscn prüfen alles, tools/capture_forms.tscn und tools/capture_augments.tscn machen Filme und Bilder.
+Jedes Augment belohnt eine Tastenfolge. Die Karte zeigt sie als Plättchen (`combo`), nennt sie einfach oder schwer (`hard`) und sagt, welche anderen Augments dazu passen (`partners`, gilt in beide Richtungen). Trägt Elias schon ein Augment, passt immer mindestens eine der drei Karten dazu, solange es noch Partner gibt.
+
+| Waffe | Form | Augment | Tastenfolge | |
+|---|---|---|---|---|
+| Säbel | alle | [Haken und Hieb](data/augments/hook_cut.tres) | Spezial › Angriff im Sprung | einfach |
+| Säbel | alle | [Klingensturm](data/augments/flurry.tres) | Spezial › Angriff im Sprung | einfach |
+| Säbel | alle | [Luftschnitt](data/augments/air_cut.tres) | Spezial › Angriff im Sprung | einfach |
+| Säbel | alle | [Offene Wunden](data/augments/open_wounds.tres) | Spezial › Angriff im Sprung | einfach |
+| Säbel | alle | [Roter Faden](data/augments/red_thread.tres) | Spezial › Angriff im Sprung | einfach |
+| Säbel | alle | [Schleifstein](data/augments/whetstone.tres) | Spezial › Angriff im Sprung | einfach |
+| Säbel | alle | [Zugabe](data/augments/encore.tres) | Spezial › Angriff im Sprung | einfach |
+| Säbel | alle | [Geisterklingen](data/augments/ghost_blades.tres) | Spezial › Angriff im Sprung | schwer |
+| Säbel | alle | [Gnadenstoß](data/augments/coup.tres) | Spezial › Angriff im Sprung | schwer |
+| Säbel | alle | [Kunstpause](data/augments/art_pause.tres) | Spezial › Angriff im Sprung | schwer |
+| Säbel | alle | [Parierkorb](data/augments/basket.tres) | Spezial › Angriff im Sprung | schwer |
+| Säbel | alle | [Riposte](data/augments/riposte.tres) | Spezial › Angriff im Sprung | schwer |
+| Säbel | alle | [Seitenwechsel](data/augments/cross_step.tres) | Spezial › Angriff im Sprung | schwer |
+| Säbel | Grundform | [Henkershieb](data/augments/headsman.tres) | Spezial › Angriff im Sprung | einfach |
+| Säbel | Grundform | [Kreiselschritt](data/augments/gyre.tres) | Spezial › Angriff im Sprung | einfach |
+| Säbel | Säbelpaar | [Vorgetanzt](data/augments/upbeat.tres) | Spezial › Angriff im Sprung | einfach |
+| Säbel | Säbelpaar | [Letzter Walzer](data/augments/last_waltz.tres) | Spezial › Angriff im Sprung | schwer |
+| Lanze | alle | [Blitzableiter](data/augments/rod.tres) | Spezial › Angriff im Sprung | einfach |
+| Lanze | alle | [Dreifachstich](data/augments/triple.tres) | Spezial › Angriff im Sprung | einfach |
+| Lanze | alle | [Federstahl](data/augments/steel_spring.tres) | Spezial › Angriff im Sprung | einfach |
+| Lanze | alle | [Heugabel](data/augments/pitchfork.tres) | Spezial › Angriff im Sprung | einfach |
+| Lanze | alle | [Nähmaschine](data/augments/sewing.tres) | Spezial › Angriff im Sprung | einfach |
+| Lanze | alle | [Schaschlik](data/augments/shish.tres) | Spezial › Angriff im Sprung | einfach |
+| Lanze | alle | [Schattenlanze](data/augments/phantom.tres) | Spezial › Angriff im Sprung | einfach |
+| Lanze | alle | [Spießgeselle](data/augments/skewer.tres) | Spezial › Angriff im Sprung | einfach |
+| Lanze | alle | [Windmühle](data/augments/windmill.tres) | Spezial › Angriff im Sprung | einfach |
+| Lanze | alle | [Dreimal ins Schwarze](data/augments/bullseye.tres) | Spezial › Angriff im Sprung | schwer |
+| Lanze | alle | [Konterstoß](data/augments/counter.tres) | Spezial › Angriff im Sprung | schwer |
+| Lanze | alle | [Lanzenregen](data/augments/rain.tres) | Spezial › Angriff im Sprung | schwer |
+| Lanze | alle | [Rückzug](data/augments/backstep.tres) | Spezial › Angriff im Sprung | schwer |
+| Lanze | Grundform | [Widerhaken](data/augments/barb.tres) | Spezial › Angriff im Sprung | einfach |
+| Lanze | Grundform | [Seilwurf](data/augments/rope.tres) | Spezial › Angriff im Sprung | schwer |
+| Lanze | Wetterhahn | [Dreisprung](data/augments/skip_jump.tres) | Spezial › Angriff im Sprung | schwer |
+| Lanze | Wetterhahn | [Sturzflug](data/augments/plunge.tres) | Spezial › Angriff im Sprung | schwer |
+| Büchse | alle | [Aus der Hüfte](data/augments/quickdraw.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | alle | [Bajonett](data/augments/bayonet.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | alle | [Heiße Hülsen](data/augments/hot_shells.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | alle | [Letzte Kugel](data/augments/last_shell.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | alle | [Pulverfass](data/augments/powder_keg.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | alle | [Querschläger](data/augments/ricochet.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | alle | [Raketensprung](data/augments/rocket_jump.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | alle | [Schneller Zug](data/augments/fast_hands.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | alle | [Zielwasser](data/augments/tracer.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | alle | [Ruhiger Atem](data/augments/breath.tres) | Spezial › Angriff im Sprung | schwer |
+| Büchse | alle | [Tontauben](data/augments/skeet.tres) | Spezial › Angriff im Sprung | schwer |
+| Büchse | alle | [Tretmine](data/augments/trip_mine.tres) | Spezial › Angriff im Sprung | schwer |
+| Büchse | alle | [Zwölf Uhr mittags](data/augments/high_noon.tres) | Spezial › Angriff im Sprung | schwer |
+| Büchse | Grundform | [Dritter Lauf](data/augments/third_barrel.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | Grundform | [Handgriff](data/augments/knack.tres) | Spezial › Angriff im Sprung | schwer |
+| Büchse | Pechdrache | [Pechspur](data/augments/pitch_trail.tres) | Spezial › Angriff im Sprung | einfach |
+| Büchse | Pechdrache | [Überdruck](data/augments/overpressure.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | alle | [Abrissbirne](data/augments/wrecking.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | alle | [Buntglas](data/augments/stained_glass.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | alle | [Geistertür](data/augments/ghost_door.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | alle | [Große Glocke](data/augments/big_bell.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | alle | [Grundstein](data/augments/foundation.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | alle | [Kirchensteuer](data/augments/tithe.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | alle | [Mauerbrecher](data/augments/wallbreaker.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | alle | [Schneepflug](data/augments/plow.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | alle | [Türsteher](data/augments/bouncer.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | alle | [Auflaufen lassen](data/augments/stand_firm.tres) | Spezial › Angriff im Sprung | schwer |
+| Domschild | alle | [Hausrecht](data/augments/house_right.tres) | Spezial › Angriff im Sprung | schwer |
+| Domschild | alle | [Liturgie](data/augments/liturgy.tres) | Spezial › Angriff im Sprung | schwer |
+| Domschild | alle | [Squash](data/augments/squash.tres) | Spezial › Angriff im Sprung | schwer |
+| Domschild | Grundform | [Kirchenglas](data/augments/church_glass.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | Grundform | [Sicherer Riegel](data/augments/latch.tres) | Spezial › Angriff im Sprung | schwer |
+| Domschild | Drehtür | [Freie Fahrt](data/augments/free_ride.tres) | Spezial › Angriff im Sprung | einfach |
+| Domschild | Drehtür | [Karussell](data/augments/carousel.tres) | Spezial › Angriff im Sprung | einfach |
+
+
+Neue Form: Skript nach scripts/forms (erbt von `WeaponForm`), Werte nach data/weapons/forms, Bilder nach assets/forms, Eintrag in `GameState.FORMS`. Neues Augment: Datei nach data/augments mit `forge_<name>`, Bild nach assets/augments. Tastenfolgen, die für alle Formen einer Waffe gelten, wertet scripts/player/weapon_combos.gd aus (Klingen, Fässer, Minen und Türen zeichnet forge_prop.gd), Eigenheiten einer Form stehen in der Form, abgefragt über `forge.has("<name>")`. Der Dateiname darf keinem Segen gleichen. tests/combat/combos.tscn prüft jede Combo, tests/combat/forms.tscn die Formen und tests/builds/augments.tscn die Angebote. tools/capture_combos.tscn filmt Combos, tools/capture_cards.tscn macht Bilder der Karten.
 
 ## Schnelltests
 
@@ -155,19 +229,19 @@ Das Profil liegt unter user://meta_save.json. Im Godot-Editor öffnet „Projekt
 
 Der Integrationstest tests/meta/profile.tscn verwendet eine separate temporäre Datei im Godot-Cache. Mit F6 starten und auf PASS achten. QUELLTEXT_5.md enthält alle vollständigen Projektdateien für diesen Stand. Die früheren Abschnitte dokumentieren den jeweiligen Entwicklungsstand.
 
-## Phase 4 · Segen, Relikte und Anrufung
+## Phase 4 · Segen und Anrufung
 
 Die bisherigen Raumprämien bleiben bestehen. Gold verfällt am Run-Ende und wird ab Phase 6 im Shop einsetzbar.
 
 ## Builds testen
 
 1. Gewinne die erste Begegnung oder verwende F1 und „Raum abschließen“. Wähle eine von drei Karten. Bei einem bereits besetzten Aktionsslot kannst du den Tausch bestätigen oder zur Auswahl zurückkehren. Nach der Debug-Abkürzung schließt F1 die Entwicklungstools.
-2. B oder X öffnet die Übersicht. Angriffe, Special, Cast, Dash und Anrufung haben je einen Slot. Passive Segen, Duos und verschiedene Relikte lassen sich kombinieren.
-3. In der dritten und siebten Station gibt es Relikte. In der fünften Station werden vorhandene Segen bei der Auswahl bevorzugt. Eine erneute Wahl desselben Segens steigert seine Stufe. Die Seltenheit bleibt erhalten. Der Abschluss am Domtor vergibt nur die Raumprämie.
+2. B oder X öffnet die Übersicht. Angriffe, Special, Cast, Dash und Anrufung haben je einen Slot. Passive Segen, Duos und Augments lassen sich kombinieren.
+3. In der fünften Station werden vorhandene Segen bei der Auswahl bevorzugt. Eine erneute Wahl desselben Segens steigert seine Stufe. Ist die neue Karte seltener, steigt auch die Seltenheit. Der Abschluss am Domtor vergibt nur die Raumprämie.
 4. Verursache oder erleide Schaden. Bei 100 Prozent löst F oder Y die Anrufung aus. F1 bietet „Anrufung aufladen“.
 5. Mit F1 kannst du über die Auswahlliste gezielt Inhalte geben. Teste Schlangenzahn und Glutkreis, danach Alchemistenbrand. Vergifte ein Ziel mit Linksklick und aktiviere im Nahbereich den Rundumschlag. Der Gegner muss den direkten Treffer überleben. Nutze dafür die Rüstungsoption. Als Alternative teste Frostklinge und Donnerstahl nacheinander für den Slotvergleich.
 
-Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel einen Gift- und einen Brandsegen für Alchemistenbrand. Die Bedingungen stehen im Feld requires der Ressource, „|“ trennt Alternativen. Nach dem Erwerb bleiben sie auch bei einem späteren Slotwechsel erhalten. Die zugehörigen Kampfbedingungen gelten weiterhin. Berechtigte neue Duos werden bei der Auswahl bevorzugt, aber höchstens eines je Angebot. Segen und Relikte, die einen Status nur verstärken oder verbrauchen, erscheinen erst, wenn ein aktiver Segen diesen Status setzt (Liste NEEDS in build_manager.gd, für die Gespaltene Eiche gilt das mit Blitzen). Höchstens zwei der drei Karten drehen sich um Statuseffekte, nur Verbesserungen in der fünften Station und der Zuflucht sind davon ausgenommen. Weitere Angebote hängen von Seed und bisherigen Entscheidungen ab.
+Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel einen Gift- und einen Brandsegen für Alchemistenbrand. Die Bedingungen stehen im Feld requires der Ressource, „|“ trennt Alternativen. Nach dem Erwerb bleiben sie auch bei einem späteren Slotwechsel erhalten. Die zugehörigen Kampfbedingungen gelten weiterhin. Berechtigte neue Duos werden bei der Auswahl bevorzugt, aber höchstens eines je Angebot. Segen, die einen Status nur verstärken oder verbrauchen, erscheinen erst, wenn ein aktiver Segen diesen Status setzt (Liste NEEDS in build_manager.gd, für die Gespaltene Eiche gilt das mit Blitzen). Höchstens zwei der drei Karten drehen sich um Statuseffekte, nur Verbesserungen in der fünften Station und der Zuflucht sind davon ausgenommen. Weitere Angebote hängen von Seed und bisherigen Entscheidungen ab.
 
 ## Inhalte
 
@@ -262,45 +336,16 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 | Wodan + Veles | [Kegelbahn](data/blessings/skittles.tres) | Duo |
 | Morrígan + Veles | [Schicksalsband](data/blessings/fate_bond.tres) | Duo |
 | Wodan + Perun | [Himmelfahrt](data/blessings/sky_ride.tres) | Duo |
-| Fundstück | [Gesprungene Taschenuhr](data/relics/watch.tres) | Relikt |
-| Fundstück | [Schwarzer Rosenkranz](data/relics/rosary.tres) | Relikt |
-| Fundstück | [Phiole des Alchemisten](data/relics/vial.tres) | Relikt |
-| Fundstück | [Blinder Silberspiegel](data/relics/mirror.tres) | Relikt |
-| Fundstück | [Handschuhe des Jägers](data/relics/gloves.tres) | Relikt |
-| Fundstück | [Verfluchter Dukat](data/relics/ducat.tres) | Relikt |
-| Fundstück | [Bleiernes Herz](data/relics/heart.tres) | Relikt |
-| Fundstück | [Knochenpfeife](data/relics/whistle.tres) | Relikt |
-| Fundstück | [Kerzenstummel](data/relics/candle_stub.tres) | Relikt |
-| Fundstück | [Schloss der Opfertruhe](data/relics/chest_lock.tres) | Relikt |
-| Fundstück | [Zeiger der Domuhr](data/relics/clock_hand.tres) | Relikt |
-| Fundstück | [Laterne des Nachtwächters](data/relics/lantern.tres) | Relikt |
-| Fundstück | [Splitter der Domrose](data/relics/rose_shard.tres) | Relikt |
-| Fundstück | [Martas Probierset](data/relics/sampler.tres) | Relikt |
-| Fundstück | [Versiegelter Brief](data/relics/sealed_letter.tres) | Relikt |
-| Fundstück | [Schädel des Küsters](data/relics/sexton_skull.tres) | Relikt |
-| Fundstück | [Radkreuz](data/relics/wheel_cross.tres) | Relikt |
-| Fundstück | [Winteräpfel](data/relics/winter_apples.tres) | Relikt |
-| Fundstück | [Sprungfeder](data/relics/spring.tres) | Relikt |
-| Fundstück | [Gläsernes Herz](data/relics/glass_heart.tres) | Relikt |
-| Fundstück | [Stimmgabel](data/relics/tuning_fork.tres) | Relikt |
-| Fundstück | [Metronom](data/relics/metronome.tres) | Relikt |
-| Fundstück | [Flößerhaken](data/relics/chain_hook.tres) | Relikt |
-| Fundstück | [Enterdraggen](data/relics/grapnel.tres) | Relikt |
-| Fundstück | [Flaschenzug](data/relics/pulley.tres) | Relikt |
-| Fundstück | [Rostige Handschelle](data/relics/shackle.tres) | Relikt |
-| Fundstück | [Gesprungenes Glied](data/relics/broken_link.tres) | Relikt |
 
 ## Aufbau und Tests
 
-BuildItem und EffectRule sind Custom Resources. Neue .tres-Dateien in data/blessings oder data/relics werden nach Dateinamen sortiert geladen. Bestehende Operationen können über Trigger, Stärke, Dauer, Radius und Statusbedingungen kombiniert werden. Neue Operationen brauchen eine Implementierung. Die Ressourcen bleiben unverändert, Stufen und Seltenheiten gehören zur laufenden Partie.
+BuildItem und EffectRule sind Custom Resources. Neue .tres-Dateien in data/blessings oder data/augments werden nach Dateinamen sortiert geladen. Bestehende Operationen können über Trigger, Stärke, Dauer, Radius und Statusbedingungen kombiniert werden. Neue Operationen brauchen eine Implementierung. Die Ressourcen bleiben unverändert, Stufen und Seltenheiten gehören zur laufenden Partie.
 
-Gewöhnlich, Selten, Episch und Legendär multiplizieren den Effektwert mit 1, 1,25, 1,55 und 2. Bei Statuseffekten steigt die Stärke, die Dauer bleibt gleich. Es zählt der stärkste aktive Segen, der den Status setzt. Wilde Jagd, Zwischen den Jahren und Hirte der Toten skalieren stattdessen die Dauer (Liste TIMED in build_manager.gd). Jede zusätzliche Stufe erhöht den skalierten Grundwert um 25 Prozent. Relikte haben feste Werte. Alle Werte bleiben vorläufig.
+Gewöhnlich, Selten, Episch und Legendär multiplizieren den Effektwert mit 1, 1,3, 1,6 und 2. Farbe, Rahmen und ein bis vier Rauten auf der Karte zeigen die Seltenheit, die Karte nennt immer den fertigen Wert. Je tiefer das Gebiet, desto öfter fällt Besseres (`ODDS` in build_manager.gd). Legendäre Segen bringen zusätzlich ein Geschenk ihres Gottes (`GIFTS`). Duos haben keine Seltenheit, sie wirken immer mit 1,25. Bei Statuseffekten steigt die Stärke, die Dauer bleibt gleich. Es zählt der stärkste aktive Segen, der den Status setzt. Wilde Jagd, Zwischen den Jahren und Hirte der Toten skalieren stattdessen die Dauer (Liste TIMED in build_manager.gd). Jede zusätzliche Stufe erhöht den skalierten Grundwert um 25 Prozent. Augments haben feste Werte. Alle Werte bleiben vorläufig.
 
 Funde, die das Spielgefühl ändern (Tempo, Wucht, Geschosse, eigene Körper auf dem Platz), rechnet scripts/effects/wild_powers.gd. Gezeichnet werden sie in power_body.gd und power_aura.gd. EffectExecutor gibt unbekannte Operationen dorthin weiter. Der Auslöser dodge feuert, wenn ein Dash einen Treffer vermeidet, höchstens einmal je Dash.
 
-Relikte können im Feld icon ein eigenes Bild tragen (assets/relics), sonst erscheint das allgemeine Zeichen.
-
-Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.tscn prüft die Wirkung der 28 Funde vom 21.12.2026, tests/builds/powers.tscn die 27 vom 22.12.2026. tests/builds/chain.tscn prüft die Funde für die Silberkette. QUELLTEXT_4.md enthält alle vollständigen Projektdateien für diesen Stand.
+Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.tscn prüft die Wirkung der 18 Funde vom 21.12.2026, tests/builds/powers.tscn die 23 vom 22.12.2026. tests/builds/chain.tscn prüft die Funde für die Silberkette. QUELLTEXT_4.md enthält alle vollständigen Projektdateien für diesen Stand.
 
 ## Phase 3 · Gassen der Altstadt
 

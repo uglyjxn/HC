@@ -20,4 +20,7 @@ requires = PackedStringArray()
 icon = ExtResource("3")
 weapon = "spear"
 form = "vane"
+combo = "Spezial › Spezial › Spezial"
+hard = true
+partners = PackedStringArray("plunge", "rod")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

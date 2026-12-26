@@ -30,8 +30,6 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 	var amount := roundi(base * (1.0 + 0.15 * status.count(&"mark") + 0.15 * status.count(&"vulnerable") * potency(&"vulnerable")))
 	if not hero and status.count(&"mark") > 0:
 		amount = roundi(amount*(1.0+0.1*GameState.level("silver")))
-	if hero and build:
-		amount = roundi(amount * build.multiplier("incoming"))
 	var dealt := mini(amount, health.current + health.armor)
 	var shielded := health.armor > 0
 	# Vor hurt() merken, denn die Leiche entsteht schon beim Signal died.
@@ -86,17 +84,20 @@ func travel(motion: Vector2, delta: float) -> void:
 		for i: int in get_slide_collision_count():
 			var hit := get_slide_collision(i)
 			if hit.get_collider() is StaticBody2D and -push.dot(hit.get_normal()) > 220:
-				push = Vector2.ZERO
-				receive(15 + (roundi(build.stat("slam")) if build else 0), Vector2.ZERO, true)
-				if build:
-					build.executor.fire("slam",self)
-					build.hero.attack.forge.slammed(self)
-					if health.current <= 0:
-						build.hurled()
+				slam()
 				break
 	push = push.move_toward(Vector2.ZERO, 1650 * delta)
 	if enemy and health.current > 0 and AbyssPit.swallows(self):
 		fall()
+
+# Aufprall an einer Wand oder Geistertür.
+func slam() -> void:
+	push = Vector2.ZERO
+	receive(15 + (roundi(build.stat("slam")) if build else 0), Vector2.ZERO, true)
+	if build:
+		build.executor.fire("slam",self)
+		build.hero.attack.forge.slammed(self)
+		build.combos.slammed(self)
 
 # Sturz in einen Abgrund: sofort besiegt, unabhängig von Rüstung.
 func fall() -> void:
@@ -104,5 +105,3 @@ func fall() -> void:
 	blow = Vector2.ZERO
 	fell = true
 	health.hurt(health.current + health.armor + 1, 0.0)
-	if build:
-		build.hurled()

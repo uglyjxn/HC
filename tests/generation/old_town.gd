@@ -110,7 +110,7 @@ func _ready() -> void:
 	# Eine ganze Nacht: durch das Domtor, die Katakomben und die Gussgrube bis ins Strudelbecken.
 	for depth: int in MapGenerator.offset(MapGenerator.AREAS.size()):
 		var node := RunManager.current
-		assert(RunManager.reached() == depth and room.hero == hero and hero.ammo == hero.max_ammo)
+		assert(RunManager.reached() == depth and room.hero == hero and hero.ammo == Hunter.MAX_AMMO)
 		assert(not RunManager.cleared)
 		if node.peaceful():
 			hero.position = room.layout.get_node("Station").position
@@ -147,7 +147,7 @@ func _ready() -> void:
 		assert(RunManager.cleared)
 		RunManager.claim(hero)
 		match node.reward:
-			0: gold += RunManager.gold_value()*node.factor()
+			0: gold += RunManager.GOLD*node.factor()
 			1: hp += 15*node.factor()
 			2: power += 0.1*node.factor()
 		assert(RunManager.gold == gold and hero.health.maximum == hp and is_equal_approx(hero.stats.power,power))

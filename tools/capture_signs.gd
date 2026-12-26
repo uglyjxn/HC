@@ -53,7 +53,7 @@ func _ready() -> void:
 	room.enter()
 	await wait(0.5)
 	var middle: Vector2 = room.layout.get_node("Door1").position
-	dress([["fight",3,0,"Segen"],["elite",0,1,"Relikt"],["event",0,-1,""]])
+	dress([["fight",3,0,"Segen"],["elite",0,1,"Augment"],["event",0,-1,""]])
 	place(middle+Vector2(-150,330))
 	await wait(0.2)
 	await shot("zu")
@@ -65,7 +65,7 @@ func _ready() -> void:
 	await wait(7.0)
 	for set: int in 2:
 		if set == 1:
-			dress([["shop",0,-1,""],["fight",1,2,"Stufe"],["curse",0,0,"Relikt"]])
+			dress([["shop",0,-1,""],["fight",1,2,"Stufe"],["curse",0,0,"Augment"]])
 		place(middle+Vector2(-150,330))
 		await wait(0.2)
 		await shot("offen%d" % (set+1))

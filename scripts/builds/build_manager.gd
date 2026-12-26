@@ -8,7 +8,27 @@ signal offer_ready
 var savor := false
 
 const TIERS := ["Gewöhnlich","Selten","Episch","Legendär"]
-const SCALE := [1.0,1.25,1.55,2.0]
+# Wirkung je Seltenheit. Die Karte nennt genau diese Prozente.
+const SCALE := [1.0,1.3,1.6,2.0]
+# Duos haben keine Seltenheit, sie wirken immer gleich stark.
+const DUO_SCALE := 1.25
+# Chancen auf Gewöhnlich, Selten, Episch und Legendär je Gebiet, in Prozent. Je tiefer, desto besser.
+const ODDS: Array[Array] = [[60,28,10,2],[45,33,17,5],[30,36,24,10]]
+# Was ein legendärer Segen zusätzlich schenkt: [Wert, Menge, Text].
+const GIFTS: Dictionary[String,Array] = {
+	"Wodan":["speed",8.0,"+8 % Lauftempo"],
+	"Perun":["direct",10.0,"+10 % Schaden mit jedem direkten Treffer"],
+	"Morrígan":["execute",5.0,"Direkte Treffer töten unter 5 % Leben"],
+	"Perchta":["dash",1.0,"+1 Dash"],
+	"Veles":["hp",25.0,"+25 maximale LP"],
+	"Brigid":["kindle",4.0,"Jeder dritte Kill heilt 4 LP"],
+}
+# Was ein Stapel eines Status bewirkt: Grundwert und Text.
+const STACK: Dictionary[String,Array] = {
+	"burn":[6.0,"%s Schaden/s je Stapel"], "poison":[4.0,"%s Schaden/s je Stapel"],
+	"frost":[12.0,"%s %% langsamer je Stapel"], "weak":[15.0,"%s %% weniger Schaden je Stapel"],
+	"vulnerable":[15.0,"%s %% mehr erlittener Schaden je Stapel"], "rage":[10.0,"%s %% mehr Angriffstempo je Stapel"]
+}
 const SLOT_NAMES := {"Attack":"Angriff","Special":"Spezial","Cast":"Silberkette","Dash":"Dash","Ultimate":"Anrufung"}
 # Welche Operation welchen Status setzt. Die Seltenheit verstärkt den Status, nicht seine Dauer.
 const STATUS_OPS: Dictionary[String,String] = {
@@ -21,7 +41,7 @@ const STATUS_OPS: Dictionary[String,String] = {
 # Operationen, die ohne passende Quelle nichts bewirken. Duos regeln das über requires.
 const NEEDS: Dictionary[String,String] = {
 	"weak_power":"weak", "lament":"weak", "extend":"rage", "freeze":"frost",
-	"poison_cap":"poison", "poison_extra":"poison", "armor_break":"lightning"
+	"poison_cap":"poison", "armor_break":"lightning"
 }
 const LIGHTNING_OPS: Array[String] = ["chain","bolt","storm","bolt_area","bolt_delayed","field_orb","front","field_axes","blink","rumble","live_links","sky_ride"]
 # Setzen einen Status nur weiter oder höchstens einmal pro Raum, zählen also nicht als Quelle.
@@ -32,33 +52,53 @@ const MAX_STATUS_CARDS := 2
 const TIMED: Array[String] = ["extend","slow_time","undead","hairbreadth","encase"]
 # Duos, die ohne Statuseffekte auskommen.
 const DIRECT_DUOS: Array[String] = ["thunder_ride","twins","meteors","bowling","fate_bond","sky_ride"]
-# Bis zu diesem Abstand gilt ein Gegner als nah.
-const NEAR := 170.0
-
 class Entry:
 	var item: BuildItem
 	var tier := 0
 	var level := 1
-	# Verbrauchbare Relikte zählen mit und verlieren am Ende ihre Wirkung.
-	var used := 0
-	var spent := false
 
 	func factor() -> float:
-		return SCALE[tier] * (1.0 + (level-1)*0.25)
+		return (DUO_SCALE if item.slot == "Duo" else SCALE[tier]) * (1.0 + (level-1)*0.25)
 
-	func info() -> String:
-		if spent:
-			return "Aufgebraucht."
+	# before: bisherige Fassung desselben Segens, dann steht der alte Wert neben dem neuen.
+	func info(before: Entry = null) -> String:
+		var text := item.description
+		for key: String in ["{a}","{b}","{d}","{s}"]:
+			var now := value(key)
+			var old := before.value(key) if before else now
+			if now != old:
+				now = old+" → "+now
+			if key == "{s}" and stack():
+				now = stack()[1] % now
+			text = text.replace(key,now)
+		return text
+
+	func value(key: String) -> String:
 		var first := item.effects[0]
 		var second := item.effects.back() as EffectRule
 		var seconds := first.duration * (factor() if first.operation in TIMED else 1.0)
-		return item.description.replace("{a}",str(roundi(first.amount*factor()))).replace("{b}",str(roundi(second.amount*factor()))).replace("{d}",seconds_text(seconds)).replace("{f}",str(roundi(factor()*100)))
+		match key:
+			"{a}": return str(roundi(first.amount*factor()))
+			"{b}": return str(roundi(second.amount*factor()))
+			"{d}": return seconds_text(seconds)
+		return str(roundi(stack()[0]*factor())) if stack() else ""
+
+	# Der Status, den dieser Segen gibt, aus STACK.
+	func stack() -> Array:
+		for rule: EffectRule in item.effects:
+			if STATUS_OPS.has(rule.operation):
+				return STACK[STATUS_OPS[rule.operation]]
+		return []
+
+	# Geschenk des Gottes, nur auf legendären Segen.
+	func gift() -> String:
+		return GIFTS[item.patron][2] if tier == 3 and GIFTS.has(item.patron) else ""
 
 	# Von wem der Fund stammt: ein Gott, die Waffe oder niemand.
 	func origin() -> String:
 		if item.slot == "Augment":
 			return GameState.weapon_named(item.weapon).title
-		return item.patron if item.patron else "Fundstück"
+		return item.patron
 
 	static func seconds_text(seconds: float) -> String:
 		if absf(seconds - roundf(seconds)) < 0.05:
@@ -66,11 +106,11 @@ class Entry:
 		return String.num(snappedf(seconds,0.1),1).replace(".",",")
 
 	func label() -> String:
-		if item.slot == "Relikt":
-			return "Relikt"
 		if item.slot == "Augment":
 			return GameState.form_name(item.weapon,item.form)
-		return "%s · %s · St. %d" % [SLOT_NAMES.get(item.slot,item.slot), TIERS[tier], level]
+		if item.slot == "Duo":
+			return "Duo · Stufe %d" % level
+		return "%s · %s · Stufe %d" % [SLOT_NAMES.get(item.slot,item.slot), TIERS[tier], level]
 
 var catalog: Array[BuildItem] = []
 var active: Array[Entry] = []
@@ -79,6 +119,7 @@ var hero: Hunter
 var town: OldTown
 var executor: EffectExecutor
 var powers := WildPowers.new()
+var combos := WeaponCombos.new()
 var charge := 0.0
 var kills := 0
 var hits := 0
@@ -94,7 +135,7 @@ func setup(room: OldTown) -> void:
 	town = room
 	hero = room.hero
 	hero.build = self
-	for folder: String in ["res://data/blessings/", "res://data/relics/", "res://data/augments/"]:
+	for folder: String in ["res://data/blessings/", "res://data/augments/"]:
 		var files := ResourceLoader.list_directory(folder)
 		files.sort()
 		for file: String in files:
@@ -106,6 +147,8 @@ func setup(room: OldTown) -> void:
 	executor.powers = powers
 	add_child(powers)
 	powers.setup(self)
+	add_child(combos)
+	combos.setup(self)
 
 func owned(item: BuildItem) -> Entry:
 	for entry: Entry in active:
@@ -114,7 +157,7 @@ func owned(item: BuildItem) -> Entry:
 	return null
 
 func conflict(item: BuildItem) -> Entry:
-	if item.slot in ["Passiv","Duo","Relikt","Augment"]:
+	if item.slot in ["Passiv","Duo","Augment"]:
 		return null
 	for entry: Entry in active:
 		if entry.item.slot == item.slot and entry.item != item:
@@ -130,8 +173,8 @@ func eligible(item: BuildItem) -> bool:
 				found = true
 		if not found:
 			return false
-	# Relikte und Augments gibt es nur einmal, Augments nur für die getragene Waffe und Form.
-	return item.slot not in ["Relikt","Augment"] or (not owned(item) and item.fits(hero.attack.weapon))
+	# Augments gibt es nur einmal und nur für die getragene Waffe und Form.
+	return item.slot != "Augment" or (not owned(item) and item.fits(hero.attack.weapon))
 
 # Kann der aktuelle Build diesen Status (oder Blitze) zuverlässig auslösen?
 func applies(kind: String) -> bool:
@@ -165,20 +208,41 @@ func about_status(item: BuildItem) -> bool:
 func make_entry(item: BuildItem, tier := 0) -> Entry:
 	var entry := Entry.new()
 	entry.item = item
-	entry.tier = tier
+	entry.tier = 0 if item.slot in ["Duo","Augment"] else tier
 	var old := owned(item)
 	if old:
+		# Eine Verbesserung hebt immer die Stufe und nie die Seltenheit herab.
 		entry.level = old.level+1
-		entry.tier = old.tier
+		entry.tier = maxi(entry.tier,old.tier)
 	return entry
+
+# Getragene Augments, mit denen dieses eine Combo ergibt.
+func partners(item: BuildItem) -> Array[BuildItem]:
+	var found: Array[BuildItem] = []
+	for entry: Entry in active:
+		if entry.item != item and entry.item.slot == "Augment" and (key(entry.item) in item.partners or key(item) in entry.item.partners):
+			found.append(entry.item)
+	return found
+
+static func key(item: BuildItem) -> String:
+	return item.resource_path.get_file().get_basename()
+
+func roll_tier() -> int:
+	var odds: Array = ODDS[RunManager.area()]
+	var roll := RNG.builds.randi_range(1,100)+3*GameState.level("lore")
+	var tier := 0
+	while tier < 3 and roll > odds[tier]:
+		roll -= odds[tier]
+		tier += 1
+	return tier
 
 # Welcher Art von Auswahl ein Fund angehört.
 static func shelf(item: BuildItem) -> String:
-	return item.slot if item.slot in ["Relikt","Augment"] else "Segen"
+	return "Augment" if item.slot == "Augment" else "Segen"
 
-# Steht am Amboss noch etwas an? Höchstens zwei Augments je Nacht.
+# Gibt es noch genug Augments für eine Auswahl?
 func can_forge() -> bool:
-	return RunManager.forged < RunManager.FORGE_LIMIT and catalog.filter(func(item: BuildItem) -> bool: return item.slot == "Augment" and eligible(item)).size() >= 3
+	return catalog.filter(func(item: BuildItem) -> bool: return item.slot == "Augment" and eligible(item)).size() >= 3
 
 func offer(kind: String) -> void:
 	if kind == "Bereit":
@@ -195,16 +259,15 @@ func offer(kind: String) -> void:
 	var pool: Array[BuildItem] = []
 	var priority: Array[BuildItem] = []
 	for item: BuildItem in catalog:
-		if shelf(item) != (kind if kind in ["Relikt","Augment"] else "Segen") or not eligible(item) or not useful(item):
+		if shelf(item) != ("Augment" if kind == "Augment" else "Segen") or not eligible(item) or not useful(item):
 			continue
 		pool.append(item)
+		if kind == "Augment" and not partners(item).is_empty():
+			priority.append(item)
 		if (kind == "Stufe" and owned(item)) or (item.slot == "Duo" and not owned(item)):
 			priority.append(item)
 	if pool.size() < 3:
-		if kind in ["Relikt","Augment"]:
-			offer("Segen")
-		else:
-			push_error("Mindestens drei verfügbare Segen erforderlich.")
+		push_error("Mindestens drei verfügbare Segen erforderlich.")
 		return
 	choices.clear()
 	var status_cards := 0
@@ -219,6 +282,9 @@ func offer(kind: String) -> void:
 				return not about_status(item) or (kind == "Stufe" and owned(item) != null)
 			priority = priority.filter(fits)
 			pool = pool.filter(fits)
+		if kind == "Augment" and i == 1:
+			# Eine Karte passt sicher zu dem, was Elias schon trägt, die anderen sind frei.
+			priority.clear()
 		var candidates := priority if not priority.is_empty() else pool
 		var pick := candidates[RNG.builds.randi_range(0,candidates.size()-1)]
 		pool.erase(pick)
@@ -227,12 +293,7 @@ func offer(kind: String) -> void:
 			new_duos += 1
 		if about_status(pick):
 			status_cards += 1
-		var roll := RNG.builds.randi_range(1,100)
-		var tier := 0 if roll <= 60 - 3*GameState.level("lore") else (1 if roll <= 87 else (2 if roll <= 97 else 3))
-		var entry := make_entry(pick,0 if kind in ["Relikt","Augment"] else tier)
-		if kind == "Siegel":
-			entry.tier = maxi(entry.tier,2)
-		choices.append(entry)
+		choices.append(make_entry(pick,roll_tier()))
 	offer_ready.emit()
 
 # Mehrere Auswahlen nacheinander, die nächste folgt auf equip().
@@ -268,18 +329,18 @@ func note_finds() -> void:
 	for entry: Entry in active:
 		if entry.item.slot == "Augment":
 			RunManager.forged += 1
-		elif entry.item.slot != "Relikt":
-			RunManager.finds[entry.item.resource_path.get_file().get_basename()] = entry.tier
+		else:
+			RunManager.finds[key(entry.item)] = entry.tier
 
 func rebuild() -> void:
 	var old_hp := roundi(stat("hp"))
-	var old_ammo := hero.max_ammo
 	var old_dash := hero.dash.maximum
 	stats.clear()
 	potencies.clear()
 	for entry: Entry in active:
-		if entry.spent:
-			continue
+		if entry.gift():
+			var gift: Array = GIFTS[entry.item.patron]
+			stats[gift[0]] = stat(gift[0])+gift[1]
 		for rule: EffectRule in entry.item.effects:
 			if rule.trigger == "stat":
 				stats[rule.operation] = stat(rule.operation) + rule.amount*entry.factor()
@@ -289,12 +350,9 @@ func rebuild() -> void:
 	var extra := roundi(stat("hp"))-old_hp
 	hero.health.maximum += extra
 	hero.health.current = clampi(hero.health.current+extra,1,hero.health.maximum)
-	hero.max_ammo = maxi(1,2 + roundi(stat("ammo")))
-	hero.ammo += hero.max_ammo-old_ammo
 	hero.dash.maximum = 2 + GameState.level("shadow") + roundi(stat("dash"))
 	hero.dash.charges = clampi(hero.dash.charges+hero.dash.maximum-old_dash,0,hero.dash.maximum)
 	hero.stats.speed = 260 * multiplier("speed")
-	RunManager.gold_bonus = stat("gold")
 	for door: TownDoor in town.doors:
 		door.queue_redraw()
 
@@ -307,28 +365,22 @@ func potency(kind: StringName) -> float:
 func multiplier(key: String) -> float:
 	return 1.0 + stat(key)*0.01
 
-func strike(target: Fighter, amount: int, impulse: Vector2, kind: String, step := -1, critical := false) -> void:
+func strike(target: Fighter, amount: int, impulse: Vector2, kind: String, step := -1) -> void:
 	combo_step = step
 	var scale := multiplier("direct")
 	if kind == "special":
-		scale *= multiplier("special")
 		impulse *= multiplier("special_push")
-	if hero.health.current < hero.health.maximum*0.35:
-		scale *= multiplier("low")
 	if target.status.count(&"weak"):
 		scale *= multiplier("weak_power")
 		if hero.status.count(&"rage"):
 			scale *= multiplier("rage_weak")
 	if target.health.current == target.health.maximum and target.health.armor == target.health.max_armor:
 		scale *= multiplier("first_blood")
-	scale *= multiplier("near" if hero.position.distance_to(target.position) <= NEAR else "far")
-	scale *= multiplier("opening" if executor.fight_time < 15 else "late")
-	scale *= 1.0 + stat("hoard")*0.01*mini(5,floori(RunManager.gold/50.0))
-	if critical:
-		scale *= multiplier("crit_power")
 	scale *= powers.weigh(target,kind)
+	scale *= combos.weigh(target,kind,step)
 	target.receive(roundi(amount*scale), powers.shove(target,impulse,kind))
-	powers.landed(target,kind,step)
+	powers.landed(target,kind)
+	combos.landed(target,kind,step)
 	powers.share(target,roundi(amount*scale))
 	var health := target.health
 	if not health.elite and health.current > 0 and health.current < health.maximum*stat("execute")*0.01:
@@ -337,8 +389,6 @@ func strike(target: Fighter, amount: int, impulse: Vector2, kind: String, step :
 		hits += 1
 		if hits % 8 == 0:
 			executor.front(target,roundi(stat("front")))
-	if critical and stat("shards") > 0:
-		executor.shards(target,roundi(stat("shards")))
 	executor.fire(kind,target)
 
 func call_power() -> void:
@@ -351,42 +401,15 @@ func call_power() -> void:
 # Aktiver Eintrag mit dieser Operation oder null.
 func find(operation: String) -> Entry:
 	for entry: Entry in active:
-		if entry.spent:
-			continue
 		for rule: EffectRule in entry.item.effects:
 			if rule.operation == operation:
 				return entry
 	return null
 
 func gain(amount: float) -> void:
-	charge = minf(100,charge+amount*multiplier("charge"))
+	charge = minf(100,charge+amount)
 
 func heal(amount: float) -> void:
 	if hero.health.current > 0:
-		var scale := multiplier("healing")*multiplier("mending")*(0.75 if "cold" in GameState.bells else 1.0)
+		var scale := (0.75 if "cold" in GameState.bells else 1.0)
 		hero.health.current = mini(hero.health.maximum,hero.health.current+roundi(amount*scale))
-
-# Radkreuz: Gegner starb durch Wand oder Abgrund.
-func hurled() -> void:
-	charge = minf(100,charge+stat("wheel"))
-
-# Winteräpfel: beim Betreten eines Raums unter halbem Leben.
-func room_entered() -> void:
-	var entry := find("apples")
-	if entry and hero.health.current > 0 and hero.health.current*2 < hero.health.maximum:
-		heal(25)
-		use(entry,3)
-
-# Versiegelter Brief: true, sobald das Siegel nach dem dritten Kampfraum bricht.
-func letter_opened() -> bool:
-	var entry := find("letter")
-	if entry == null or RunManager.current.peaceful():
-		return false
-	use(entry,3)
-	return entry.spent
-
-func use(entry: Entry, limit: int) -> void:
-	entry.used += 1
-	entry.spent = entry.used >= limit
-	if entry.spent:
-		rebuild()

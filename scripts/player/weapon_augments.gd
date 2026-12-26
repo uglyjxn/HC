@@ -1,10 +1,10 @@
 class_name WeaponAugments
 extends RefCounted
 
-# Augments, die zu mehreren Formen einer Waffe gehören. Was nur eine Form betrifft, steht dort:
-# DoubleGun, CathedralDoor, ReturningSpear und scripts/forms. Abgefragt wird überall mit has().
+# Augments, die in den Ablauf eines Schlags eingreifen. Was nur eine Form betrifft, steht dort:
+# DoubleGun, CathedralDoor, ReturningSpear und scripts/forms. Belohnungen für Tastenfolgen stehen in WeaponCombos.
+# Abgefragt wird überall mit has().
 const TIP := 0.72
-const NEAR := 0.4
 const PIN := 1.5
 # Erst danach lässt sich derselbe Gegner wieder festnageln.
 const PIN_REST := 4.0

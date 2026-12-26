@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/phantom.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_phantom"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Schattenlanze"
+patron = ""
+slot = "Augment"
+description = "Der Dash lässt einen Schatten zurück. Er macht deine nächsten drei Stöße mit, für 60 % Schaden."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "spear"
+form = ""
+combo = "Dash › Angriff › Angriff"
+hard = false
+partners = PackedStringArray("triple", "backstep", "rod")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -84,17 +84,6 @@ def boon():
 	return p
 
 
-def relic():
-	p = Prop(5)
-	p.fuse('brass', [ball((0, 2.7, 0), (5.0, 4.6, 4.2)), box((0, 7.2, 0), (6, 2.2, 6)).cut(), cyl((0, -2.2, 0), (0, -4.8, 0), .95), ball((0, -3.2, 0), (1.7, 1.0, 1.7)), cyl((0, -6.4, 0), (0, -4.6, 0), 4.2, 1.0, .2, 16)], .3, .13)
-	p.fuse('brass', [tube([(-5.0, 4.9, .6), (0, 4.7, 4.2), (5.0, 4.9, .6)], .5)], 0, .1)
-	p.fuse('violet', [ball((0, 5.0, 0), (4.6, .9, 3.6))], 0, .11)
-	p.each('ghost', [ball((0, 1.6, 4.2), (1.2, 1.5, .8))], .08)
-	p.each('jewel', [ball((s * 2.9, 1.9, 3.2), .8) for s in (-1, 1)], .08)
-	p.each('arcane', [ball(q, r) for q, r in (((-1.4, 7.0, 0), .75), ((1.3, 7.9, 0), .55), ((2.4, 6.6, 0), .5))], .08)
-	return p
-
-
 def step():
 	p = Prop(6, rim='c8ff80')
 	for y, m in ((-4.6, 'brass'), (.4, 'brass'), (5.4, 'green')):
@@ -202,7 +191,7 @@ def curse():
 	return p
 
 
-ICONS = [gold, life, blade, boon, relic, step, anvil, shop, event, rest, treasure, mini, boss, skull, curse]
+ICONS = [gold, life, blade, boon, step, anvil, shop, event, rest, treasure, mini, boss, skull, curse]
 
 
 # ------------------------------------------------------------ Schilder (Einheit = 5 Spielpunkte)

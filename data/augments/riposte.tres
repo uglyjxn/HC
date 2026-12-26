@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/riposte.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_riposte"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Riposte"
+patron = ""
+slot = "Augment"
+description = "Weichst du mit dem Dash gerade noch einem Angriff aus, trifft dein nächster Hieb dreifach und betäubt 1 s."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "sabre"
+form = ""
+combo = "Knapp ausweichen › Angriff"
+hard = true
+partners = PackedStringArray("cross_step", "coup")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

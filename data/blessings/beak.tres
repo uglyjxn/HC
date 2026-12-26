@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Krähenschnabel"
 patron = "Morrígan"
 slot = "Attack"
-description = "Säbeltreffer schwächen für {d} s (Stärke {f} %)."
+description = "Säbeltreffer schwächen für {d} s ({s})."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

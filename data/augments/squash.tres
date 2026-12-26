@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/squash.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_squash"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Squash"
+patron = ""
+slot = "Augment"
+description = "Gegner prallen von der Wand zu dir zurück. Triffst du sie im Flug, macht der Stoß doppelten Schaden, mit jedem Ballwechsel mehr."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "door"
+form = ""
+combo = "Gegen die Wand › im Rückflug treffen"
+hard = true
+partners = PackedStringArray("ghost_door", "stand_firm", "tithe")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

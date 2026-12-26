@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/encore.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_encore"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Zugabe"
+patron = ""
+slot = "Augment"
+description = "Dashst du gleich nach dem Spezial, wirbelst du am Ende des Dashs noch einmal: 60 % des Spezialschadens rundum."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "sabre"
+form = ""
+combo = "Spezial › Dash"
+hard = false
+partners = PackedStringArray("flurry", "red_thread")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

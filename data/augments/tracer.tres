@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/tracer.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_tracer"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Zielwasser"
+patron = ""
+slot = "Augment"
+description = "Dein Spezial markiert Gegner. Der nächste Schuss auf einen Markierten explodiert: 45 Schaden im Umkreis."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "gun"
+form = ""
+combo = "Spezial › Angriff"
+hard = false
+partners = PackedStringArray("quickdraw", "ricochet")
+effects = Array[ExtResource("2")]([SubResource("effect0")])
