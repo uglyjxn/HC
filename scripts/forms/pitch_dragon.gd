@@ -43,6 +43,12 @@ func muzzle(clip: String) -> Vector2:
 	var tip: Array = tips[clip].tip[posmod(roundi(atan2(hero.facing.x,hero.facing.y)*8/TAU),8)]
 	return hero.position+Vector2(tip[0],tip[1])
 
+# Abgelaufene Lachen löschen sich selbst, sie müssen vor jedem Zugriff aus der Liste.
+# Variant, weil ein freigegebenes Objekt nicht als FormFx übergeben werden kann.
+func step(dt: float) -> void:
+	pools = pools.filter(func(pool: Variant) -> bool: return is_instance_valid(pool) and not pool.is_queued_for_deletion())
+	super(dt)
+
 func update(dt: float) -> void:
 	tend(dt)
 	trail()
@@ -146,12 +152,12 @@ func spit() -> void:
 	if hero.build and hero.build.combos.quickdraw():
 		# Aus der Hüfte: Das Pech brennt schon, wenn es landet.
 		after(0.34,func() -> void:
-			for pool: FormFx in living():
+			for pool: FormFx in pools:
 				if pool.position == land:
 					ignite(pool))
 
 func pour(at: Vector2, radius: float, seconds: float) -> void:
-	var same := living().filter(func(pool: FormFx) -> bool: return (pool.radius > 60) == (radius > 60))
+	var same := pools.filter(func(pool: FormFx) -> bool: return (pool.radius > 60) == (radius > 60))
 	if same.size() >= (POOLS if radius > 60 else PUDDLES):
 		same[0].queue_free()
 		pools.erase(same[0])
@@ -169,13 +175,7 @@ func trail() -> void:
 		dropped = hero.position
 		pour(hero.position,46,5)
 
-# Abgebrannte Lachen vergessen. Ohne Typ, denn ein freigegebener Knoten passt in keinen.
-func living() -> Array[FormFx]:
-	pools = pools.filter(func(pool: Variant) -> bool: return is_instance_valid(pool) and not pool.is_queued_for_deletion())
-	return pools
-
 func tend(dt: float) -> void:
-	living()
 	for pool: FormFx in pools.duplicate():
 		pool.beat -= dt
 		if pool.beat > 0:
@@ -188,7 +188,7 @@ func tend(dt: float) -> void:
 				foe.mired = 0.35
 
 func ignite(pool: FormFx) -> void:
-	if not is_instance_valid(pool) or pool.lit:
+	if pool == null or pool.lit:
 		return
 	pool.lit = true
 	pool.age = 0
@@ -201,4 +201,5 @@ func ignite(pool: FormFx) -> void:
 	# Das Feuer springt auf Lachen in der Nähe über.
 	for other: FormFx in pools:
 		if not other.lit and other.position.distance_to(pool.position) < 230:
-			after(0.16,func() -> void: ignite(other))
+			var id := other.get_instance_id()
+			after(0.16,func() -> void: ignite(instance_from_id(id) as FormFx))
