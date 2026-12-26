@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2qdukvu8clwu"
-path="res://.godot/imported/v_brazier15.webp-9f3869711abfd695c883914995f0e2d8.ctex"
+uid="uid://dk6ccf6q5w1r2"
+path="res://.godot/imported/v_brazier19.webp-9f90b4564494f4b48d22d2f0b4735deb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/raeume/old_town/cathedral_gate/v_brazier15.webp"
-dest_files=["res://.godot/imported/v_brazier15.webp-9f3869711abfd695c883914995f0e2d8.ctex"]
+source_file="res://art/raeume/old_town/cathedral_gate/v_brazier19.webp"
+dest_files=["res://.godot/imported/v_brazier19.webp-9f90b4564494f4b48d22d2f0b4735deb.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btpay48eoycxc"
-path="res://.godot/imported/v_coffin21.webp-da9ff57ca297f2780de808746da98caa.ctex"
+uid="uid://esgs7br10fre"
+path="res://.godot/imported/v_rand33.webp-5cd8eaf6feb3faabbd840bca5d2b9bfa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/raeume/old_town/cathedral_gate/v_coffin21.webp"
-dest_files=["res://.godot/imported/v_coffin21.webp-da9ff57ca297f2780de808746da98caa.ctex"]
+source_file="res://art/raeume/old_town/cathedral_gate/v_rand33.webp"
+dest_files=["res://.godot/imported/v_rand33.webp-5cd8eaf6feb3faabbd840bca5d2b9bfa.ctex"]
 
 [params]
 

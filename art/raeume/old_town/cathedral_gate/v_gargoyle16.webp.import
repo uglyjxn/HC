@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6d7wo11fke2q"
-path="res://.godot/imported/v_gargoyle13.webp-031dbde38c2e2230b9140b8bc60bd3a9.ctex"
+uid="uid://btdtpvgsaxxae"
+path="res://.godot/imported/v_gargoyle16.webp-a52277942ada20492b281934dbd4f866.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/raeume/old_town/cathedral_gate/v_gargoyle13.webp"
-dest_files=["res://.godot/imported/v_gargoyle13.webp-031dbde38c2e2230b9140b8bc60bd3a9.ctex"]
+source_file="res://art/raeume/old_town/cathedral_gate/v_gargoyle16.webp"
+dest_files=["res://.godot/imported/v_gargoyle16.webp-a52277942ada20492b281934dbd4f866.ctex"]
 
 [params]
 

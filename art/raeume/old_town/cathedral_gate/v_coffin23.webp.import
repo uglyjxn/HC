@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b18kwiwbdfket"
-path="res://.godot/imported/v_brazier16.webp-5046e26b7bdadd544f22906f563c738a.ctex"
+uid="uid://dfwrke05h0676"
+path="res://.godot/imported/v_coffin23.webp-b0e11078e77c3a98fb2c093f276acdf2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/raeume/old_town/cathedral_gate/v_brazier16.webp"
-dest_files=["res://.godot/imported/v_brazier16.webp-5046e26b7bdadd544f22906f563c738a.ctex"]
+source_file="res://art/raeume/old_town/cathedral_gate/v_coffin23.webp"
+dest_files=["res://.godot/imported/v_coffin23.webp-b0e11078e77c3a98fb2c093f276acdf2.ctex"]
 
 [params]
 
