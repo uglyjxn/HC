@@ -215,7 +215,19 @@ func draw_shadows(canvas: Node2D) -> void:
 			right.append(at+along*length*step.x-side*step.y)
 		right.reverse()
 		left.append_array(right)
-		canvas.draw_colored_polygon(left,Color(0.008,0.01,0.02,0.72))
+		for part: PackedVector2Array in on_floor(left):
+			canvas.draw_colored_polygon(part,Color(0.008,0.01,0.02,0.72))
+
+# Schatten enden an der Bruchkante und am Rand der Schächte, darunter ist Leere.
+func on_floor(shape: PackedVector2Array) -> Array[PackedVector2Array]:
+	var parts: Array[PackedVector2Array] = Geometry2D.intersect_polygons(shape,outline)
+	for pit: AbyssPit in pits():
+		var hole := Transform2D(0,pit.position)*pit.outline
+		var rest: Array[PackedVector2Array] = []
+		for part: PackedVector2Array in parts:
+			rest.append_array(Geometry2D.clip_polygons(part,hole))
+		parts = rest
+	return parts
 
 # Figuren nehmen die Farbe des Lichts an, in dem sie stehen, bleiben aber immer lesbar.
 func tint(actor: Node2D, delta: float) -> void:
