@@ -5,35 +5,41 @@
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
 folder = "res://art/raeume/old_town/graveyard"
-outline = PackedVector2Array(667, -363, 1692.3, 662.3, 999.3, 1355.3, 780.1, 1136.1, 553.9, 1362.3, -252.2, 556.2)
-wall_edges = PackedInt32Array(0, 5)
+outline = PackedVector2Array(2021.2, 641.2, 607, -773, -524.4, 358.4, -312.2, 570.5, -580.9, 839.2, 126.2, 1546.3, 394.9, 1277.6, 889.8, 1772.6)
+wall_edges = PackedInt32Array(0, 1)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(525.6, 1136.1)
+position = Vector2(-114.2, 1079.6)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(454.9, 867.4)
+position = Vector2(790.8, 1249.3)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(242.7, 400.7)
+position = Vector2(918.1, 273.5)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1317.5, 768.4)
+position = Vector2(1540.4, 726.1)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(992.3, 330)
+position = Vector2(564.6, -249.7)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(978.1, 1107.8)
+position = Vector2(1059.5, 1037.2)
+
+[node name="Spawn4" type="Marker2D" parent="."]
+position = Vector2(-71.8, 386.7)
+
+[node name="Spawn5" type="Marker2D" parent="."]
+position = Vector2(1229.3, 414.9)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(271, 33)
+position = Vector2(41.3, -207.3)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(935.7, -94.3)
+position = Vector2(1031.3, -348.7)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(1430.7, 400.7)
+position = Vector2(1695.9, 315.9)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(172, 754.2)
+position = Vector2(691.9, 499.8)
