@@ -4,7 +4,7 @@ extends RefCounted
 # Schild an einem Raumausgang: Name und Lohn des nächsten Raums.
 # Ein Medaillon ersetzt die Uhr über dem Tor und zeigt den Lohn. Der Name erscheint erst, wenn
 # Elias davorsteht. Maße in Bildschirmpixeln vor dem Kamera-Zoom, Ursprung = Torschwelle.
-# Grafiken aus tools/props/signs.py, Schilder dort mit zwei Bildpunkten je Spielpunkt.
+# Grafiken aus tools/props/signs.py, Schilder dort mit vier Bildpunkten je Spielpunkt.
 
 const ART := "res://assets/signs/%s.png"
 const CREAM := Color("ffeccb")
@@ -30,7 +30,7 @@ static func put(c: CanvasItem, id: String, at: Vector2, light: Color, size := 0.
 	if not cache.has(id):
 		cache[id] = load(ART % id)
 	var art := cache[id]
-	var area := art.get_size()*0.5 if size <= 0 else Vector2.ONE*size
+	var area := art.get_size()*0.25 if size <= 0 else Vector2.ONE*size
 	c.draw_texture_rect(art,Rect2(at-area*0.5,area),false,light)
 
 # Zeichen in color, Breite wird bei langen Namen eingehalten.

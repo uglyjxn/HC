@@ -2,8 +2,8 @@
 
 python tools/props/signs.py [name ...]     z. B. gold medal, ohne Namen alle
 
-Bildraum wie in relics.py: x = rechts, y = oben, z = zum Betrachter. Zehn Bildpunkte je Einheit bei
-Schildern (zwei je Spielpunkt), sieben bei Zeichen. Die Bildmitte ist der Nullpunkt.
+Bildraum wie in relics.py: x = rechts, y = oben, z = zum Betrachter. Zwanzig Bildpunkte je Einheit bei
+Schildern (vier je Spielpunkt), vierzehn bei Zeichen. Die Bildmitte ist der Nullpunkt.
 """
 from relics import *  # noqa: F401,F403  setzt auch die matten Metalle
 from relics import FACE, ROOT, plate, polar, save

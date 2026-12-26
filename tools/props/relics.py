@@ -10,6 +10,7 @@ from multiprocessing import Pool
 
 from build import ROOT, save  # noqa: I001  zuerst, tools/bestiary hat auch ein build.py
 import kit
+import tusche  # noqa: F401  Symbole im Tuschestil der Räume
 from kit import *
 
 SCALE, HALF, LIFT = 5.0, 44, 12.0
