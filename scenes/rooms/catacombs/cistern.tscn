@@ -6,45 +6,51 @@
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
 folder = "res://art/raeume/catacombs/cistern"
-outline = PackedVector2Array(614, -334, 1674.7, 726.7, 1066.5, 1334.8, 812, 1080.2, 571.6, 1320.6, -234.5, 514.5)
-wall_edges = PackedInt32Array(0, 5)
+outline = PackedVector2Array(720, -985, -764.9, 499.9, 720, 1984.8, 1144.3, 1560.6, 1497.8, 1914.1, 1992.8, 1419.2, 1639.2, 1065.6, 2204.9, 499.9)
+wall_edges = PackedInt32Array(0, 7)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(515, 1094.4)
+position = Vector2(677.6, 1574.7)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(479.6, 790.3)
+position = Vector2(720, 499.9)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(175.6, 415.5)
+position = Vector2(-284.1, 471.6)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1335.2, 811.5)
+position = Vector2(1709.9, 598.9)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(995.8, 359)
+position = Vector2(705.9, -461.7)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(1038.3, 1080.2)
+position = Vector2(1554.4, 1489.9)
+
+[node name="Spawn4" type="Marker2D" parent="."]
+position = Vector2(1243.3, 47.4)
+
+[node name="Spawn5" type="Marker2D" parent="."]
+position = Vector2(111.9, 980.8)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(218, 62)
+position = Vector2(-22.5, -242.5)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(896.8, -51.2)
+position = Vector2(1116, -589)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(1406, 458)
+position = Vector2(1823.1, 118.1)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(189.7, 740.8)
+position = Vector2(-241.7, 457.5)
 
 [node name="Pit0" type="StaticBody2D" parent="."]
 visible = false
 script = ExtResource("2")
-outline = PackedVector2Array(769.6, 302.4, 684.7, 387.2, 543.3, 245.8, 628.1, 161)
+outline = PackedVector2Array(1356.4, 499.9, 1130.1, 726.2, 493.7, 89.8, 720, -136.5)
 
 [node name="Pit1" type="StaticBody2D" parent="."]
 visible = false
 script = ExtResource("2")
-outline = PackedVector2Array(1010, 769.1, 896.8, 882.2, 769.6, 754.9, 882.7, 641.8)
+outline = PackedVector2Array(946.3, 910, 720, 1136.3, 83.6, 499.9, 309.9, 273.7)
