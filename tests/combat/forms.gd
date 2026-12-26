@@ -372,6 +372,24 @@ func guns() -> void:
 	assert(form.pools.size() == 1 and foe().mired > 0 and lost() == 0)
 	await tap("attack",24)
 	assert(form.pools[0].lit and lost() >= 45)
+	# Eine abgelaufene Lache verschwindet, auch wenn das Feuer gerade auf sie überspringt.
+	var watch := ErrorCount.new()
+	OS.add_logger(watch)
+	await stage("dragon",[Vector2(500,0)])
+	form = hero.attack.form
+	form.pour(spot+Vector2(100,0),88,8)
+	form.pour(spot+Vector2(200,0),88,8)
+	form.ignite(form.pools[0])
+	form.pools[1].age = 7.95
+	await frames(20)
+	assert(form.pools.size() == 1 and form.pools[0].lit)
+	form.pools[0].age = 10
+	await frames(4)
+	assert(form.pools.is_empty())
+	form.pour(spot,88,8)
+	assert(form.pools.size() == 1)
+	OS.remove_logger(watch)
+	assert(watch.count == 0)
 	# Überdruck: stößt weg statt zu überhitzen.
 	await stage("dragon",[Vector2(-90,0)],"overpressure")
 	await tap("attack",175)
