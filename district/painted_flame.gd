@@ -17,7 +17,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	time += delta
-	queue_redraw()
+	# Ein Raum hat über hundert Flammen, die meisten liegen außerhalb des Bilds.
+	if get_viewport_rect().grow(150).has_point(get_global_transform_with_canvas().origin):
+		queue_redraw()
 
 func tongue(k: float, h: float) -> PackedVector2Array:
 	var left := PackedVector2Array()

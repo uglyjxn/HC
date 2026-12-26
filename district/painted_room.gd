@@ -195,6 +195,7 @@ const SHADE: Array[Vector2] = [Vector2(0,13),Vector2(0.14,17),Vector2(0.32,13),V
 func draw_shadows(canvas: Node2D) -> void:
 	if not is_instance_valid(viewer):
 		return
+	var holes := pits()
 	for actor: Node in viewer.get_parent().get_children():
 		if not actor is Fighter or not (actor as Fighter).visible:
 			continue
@@ -215,13 +216,15 @@ func draw_shadows(canvas: Node2D) -> void:
 			right.append(at+along*length*step.x-side*step.y)
 		right.reverse()
 		left.append_array(right)
-		for part: PackedVector2Array in on_floor(left):
-			canvas.draw_colored_polygon(part,Color(0.008,0.01,0.02,0.72))
+		for part: PackedVector2Array in on_floor(left,holes):
+			# Ausgefranste Schnittstücke kann Godot nicht zerlegen, die fallen weg.
+			if not Geometry2D.triangulate_polygon(part).is_empty():
+				canvas.draw_colored_polygon(part,Color(0.008,0.01,0.02,0.72))
 
 # Schatten enden an der Bruchkante und am Rand der Schächte, darunter ist Leere.
-func on_floor(shape: PackedVector2Array) -> Array[PackedVector2Array]:
+func on_floor(shape: PackedVector2Array, holes: Array[AbyssPit]) -> Array[PackedVector2Array]:
 	var parts: Array[PackedVector2Array] = Geometry2D.intersect_polygons(shape,outline)
-	for pit: AbyssPit in pits():
+	for pit: AbyssPit in holes:
 		var hole := Transform2D(0,pit.position)*pit.outline
 		var rest: Array[PackedVector2Array] = []
 		for part: PackedVector2Array in parts:
@@ -254,7 +257,10 @@ func _process(delta: float) -> void:
 		for cover: Dictionary in covers:
 			var spot := viewer.global_position
 			var behind: bool = (cover.box as Rect2).has_point(spot-Vector2(0,70)) and spot.y < front(cover.foot,spot.x)
-			cover.alpha = move_toward(cover.alpha,FADED if behind else 1.0,delta*3.0)
+			var alpha := move_toward(cover.alpha,FADED if behind else 1.0,delta*3.0)
+			if alpha == cover.alpha:
+				continue
+			cover.alpha = alpha
 			for strip: Sprite2D in cover.strips:
 				strip.modulate.a = cover.alpha
 		for actor: Node in viewer.get_parent().get_children():

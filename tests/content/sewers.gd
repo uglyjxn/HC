@@ -56,7 +56,7 @@ func tides() -> void:
 	hero.health.setup(500)
 	var channel := room.layout.channel
 	var wheel := room.layout.get_node("Sluice1") as CourtProp
-	var swimmer := room.spawn("tatzelwurm",channel.middle(700)+Vector2(0,-60))
+	var swimmer := room.spawn("tatzelwurm",channel.middle(560)+Vector2(0,-60))
 	# Zwischen den Stegen liegt offenes Wasser.
 	var open := func(gap: int) -> Vector2: return channel.middle((channel.bridges[gap]+channel.bridges[gap+1])*0.5)
 	var walker := room.spawn("ertrunkener",open.call(0))
