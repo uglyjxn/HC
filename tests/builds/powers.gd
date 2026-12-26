@@ -186,10 +186,14 @@ func speed() -> void:
 	done.append("Um Haaresbreite")
 
 	await fresh(["white_heat"])
+	powers.swung(0)
+	check(powers.heat == 0,"Überhitzt braucht einen Treffer")
 	for i: int in 11:
 		powers.swung(0)
+		powers.landed(foe,"attack")
 	check(hero.attack.tempo(hero) > 1.55 and lost(foe) == 0,"Überhitzt wird schneller")
 	powers.swung(1)
+	powers.landed(foe,"attack")
 	check(lost(foe) == 80 and powers.heat == 0,"Überhitzt entlädt")
 	done.append("Überhitzt")
 
@@ -207,6 +211,10 @@ func impact() -> void:
 	await frames(40)
 	check(lost(foe) == 0,"Donnergrollen nur beim Schlusshieb")
 	hero.attack.strike(hero,2)
+	await frames(45)
+	check(lost(foe) == 0,"Donnergrollen nur nach Treffer")
+	powers.swung(2)
+	powers.landed(foe,"attack")
 	await frames(45)
 	check(lost(foe) == 44,"Donnergrollen "+str(lost(foe)))
 	done.append("Donnergrollen")

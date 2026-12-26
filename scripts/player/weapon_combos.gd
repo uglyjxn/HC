@@ -72,6 +72,8 @@ var rod_wait := 0.0
 var rally_left := 0.0
 var rally := 0
 var ready_pause := false
+# Der laufende Schlusshieb kam nach einer Kunstpause.
+var paused := false
 var stitched := 0
 var stitches := 0
 var stitch_left := 0.0
@@ -317,6 +319,20 @@ func slain(kind: String, step: int) -> void:
 		eager = n("lucky_round",70)
 		word("Glückspatrone!")
 
+# Der Schlusshieb hat getroffen, einmal je Hieb.
+func finished() -> void:
+	if has("air_cut"):
+		for turn: float in ([-0.35,0.0,0.35] if paused else [0.0]):
+			build.powers.throw("wave","",hero.position,hero.facing.rotated(turn),{"speed":780.0,"left":0.6,"amount":scaled(n("air_cut",38)),"radius":46.0,"force":120.0})
+	if has("ghost_blades"):
+		clear_kind("blade",BLADES-1)
+		place("blade",hero.position+hero.facing*minf(110,Footing.clear(hero,hero.position,hero.position+hero.facing*110)),12.0)
+	if has("windmill"):
+		after(0.16,whirl)
+	if has("ghost_door"):
+		clear_kind("door",0)
+		place("door",hero.position+hero.facing*175,4.0).aim = hero.facing
+
 func attack_landed(target: Fighter, id: int, step: int, alive: bool, first: bool) -> void:
 	if crossed.has(id):
 		crossed.erase(id)
@@ -324,8 +340,10 @@ func attack_landed(target: Fighter, id: int, step: int, alive: bool, first: bool
 	if hooked.has(id):
 		hooked.erase(id)
 		snatched(target,id,alive)
-	if step == 2 and has("open_wounds") and first:
-		leap(target)
+	if step == 2 and first:
+		finished()
+		if has("open_wounds"):
+			leap(target)
 	if has("whetted_tip") and at_tip(target,step):
 		honed += 1
 	if step == 4:
@@ -483,22 +501,11 @@ func swung(index: int) -> void:
 		special_at = clock
 	var data := hero.attack.weapon
 	if index == 2:
-		var paused := ready_pause and has("art_pause")
+		paused = ready_pause and has("art_pause")
 		if paused:
 			word("Kunstpause!")
 			Sound.play("heavy_swing",hero.global_position)
 			after(0.05,func() -> void: boom(hero.position,165,data.damage[2]*n("art_pause",1.4),480))
-		if has("air_cut"):
-			for turn: float in ([-0.35,0.0,0.35] if paused else [0.0]):
-				build.powers.throw("wave","",hero.position,hero.facing.rotated(turn),{"speed":780.0,"left":0.6,"amount":scaled(n("air_cut",38)),"radius":46.0,"force":120.0})
-		if has("ghost_blades"):
-			clear_kind("blade",BLADES-1)
-			place("blade",hero.position+hero.facing*minf(110,Footing.clear(hero,hero.position,hero.position+hero.facing*110)),12.0)
-		if has("windmill"):
-			after(0.16,whirl)
-		if has("ghost_door"):
-			clear_kind("door",0)
-			place("door",hero.position+hero.facing*175,4.0).aim = hero.facing
 		plow_now = plow
 		plow = 0
 	ready_pause = false

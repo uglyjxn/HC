@@ -21,16 +21,38 @@ var moving := false
 var age := 0.0
 
 const DARK := Color("14101f")
-const LIT: Array[String] = ["spear","tornado","raven","snake","ghost","phoenix","flame","fireball","wolf","guard","statue","serpent","paw","hand","hammer","feather"]
+const LIT: Array[String] = ["warm","spear","tornado","raven","snake","ghost","phoenix","flame","fireball","wolf","guard","statue","serpent","paw","hand","hammer","feather"]
 const PALE := Color("fff6da")
+
+# Ein Material für alle leuchtenden Körper. Es bleibt immer bestehen: Sonst verwirft Godot den Shader mit
+# dem letzten Körper und übersetzt ihn beim nächsten Wurf neu, das Bild bleibt dann kurz stehen.
+static var unlit: CanvasItemMaterial
+
+static func unlit_material() -> CanvasItemMaterial:
+	if unlit == null:
+		unlit = CanvasItemMaterial.new()
+		unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return unlit
 
 func _ready() -> void:
 	z_index = 2
+	if kind == "warm":
+		# Mit Licht übersetzt Godot die Shader ein zweites Mal, sonst beim ersten Treffer.
+		var lamp := PointLight2D.new()
+		lamp.texture = CourtGlow.shared_texture()
+		lamp.texture_scale = 4
+		lamp.energy = 0.004
+		lamp.range_z_max = 2
+		add_child(lamp)
+		# Der Lichtfleck, den jeder Treffer auf den Boden wirft.
+		var pool := Polygon2D.new()
+		pool.polygon = PackedVector2Array([Vector2.ZERO,Vector2(3,0),Vector2(3,3)])
+		pool.color = Color(1,1,1,0.004)
+		pool.material = CourtGlow.shared_material()
+		add_child(pool)
 	if kind in LIT:
 		# Leuchtet von selbst, sonst verschluckt das Raumlicht Geister und Flammen.
-		var glow := CanvasItemMaterial.new()
-		glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		material = glow
+		material = unlit_material()
 	# Aufrecht trotz gestauchter Welt.
 	if kind not in ["wave","arc","ice"]:
 		scale.y = 1.0/WorldView.PROJECTION
@@ -53,6 +75,7 @@ func shadow(width: float) -> void:
 
 func _draw() -> void:
 	match kind:
+		"warm": warm()
 		"axe": axe()
 		"crow": crow()
 		"icicle": icicle()
@@ -82,6 +105,19 @@ func _draw() -> void:
 		"anvil": anvil()
 		"snowball": snowball()
 		"bread": bread()
+
+# Zeichnet fast unsichtbar alles, was leuchtende Körper brauchen, damit der erste Wurf im Kampf nicht ruckelt.
+# Zählt gezeichnete Bilder statt Sekunden, das Laden des Raums dauert länger als jede Frist.
+var drawn := 0
+func warm() -> void:
+	var faint := Color(1,1,1,0.004)
+	draw_rect(Rect2(0,0,2,2),faint)
+	draw_circle(Vector2.ZERO,2,faint)
+	draw_polyline(PackedVector2Array([Vector2.ZERO,Vector2(3,0),Vector2(3,3)]),faint,2,true)
+	draw_colored_polygon(PackedVector2Array([Vector2.ZERO,Vector2(3,0),Vector2(3,3)]),faint)
+	drawn += 1
+	if drawn > 20:
+		queue_free()
 
 func axe() -> void:
 	shadow(17)

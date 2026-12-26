@@ -81,8 +81,11 @@ func finishers() -> void:
 		await give(row[0],[Vector2(110,0)])
 		combos.swung(2)
 		build.divine.swung(2)
+		await frames(30)
+		check(total() == 0,row[0]+" ohne Treffer",total())
+		blow(2)
 		await frames(60)
-		proof(total() >= row[1],row[0],total())
+		proof(total() >= BLOW+row[1],row[0],total())
 	await give("sky_hammer")
 	for i: int in 4:
 		blow()

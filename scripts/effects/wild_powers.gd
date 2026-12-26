@@ -51,6 +51,8 @@ var bear_power := 0.0
 var trample := 0
 var trampled: Array[int] = []
 var dodged_now := false
+# Schritt des laufenden Hiebs, bis er das erste Mal trifft, danach -1.
+var pending := -1
 # Nach einem Zug der Silberkette: Restzeit für Sogwind und Ausgeglüht.
 var tug := 0.0
 var temper := 0.0
@@ -62,6 +64,9 @@ func setup(manager: BuildManager) -> void:
 	aura.powers = self
 	hero.add_child(aura)
 	hero.attack.struck.connect(swung)
+	var first := PowerBody.new()
+	first.kind = "warm"
+	hero.add_child(first)
 
 func reset_room() -> void:
 	for missile: Dictionary in missiles:
@@ -193,6 +198,10 @@ func landed(target: Fighter, kind: String) -> void:
 	if build.stat("drum") > 0 and kind in ["attack","special","cast"]:
 		drum = mini(DRUM_LIMIT,drum+1)
 		drum_left = DRUM_TIME
+	if kind == "attack" and pending >= 0:
+		var index := pending
+		pending = -1
+		connected(index)
 	if kind == "attack" and build.stat("blood_edge") > 0:
 		var health := hero.health
 		if health.current*10 < health.maximum*3:
@@ -210,6 +219,10 @@ func hurt() -> void:
 
 # Jeder ausgelöste Schlag, auch wenn er nichts trifft.
 func swung(index: int) -> void:
+	pending = index
+
+# Der Hieb hat getroffen, einmal je Hieb.
+func connected(index: int) -> void:
 	if build.stat("rumble") > 0 and index == 2:
 		throw("wave","Perun",hero.position,hero.facing,{"speed":640.0,"left":0.75,"amount":scaled(build.stat("rumble")),"radius":44.0,"lightning":true})
 		Sound.play("wave",hero.global_position)

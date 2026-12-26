@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Geisterspeer"
 patron = "Wodan"
 slot = "Attack"
-description = "Der Schlusshieb jeder Combo wirft einen Geisterspeer. Er durchschlägt alles in seiner Bahn für {a} Schaden."
+description = "Trifft dein Schlusshieb, fliegt ein Geisterspeer hinterher. Er durchschlägt alles in seiner Bahn für {a} Schaden."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

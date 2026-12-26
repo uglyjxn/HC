@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Donnergrollen"
 patron = "Perun"
 slot = "Attack"
-description = "Der Schlusshieb jeder Combo schickt eine Donnerwelle quer durch den Raum: {a} Blitzschaden."
+description = "Trifft dein Schlusshieb, rollt eine Donnerwelle quer durch den Raum: {a} Blitzschaden."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

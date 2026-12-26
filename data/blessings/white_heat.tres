@@ -14,6 +14,6 @@ script = ExtResource("1")
 title = "Überhitzt"
 patron = "Brigid"
 slot = "Attack"
-description = "Jeder Hieb erhitzt die Waffe, bis +60 % Angriffstempo. Weißglühend entlädt sie sich: {a} Schaden um dich herum, dann ist sie kalt."
+description = "Jeder Hieb, der trifft, erhitzt die Waffe, bis +60 % Angriffstempo. Weißglühend entlädt sie sich: {a} Schaden um dich herum, dann ist sie kalt."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0")])

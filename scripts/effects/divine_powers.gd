@@ -179,8 +179,9 @@ func shield() -> bool:
 func swung(index: int) -> void:
 	spent.clear()
 	last_step = index
-	if index != 2:
-		return
+
+# Der Schlusshieb hat getroffen, einmal je Hieb.
+func finished() -> void:
 	if has("spear_echo"):
 		fan("spear","Wodan",1,0,build.stat("spear_echo"),{"speed":1050.0,"left":0.75,"radius":40.0,"force":220.0})
 		Sound.play("spear_throw",hero.global_position)
@@ -212,6 +213,9 @@ func landed(target: Fighter, kind: String) -> void:
 		return
 	if has("insatiable"):
 		speed += build.stat("insatiable")
+	if kind == "attack" and last_step == 2 and "finish" not in spent:
+		spent.append("finish")
+		finished()
 	if has("reforge") and kind == "attack" and last_step == 2 and "reforge" not in spent:
 		spent.append("reforge")
 		build.collect("reforge",build.stat("reforge"))

@@ -31,9 +31,7 @@ func _ready() -> void:
 		scale.y = UP
 	if kind in ["word","blade","orbit","thread","rod","door","lance"]:
 		# Leuchtet von selbst, sonst verschluckt das Raumlicht Schrift und Geisterklingen.
-		var glow := CanvasItemMaterial.new()
-		glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		material = glow
+		material = PowerBody.unlit_material()
 	z_index = 4 if kind == "word" else (3 if kind in ["blade","lance"] else 0)
 	if kind == "phantom":
 		var original := get_parent().get_node("Player/Sprite") if get_parent().has_node("Player/Sprite") else null
