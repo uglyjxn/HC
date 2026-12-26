@@ -29,15 +29,15 @@ def frame(turn, x=0.0, y=0.0):
 	return lambda a, b, z=0.0: tuple(T @ V(a, b, z) + V(x, y, 0))
 
 
-def sabre(p, at, long=11.0, bend=1.6, hilt=True):
+def sabre(p, at, long=11.0, bend=1.6, hilt=True, lift=0.0):
 	"""Klinge mit Schneide und Rücken, Griff nach unten."""
 	n = 9
 	mid = [(bend * math.sin(math.pi * i / n * .5) ** 2 * -1, long * i / n) for i in range(n + 1)]
 	wide = [1.15 * (1 - (i / n) ** 4 * .97) for i in range(n + 1)]
 	edge = lambda k: [at(x + k * w, y)[:2] for (x, y), w in zip(mid, wide)]
 	core = [at(x, y)[:2] for x, y in mid]
-	p.each('silver', [poly(edge(-1) + core[::-1], -.35, .45)], .1)
-	p.each('white', [poly(core + edge(1)[::-1], -.35, .45)], .1)
+	p.each('silver', [poly(edge(-1) + core[::-1], lift - .35, lift + .45)], .1)
+	p.each('white', [poly(core + edge(1)[::-1], lift - .35, lift + .45)], .1)
 	if hilt:
 		p.fuse('brass', [tube([at(-2.4, -.2, .3), at(0, -.5, .3), at(2.4, -.2, .3)], [.6, .75, .6])], 0, .1)
 		p.each('leather', [tube([at(0, -.9, .2), at(.3, -3.4, .2)], [.7, .8])], .1)

@@ -705,8 +705,7 @@ def da_capo():
 			p.each(m, [poly(arc((0, 0), r, a, a + 140, w, .15, 18), z, z + .5)], .1)
 	for s in (1, -1):
 		T = euler(0, 0, 45 * s)
-		sabre(p, lambda a, b, z=0.0, T=T, s=s: tuple(T @ V(a * s, b - 5.4, z + 1.2 + s * 1.1) + V(0, -.6, 0)), 12.0, .8)
-	spark(p, 0, -.2, 3.4, 2.4, 'lamp')
+		sabre(p, lambda a, b, z=0.0, T=T, s=s: tuple(T @ V(a * s, b - 5.4, z + 1.2 + s * 1.1) + V(0, -.6, 0)), 12.0, .8, lift=1.2 + s * .7)
 	p.each('jewel', [ball((s * 6.0, y, 1.4), .95) for s in (-1, 1) for y in (-1.6, 1.6)], .1)
 	return p
 
