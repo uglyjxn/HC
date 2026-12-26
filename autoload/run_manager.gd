@@ -96,7 +96,11 @@ func ride_through() -> void:
 			2: spoils.y += 0.1*current.factor()
 		if current.exits.is_empty():
 			break
-		current = current.exits[dice.randi_range(0,current.exits.size()-1)]
+		# Der Kutscher nimmt Straßen, in denen etwas zu holen ist.
+		var ways := current.exits.filter(func(stop: MapGenerator.Stop) -> bool: return stop.lure() != "")
+		if ways.is_empty():
+			ways = current.exits
+		current = ways[dice.randi_range(0,ways.size()-1)]
 	cleared = true
 	advance(below())
 

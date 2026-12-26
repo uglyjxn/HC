@@ -324,11 +324,13 @@ func show_detail() -> void:
 	elif not knows(chosen):
 		ink(detail, "Diese Seite ist noch leer.", "kursiv", 20, FADED, Vector2(x, y + 54), 456, HORIZONTAL_ALIGNMENT_CENTER)
 	elif tab == 3:
-		canvas(detail, Vector2(x + 76, y + 66), func(c: Control) -> void: picture(c, hold(ART + "wesen/%s.png" % EnemySprite.MODELS[chosen]), Vector2.ZERO, 158))
-		ink(detail, chosen, "menu_fett", 21, INK, Vector2(x + 168, y + 4), 290)
-		ink(detail, "„%s“" % LORE[chosen], "kursiv", 18, FADED, Vector2(x + 168, y + 46 if chosen.length() < 26 else y + 60), 290)
+		canvas(detail, Vector2(LEAF.get_center().x, LEAF.end.y - 190), func(c: Control) -> void:
+			glow(c, Vector2.ZERO, 150, Color(1, 0.95, 0.8, 0.5))
+			picture(c, hold(ART + "wesen/%s.png" % EnemySprite.MODELS[chosen]), Vector2.ZERO, 236))
+		ink(detail, chosen, "menu_fett", 23, INK, Vector2(x, y + 6), 456, HORIZONTAL_ALIGNMENT_CENTER)
+		ink(detail, "„%s“" % LORE[chosen], "kursiv", 20, FADED, Vector2(x + 30, y + 44), 396, HORIZONTAL_ALIGNMENT_CENTER)
 		var count: int = GameState.codex.get("foe:" + chosen, 0)
-		ink(detail, "%d besiegt" % count if count else "Noch nie besiegt", "fett", 17, GREEN, Vector2(x + 168, y + 128), 290)
+		ink(detail, "%d besiegt" % count if count else "Noch nie besiegt", "fett", 18, GREEN, Vector2(x, y + 112), 456, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		var item := find(chosen)
 		var entry := BuildManager.Entry.new()
@@ -352,7 +354,8 @@ func head(page: Rect2, value: String) -> void:
 func ink(parent: Node, value: String, kind: String, extent: int, tone: Color, at: Vector2, width := 0.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var item := UiStyle.label(parent, value, kind, extent, tone, at, width, align)
 	item.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
-	item.add_theme_constant_override("outline_size", 0)
+	if width > 0:
+		item.size.x = width
 	return item
 
 func paint_book(c: Control) -> void:

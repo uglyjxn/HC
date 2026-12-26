@@ -54,7 +54,7 @@ func build() -> void:
 		add_child(card)
 		rows[list[i]] = card
 		var words := UiStyle.label(card, WHAT[list[i]], "text", 17, UiStyle.SOFT, Vector2(12, 204), 132, HORIZONTAL_ALIGNMENT_CENTER)
-		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.size.x = 132
 	detail = Control.new()
 	add_child(detail)
 	UiStyle.footer(self, RECT, "Es liegt eine Münze für %s im Wasser" % GameState.patron if GameState.patron else "Noch liegt keine Münze im Wasser")

@@ -74,29 +74,32 @@ func maps() -> void:
 			met += int(count > 0)
 	assert(met > 170)
 
-func armoury() -> void:
-	# Ein Spielstand ohne Formen lädt weiter.
+# Schreibt und lädt einen Spielstand mit diesen Stücken.
+func stand(pieces: String, held: String) -> void:
 	var file := FileAccess.open(SaveManager.path,FileAccess.WRITE)
-	file.store_string('{"version":1,"memories":100,"runs":4,"wins":1,"best":0,"weapon":"gun","talents":{},"bells":[]}')
+	file.store_string('{"version":2,"memories":100,"runs":4,"wins":1,"best":0,"talents":{},"bells":[],"pieces":%s,%s}' % [pieces,held])
 	file.close()
 	GameState.load_profile()
-	assert(GameState.form == "base" and GameState.forms.is_empty() and GameState.weapon_data().gun)
+
+func armoury() -> void:
+	# Am Ständer hängt nur, was das Auftragsbuch gebracht hat.
+	stand('["clock","book","spear","gun"]','"weapon":"gun"')
+	assert(GameState.form == "base" and GameState.weapon_data().gun)
 	var panel := UnlockMenu.new()
 	add_child(panel)
 	panel.open(1)
-	assert(panel.chosen == "gun" and panel.rows.size() == 8)
+	assert(panel.chosen == "gun" and panel.keys() == ["sabre","spear","gun"])
+	GameState.select_form("pair")
+	GameState.select_weapon("door")
+	assert(GameState.weapon == "gun" and GameState.form == "base")
+	Ledger.open_all()
+	panel.open(1)
 	var keys := panel.keys()
-	assert(keys == ["sabre","pair","spear","vane","gun","dragon","door","turnstile"])
+	assert(keys == ["sabre","pair","spear","vane","gun","dragon","door","turnstile"] and panel.rows.size() == 8)
 	panel.pick("pair")
-	assert(panel.usable() and panel.verb() == "Freischalten")
+	assert(panel.usable() and panel.verb() == "Ausrüsten")
 	panel.use()
-	assert(GameState.memories == 40 and GameState.weapon == "sabre" and GameState.form == "pair" and panel.verb() == "Ausgerüstet" and not panel.usable())
-	# Zu wenig Erinnerungen für die nächste.
-	panel.pick("dragon")
-	assert(not panel.usable())
-	panel.use()
-	GameState.buy_form("dragon")
-	assert(GameState.memories == 40 and GameState.forms == ["pair"])
+	assert(GameState.memories == 100 and GameState.weapon == "sabre" and GameState.form == "pair" and panel.verb() == "Ausgerüstet" and not panel.usable())
 	for key: String in keys:
 		panel.pick(key)
 		assert(panel.stats(key).all(func(value: float) -> bool: return value > 0 and value <= 1))
@@ -105,14 +108,12 @@ func armoury() -> void:
 	panel.use()
 	assert(GameState.form == "base" and GameState.weapon_data().variant == "base")
 	panel.pick("pair")
-	assert(panel.verb() == "Ausrüsten")
 	panel.use()
 	GameState.load_profile()
-	assert(GameState.memories == 40 and GameState.forms == ["pair"] and GameState.form == "pair" and GameState.weapon_data().variant == "pair")
-	# Unbekanntes im Spielstand fällt weg.
-	file = FileAccess.open(SaveManager.path,FileAccess.WRITE)
-	file.store_string('{"version":1,"memories":1,"runs":4,"wins":1,"best":0,"weapon":"gun","talents":{},"bells":[],"form":"pair","forms":["pair","blitz",3]}')
-	file.close()
-	GameState.load_profile()
-	assert(GameState.forms == ["pair"] and GameState.form == "base" and GameState.weapon == "gun")
-	assert(GameState.start_over() and GameState.forms.is_empty())
+	assert(GameState.form == "pair" and GameState.weapon_data().variant == "pair")
+	# Unbekanntes im Spielstand fällt weg, eine Form ohne ihre Waffe auch.
+	stand('["pair","blitz",3,"gun"]','"weapon":"gun","form":"pair"')
+	assert(GameState.pieces == ["pair","gun"] and GameState.form == "base" and GameState.weapon == "gun")
+	stand('[]','"weapon":"gun"')
+	assert(GameState.weapon == "sabre")
+	assert(GameState.start_over() and GameState.pieces.is_empty())

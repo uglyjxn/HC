@@ -151,7 +151,7 @@ static func beat_foe(title: String) -> void:
 	GameState.codex["foe:"+title] = mini(9999,GameState.codex.get("foe:"+title,0)+1)
 
 # Merkt sich Segen und Augments beim ersten Tragen und zählt die Götter für den Auftrag.
-static func carry(items: Array[BuildItem]) -> void:
+static func carry(items: Array) -> void:
 	for item: BuildItem in items:
 		GameState.codex["item:"+BuildManager.key(item)] = 1
 	if owns("book") and not done("gods"):

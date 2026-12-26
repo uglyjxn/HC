@@ -178,7 +178,11 @@ func draw_flare() -> void:
 	var rise := smoothstep(0.0,0.18,glare)*(1.0-smoothstep(0.35,1.0,glare))
 	for i: int in 12:
 		var wide := 150.0*(1.0-i/12.0)
-		flare.draw_colored_polygon(PackedVector2Array([Vector2(-wide*0.55,-1100),Vector2(wide*0.55,-1100),Vector2(wide,60),Vector2(-wide,60)]),Color(1.0,0.84,0.52,0.055*rise))
+		# Unten rund, wie ein Lichtkegel auf dem Pflaster.
+		var cone := PackedVector2Array([Vector2(-wide*0.55,-1100),Vector2(wide*0.55,-1100)])
+		for k: int in 17:
+			cone.append(Vector2.from_angle(PI*k/16)*wide)
+		flare.draw_colored_polygon(cone,Color(1.0,0.84,0.52,0.055*rise))
 	for i: int in 3:
 		var reach := 330.0*ease(clampf(glare*1.25-i*0.1,0,1),0.4)
 		flare.draw_arc(Vector2.ZERO,reach,0,TAU,72,Color(1.0,0.86,0.58,0.6*(1.0-glare)),7.0-i*2,true)

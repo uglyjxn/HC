@@ -32,7 +32,8 @@ func build() -> void:
 	UiStyle.veil(self, 0.72)
 	UiStyle.panel(self, "segen", RECT, Brass.GOLD)
 	UiStyle.title(self, "Wohin soll es gehen?", 32, Vector2(RECT.position.x, RECT.position.y + 26), RECT.size.x)
-	UiStyle.label(self, "Die Kutsche fährt an den Räumen davor vorbei. Unterwegs wählst du ihre Segen und Augments, Gold, LP und Schaden steigen mit ein. Nur Erinnerungen gibt es für sie nicht.", "text", 18, UiStyle.SOFT, Vector2(RECT.position.x + 120, RECT.position.y + 78), RECT.size.x - 240, HORIZONTAL_ALIGNMENT_CENTER)
+	var words := UiStyle.label(self, "Die Kutsche fährt an den Räumen davor vorbei. Unterwegs wählst du ihre Segen und Augments, Gold, LP und Schaden steigen mit ein. Nur Erinnerungen gibt es für sie nicht.", "text", 18, UiStyle.SOFT, Vector2(RECT.position.x + 120, RECT.position.y + 78), RECT.size.x - 240, HORIZONTAL_ALIGNMENT_CENTER)
+	words.size.x = RECT.size.x - 240
 	var list := keys()
 	var wide := 420.0
 	var left := 640.0 - (list.size() * wide + (list.size() - 1) * 28) * 0.5
