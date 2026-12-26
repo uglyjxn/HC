@@ -32,7 +32,7 @@ Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Go
 | Fluch | Zusätzliche Gegnerwelle, doppelte Grundprämie und Augmentauswahl |
 | Domtor | Graf Severin von Rabenau mit Teleport, dreifachen Klauenhieben und Projektilfächern. Ab 50 % LP kommen Schwarm, Beschwörungen, Projektilspiralen und Bodenexplosionen hinzu. |
 
-Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Der Glockenschlag „Unruhige Gräber“ fügt Kampfräumen eine Vorwelle hinzu. „Zorn der Alten“ verkürzt die Warnzeiten der beiden Bosse. Vor dem Domtor liegt immer eine Zuflucht.
+Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Was die Glocken daran ändern, steht unter „Das Geläut“. Vor dem Domtor liegt immer eine Zuflucht.
 
 Wie groß die Wellen sind, steht oben in `MapGenerator`: `BASE` ist die erste Welle, jede weitere hat einen Gegner mehr, und alle `GROWTH` Stationen kommt einer dazu, bis höchstens `CROWD`. In den Katakomben und Sielen zählt `swell` als zusätzliche Stationen. Höchstens drei Schützen (`SHOOTERS`) stehen in einer Welle. Die ersten vier Gegner steigen an den Markern Spawn0 bis Spawn3 auf, die übrigen an Plätzen daneben, die `OldTown.settle_spots` selbst findet.
 
@@ -244,8 +244,27 @@ Beim ersten Start steht nur das Stadttor offen, alles andere bringt das Auftrags
 - Am Waffenständer hängt der Jägersäbel und jede Waffe und Form, die du schon freigeschaltet hast. Die Lanze sticht in schmalen Winkeln. Rechtsklick oder RT wirft sie und trifft jedes Ziel einmal pro Flugrichtung.
 - Im Brunnen liegt höchstens eine Münze für einen Gott. Die erste Segensauswahl der nächsten Nacht kommt nur von ihm.
 - Die Kutsche beginnt die Nacht in einem Gebiet, das du schon erreicht hast, in die Katakomben immer. Unterwegs wählst du Segen und Augments der übersprungenen Räume, Gold, LP und Schaden kommen dazu, Erinnerungen nicht.
-- An den Glockenseilen kannst du sieben Regeln kombinieren. Die Nacht ist kürzer begrenzt die Altstadt auf acht Minuten ohne Menüpausen. Zorn der Alten verkürzt vorläufig die Warnzeit am Domtor. Gebrochener Morgen setzt ein Extraleben voraus.
+- An den Glockenseilen hängen acht Glocken mit je drei Schlägen, siehe „Das Geläut“.
 - Am Stadttor beginnt eine neue Nacht. Pro abgeschlossenem Raum gibt es fünf Erinnerungen, am Domtor zusätzlich 25. Jeder Schwierigkeitspunkt erhöht den Gesamtbetrag um zehn Prozent. Tod, Zeitablauf und Sieg rechnen einmalig ab. Enter oder A führt zurück in den Turm. Die Zahlen sind Testwerte.
+
+## Das Geläut
+
+Jede Glocke schlägt bis zu dreimal. Jeder Schlag bringt 5 % mehr Erinnerungen.
+
+| Glocke | 1 Schlag | 2 Schläge | 3 Schläge |
+|---|---|---|---|
+| Kaltes Blut | −25 % Heilung | −50 % | −75 % |
+| Hunger der Toten | Gegner +15 % Schaden | +30 % | +45 % |
+| Eiserne Haut | Gegner +20 Rüstung | +40 | +60 |
+| Unruhige Gräber | Vorwelle in jedem 3. Kampf | jedem 2. | jedem |
+| Totentanz | Elite mit ihrem Lohn in jedem 4. normalen Kampf | jedem 3. | jedem 2. |
+| Kurze Nacht | 9 Minuten je Gebiet | 8 | 7 |
+| Zorn der Alten | Bosse und Zwischenbosse holen schneller aus | Zwischenbosse bekommen einen Angriff dazu | Bosse spielen bei 20 % Leben eine Zugabe |
+| Gebrochener Morgen | 1 Extraleben weniger | 2 | 3, höchstens so viele wie Letzter Atemzug gibt |
+
+Die Summe der Schläge schenkt zum Start der Nacht: ab 4 ein Augment, ab 8 einen Segen ab Selten, ab 12 eine Ladung mehr für Spezial und Silberkette, ab 16 einen Segen ab Episch, ab 20 ein Duo ohne Voraussetzung (`RunManager.GIFTS`). Jede Waffenform merkt sich ihren schwersten Sieg. Ihr Siegel in der Rüstkammer ist ab 4 Schlägen aus Zinn, ab 12 aus Silber, ab 20 aus Gold. Alte Spielstände behalten ihre Glocken mit je einem Schlag.
+
+Die Zugabe steht als `encore` in den Bossdaten, die neuen Angriffe der Zwischenbosse in `OldTown.TRICKS`. tests/meta/peal.tscn prüft alles, tools/capture_peal.tscn fotografiert Menüs, Tür und Karte, tools/capture_elites.tscn filmt mit `boss=0` bis `boss=2` die Zugaben.
 
 ## Auftragsbuch und Freischaltungen
 
@@ -274,7 +293,7 @@ Der Hof (scripts/hub/hof_room.gd) ist ein leerer Raum, über dem jede Station al
 
 ## Spielstand
 
-Das Profil liegt unter user://meta_save.json. Im Godot-Editor öffnet „Projekt → Benutzerdatenordner öffnen“ den Speicherort. Beim Speichern wird eine temporäre Datei geprüft und eine Sicherung unter meta_save.json.bak geführt. Gespeichert werden Erinnerungen, Talente, Waffenwahl, Glockenschläge, Freischaltungen, Nachschlagewerk, abgeschlossene Nächte, Siege und höchste gewonnene Schwierigkeit. Stände aus der Zeit vor dem Auftragsbuch (Version 1) werden beim ersten Start als meta_save_vor_auftragsbuch.json beiseitegelegt, das Spiel beginnt dann bei null. Die laufende Nacht liegt daneben in meta_save_nacht.json. Sie wird am Eingang jedes Raums, nach jedem geschafften Raum und nach jedem Einkauf gesichert, ein angefangener Kampf beginnt beim Fortsetzen von vorn. Mit dem Ergebnis der Nacht verschwindet die Datei. Der direkte F5-Neustart beginnt eine neue Nacht. Die Abrechnung erfolgt erst am Ergebnisbildschirm. Der Turm ist der Einstieg für das Profil. Die Altstadt allein per F6 bleibt eine isolierte Testszene.
+Das Profil liegt unter user://meta_save.json. Im Godot-Editor öffnet „Projekt → Benutzerdatenordner öffnen“ den Speicherort. Beim Speichern wird eine temporäre Datei geprüft und eine Sicherung unter meta_save.json.bak geführt. Gespeichert werden Erinnerungen, Talente, Waffenwahl, Glockenschläge, Rekorde je Waffenform, Freischaltungen, Nachschlagewerk, abgeschlossene Nächte, Siege und höchste gewonnene Schwierigkeit. Stände aus der Zeit vor dem Auftragsbuch (Version 1) werden beim ersten Start als meta_save_vor_auftragsbuch.json beiseitegelegt, das Spiel beginnt dann bei null. Die laufende Nacht liegt daneben in meta_save_nacht.json. Sie wird am Eingang jedes Raums, nach jedem geschafften Raum und nach jedem Einkauf gesichert, ein angefangener Kampf beginnt beim Fortsetzen von vorn. Mit dem Ergebnis der Nacht verschwindet die Datei. Der direkte F5-Neustart beginnt eine neue Nacht. Die Abrechnung erfolgt erst am Ergebnisbildschirm. Der Turm ist der Einstieg für das Profil. Die Altstadt allein per F6 bleibt eine isolierte Testszene.
 
 Der Integrationstest tests/meta/profile.tscn verwendet eine separate temporäre Datei im Godot-Cache. Mit F6 starten und auf PASS achten. QUELLTEXT_5.md enthält alle vollständigen Projektdateien für diesen Stand. Die früheren Abschnitte dokumentieren den jeweiligen Entwicklungsstand.
 

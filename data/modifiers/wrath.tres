@@ -3,7 +3,8 @@
 [resource]
 script = ExtResource("1")
 title = "Zorn der Alten"
-detail = "Am Domtor 25 % kürzere Angriffswarnung"
+detail = "Bosse holen schneller aus, lernen dazu und spielen eine Zugabe"
 cost = 0
-limit = 1
-points = 2
+limit = 3
+points = 1
+strokes = PackedStringArray("Schneller", "Neue Angriffe", "Zugabe")

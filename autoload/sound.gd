@@ -510,7 +510,7 @@ func watch_scene() -> void:
 		if change("striking",float(view.striking)) > 0:
 			play("bell_low",Vector2.INF,4.0)
 	# Glockenschläge im Hof an- und ausschalten, Talente kaufen.
-	if change("bells",GameState.bells.size()) > 0:
+	if change("bells",GameState.points()) > 0:
 		play("bell_small")
 	if change("memories",GameState.memories) < 0:
 		play("pay")

@@ -21,6 +21,7 @@ const ACTS := [
 	["Erster Akt","Der Gastgeber"],
 	["Zweiter Akt","Der Hausherr"],
 	["Letzter Akt","Die dreizehnte Stunde"],
+	["Zugabe","Niemand verlässt den Saal"],
 ]
 
 const INTRO := [
@@ -201,6 +202,11 @@ const BARKS := {
 		"Schon wieder drei Uhr. Zeiger, Glocken, Sie wissen Bescheid.",
 		"Letzter Akt! Bis hierher waren wir beide immer am besten.",
 		"Sie zwingen mich zur Pünktlichkeit, Herr Dorn. Die Uhr, bitte!",
+	],
+	"akt4_neu": ["Sie haben die Glocken selbst geläutet, Herr Dorn. Dann hören Sie bitte auch bis zum Schluss zu."],
+	"akt4": [
+		"Zugabe! Setzen Sie sich ruhig. Ach nein, lieber nicht.",
+		"Das Publikum ist tot, aber es klatscht noch.",
 	],
 	"schwach": ["Sie bluten auf meinen Marmor. Der ist aus Carrara."],
 	"schwach_tod": [

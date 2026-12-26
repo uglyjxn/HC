@@ -44,6 +44,9 @@ func present(won: bool, build: BuildManager) -> void:
 		UiStyle.label(page,"Saat %d" % RunManager.run_seed,"text",14,UiStyle.MUTED,Vector2(960,690),296,HORIZONTAL_ALIGNMENT_RIGHT)
 
 func headline() -> String:
+	if GameState.topped > 0:
+		var rank := GameState.seal(GameState.topped)
+		return "Neuer Rekord mit %s: %d %s" % [GameState.weapon_data().title,GameState.topped,"Schlag" if GameState.topped == 1 else "Schläge"]+("   ·   Siegel in "+UnlockMenu.WAX_NAMES[rank-1] if rank > 0 else "")
 	if not GameState.fresh.is_empty():
 		return "Neu im Hof: "+", ".join(GameState.fresh.map(func(id: String) -> String: return Ledger.PIECES[id].title))
 	if not Ledger.owns("book"):

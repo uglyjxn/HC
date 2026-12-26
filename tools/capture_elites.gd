@@ -3,12 +3,13 @@ extends "res://tools/capture_fight.gd"
 # Filmt die Eliten mit Namen und danach ihre Trophäen im Einsatz, der Balancing-Bot spielt Elias.
 # Film: <godot> --path . --write-movie film.avi --fixed-fps 30 res://tools/capture_elites.tscn -- champion=kuester seconds=14
 # trophy=grave_bell,night_shade zeigt stattdessen eine normale Welle mit diesen Trophäen. shots=ordner legt Bilder von Tür und Übersicht ab.
+# boss=0 (Gebiet 0 bis 2) filmt die Zugabe des Gebietsbosses bei Zorn der Alten mit drei Schlägen.
 # tough=5 gibt den normalen Gegnern fünffaches Leben, damit man die Trophäen länger sieht.
 
 func _ready() -> void:
 	process_physics_priority = -100
 	SaveManager.path = "res://.godot/capture_%d.json" % OS.get_process_id()
-	options.merge({"champion":"","trophy":"","seconds":"14","layout":"0","shots":"","level":"1","tough":"1"})
+	options.merge({"champion":"","trophy":"","seconds":"14","layout":"0","shots":"","level":"1","tough":"1","boss":""})
 	for argument: String in OS.get_cmdline_user_args():
 		var pair := argument.split("=")
 		if pair.size() == 2:
@@ -25,6 +26,10 @@ func _ready() -> void:
 	mute(room.completed)
 	if options.shots:
 		await pictures()
+		get_tree().quit()
+		return
+	if options.boss:
+		await encore(int(options.boss))
 		get_tree().quit()
 		return
 	var stop: MapGenerator.Stop
@@ -130,3 +135,32 @@ func pictures() -> void:
 	main.builds.overview()
 	await frames_later(5)
 	await shot("uebersicht")
+
+# Der Boss beginnt knapp über einem Fünftel seines Lebens.
+func encore(area: int) -> void:
+	GameState.bells.assign({"wrath":3})
+	main.menu.go_down(main,room,area)
+	RunManager.current = RunManager.rows[-1][0]
+	RunManager.cleared = false
+	room.enter()
+	room.clear_warnings()
+	room.delay = 0
+	room.wave = 0
+	room.spawn_wave()
+	var foe := room.boss
+	hero.health.maximum = 400
+	hero.health.current = 400
+	hero.position = foe.position+Vector2(0,190)
+	main.view.snap()
+	if main.station.visible:
+		main.station.talk.skip()
+	foe.dozing = false
+	foe.health.maximum *= int(options.tough)
+	foe.health.current = roundi(foe.health.maximum*0.225)
+	foe.health.armor = 0
+	set_physics_process(true)
+	var from := frame
+	while not RunManager.cleared and frame-from < 60*int(options.seconds):
+		await get_tree().physics_frame
+	print("Dauer: %.1f s, Schaden an Elias: %d, geschafft: %s" % [(frame-from)/60.0,lost,RunManager.cleared])
+	await frames_later(75)

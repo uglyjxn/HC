@@ -48,7 +48,7 @@ func _ready() -> void:
 	get_tree().root.add_child(tower)
 	get_tree().current_scene = tower
 	await frames(2)
-	assert(GameState.memories == 0 and GameState.talents.size() == 7 and GameState.modifiers.size() == 7)
+	assert(GameState.memories == 0 and GameState.talents.size() == 7 and GameState.modifiers.size() == 8)
 	GameState.toggle("short")
 	assert(GameState.bells.is_empty())
 	# Am ersten Abend steht nur das Tor offen.
@@ -134,12 +134,23 @@ func _ready() -> void:
 		act(tower,id)
 	tower.close()
 	GameState.load_profile()
-	assert(GameState.memories == balance and GameState.weapon == "spear" and GameState.points() == 11)
+	assert(GameState.memories == balance and GameState.weapon == "spear" and GameState.points() == 8)
 	assert(GameState.runs == 2 and GameState.wins == 1)
 	tower.open("gate")
 	await get_tree().scene_changed
 	main = get_tree().current_scene
 	town = main.get_node("Room")
+	await frames(4)
+	# Acht Schläge schenken ein Augment und einen Segen. Für die Werte danach legt er beides wieder ab.
+	assert(town.build.choices.size() == 3 and town.build.queue == ["Selten"])
+	while not town.build.choices.is_empty():
+		main.builds.choose(town.build.choices[0])
+		if main.builds.pending:
+			main.builds.confirm()
+		await frames(2)
+	assert(town.build.active.size() == 2)
+	town.build.active.clear()
+	town.build.rebuild()
 	await frames(60)
 	assert(town.hero.health.maximum == 120 and town.hero.health.lives == 0)
 	assert(town.hero.dash.maximum == 3 and RunManager.gold == 15)
@@ -149,10 +160,10 @@ func _ready() -> void:
 			town.build.equip(town.build.make_entry(item,3))
 	assert(town.hero.dash.maximum == 4)
 	RunManager.base_memories = 10
-	assert(RunManager.payout() == 21)
+	assert(RunManager.payout() == 14)
 	RunManager.base_memories = 0
-	assert(RunManager.current.waves.size() == 3 and town.foe.health.armor == 20)
-	assert(town.foe.data.damage == 18 and RunManager.remaining < 480)
+	assert(RunManager.current.waves.size() == 2 and town.foe.health.armor == 20)
+	assert(town.foe.data.damage == 17 and RunManager.remaining < 540)
 	RunManager.remaining = 0.001
 	await frames(4)
 	assert(RunManager.expired and main.get_node("Result").visible)

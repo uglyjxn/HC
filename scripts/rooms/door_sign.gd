@@ -24,7 +24,7 @@ static func icon(stop: MapGenerator.Stop) -> String:
 
 # Warnzeichen für gefährliche Räume.
 static func danger(stop: MapGenerator.Stop) -> String:
-	return {"elite":"skull","curse":"curse"}.get(stop.kind,"")
+	return "skull" if stop.dance else {"elite":"skull","curse":"curse"}.get(stop.kind,"")
 
 static func put(c: CanvasItem, id: String, at: Vector2, light: Color, size := 0.0) -> void:
 	if not cache.has(id):
@@ -49,7 +49,7 @@ static func draw(c: CanvasItem, stop: MapGenerator.Stop, open: bool, near: bool,
 		for i: int in 5:
 			c.draw_circle(CLOCK,54+i*7+pulse*4,Color(1.0,0.78,0.36,0.075))
 	put(c,"medal",CLOCK,light)
-	var champion := stop.champion()
+	var champion := stop.champion() if not stop.dance else null
 	if champion:
 		# Die Trophäe ist der eigentliche Lohn, die Grundprämie rückt in die kleine Münze.
 		c.draw_texture_rect(champion.trophy.icon,Rect2(CLOCK+Vector2(-38,-38+(sin(time*2.4)*1.5 if open else 0.0)),Vector2(76,76)),false,light)
@@ -63,6 +63,13 @@ static func draw(c: CanvasItem, stop: MapGenerator.Stop, open: bool, near: bool,
 	elif BONUS.has(stop.lure()):
 		put(c,"coinlet",CLOCK+Vector2(41,34),light)
 		put(c,BONUS[stop.lure()],CLOCK+Vector2(41,34),light,37)
+	if stop.dance:
+		# Links hängt, was die Elite des Totentanzes dazugibt.
+		put(c,"coinlet",CLOCK+Vector2(-41,34),light)
+		if stop.champion():
+			c.draw_texture_rect(stop.champion().trophy.icon,Rect2(CLOCK+Vector2(-59,16),Vector2(36,36)),false,light)
+		else:
+			put(c,"anvil",CLOCK+Vector2(-41,34),light,37)
 	if near and open:
 		write(c,stop.title(),UiStyle.font("menu_fett"),30,Vector2(0,-86),300,Color.WHITE,9)
 		write(c,stop.prize(),UiStyle.font("fett"),22,Vector2(0,-60),300,CREAM,8)

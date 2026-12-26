@@ -3,7 +3,8 @@
 [resource]
 script = ExtResource("1")
 title = "Kaltes Blut"
-detail = "−25 % Heilung durch Segen"
+detail = "Heilung durch Segen wirkt schwächer"
 cost = 0
-limit = 1
+limit = 3
 points = 1
+strokes = PackedStringArray("−25 % Heilung", "−50 % Heilung", "−75 % Heilung")

@@ -25,6 +25,8 @@ extends Resource
 @export var second := PackedStringArray()
 # Dritter Akt, nur für große Bosse.
 @export var third := PackedStringArray()
+# Zugabe großer Bosse, wenn „Zorn der Alten“ dreimal schlägt.
+@export var encore := PackedStringArray()
 # Eigene Angriffsmuster (Skript, das AttackPattern erweitert).
 @export var brain: Script
 # Unterzeile des Banners, wenn der Boss erscheint, und Titel samt Unterzeile seines zweiten Akts.

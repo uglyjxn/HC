@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MetaOption" format=3]
+[ext_resource type="Script" path="res://resources/definitions/meta_option.gd" id="1"]
+[resource]
+script = ExtResource("1")
+title = "Totentanz"
+detail = "Eliten mischen sich in normale Kämpfe, mit ihrem Lohn"
+cost = 0
+limit = 3
+points = 1
+strokes = PackedStringArray("Jeder 4. Kampf", "Jeder 3. Kampf", "Jeder 2. Kampf")
