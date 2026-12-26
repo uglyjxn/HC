@@ -2,7 +2,7 @@ class_name FactCard
 extends "res://district/seal.gd"
 
 # Karte eines Funds. Der Rahmen und das Band oben zeigen die Seltenheit, der Schein den Gott.
-# Augments haben keine Seltenheit, ihr Band sagt, ob die Combo leicht oder schwer ist.
+# Nur Duos haben keine Seltenheit. Augments nennen zusätzlich, ob die Combo leicht oder schwer ist.
 const SIZE := Vector2(368,462)
 const BAND := 44.0
 const EASY := Color("8fe3a0")
@@ -11,24 +11,24 @@ const HARD := Color("ff9a5a")
 var entry: BuildManager.Entry
 
 static func rank(of: BuildManager.Entry) -> String:
-	match of.item.slot:
-		"Augment": return "Schwere Combo" if of.item.hard else "Einfache Combo"
-		"Duo": return "Duo"
-	return BuildManager.TIERS[of.tier]
+	return "Duo" if of.item.slot == "Duo" else BuildManager.TIERS[of.tier]
+
+static func effort(of: BuildManager.Entry) -> String:
+	return "Schwere Combo" if of.item.hard else "Einfache Combo"
+
+static func effort_tone(of: BuildManager.Entry) -> Color:
+	return HARD if of.item.hard else EASY
 
 static func rank_tone(of: BuildManager.Entry) -> Color:
-	match of.item.slot:
-		"Augment": return HARD if of.item.hard else EASY
-		"Duo": return UiStyle.DUO
-	return UiStyle.RARITY[of.tier]
+	return UiStyle.DUO if of.item.slot == "Duo" else UiStyle.RARITY[of.tier]
 
 func _draw() -> void:
 	var ids := patron.split(" + ")
 	var col := tone(ids[0])
 	var rare := rank_tone(entry)
-	var blessing := entry.item.slot not in ["Augment","Duo"]
+	var ranked := entry.item.slot != "Duo"
 	# Ab Episch leuchtet der Rand, Legendär pulsiert.
-	var glow := entry.tier if blessing else 0
+	var glow := entry.tier if ranked else 0
 	if glow >= 2:
 		var pulse := 0.75+0.25*sin(sweep*8) if glow == 3 else 0.7
 		for i: int in 8:
@@ -40,7 +40,7 @@ func _draw() -> void:
 	draw_line(Vector2(0,BAND),Vector2(SIZE.x,BAND),Color(rare,0.8),1.5)
 	draw_rect(Rect2(Vector2.ZERO,SIZE).grow(-1),rare,false,2.0+glow*0.7)
 	preload("res://district/brass.gd").frame(self,Rect2(Vector2(5,5),SIZE-Vector2(10,10)),1.25,rare)
-	if blessing:
+	if ranked:
 		# Eine bis vier Rauten auf beiden Seiten des Namens.
 		for side: int in [-1,1]:
 			for i: int in 4:

@@ -9,11 +9,19 @@ amount = 1
 duration = 3
 radius = 0
 conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "attack"
+operation = "finale_blast"
+amount = 26
+duration = 0
+radius = 80
+conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
 title = "Krähenschnabel"
 patron = "Morrígan"
 slot = "Attack"
-description = "Säbeltreffer schwächen für {d} s ({s})."
+description = "Im Schlusshieb hackt ein Schnabel aus Schatten zu: {b} Schaden im Umkreis. Treffer schwächen für {d} s ({s})."
 requires = PackedStringArray()
-effects = Array[ExtResource("2")]([SubResource("effect0")])
+effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

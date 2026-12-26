@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "dodge"
+operation = "clap"
+amount = 65
+duration = 0
+radius = 260
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Donnerschlag"
+patron = "Perun"
+slot = "Passiv"
+description = "Weichst du einem Angriff mit dem Dash gerade noch aus, trifft ein Blitz jeden in der Nähe: {a} Schaden."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0")])

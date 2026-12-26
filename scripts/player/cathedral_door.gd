@@ -163,7 +163,7 @@ func release(actor: Fighter) -> void:
 	if bracing < CHARGE_MIN:
 		drop()
 		return
-	var bonus := stored
+	var bonus := roundi(stored*(1.0+owner.forge.n("latch",0.6)))
 	bull_charge = focus()
 	drop()
 	bull = lerpf(BULL_TIME[0],BULL_TIME[1],bull_charge)
@@ -179,7 +179,7 @@ func release(actor: Fighter) -> void:
 		# Die Rose im Schild splittert in alle Richtungen.
 		for i: int in 8:
 			var way := actor.facing.rotated((i+0.5)*TAU/8)
-			actor.build.powers.hurl(actor.position+way*30,way,18,"glass",0.5)
+			actor.build.powers.hurl(actor.position+way*30,way,owner.forge.n("church_glass",32),"glass",0.5)
 	if actor.build:
 		actor.build.executor.echo(owner.weapon,2,bull_power)
 	swung.emit("release",bull+0.16)
@@ -239,7 +239,7 @@ func start_rush(actor: Fighter, direction: Vector2) -> void:
 func charge(actor: Fighter, dt: float) -> void:
 	rush -= dt
 	if owner.forge.has("house_right"):
-		owner.forge.parry(110,360,0.1)
+		owner.forge.parry(110,360,0.1,"house_right")
 	actor.push = rush_direction*RUSH_SPEED
 	var tip := actor.position+rush_direction*RUSH_AHEAD
 	for child: Node in actor.get_parent().get_children():

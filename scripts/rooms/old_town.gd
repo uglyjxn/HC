@@ -475,6 +475,7 @@ func finish_room(extra := "") -> void:
 		return
 	clear_warnings()
 	RunManager.claim(hero)
+	build.divine.cleared()
 	if service_result != "":
 		RunManager.receipt = service_result
 	delay = 0

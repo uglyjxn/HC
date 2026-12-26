@@ -166,7 +166,7 @@ func land() -> void:
 	act("land")
 	# Sturzflug: halbe Fläche, doppelter Schaden.
 	var radius := reach(3)*(0.71 if diving else 1.0)
-	var damage := owner.weapon.damage[3]*(2 if diving else 1)
+	var damage := roundi(owner.weapon.damage[3]*(1.0+owner.forge.n("plunge",1.3) if diving else 1.0)*(1.0+owner.forge.n("skip_jump",0.35)*(jumps-1)))
 	var ring := fx("impact",hero.position,0.75)
 	ring.scale = Vector2.ONE*radius/150.0
 	Sound.play("blast",hero.global_position)

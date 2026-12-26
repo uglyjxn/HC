@@ -18,6 +18,8 @@ var age := 0.0
 # Nur für fallende Lanzen: ganze Fallzeit.
 var fall := 1.0
 var uses := 0
+# Nur Roter Faden: ID des Gegners am anderen Ende.
+var host := 0
 var homing := false
 var hit: Array[int] = []
 var shake := 0.0
@@ -27,7 +29,7 @@ func _ready() -> void:
 	# Aufrecht trotz gestauchter Welt. Die Tür liegt mit ihrer Schwelle am Boden.
 	if kind != "door":
 		scale.y = UP
-	if kind in ["word","blade","rod","door","lance"]:
+	if kind in ["word","blade","orbit","thread","rod","door","lance"]:
 		# Leuchtet von selbst, sonst verschluckt das Raumlicht Schrift und Geisterklingen.
 		var glow := CanvasItemMaterial.new()
 		glow.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
@@ -93,6 +95,30 @@ func _draw() -> void:
 			shape([tip,tip-way*20+side*6,root+side*4,root-side*4,tip-way*20-side*5],Color(GHOST,0.75*fade),2.5)
 			shape([root+side*13,root+side*13-way*5,root-side*13-way*5,root-side*13],Color(GOLD,fade),2.5)
 			draw_line(root-way*5,root-way*20,Color("6b3f33",fade),7)
+		"orbit":
+			# Kreisende Klinge: zeigt in Laufrichtung, mit Schweif.
+			var way := Vector2(-aim.y,aim.x*WorldView.PROJECTION).normalized()
+			var side := way.orthogonal()
+			var mid := Vector2(0,-36)
+			for i: int in 4:
+				draw_line(mid-way*(18+i*13),mid-way*(5+i*13),Color(GHOST,(0.45-i*0.1)*fade),15-i*3)
+			shape([mid+way*38,mid+way*16+side*7,mid-way*24+side*5,mid-way*24-side*5,mid+way*16-side*6],Color(GHOST,0.85*fade),2.5)
+			shape([mid-way*24+side*13,mid-way*29+side*13,mid-way*29-side*13,mid-way*24-side*13],Color(GOLD,fade),2.5)
+		"thread":
+			# Der Faden hängt zwischen Elias und dem Gegner, je näher, desto tiefer.
+			var foe := instance_from_id(host) as Fighter
+			if foe == null or foe.health.current <= 0:
+				return
+			var end := (foe.position-position)*Vector2(1,WorldView.PROJECTION)+Vector2(0,-44)
+			var start := Vector2(0,-46)
+			var sag := maxf(6,50-end.length()*0.12)
+			var line := PackedVector2Array()
+			for i: int in 15:
+				var share := i/14.0
+				line.append(start.lerp(end,share)+Vector2(0,sin(share*PI)*sag))
+			draw_polyline(line,Color(DARK,0.8*fade),6,true)
+			draw_polyline(line,Color("ff3f5a",fade),3,true)
+			draw_arc(end,15,age*5,age*5+5,14,Color("ff3f5a",fade),3,true)
 		"keg":
 			shadow(24)
 			shape([Vector2(-15,0),Vector2(-20,-18),Vector2(-15,-37),Vector2(15,-37),Vector2(20,-18),Vector2(15,0)],Color("8a4a2c"),4)

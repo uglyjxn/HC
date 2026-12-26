@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "special"
+operation = "field_feathers"
+amount = 20
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Federfächer"
+patron = "Morrígan"
+slot = "Special"
+description = "Dein Spezial wirft sieben scharfe Federn im Fächer: je {a} Schaden. Sie durchschlagen alles."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0")])

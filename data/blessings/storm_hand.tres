@@ -9,11 +9,19 @@ amount = 1
 duration = 4
 radius = 0
 conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "attack"
+operation = "finale_blast"
+amount = 24
+duration = 0
+radius = 85
+conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
 title = "Sturmhand"
 patron = "Wodan"
 slot = "Attack"
-description = "Säbeltreffer geben Raserei für {d} s ({s})."
+description = "Der Schlusshieb entlädt eine Windböe für {b} Schaden. Säbeltreffer geben Raserei für {d} s ({s})."
 requires = PackedStringArray()
-effects = Array[ExtResource("2")]([SubResource("effect0")])
+effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

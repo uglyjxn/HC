@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "ultimate"
+operation = "world_snake"
+amount = 80
+duration = 0
+radius = 175
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Weltenschlange"
+patron = "Veles"
+slot = "Ultimate"
+description = "Die große Schlange bricht dreimal unter den Gegnern hervor: je {a} Schaden in weitem Umkreis."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -9,11 +9,19 @@ amount = 1
 duration = 3
 radius = 154
 conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "special"
+operation = "bite"
+amount = 22
+duration = 0
+radius = 0
+conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
 title = "Winteratem"
 patron = "Perchta"
 slot = "Special"
-description = "Der Rundumschlag hinterlässt ein Frostfeld für {d} s ({s})."
+description = "Dein Spezial macht {b} Schaden extra und hinterlässt ein Frostfeld für {d} s ({s})."
 requires = PackedStringArray()
-effects = Array[ExtResource("2")]([SubResource("effect0")])
+effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

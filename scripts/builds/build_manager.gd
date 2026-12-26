@@ -9,9 +9,16 @@ var savor := false
 
 const TIERS := ["Gewöhnlich","Selten","Episch","Legendär"]
 # Wirkung je Seltenheit. Die Karte nennt genau diese Prozente.
-const SCALE := [1.0,1.3,1.6,2.0]
+const SCALE := [1.0,1.4,1.9,2.6]
 # Duos haben keine Seltenheit, sie wirken immer gleich stark.
-const DUO_SCALE := 1.25
+const DUO_SCALE := 1.5
+# Kleine Werte, bei denen die Stelle hinter dem Komma zählt.
+const FINE: Array[String] = ["ledger","reforge","insatiable","conductor","year_rings","fatten"]
+# Diese Werte würden mit voller Seltenheit das Spiel sprengen. So viel vom Aufschlag kommt an.
+const SOFT: Dictionary[String,float] = {
+	"execute":0.35, "gallows":0.5, "drum":0.5, "slipstream":0.6, "ice_lane":0.4, "gallop":0.6, "fate_bond":0.5,
+	"armor_break":0.6, "slow_time":0.4, "sisters":0.7, "bear":0.6, "hairbreadth":0.4, "encase":0.4, "undead":0.6, "special_push":0.5
+}
 # Chancen auf Gewöhnlich, Selten, Episch und Legendär je Gebiet, in Prozent. Je tiefer, desto besser.
 const ODDS: Array[Array] = [[60,28,10,2],[45,33,17,5],[30,36,24,10]]
 # Was ein legendärer Segen zusätzlich schenkt: [Wert, Menge, Text].
@@ -41,15 +48,15 @@ const STATUS_OPS: Dictionary[String,String] = {
 # Operationen, die ohne passende Quelle nichts bewirken. Duos regeln das über requires.
 const NEEDS: Dictionary[String,String] = {
 	"weak_power":"weak", "lament":"weak", "extend":"rage", "freeze":"frost",
-	"poison_cap":"poison", "armor_break":"lightning"
+	"poison_cap":"poison", "conductor":"lightning", "armor_break":"lightning"
 }
-const LIGHTNING_OPS: Array[String] = ["chain","bolt","storm","bolt_area","bolt_delayed","field_orb","front","field_axes","blink","rumble","live_links","sky_ride"]
+const LIGHTNING_OPS: Array[String] = ["chain","bolt","storm","bolt_area","bolt_delayed","field_orb","front","field_axes","blink","rumble","live_links","sky_ride","sky_hammer","field_rings","sparks_out","anchor","discharge","clap","wrath"]
 # Setzen einen Status nur weiter oder höchstens einmal pro Raum, zählen also nicht als Quelle.
 const WEAK_SOURCES: Array[String] = ["lament","spread_poison","shed"]
 # So viele Karten einer Auswahl dürfen sich um Statuseffekte drehen.
-const MAX_STATUS_CARDS := 2
+const MAX_STATUS_CARDS := 1
 # Bei diesen Operationen skaliert die Seltenheit die Dauer.
-const TIMED: Array[String] = ["extend","slow_time","undead","hairbreadth","encase"]
+const TIMED: Array[String] = ["extend","slow_time","undead","graveyard","hairbreadth","encase"]
 # Duos, die ohne Statuseffekte auskommen.
 const DIRECT_DUOS: Array[String] = ["thunder_ride","twins","meteors","bowling","fate_bond","sky_ride"]
 class Entry:
@@ -60,9 +67,15 @@ class Entry:
 	func factor() -> float:
 		return (DUO_SCALE if item.slot == "Duo" else SCALE[tier]) * (1.0 + (level-1)*0.25)
 
+	# Stärke einer einzelnen Operation, manche wachsen langsamer.
+	func power(operation: String) -> float:
+		return 1.0+(factor()-1.0)*SOFT.get(operation,1.0)
+
 	# before: bisherige Fassung desselben Segens, dann steht der alte Wert neben dem neuen.
 	func info(before: Entry = null) -> String:
 		var text := item.description
+		if item.slot == "Augment":
+			return numbers(text)
 		for key: String in ["{a}","{b}","{d}","{s}"]:
 			var now := value(key)
 			var old := before.value(key) if before else now
@@ -73,13 +86,19 @@ class Entry:
 			text = text.replace(key,now)
 		return text
 
+	# In Augment-Texten steht der Grundwert in Klammern: „{40} Schaden“ zeigt den Wert dieser Seltenheit.
+	func numbers(text: String) -> String:
+		for found: RegExMatch in RegEx.create_from_string("\\{([\\d,]+)\\}").search_all(text):
+			text = text.replace(found.get_string(),amount_text(found.get_string(1).replace(",",".").to_float()*factor(),"," in found.get_string(1) or found.get_string(1).length() == 1))
+		return text
+
 	func value(key: String) -> String:
 		var first := item.effects[0]
 		var second := item.effects.back() as EffectRule
-		var seconds := first.duration * (factor() if first.operation in TIMED else 1.0)
+		var seconds := first.duration * (power(first.operation) if first.operation in TIMED else 1.0)
 		match key:
-			"{a}": return str(roundi(first.amount*factor()))
-			"{b}": return str(roundi(second.amount*factor()))
+			"{a}": return amount_text(first.amount*power(first.operation),first.operation in FINE)
+			"{b}": return str(roundi(second.amount*power(second.operation)))
 			"{d}": return seconds_text(seconds)
 		return str(roundi(stack()[0]*factor())) if stack() else ""
 
@@ -100,6 +119,9 @@ class Entry:
 			return GameState.weapon_named(item.weapon).title
 		return item.patron
 
+	static func amount_text(amount: float, fine: bool) -> String:
+		return seconds_text(amount) if fine else str(roundi(amount))
+
 	static func seconds_text(seconds: float) -> String:
 		if absf(seconds - roundf(seconds)) < 0.05:
 			return str(roundi(seconds))
@@ -107,7 +129,7 @@ class Entry:
 
 	func label() -> String:
 		if item.slot == "Augment":
-			return GameState.form_name(item.weapon,item.form)
+			return "%s · %s" % [GameState.form_name(item.weapon,item.form),TIERS[tier]]
 		if item.slot == "Duo":
 			return "Duo · Stufe %d" % level
 		return "%s · %s · Stufe %d" % [SLOT_NAMES.get(item.slot,item.slot), TIERS[tier], level]
@@ -120,7 +142,10 @@ var town: OldTown
 var executor: EffectExecutor
 var powers := WildPowers.new()
 var combos := WeaponCombos.new()
+var divine := DivinePowers.new()
 var charge := 0.0
+# Was „ohne Grenze“ wächst und die ganze Nacht bleibt: Name -> bisher gesammelte Prozente.
+var hoard: Dictionary[String,float] = {}
 var kills := 0
 var hits := 0
 # Combo-Stufe des laufenden Treffers, 2 ist der Schlusshieb.
@@ -147,6 +172,8 @@ func setup(room: OldTown) -> void:
 	executor.powers = powers
 	add_child(powers)
 	powers.setup(self)
+	add_child(divine)
+	divine.setup(self)
 	add_child(combos)
 	combos.setup(self)
 
@@ -208,7 +235,7 @@ func about_status(item: BuildItem) -> bool:
 func make_entry(item: BuildItem, tier := 0) -> Entry:
 	var entry := Entry.new()
 	entry.item = item
-	entry.tier = 0 if item.slot in ["Duo","Augment"] else tier
+	entry.tier = 0 if item.slot == "Duo" else tier
 	var old := owned(item)
 	if old:
 		# Eine Verbesserung hebt immer die Stufe und nie die Seltenheit herab.
@@ -335,6 +362,7 @@ func note_finds() -> void:
 func rebuild() -> void:
 	var old_hp := roundi(stat("hp"))
 	var old_dash := hero.dash.maximum
+	var old_crit := stat("crit")
 	stats.clear()
 	potencies.clear()
 	for entry: Entry in active:
@@ -343,13 +371,14 @@ func rebuild() -> void:
 			stats[gift[0]] = stat(gift[0])+gift[1]
 		for rule: EffectRule in entry.item.effects:
 			if rule.trigger == "stat":
-				stats[rule.operation] = stat(rule.operation) + rule.amount*entry.factor()
+				stats[rule.operation] = stat(rule.operation) + rule.amount*entry.power(rule.operation)
 			elif STATUS_OPS.has(rule.operation):
 				var kind := STATUS_OPS[rule.operation]
 				potencies[kind] = maxf(potencies.get(kind,1.0),entry.factor())
 	var extra := roundi(stat("hp"))-old_hp
 	hero.health.maximum += extra
 	hero.health.current = clampi(hero.health.current+extra,1,hero.health.maximum)
+	hero.stats.crit += (stat("crit")-old_crit)*0.01
 	hero.dash.maximum = 2 + GameState.level("shadow") + roundi(stat("dash"))
 	hero.dash.charges = clampi(hero.dash.charges+hero.dash.maximum-old_dash,0,hero.dash.maximum)
 	hero.stats.speed = 260 * multiplier("speed")
@@ -405,6 +434,18 @@ func find(operation: String) -> Entry:
 			if rule.operation == operation:
 				return entry
 	return null
+
+# Wächst ohne Obergrenze und bleibt bis zum Ende der Nacht.
+func collect(what: String, amount: float) -> void:
+	hoard[what] = hoard.get(what,0.0)+amount
+
+# Was ein Fund bisher gesammelt hat, für die Übersicht.
+func collected(item: BuildItem) -> String:
+	for rule: EffectRule in item.effects:
+		var name := rule.operation.trim_prefix("forge_")
+		if hoard.get(name,0.0) > 0:
+			return "Bisher gesammelt: +%s %s" % [Entry.seconds_text(hoard[name]),"LP" if name == "fatten" else "%"]
+	return ""
 
 func gain(amount: float) -> void:
 	charge = minf(100,charge+amount)

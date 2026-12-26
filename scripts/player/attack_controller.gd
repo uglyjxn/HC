@@ -30,7 +30,6 @@ var pull_to := Vector2.ZERO
 # Kreiselschritt: noch ausstehende Drehungen und die Zeit bis zur nächsten.
 var spins := 0
 var spin_wait := 0.0
-const SPIN_SHARE := 0.45
 const SPIN_PAUSE := 0.17
 
 func renew() -> void:
@@ -154,7 +153,7 @@ func strike(actor: Fighter, index: int) -> void:
 	cut(actor,index,weapon.damage[index])
 
 func cut(actor: Fighter, index: int, base: int) -> void:
-	var power := actor.stats.roll(forge.edge(base))
+	var power := actor.stats.roll(forge.edge(roundi(base*(1.0+forge.n("headsman",0.4) if index == 2 else 1.0))))
 	var box := HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], power, weapon.push[index], false, weapon.lane(index))
 	box.kind = "special" if index == 3 else "attack"
 	box.step = index
@@ -168,7 +167,7 @@ func cut(actor: Fighter, index: int, base: int) -> void:
 func whirl(actor: Fighter) -> void:
 	spins -= 1
 	spin_wait = SPIN_PAUSE
-	cut(actor,3,roundi(weapon.damage[3]*SPIN_SHARE))
+	cut(actor,3,roundi(weapon.damage[3]*forge.n("gyre",0.6)))
 
 func climb(actor: Hunter) -> void:
 	pull_from = actor.position
@@ -186,3 +185,5 @@ func haul(actor: Fighter, dt: float) -> void:
 		cooldown = 0
 		if is_instance_valid(lance):
 			lance.queue_free()
+		if forge.has("rope"):
+			(actor as Hunter).build.combos.boom(actor.position,130,forge.n("rope",60),380)

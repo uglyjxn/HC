@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "dash"
+operation = "ice_statue"
+amount = 36
+duration = 0
+radius = 110
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Eisfigur"
+patron = "Perchta"
+slot = "Dash"
+description = "Dein Dash lässt eine Eisfigur stehen. Sie zerspringt für {a} Schaden und wirft acht Splitter."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0")])

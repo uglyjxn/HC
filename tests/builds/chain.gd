@@ -106,7 +106,7 @@ func blessings() -> void:
 	await fresh(["live_links"])
 	var beside := target(Vector2(150,40))
 	await cast()
-	check(lost(foe) == 25+roundi(22*1.15) and lost(beside) == 22,"Geladene Glieder "+str([lost(foe),lost(beside)]))
+	check(lost(foe) == 25+roundi(34*1.15) and lost(beside) == 34,"Geladene Glieder "+str([lost(foe),lost(beside)]))
 	done.append("Geladene Glieder")
 
 	await fresh(["gallows"])
@@ -152,5 +152,5 @@ func duos() -> void:
 	golem.health.setup(1000)
 	hero.facing = Vector2.LEFT
 	await cast()
-	check(lost(golem) == 25+roundi(22*1.15)+roundi(75*1.15),"Himmelfahrt "+str(lost(golem)))
+	check(lost(golem) == 25+roundi(34*1.15)+roundi(120*1.15),"Himmelfahrt "+str(lost(golem)))
 	done.append("Himmelfahrt")

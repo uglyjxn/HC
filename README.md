@@ -101,81 +101,94 @@ Neue Blätter in assets/turns, assets/elias und assets/foes im Import-Dock auf �
 
 Der Domschild (Code-Schlüssel weiter `door`, Logik in scripts/player/cathedral_door.gd): Klick stößt zu. Halten deckt nach vorn, dort kommt kein Schaden durch. Loslassen stürmt an, 70 % des gefangenen Schadens kommen dazu. Spezial wirft den Schild (scripts/combat/thrown_shield.gd), er springt auf bis zu vier Gegner und kehrt zurück. Bis dahin hat Elias leere Hände (assets/elias/elias_door_bare.tres). Schaden ohne Richtung, etwa Gift, Fallen und Pfützen, geht durch die Deckung.
 
-Augments gibt es hinter Türen mit dem Amboss, bei Eliten, Flüchen, Zwischenbossen und Bossen, im Schatz und auf dem Nachtmarkt. Angeboten wird nur, was zur getragenen Waffe und Form passt, je Form fünfzehn Stück. Am Ende der Nacht sind sie weg. Kein Augment hat einen Nachteil.
+Augments gibt es hinter Türen mit dem Amboss, bei Eliten, Flüchen, Zwischenbossen und Bossen, im Schatz und auf dem Nachtmarkt. Angeboten wird nur, was zur getragenen Waffe und Form passt, je Form achtzehn Stück. Am Ende der Nacht sind sie weg. Kein Augment hat einen Nachteil.
 
 Jedes Augment belohnt eine Tastenfolge. Die Karte zeigt sie als Plättchen (`combo`), nennt sie einfach oder schwer (`hard`) und sagt, welche anderen Augments dazu passen (`partners`, gilt in beide Richtungen). Trägt Elias schon ein Augment, passt immer mindestens eine der drei Karten dazu, solange es noch Partner gibt.
 
+Augments haben dieselben Seltenheiten wie Segen. Zahlen in geschweiften Klammern im Text ({40}) wachsen mit, im Code liest sie `forge.n("<name>", Grundwert)`. Einige geben dem Spezial zusätzliche Ladungen (dritte Punktreihe im HUD, alle 4 s kommt eine zurück), andere setzen es bei Kill oder Schlusshieb zurück. Boni ohne Obergrenze sammeln Kills, Räume oder Treffer für den Rest der Nacht, `hoard` in build_manager.gd zählt sie, die Übersicht zeigt den Stand und die gespeicherte Nacht behält ihn.
+
 | Waffe | Form | Augment | Tastenfolge | |
 |---|---|---|---|---|
-| Säbel | alle | [Haken und Hieb](data/augments/hook_cut.tres) | Spezial › Angriff im Sprung | einfach |
-| Säbel | alle | [Klingensturm](data/augments/flurry.tres) | Spezial › Angriff im Sprung | einfach |
-| Säbel | alle | [Luftschnitt](data/augments/air_cut.tres) | Spezial › Angriff im Sprung | einfach |
-| Säbel | alle | [Offene Wunden](data/augments/open_wounds.tres) | Spezial › Angriff im Sprung | einfach |
-| Säbel | alle | [Roter Faden](data/augments/red_thread.tres) | Spezial › Angriff im Sprung | einfach |
-| Säbel | alle | [Schleifstein](data/augments/whetstone.tres) | Spezial › Angriff im Sprung | einfach |
-| Säbel | alle | [Zugabe](data/augments/encore.tres) | Spezial › Angriff im Sprung | einfach |
-| Säbel | alle | [Geisterklingen](data/augments/ghost_blades.tres) | Spezial › Angriff im Sprung | schwer |
-| Säbel | alle | [Gnadenstoß](data/augments/coup.tres) | Spezial › Angriff im Sprung | schwer |
-| Säbel | alle | [Kunstpause](data/augments/art_pause.tres) | Spezial › Angriff im Sprung | schwer |
-| Säbel | alle | [Parierkorb](data/augments/basket.tres) | Spezial › Angriff im Sprung | schwer |
-| Säbel | alle | [Riposte](data/augments/riposte.tres) | Spezial › Angriff im Sprung | schwer |
-| Säbel | alle | [Seitenwechsel](data/augments/cross_step.tres) | Spezial › Angriff im Sprung | schwer |
-| Säbel | Grundform | [Henkershieb](data/augments/headsman.tres) | Spezial › Angriff im Sprung | einfach |
-| Säbel | Grundform | [Kreiselschritt](data/augments/gyre.tres) | Spezial › Angriff im Sprung | einfach |
-| Säbel | Säbelpaar | [Vorgetanzt](data/augments/upbeat.tres) | Spezial › Angriff im Sprung | einfach |
-| Säbel | Säbelpaar | [Letzter Walzer](data/augments/last_waltz.tres) | Spezial › Angriff im Sprung | schwer |
-| Lanze | alle | [Blitzableiter](data/augments/rod.tres) | Spezial › Angriff im Sprung | einfach |
-| Lanze | alle | [Dreifachstich](data/augments/triple.tres) | Spezial › Angriff im Sprung | einfach |
-| Lanze | alle | [Federstahl](data/augments/steel_spring.tres) | Spezial › Angriff im Sprung | einfach |
-| Lanze | alle | [Heugabel](data/augments/pitchfork.tres) | Spezial › Angriff im Sprung | einfach |
-| Lanze | alle | [Nähmaschine](data/augments/sewing.tres) | Spezial › Angriff im Sprung | einfach |
-| Lanze | alle | [Schaschlik](data/augments/shish.tres) | Spezial › Angriff im Sprung | einfach |
-| Lanze | alle | [Schattenlanze](data/augments/phantom.tres) | Spezial › Angriff im Sprung | einfach |
-| Lanze | alle | [Spießgeselle](data/augments/skewer.tres) | Spezial › Angriff im Sprung | einfach |
-| Lanze | alle | [Windmühle](data/augments/windmill.tres) | Spezial › Angriff im Sprung | einfach |
-| Lanze | alle | [Dreimal ins Schwarze](data/augments/bullseye.tres) | Spezial › Angriff im Sprung | schwer |
-| Lanze | alle | [Konterstoß](data/augments/counter.tres) | Spezial › Angriff im Sprung | schwer |
-| Lanze | alle | [Lanzenregen](data/augments/rain.tres) | Spezial › Angriff im Sprung | schwer |
-| Lanze | alle | [Rückzug](data/augments/backstep.tres) | Spezial › Angriff im Sprung | schwer |
-| Lanze | Grundform | [Widerhaken](data/augments/barb.tres) | Spezial › Angriff im Sprung | einfach |
-| Lanze | Grundform | [Seilwurf](data/augments/rope.tres) | Spezial › Angriff im Sprung | schwer |
-| Lanze | Wetterhahn | [Dreisprung](data/augments/skip_jump.tres) | Spezial › Angriff im Sprung | schwer |
+| Säbel | alle | [Da capo](data/augments/da_capo.tres) | Spezial › Spezial | einfach |
+| Säbel | alle | [Haken und Hieb](data/augments/hook_cut.tres) | Kette › Angriff | einfach |
+| Säbel | alle | [Kerben im Griff](data/augments/notches.tres) | Schlusshieb zum Töten | einfach |
+| Säbel | alle | [Klingensturm](data/augments/flurry.tres) | Spezial › Angriff halten | einfach |
+| Säbel | alle | [Luftschnitt](data/augments/air_cut.tres) | Angriff › Angriff › Schlusshieb | einfach |
+| Säbel | alle | [Offene Wunden](data/augments/open_wounds.tres) | Angriff › Angriff › Schlusshieb | einfach |
+| Säbel | alle | [Roter Faden](data/augments/red_thread.tres) | Dash › Angriff › Spezial | einfach |
+| Säbel | alle | [Schleifstein](data/augments/whetstone.tres) | Dash › Angriff | einfach |
+| Säbel | alle | [Zugabe](data/augments/encore.tres) | Spezial › Dash | einfach |
+| Säbel | alle | [Geisterklingen](data/augments/ghost_blades.tres) | Schlusshieb sammeln › Spezial | schwer |
+| Säbel | alle | [Gnadenstoß](data/augments/coup.tres) | Dash › Angriff › Dash › Angriff | schwer |
+| Säbel | alle | [Kunstpause](data/augments/art_pause.tres) | Angriff › Angriff › Warten › Schlusshieb | schwer |
+| Säbel | alle | [Parierkorb](data/augments/basket.tres) | Geschoss abpassen › Angriff | schwer |
+| Säbel | alle | [Riposte](data/augments/riposte.tres) | Knapp ausweichen › Angriff | schwer |
+| Säbel | alle | [Schlussapplaus](data/augments/ovation.tres) | Spezial zum Töten › Spezial | schwer |
+| Säbel | alle | [Seitenwechsel](data/augments/cross_step.tres) | Durch den Gegner dashen › Angriff | schwer |
+| Säbel | Grundform | [Henkershieb](data/augments/headsman.tres) | Angriff › Schlusshieb | einfach |
+| Säbel | Grundform | [Kreiselschritt](data/augments/gyre.tres) | Spezial › dabei laufen | einfach |
+| Säbel | Säbelpaar | [Vorgetanzt](data/augments/upbeat.tres) | Spezial › Angriff › Spezial | einfach |
+| Säbel | Säbelpaar | [Letzter Walzer](data/augments/last_waltz.tres) | Neun Takte sammeln › Spezial | schwer |
+| Lanze | alle | [Blitzableiter](data/augments/rod.tres) | Spezial › Angriff | einfach |
+| Lanze | alle | [Dreifachstich](data/augments/triple.tres) | Dash › Angriff | einfach |
+| Lanze | alle | [Ersatzlanze](data/augments/spare_lance.tres) | Spezial › Spezial | einfach |
+| Lanze | alle | [Federstahl](data/augments/steel_spring.tres) | Abstand halten › Angriff | einfach |
+| Lanze | alle | [Heugabel](data/augments/pitchfork.tres) | Kette › Angriff | einfach |
+| Lanze | alle | [Nachgespitzt](data/augments/whetted_tip.tres) | Mit der Spitze treffen | einfach |
+| Lanze | alle | [Nähmaschine](data/augments/sewing.tres) | Angriff halten, immer derselbe Gegner | einfach |
+| Lanze | alle | [Schaschlik](data/augments/shish.tres) | Gegner aufreihen › Angriff | einfach |
+| Lanze | alle | [Schattenlanze](data/augments/phantom.tres) | Dash › Angriff › Angriff | einfach |
+| Lanze | alle | [Spießgeselle](data/augments/skewer.tres) | Gegner vor der Wand › Angriff | einfach |
+| Lanze | alle | [Windmühle](data/augments/windmill.tres) | Angriff › Angriff › Schlusshieb | einfach |
+| Lanze | alle | [Dreimal ins Schwarze](data/augments/bullseye.tres) | Mit der Spitze treffen, dreimal | schwer |
+| Lanze | alle | [Konterstoß](data/augments/counter.tres) | Warten, bis der Gegner ausholt › Angriff | schwer |
+| Lanze | alle | [Lanzenregen](data/augments/rain.tres) | Gegner sammeln › Spezial | schwer |
+| Lanze | alle | [Nochmal von vorn](data/augments/second_wind.tres) | Dash › Angriff auf zwei Gegner | schwer |
+| Lanze | alle | [Rückzug](data/augments/backstep.tres) | Vom Gegner weg dashen › Angriff | schwer |
+| Lanze | Grundform | [Widerhaken](data/augments/barb.tres) | Spezial › Angriff | einfach |
+| Lanze | Grundform | [Seilwurf](data/augments/rope.tres) | Spezial › Spezial › Angriff | schwer |
+| Lanze | Wetterhahn | [Dreisprung](data/augments/skip_jump.tres) | Spezial › Spezial › Spezial | schwer |
 | Lanze | Wetterhahn | [Sturzflug](data/augments/plunge.tres) | Spezial › Angriff im Sprung | schwer |
-| Büchse | alle | [Aus der Hüfte](data/augments/quickdraw.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | alle | [Bajonett](data/augments/bayonet.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | alle | [Heiße Hülsen](data/augments/hot_shells.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | alle | [Letzte Kugel](data/augments/last_shell.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | alle | [Pulverfass](data/augments/powder_keg.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | alle | [Querschläger](data/augments/ricochet.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | alle | [Raketensprung](data/augments/rocket_jump.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | alle | [Schneller Zug](data/augments/fast_hands.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | alle | [Zielwasser](data/augments/tracer.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | alle | [Ruhiger Atem](data/augments/breath.tres) | Spezial › Angriff im Sprung | schwer |
-| Büchse | alle | [Tontauben](data/augments/skeet.tres) | Spezial › Angriff im Sprung | schwer |
-| Büchse | alle | [Tretmine](data/augments/trip_mine.tres) | Spezial › Angriff im Sprung | schwer |
-| Büchse | alle | [Zwölf Uhr mittags](data/augments/high_noon.tres) | Spezial › Angriff im Sprung | schwer |
-| Büchse | Grundform | [Dritter Lauf](data/augments/third_barrel.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | Grundform | [Handgriff](data/augments/knack.tres) | Spezial › Angriff im Sprung | schwer |
-| Büchse | Pechdrache | [Pechspur](data/augments/pitch_trail.tres) | Spezial › Angriff im Sprung | einfach |
-| Büchse | Pechdrache | [Überdruck](data/augments/overpressure.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | alle | [Abrissbirne](data/augments/wrecking.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | alle | [Buntglas](data/augments/stained_glass.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | alle | [Geistertür](data/augments/ghost_door.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | alle | [Große Glocke](data/augments/big_bell.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | alle | [Grundstein](data/augments/foundation.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | alle | [Kirchensteuer](data/augments/tithe.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | alle | [Mauerbrecher](data/augments/wallbreaker.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | alle | [Schneepflug](data/augments/plow.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | alle | [Türsteher](data/augments/bouncer.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | alle | [Auflaufen lassen](data/augments/stand_firm.tres) | Spezial › Angriff im Sprung | schwer |
-| Domschild | alle | [Hausrecht](data/augments/house_right.tres) | Spezial › Angriff im Sprung | schwer |
-| Domschild | alle | [Liturgie](data/augments/liturgy.tres) | Spezial › Angriff im Sprung | schwer |
-| Domschild | alle | [Squash](data/augments/squash.tres) | Spezial › Angriff im Sprung | schwer |
-| Domschild | Grundform | [Kirchenglas](data/augments/church_glass.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | Grundform | [Sicherer Riegel](data/augments/latch.tres) | Spezial › Angriff im Sprung | schwer |
-| Domschild | Drehtür | [Freie Fahrt](data/augments/free_ride.tres) | Spezial › Angriff im Sprung | einfach |
-| Domschild | Drehtür | [Karussell](data/augments/carousel.tres) | Spezial › Angriff im Sprung | einfach |
-
+| Büchse | alle | [Abschussliste](data/augments/bounty_list.tres) | Mit Schüssen töten | einfach |
+| Büchse | alle | [Aus der Hüfte](data/augments/quickdraw.tres) | Angriff › Spezial › Angriff | einfach |
+| Büchse | alle | [Bajonett](data/augments/bayonet.tres) | Dash › Angriff | einfach |
+| Büchse | alle | [Doppelt geladen](data/augments/double_load.tres) | Spezial › Spezial | einfach |
+| Büchse | alle | [Glückspatrone](data/augments/lucky_round.tres) | Töten › Schuss | einfach |
+| Büchse | alle | [Heiße Hülsen](data/augments/hot_shells.tres) | Nah ran › Nachladen | einfach |
+| Büchse | alle | [Letzte Kugel](data/augments/last_shell.tres) | Bis zum letzten Schuss › Dash | einfach |
+| Büchse | alle | [Pulverfass](data/augments/powder_keg.tres) | Kill › Angriff aufs Fass | einfach |
+| Büchse | alle | [Querschläger](data/augments/ricochet.tres) | Angriff in die Gruppe | einfach |
+| Büchse | alle | [Raketensprung](data/augments/rocket_jump.tres) | Dash › Angriff › Dash | einfach |
+| Büchse | alle | [Schneller Zug](data/augments/fast_hands.tres) | Schießen › Dash › Schießen | einfach |
+| Büchse | alle | [Zielwasser](data/augments/tracer.tres) | Spezial | einfach |
+| Büchse | alle | [Ruhiger Atem](data/augments/breath.tres) | 2 s warten › Angriff | schwer |
+| Büchse | alle | [Tontauben](data/augments/skeet.tres) | Kette › Angriff im Flug | schwer |
+| Büchse | alle | [Tretmine](data/augments/trip_mine.tres) | Dash › Gegner anlocken | schwer |
+| Büchse | alle | [Zwölf Uhr mittags](data/augments/high_noon.tres) | Knapp ausweichen › Angriff halten | schwer |
+| Büchse | Grundform | [Dritter Lauf](data/augments/third_barrel.tres) | Dreimal Angriff | einfach |
+| Büchse | Grundform | [Handgriff](data/augments/knack.tres) | Nachladen › Angriff im hellen Feld | schwer |
+| Büchse | Pechdrache | [Pechspur](data/augments/pitch_trail.tres) | Dash › Angriff | einfach |
+| Büchse | Pechdrache | [Überdruck](data/augments/overpressure.tres) | Angriff halten, bis es zischt | einfach |
+| Domschild | alle | [Abrissbirne](data/augments/wrecking.tres) | Schlusshieb in die Gruppe | einfach |
+| Domschild | alle | [Buntglas](data/augments/stained_glass.tres) | Spezial in die Gruppe | einfach |
+| Domschild | alle | [Geistertür](data/augments/ghost_door.tres) | Schlusshieb › Gegner hineinstoßen | einfach |
+| Domschild | alle | [Große Glocke](data/augments/big_bell.tres) | Angriff › Schlusshieb › Spezial | einfach |
+| Domschild | alle | [Grundstein](data/augments/foundation.tres) | Dash › Spezial | einfach |
+| Domschild | alle | [Kirchensteuer](data/augments/tithe.tres) | Gegner gegen die Wand | einfach |
+| Domschild | alle | [Mauerbrecher](data/augments/wallbreaker.tres) | Gegner gegen die Wand | einfach |
+| Domschild | alle | [Schneepflug](data/augments/plow.tres) | Dash › Angriff › Angriff › Schlusshieb | einfach |
+| Domschild | alle | [Stein auf Stein](data/augments/brick_by_brick.tres) | Gegner gegen die Wand | einfach |
+| Domschild | alle | [Tag der offenen Tür](data/augments/open_house.tres) | Gegner gegen die Wand › Dash | einfach |
+| Domschild | alle | [Türsteher](data/augments/bouncer.tres) | Kette › Angriff | einfach |
+| Domschild | alle | [Zweiter Flügel](data/augments/second_wing.tres) | Spezial › Spezial | einfach |
+| Domschild | alle | [Auflaufen lassen](data/augments/stand_firm.tres) | Warten, bis der Gegner ausholt › Angriff | schwer |
+| Domschild | alle | [Hausrecht](data/augments/house_right.tres) | Durch Geschosse dashen › Angriff | schwer |
+| Domschild | alle | [Liturgie](data/augments/liturgy.tres) | Angriff › Spezial › Dash-Angriff › Kette | schwer |
+| Domschild | alle | [Squash](data/augments/squash.tres) | Gegen die Wand › im Rückflug treffen | schwer |
+| Domschild | Grundform | [Kirchenglas](data/augments/church_glass.tres) | Halten › Loslassen | einfach |
+| Domschild | Grundform | [Sicherer Riegel](data/augments/latch.tres) | Blocken › Dash › Halten › Loslassen | schwer |
+| Domschild | Drehtür | [Freie Fahrt](data/augments/free_ride.tres) | Spezial halten › Laufen | einfach |
+| Domschild | Drehtür | [Karussell](data/augments/carousel.tres) | Spezial halten | einfach |
 
 Neue Form: Skript nach scripts/forms (erbt von `WeaponForm`), Werte nach data/weapons/forms, Bilder nach assets/forms, Eintrag in `GameState.FORMS`. Neues Augment: Datei nach data/augments mit `forge_<name>`, Bild nach assets/augments. Tastenfolgen, die für alle Formen einer Waffe gelten, wertet scripts/player/weapon_combos.gd aus (Klingen, Fässer, Minen und Türen zeichnet forge_prop.gd), Eigenheiten einer Form stehen in der Form, abgefragt über `forge.has("<name>")`. Der Dateiname darf keinem Segen gleichen. tests/combat/combos.tscn prüft jede Combo, tests/combat/forms.tscn die Formen und tests/builds/augments.tscn die Angebote. tools/capture_combos.tscn filmt Combos, tools/capture_cards.tscn macht Bilder der Karten.
 
@@ -341,7 +354,9 @@ Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel e
 
 BuildItem und EffectRule sind Custom Resources. Neue .tres-Dateien in data/blessings oder data/augments werden nach Dateinamen sortiert geladen. Bestehende Operationen können über Trigger, Stärke, Dauer, Radius und Statusbedingungen kombiniert werden. Neue Operationen brauchen eine Implementierung. Die Ressourcen bleiben unverändert, Stufen und Seltenheiten gehören zur laufenden Partie.
 
-Gewöhnlich, Selten, Episch und Legendär multiplizieren den Effektwert mit 1, 1,3, 1,6 und 2. Farbe, Rahmen und ein bis vier Rauten auf der Karte zeigen die Seltenheit, die Karte nennt immer den fertigen Wert. Je tiefer das Gebiet, desto öfter fällt Besseres (`ODDS` in build_manager.gd). Legendäre Segen bringen zusätzlich ein Geschenk ihres Gottes (`GIFTS`). Duos haben keine Seltenheit, sie wirken immer mit 1,25. Bei Statuseffekten steigt die Stärke, die Dauer bleibt gleich. Es zählt der stärkste aktive Segen, der den Status setzt. Wilde Jagd, Zwischen den Jahren und Hirte der Toten skalieren stattdessen die Dauer (Liste TIMED in build_manager.gd). Jede zusätzliche Stufe erhöht den skalierten Grundwert um 25 Prozent. Augments haben feste Werte. Alle Werte bleiben vorläufig.
+Gewöhnlich, Selten, Episch und Legendär wirken bei Segen und Augments mit 100, 140, 190 und 260 % (`SCALE` in build_manager.gd). Werte, die sonst das Spiel sprengen, wachsen langsamer (`SOFT`). Farbe, Rahmen und ein bis vier Rauten auf der Karte zeigen die Seltenheit, die Karte nennt immer den fertigen Wert. Je tiefer das Gebiet, desto öfter fällt Besseres (`ODDS`). Legendäre Segen bringen zusätzlich ein Geschenk ihres Gottes (`GIFTS`). Duos haben keine Seltenheit, sie wirken immer mit 150 %. Bei Statuseffekten steigt die Stärke, die Dauer bleibt gleich, und es zählt der stärkste aktive Segen, der den Status setzt. Höchstens eine von drei Karten ist ein Status-Segen (`MAX_STATUS_CARDS`). Wilde Jagd, Zwischen den Jahren und Hirte der Toten skalieren stattdessen die Dauer (`TIMED`). Alle Werte bleiben vorläufig.
+
+Die 53 Segen vom 26.12.2026 rechnet scripts/effects/divine_powers.gd: beschworene Körper, zusätzliche Ladungen für Dash, Kette und Spezial, Resets und Boni ohne Obergrenze. tests/builds/gods.tscn prüft jeden davon, tools/capture_gods.tscn filmt sie je Gott.
 
 Funde, die das Spielgefühl ändern (Tempo, Wucht, Geschosse, eigene Körper auf dem Platz), rechnet scripts/effects/wild_powers.gd. Gezeichnet werden sie in power_body.gd und power_aura.gd. EffectExecutor gibt unbekannte Operationen dorthin weiter. Der Auslöser dodge feuert, wenn ein Dash einen Treffer vermeidet, höchstens einmal je Dash.
 

@@ -29,6 +29,7 @@ var powers: WildPowers
 func reset_room() -> void:
 	powers.reset_room()
 	build.combos.reset_room()
+	build.divine.reset_room()
 	fields.clear()
 	volleys.clear()
 	strikes.clear()
@@ -53,14 +54,14 @@ func fire(trigger: String, target: Fighter) -> void:
 				continue
 			if trigger == "special" and rule.operation.begins_with("field_"):
 				continue
-			apply(rule,target,entry.factor())
+			apply(rule,target,entry.power(rule.operation))
 
 func special() -> void:
 	powers.special()
 	for entry: BuildManager.Entry in build.active:
 		for rule: EffectRule in entry.item.effects:
 			if rule.trigger == "special" and rule.operation.begins_with("field_"):
-				apply(rule,build.hero,entry.factor())
+				apply(rule,build.hero,entry.power(rule.operation))
 
 func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 	var amount := roundi(rule.amount*scale)
@@ -200,7 +201,7 @@ func inflict_area(at: Vector2, radius: float, kind: String, amount: int, duratio
 func lightning(target: Fighter, amount: int) -> void:
 	if target.health.current <= 0:
 		return
-	var scale := build.hero.stats.force() * (1.0 + build.stat("rage_lightning")*0.01*build.hero.status.count(&"rage"))
+	var scale := build.divine.conduct()*build.hero.stats.force() * (1.0 + build.stat("rage_lightning")*0.01*build.hero.status.count(&"rage"))
 	if target.status.count(&"poison"):
 		scale *= build.multiplier("poison_lightning")
 	target.receive(roundi(amount*scale),Vector2.ZERO,false,true,build.multiplier("armor_break"))
@@ -261,6 +262,7 @@ func killed(foe: Revenant) -> void:
 	if build.stat("kindle") > 0 and build.kills % 3 == 0:
 		build.heal(build.stat("kindle"))
 	build.combos.killed(foe)
+	build.divine.killed(foe)
 	fire("kill",foe)
 
 func streak(from: Vector2, to: Vector2, tint: Color, seconds: float) -> void:

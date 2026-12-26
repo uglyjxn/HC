@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "stat"
 operation = "thunder_ride"
-amount = 20
+amount = 30
 duration = 0
 radius = 0
 conditions = PackedStringArray()

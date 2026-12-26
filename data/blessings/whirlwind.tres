@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "special"
+operation = "field_whirlwind"
+amount = 14
+duration = 4
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Windhose"
+patron = "Wodan"
+slot = "Special"
+description = "Dein Spezial lässt eine Windhose los. Sie zieht {d} s lang Gegner mit und trifft sie immer wieder für {a} Schaden."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -88,7 +88,7 @@ func _physics_process(dt: float) -> void:
 		if Geometry2D.get_closest_point_to_segment(child.position,position,end).distance_to(child.position) > 34:
 			continue
 		hits.append(child.get_instance_id())
-		var amount := hero.stats.roll(weapon.damage[3])
+		var amount := hero.stats.roll(roundi(weapon.damage[3]*(1.0+hero.attack.forge.n("barb",0.7) if returning and share >= 1 else 1.0)))
 		if share < 1:
 			child.receive(roundi(amount*share),Vector2.ZERO,false,true)
 		elif hero.build:

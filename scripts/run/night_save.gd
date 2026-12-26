@@ -6,7 +6,7 @@ extends RefCounted
 # Kämpfe selbst werden nicht festgehalten, ein angefangener Raum beginnt von vorn.
 
 # Erhöhen, sobald alte Nächte nicht mehr passen. Der Fortschritt (meta_save.json) bleibt davon unberührt.
-const VERSION := 2
+const VERSION := 3
 const RUN_KEYS := ["run_seed","base_memories","remaining","gold","receipt","cleared","soaked","ride","ambush","foresight","sorrow","toast","parting"]
 const STOP_KEYS := ["kind","event_id","area","depth","lane","layout","reward","bonus","visited","echo","ambush"]
 const DICE := ["builds","combat","cosmetic","map","rewards","encounters"]
@@ -33,7 +33,7 @@ static func capture(town: OldTown) -> Dictionary:
 			"power": hero.stats.power, "dashes": hero.dash.charges},
 		"build": {"active": build.active.map(write_entry), "choices": build.choices.map(write_entry), "queue": build.queue,
 			"charge": build.charge, "kills": build.kills, "hits": build.hits,
-			"crow_hits": build.powers.crow_hits, "crows": build.powers.crows.size()},
+			"crow_hits": build.powers.crow_hits, "crows": build.powers.crows.size(), "hoard": build.hoard},
 		"stock": town.stock,
 	}
 
@@ -88,6 +88,8 @@ static func dress(town: OldTown, data: Dictionary) -> void:
 	build.powers.crow_hits = int(saved.crow_hits)
 	for i: int in int(saved.crows):
 		build.powers.crows.append({"node":null,"prey":null,"at":Vector2.ZERO,"angle":TAU*i/WildPowers.CROW_LIMIT})
+	for what: String in saved.hoard:
+		build.hoard[what] = float(saved.hoard[what])
 	hero.health.maximum = maxi(1,int(data.hero.maximum))
 	hero.health.current = clampi(int(data.hero.current),1,hero.health.maximum)
 	hero.health.lives = int(data.hero.lives)
@@ -108,7 +110,7 @@ static func usable(data: Dictionary) -> bool:
 		return false
 	if not data.hero.has_all(["maximum","current","lives","power","dashes"]):
 		return false
-	if not data.build.has_all(["active","choices","queue","charge","kills","hits","crow_hits","crows"]):
+	if not data.build.has_all(["active","choices","queue","charge","kills","hits","crow_hits","crows","hoard"]):
 		return false
 	for plan: Array in [data.rows,data.deeper]:
 		for row: Variant in plan:

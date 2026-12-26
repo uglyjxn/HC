@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "special"
 operation = "field_orb"
-amount = 10
+amount = 16
 duration = 3
 radius = 75
 conditions = PackedStringArray()

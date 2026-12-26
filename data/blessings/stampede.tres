@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "dash"
 operation = "trample"
-amount = 24
+amount = 36
 duration = 0
 radius = 0
 conditions = PackedStringArray()

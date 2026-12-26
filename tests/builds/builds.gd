@@ -26,8 +26,8 @@ func _ready() -> void:
 		assert(not item.effects.is_empty() and not build.make_entry(item).info().contains("{"))
 		if item.slot not in ["Duo","Augment"]:
 			patrons[item.patron] = patrons.get(item.patron,0)+1
-	assert(items.size() == 157)
-	assert(patrons == {"Wodan":12,"Perun":12,"Morrígan":12,"Veles":11,"Perchta":11,"Brigid":10})
+	assert(items.size() == 222)
+	assert(patrons == {"Wodan":20,"Perun":21,"Morrígan":21,"Veles":20,"Perchta":20,"Brigid":19})
 	for duo: String in ["sleet","hunt","alchemy","thaw","feud","rough_nights","pyre","storm_night","moor_frost","soul_toll","elmo_fire","soul_escort","forge_storm","battle_storm","dead_silence","thunder_ride","twin_ravens","sky_forge","skittles","fate_bond","sky_ride"]:
 		assert(not build.eligible(items[duo]))
 	for i: int in 60:
@@ -40,7 +40,7 @@ func _ready() -> void:
 			assert(entry.item not in [items.carrion,items.lament,items.wild_hunt,items.rigor,items.roots,items.oak])
 			unique[entry.item] = true
 		assert(unique.size() == 3)
-		assert(build.choices.filter(func(e: BuildManager.Entry) -> bool: return build.about_status(e.item)).size() <= 2)
+		assert(build.choices.filter(func(e: BuildManager.Entry) -> bool: return build.about_status(e.item)).size() <= BuildManager.MAX_STATUS_CARDS)
 	for pair: Array in [["carrion","beak"],["lament","doom_call"],["wild_hunt","horn"],["rigor","winter"],["roots","adder"],["oak","sky"]]:
 		assert(not build.useful(items[pair[0]]))
 		build.active.append(build.make_entry(items[pair[1]]))
@@ -94,14 +94,14 @@ func _ready() -> void:
 	fx.inflict(foe,"poison",1,4)
 	assert(foe.status.count(&"poison") == 1)
 	fx.inflict(foe,"burn",1,4)
-	assert(foe.health.current == 965)
+	assert(foe.health.current == 932)
 	fx.inflict(foe,"frost",1,4)
-	assert(foe.health.current == 925)
+	assert(foe.health.current == 864)
 	fx.fire("dash",hero)
 	assert(hero.status.count(&"rage") == 2)
 	fx.inflict(foe,"weak",1,4)
 	build.strike(foe,100,Vector2.ZERO,"attack")
-	assert(foe.health.current == 706)
+	assert(foe.health.current == 610)
 	hero.health.current = 80
 	build.charge = 100
 	Input.action_press("ultimate")
@@ -109,7 +109,7 @@ func _ready() -> void:
 	Input.action_release("ultimate")
 	assert(build.charge < 100 and hero.health.current == 95)
 	await frames(33)
-	assert(foe.health.current < 706)
+	assert(foe.health.current < 610)
 	give("embers")
 	foe.position = hero.position + Vector2(60,0)
 	fx.special()
@@ -121,7 +121,7 @@ func _ready() -> void:
 	assert(not get_tree().paused)
 	# Der Rückgabewert fehlt, wenn ein Assert die Funktion abbricht.
 	assert(await new_content(foe) == true)
-	print("PASS: 62 blessings, 19 duo gates, potency, secondary power, rarity, replacement, levels, stacks, reactions, ultimate, fields, overview")
+	print("PASS: 121 blessings, 19 duo gates, potency, secondary power, rarity, replacement, levels, stacks, reactions, ultimate, fields, overview")
 	get_tree().quit()
 
 # Tiefer in der Nacht fällt Besseres, Duos haben keine Seltenheit, Legendäre schenken etwas.
@@ -174,20 +174,20 @@ func new_content(foe: Revenant) -> bool:
 	# Seltenheit verstärkt den Status, die Dauer bleibt. Schadensboni gelten auch für Ticks und Blitze.
 	fresh(foe,[])
 	var epic := build.make_entry(items.fang,2)
-	assert(build.equip(epic) and is_equal_approx(build.potency(&"poison"),1.6) and epic.info().contains("6 Schaden/s"))
+	assert(build.equip(epic) and is_equal_approx(build.potency(&"poison"),1.9) and epic.info().contains("8 Schaden/s"))
 	build.strike(foe,0,Vector2.ZERO,"attack")
 	assert(foe.status.stacks[&"poison"].values() == [4.0])
 	foe.status.tick = 0
 	foe.status._physics_process(0)
-	assert(foe.health.current == 997)
+	assert(foe.health.current == 996)
 	hero.stats.power = 2.0
 	foe.status.tick = 0
 	foe.status._physics_process(0)
-	assert(foe.health.current == 991)
+	assert(foe.health.current == 988)
 	fx.lightning(foe,20)
-	assert(foe.health.current == 951)
+	assert(foe.health.current == 948)
 	fx.pulse(foe.position,50,20)
-	assert(foe.health.current == 911)
+	assert(foe.health.current == 908)
 	# Rückstoß, Rüstungsbruch und Hinrichtung.
 	fresh(foe,["gust","oak","death_bird"])
 	build.strike(foe,1,Vector2(100,0),"special")
@@ -211,7 +211,7 @@ func new_content(foe: Revenant) -> bool:
 	# Flächen- und Statussegen.
 	fresh(foe,["thunderbolt","doom_call","beak"])
 	build.strike(foe,0,Vector2.ZERO,"cast")
-	assert(foe.health.current == 970)
+	assert(foe.health.current == 958)
 	build.strike(foe,0,Vector2.ZERO,"special")
 	assert(foe.status.count(&"weak") == 2 and is_equal_approx(foe.weakness(),0.7))
 	build.strike(foe,0,Vector2.ZERO,"attack")
@@ -229,21 +229,22 @@ func new_content(foe: Revenant) -> bool:
 	# Kettenblitz mit Ewiger Fehde, Elmsfeuer und Sturmnacht.
 	fresh(foe,["thunder","adder","feud","hearth","elmo_fire","wind_ride","storm_night"])
 	other.status.stacks.clear()
+	other.health.setup(1000)
 	fx.inflict(foe,"poison",1,4)
 	build.strike(foe,0,Vector2.ZERO,"attack")
-	assert(other.health.current == 988 and other.status.count(&"poison") == 2 and other.status.count(&"burn") == 1)
+	assert(other.health.current == 982 and other.status.count(&"poison") == 2 and other.status.count(&"burn") == 1)
 	build.strike(foe,0,Vector2.ZERO,"attack")
-	assert(other.health.current == 968)
+	assert(other.health.current == 950)
 	hero.status.stack(&"rage",2,4,5)
 	fx.lightning(foe,20)
-	assert(foe.health.current == 959)
-	# Moorfrost: 4 Stapel Gift machen 13 statt 8 Schaden.
+	assert(foe.health.current == 954)
+	# Moorfrost: 4 Stapel Gift machen 14 statt 8 Schaden.
 	fresh(foe,["adder","ice","moor_frost"])
 	fx.inflict(foe,"poison",4,4)
 	fx.inflict(foe,"frost",1,4)
 	foe.status.tick = 0
 	foe.status._physics_process(0)
-	assert(foe.health.current == 987)
+	assert(foe.health.current == 986)
 	# Todeseffekte: Scheiterhaufen, Raunachtzug und Seelenzoll.
 	fresh(foe,["beak","embers","pyre","wind_ride","ice","rough_nights","miasma"])
 	assert(not build.eligible(items.storm_night))
@@ -255,8 +256,8 @@ func new_content(foe: Revenant) -> bool:
 	other.health.setup(1)
 	build.charge = 0
 	other.receive(1,Vector2.ZERO)
-	assert(foe.health.current == 975 and foe.status.count(&"frost") == 2)
-	assert(build.charge >= 10 and build.charge < 16)
+	assert(foe.health.current == 937 and foe.status.count(&"frost") == 2)
+	assert(build.charge >= 20 and build.charge < 27)
 	# Verzögerter Blitz am Startpunkt des Dashs.
 	fresh(foe,["sheet_lightning"])
 	foe.position = hero.position+Vector2(50,0)
@@ -265,7 +266,7 @@ func new_content(foe: Revenant) -> bool:
 	await frames(10)
 	assert(foe.health.current == 1000)
 	await frames(20)
-	assert(foe.health.current == 975)
+	assert(foe.health.current == 960)
 	# Drei Durchritte des Geisterheers, außerhalb der Grundwelle.
 	fresh(foe,["ghost_host"])
 	hero.position = Vector2(300,360)
@@ -274,7 +275,7 @@ func new_content(foe: Revenant) -> bool:
 	build.charge = 100
 	build.call_power()
 	await frames(3)
-	assert(foe.health.current == 970 and foe.push.x > 0)
+	assert(foe.health.current == 955 and foe.push.x > 0)
 	await frames(55)
-	assert(foe.health.current == 910)
+	assert(foe.health.current == 865)
 	return true

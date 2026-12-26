@@ -9,11 +9,19 @@ amount = 1
 duration = 3
 radius = 90
 conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "cast"
+operation = "blast"
+amount = 32
+duration = 0
+radius = 90
+conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
 title = "Kerzenweihe"
 patron = "Brigid"
 slot = "Cast"
-description = "Wo die Silberkette zupackt, brennen alle Gegner im Umkreis für {d} s ({s})."
+description = "Wo die Silberkette zupackt, schlägt eine Stichflamme hoch: {b} Schaden, und alles im Umkreis brennt {d} s ({s})."
 requires = PackedStringArray()
-effects = Array[ExtResource("2")]([SubResource("effect0")])
+effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

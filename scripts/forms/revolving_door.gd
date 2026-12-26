@@ -23,7 +23,7 @@ var vortex: FormFx
 func pace() -> float:
 	if held < 0:
 		return 1.0
-	return 1.3 if forged("free_ride") else 0.55
+	return minf(1.9,1.1+owner.forge.n("free_ride",0.25)) if forged("free_ride") else 0.55
 
 func stance() -> String:
 	return "whirl" if held >= 0 else ""
@@ -41,7 +41,7 @@ func update(dt: float) -> void:
 		# Sturmlauf: einmal ganz herum, mit dem Schwung des Dashs.
 		stop()
 		if forged("house_right"):
-			owner.forge.parry(reach(4),360,0.3)
+			owner.forge.parry(reach(4),360,0.3,"house_right")
 		swing(4,"bash_b",0.05,ram)
 		return
 	if waiting(dt):
@@ -118,7 +118,7 @@ func carry(dt: float) -> void:
 		var room := Footing.clear(hero,hero.position,hero.position+way*(ORBIT+24),1 | AbyssPit.LAYER)-24
 		foe.position = foe.position.lerp(hero.position+way*clampf(room,30,ORBIT),1.0-exp(-14*dt))
 		if tick <= 0:
-			graze(foe,8)
+			graze(foe,8+owner.forge.n("free_ride",8))
 
 # Karussell: Die Mitfahrer stoßen um, wer daneben steht.
 func jostle(dt: float) -> void:
@@ -132,7 +132,7 @@ func jostle(dt: float) -> void:
 		for foe: Variant in guests.keys():
 			if is_instance_valid(foe) and foe.position.distance_to(other.position) < 62:
 				bumped[other.get_instance_id()] = 0.6
-				hurt(other,18,hero.position.direction_to(other.position)*460,2)
+				hurt(other,owner.forge.n("carousel",36),hero.position.direction_to(other.position)*460,2)
 				other.stagger(0.5)
 				break
 

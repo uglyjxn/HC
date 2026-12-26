@@ -143,13 +143,13 @@ func speed() -> void:
 	start = hero.position.x
 	await dash()
 	await frames(20)
-	check(lost(foe) == 24 and hero.position.x-start > 190,"Sturmlauf "+str([lost(foe),hero.position.x-start]))
+	check(lost(foe) == 36 and hero.position.x-start > 190,"Sturmlauf "+str([lost(foe),hero.position.x-start]))
 	done.append("Sturmlauf")
 
 	await fresh(["blink"],Vector2(120,10))
 	start = hero.position.x
 	await dash()
-	check(lost(foe) == 28 and hero.position.x-start > 200,"Blitzschritt "+str([lost(foe),hero.position.x-start]))
+	check(lost(foe) == 40 and hero.position.x-start > 200,"Blitzschritt "+str([lost(foe),hero.position.x-start]))
 	done.append("Blitzschritt")
 
 	await fresh(["black_ice"],Vector2(120,0))
@@ -190,7 +190,7 @@ func speed() -> void:
 		powers.swung(0)
 	check(hero.attack.tempo(hero) > 1.55 and lost(foe) == 0,"Überhitzt wird schneller")
 	powers.swung(1)
-	check(lost(foe) == 60 and powers.heat == 0,"Überhitzt entlädt")
+	check(lost(foe) == 80 and powers.heat == 0,"Überhitzt entlädt")
 	done.append("Überhitzt")
 
 func impact() -> void:
@@ -208,7 +208,7 @@ func impact() -> void:
 	check(lost(foe) == 0,"Donnergrollen nur beim Schlusshieb")
 	hero.attack.strike(hero,2)
 	await frames(45)
-	check(lost(foe) == 32,"Donnergrollen "+str(lost(foe)))
+	check(lost(foe) == 44,"Donnergrollen "+str(lost(foe)))
 	done.append("Donnergrollen")
 
 	await fresh(["blood_edge"])
@@ -225,20 +225,20 @@ func impact() -> void:
 	check(powers.crows.size() == 3 and lost(foe) == 9,"Krähenschwarm sammelt")
 	fx.special()
 	await frames(50)
-	check(powers.crows.is_empty() and lost(foe) == 9+66,"Krähenschwarm "+str(lost(foe)))
+	check(powers.crows.is_empty() and lost(foe) == 9+90,"Krähenschwarm "+str(lost(foe)))
 	done.append("Krähenschwarm")
 
 	await fresh(["ice_bloom"])
 	var other := target(Vector2(60,0)+Vector2.from_angle(0.3)*140)
 	hit(foe,1,"special",3)
 	await frames(35)
-	check(lost(foe) == 1 and lost(other) == 14,"Eisblüte "+str([lost(foe),lost(other)]))
+	check(lost(foe) == 1 and lost(other) == 20,"Eisblüte "+str([lost(foe),lost(other)]))
 	done.append("Eisblüte")
 
 	await fresh(["ambush"])
 	check(hit(foe,100) == 100,"Hinterhalt von vorn")
 	foe.facing = Vector2.RIGHT
-	check(hit(foe,100) == 180,"Hinterhalt von hinten")
+	check(hit(foe,100) == 190,"Hinterhalt von hinten")
 	done.append("Hinterhalt")
 
 	await fresh(["bear_skin"])
@@ -261,14 +261,14 @@ func tricks() -> void:
 	await frames(12)
 	var between := target(Vector2(150,20))
 	await frames(40)
-	check(hero.ammo == 1 and lost(foe) == 25 and lost(between) == 35,"Rückruf "+str([hero.ammo,lost(foe),lost(between)]))
+	check(hero.ammo == 1 and lost(foe) == 25 and lost(between) == 48,"Rückruf "+str([hero.ammo,lost(foe),lost(between)]))
 	done.append("Rückruf")
 
 	await fresh(["ember_wedge"],Vector2(260,0))
 	hero.facing = Vector2.RIGHT
 	await cast()
 	await frames(60)
-	check(lost(foe) == 77,"Glutkette "+str(lost(foe)))
+	check(lost(foe) == 100,"Glutkette "+str(lost(foe)))
 	done.append("Glutkette")
 
 	await fresh([],Vector2(300,0))
@@ -294,7 +294,7 @@ func tricks() -> void:
 	hero.facing = Vector2.RIGHT
 	fx.special()
 	await frames(45)
-	check(lost(foe) == 15 and foe.position.distance_to(hero.position) < 130,"Schlingen "+str(foe.position.distance_to(hero.position)))
+	check(lost(foe) == 26 and foe.position.distance_to(hero.position) < 130,"Schlingen "+str(foe.position.distance_to(hero.position)))
 	done.append("Schlingen")
 
 	await fresh(["fire_wheel"],Vector2(150,0))
@@ -329,7 +329,7 @@ func duos() -> void:
 	powers.gallop = 1
 	await frames(2)
 	Input.action_release("move_right")
-	check(lost(foe) == 25,"Donnerritt "+str(lost(foe)))
+	check(lost(foe) == 45,"Donnerritt "+str(lost(foe)))
 	done.append("Donnerritt")
 
 	await fresh(["recall","murder","twin_ravens"],Vector2(260,0))

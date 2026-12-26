@@ -9,11 +9,19 @@ amount = 3
 duration = 3
 radius = 0
 conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "cast"
+operation = "blast"
+amount = 32
+duration = 0
+radius = 100
+conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
 title = "Eisige Stille"
 patron = "Perchta"
 slot = "Cast"
-description = "Die Silberkette gibt drei Stapel Frost für {d} s ({s})."
+description = "Wo die Silberkette zupackt, birst das Eis: {b} Schaden im Umkreis und drei Stapel Frost für {d} s ({s})."
 requires = PackedStringArray()
-effects = Array[ExtResource("2")]([SubResource("effect0")])
+effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

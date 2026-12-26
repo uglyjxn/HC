@@ -9,11 +9,19 @@ amount = 1
 duration = 4
 radius = 0
 conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "cast"
+operation = "blast"
+amount = 28
+duration = 0
+radius = 90
+conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
 title = "Rabenmal"
 patron = "Morrígan"
 slot = "Cast"
-description = "Die Silberkette macht Ziele für {d} s verwundbar ({s})."
+description = "Die Silberkette schlägt mit {b} Schaden ein und macht Ziele für {d} s verwundbar ({s})."
 requires = PackedStringArray()
-effects = Array[ExtResource("2")]([SubResource("effect0")])
+effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

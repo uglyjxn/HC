@@ -115,7 +115,7 @@ func blessings() -> void:
 	build.hits = 0
 	for i: int in 7:
 		check(hit(foe,10) == 10,"Gewitterfront vor dem achten")
-	check(hit(foe,10) == 45 and hit(foe,10) == 10,"Gewitterfront")
+	check(hit(foe,10) == 60 and hit(foe,10) == 10,"Gewitterfront")
 	done.append("Gewitterfront")
 
 	await fresh(["sisters","fang"])
@@ -169,7 +169,7 @@ func blessings() -> void:
 	check(foe.timer == 1.0,"Starre bleibt bei Treffern")
 	var count := target(Vector2(0,90),1000,"ancient_vampire")
 	fx.inflict(count,"frost",5,3)
-	check(count.health.current == 960 and count.state != Revenant.State.STUNNED,"Starre am Boss")
+	check(count.health.current == 935 and count.state != Revenant.State.STUNNED,"Starre am Boss")
 	done.append("Starre")
 
 	await fresh(["between_years"])
@@ -266,7 +266,7 @@ func duos() -> void:
 	foe = target(Vector2(60,0))
 	fx.inflict(foe,"weak",1,4)
 	foe.receive(9999,Vector2.ZERO)
-	check(other.health.current == 962,"Schlachtgewitter "+str(other.health.current))
+	check(other.health.current == 932,"Schlachtgewitter "+str(other.health.current))
 	done.append("Schlachtgewitter")
 
 	await fresh(["beak","ice","dead_silence"])
@@ -275,5 +275,5 @@ func duos() -> void:
 	foe.state = Revenant.State.TELEGRAPH
 	foe.timer = 1.4
 	await frames(60)
-	check(absf(foe.timer-(1.4-1.0/1.4)) < 0.05,"Totenstille "+str(foe.timer))
+	check(absf(foe.timer-(1.4-1.0/1.6)) < 0.05,"Totenstille "+str(foe.timer))
 	done.append("Totenstille")

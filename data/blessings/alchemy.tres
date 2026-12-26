@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "hit"
 operation = "burst"
-amount = 28
+amount = 45
 duration = 0
 radius = 130
 conditions = PackedStringArray("poison","burn")

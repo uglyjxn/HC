@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "special"
+operation = "field_paw"
+amount = 52
+duration = 0
+radius = 125
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Bärentatze"
+patron = "Veles"
+slot = "Special"
+description = "Dein Spezial lässt vor dir eine riesige Tatze niedergehen: {a} Schaden im Umkreis und viel Wucht."
+requires = PackedStringArray()
+effects = Array[ExtResource("2")]([SubResource("effect0")])

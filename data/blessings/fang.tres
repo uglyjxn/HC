@@ -9,11 +9,19 @@ amount = 1
 duration = 4
 radius = 0
 conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "attack"
+operation = "finale_blast"
+amount = 22
+duration = 0
+radius = 80
+conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
 title = "Schlangenzahn"
 patron = "Veles"
 slot = "Attack"
-description = "Säbeltreffer vergiften für {d} s ({s})."
+description = "Der Schlusshieb verspritzt Gift: {b} Schaden im Umkreis. Treffer vergiften für {d} s ({s})."
 requires = PackedStringArray()
-effects = Array[ExtResource("2")]([SubResource("effect0")])
+effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

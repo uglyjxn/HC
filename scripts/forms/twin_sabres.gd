@@ -137,7 +137,7 @@ func dance(dt: float) -> void:
 func encore(id: int, impulse: Vector2) -> void:
 	var foe := instance_from_id(id) as Fighter
 	if foe:
-		hurt(foe,owner.weapon.damage[3],impulse,3)
+		hurt(foe,owner.weapon.damage[3]*owner.forge.n("last_waltz",1.2),impulse,3)
 
 # Fester Boden dicht neben dem Gegner, möglichst auf der anderen Seite.
 func spot(foe: Revenant) -> Vector2:

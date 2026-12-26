@@ -90,8 +90,7 @@ func offer() -> void:
 		var btn := skin(button("Verbessern" if build.owned(entry.item) else "Wählen",anchor+Vector2(0,FactCard.SIZE.y+12),Vector2(368,56),choose.bind(entry)),FactCard.rank_tone(entry))
 		if i == 0:
 			btn.grab_focus()
-	if kind != "Augment":
-		legend()
+	legend()
 
 # Karte mit Seltenheit oben, dann Gott, Name, Wirkung und Zusatz.
 func card(entry: BuildManager.Entry, anchor: Vector2, before: BuildManager.Entry = null) -> void:
@@ -104,7 +103,10 @@ func card(entry: BuildManager.Entry, anchor: Vector2, before: BuildManager.Entry
 	page.add_child(panel)
 	var tone := Seal.tone(item.patron.split(" + ")[0]).to_html(false)
 	text(FactCard.rank(entry),anchor+Vector2(12,9),Vector2(344,34),20,FactCard.rank_tone(entry).to_html(false))
-	text(entry.origin() if item.patron else entry.label(),anchor+Vector2(12,163),Vector2(344,30),17,tone)
+	if item.slot == "Augment":
+		text(GameState.form_name(item.weapon,item.form)+"   ·   "+FactCard.effort(entry),anchor+Vector2(12,163),Vector2(344,30),17,FactCard.effort_tone(entry).to_html(false))
+	else:
+		text(entry.origin(),anchor+Vector2(12,163),Vector2(344,30),17,tone)
 	text(item.title,anchor+Vector2(12,184),Vector2(344,40),25,"fff1d2")
 	if item.slot == "Augment":
 		var row := KeyRow.new(item.combo)
@@ -128,11 +130,11 @@ func card(entry: BuildManager.Entry, anchor: Vector2, before: BuildManager.Entry
 	if entry.gift():
 		text("Geschenk: "+entry.gift(),anchor+Vector2(20,380),Vector2(328,44),16,"ffc564")
 
-# Was die vier Seltenheiten bedeuten, immer unter der Segenswahl.
+# Was die vier Seltenheiten bedeuten, immer unter der Auswahl.
 func legend() -> void:
 	for tier: int in BuildManager.TIERS.size():
 		var value := "%s   %d %%" % [BuildManager.TIERS[tier],roundi(BuildManager.SCALE[tier]*100)]
-		text(value+(" + Geschenk" if tier == 3 else ""),Vector2(150+tier*230,672),Vector2(290 if tier == 3 else 220,28),16,UiStyle.RARITY[tier].to_html(false))
+		text(value+(" + Geschenk" if tier == 3 and build.choices.any(func(entry: BuildManager.Entry) -> bool: return entry.gift() != "" or entry.item.patron in BuildManager.GIFTS) else ""),Vector2(150+tier*230,672),Vector2(290 if tier == 3 else 220,28),16,UiStyle.RARITY[tier].to_html(false))
 
 func choose(entry: BuildManager.Entry) -> void:
 	var old := build.conflict(entry.item)
@@ -174,12 +176,12 @@ func overview() -> void:
 	if build.active.is_empty():
 		text("Noch keine Funde in dieser Nacht.",Vector2(100,320),Vector2(1080,80),23,"dce2f3")
 	for entry: BuildManager.Entry in build.active:
-		list.add_child(OverviewRow.new(entry))
+		list.add_child(OverviewRow.new(entry,build.collected(entry.item)))
 	skin(button("Zurück   ·   B",Vector2(470,622),Vector2(340,55),close),UiStyle.Brass.GOLD).grab_focus()
 
 class OverviewRow extends Control:
 	var entry: BuildManager.Entry
-	func _init(e: BuildManager.Entry) -> void:
+	func _init(e: BuildManager.Entry, collected: String) -> void:
 		entry = e
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		custom_minimum_size = Vector2(1036,84)
@@ -187,12 +189,14 @@ class OverviewRow extends Control:
 		var tone := Seal.tone(ids[0])
 		UiStyle.label(self,entry.item.title,"titel",24,Color("fff1d2"),Vector2(96,4),560)
 		var augment := entry.item.slot == "Augment"
-		UiStyle.label(self,"%s   ·   %s" % ([entry.label(),FactCard.rank(entry)] if augment else [entry.origin(),entry.label()]),"menu",15,FactCard.rank_tone(entry),Vector2(600,12),420,HORIZONTAL_ALIGNMENT_RIGHT)
+		UiStyle.label(self,"%s   ·   %s" % ([entry.label(),FactCard.effort(entry)] if augment else [entry.origin(),entry.label()]),"menu",15,FactCard.rank_tone(entry),Vector2(600,12),420,HORIZONTAL_ALIGNMENT_RIGHT)
 		var note := entry.info()
 		if augment:
 			note = entry.item.combo+".   "+note
 		elif entry.gift():
 			note += "   Geschenk: "+entry.gift()+"."
+		if collected:
+			note += "   "+collected+"."
 		var info := UiStyle.label(self,note,"text",16,Color("dce2f3"),Vector2(96,40),920)
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	func _draw() -> void:

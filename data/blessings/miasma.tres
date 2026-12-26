@@ -9,11 +9,19 @@ amount = 1
 duration = 3
 radius = 95
 conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "dash"
+operation = "end_blast"
+amount = 24
+duration = 0
+radius = 95
+conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
 title = "Totenhauch"
 patron = "Veles"
 slot = "Dash"
-description = "Hinterlässt eine Giftwolke für {d} s ({s})."
+description = "Am Ende des Dashs platzt eine Giftblase: {b} Schaden. Die Wolke am Start hält {d} s ({s})."
 requires = PackedStringArray()
-effects = Array[ExtResource("2")]([SubResource("effect0")])
+effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

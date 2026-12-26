@@ -9,11 +9,19 @@ amount = 1
 duration = 3
 radius = 0
 conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "attack"
+operation = "finale_blast"
+amount = 26
+duration = 0
+radius = 85
+conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
 title = "Frostklinge"
 patron = "Perchta"
 slot = "Attack"
-description = "Säbeltreffer verursachen Frost für {d} s ({s})."
+description = "Der Schlusshieb lässt Eis zerspringen: {b} Schaden im Umkreis. Treffer geben Frost für {d} s ({s})."
 requires = PackedStringArray()
-effects = Array[ExtResource("2")]([SubResource("effect0")])
+effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

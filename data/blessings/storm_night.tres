@@ -15,5 +15,5 @@ title = "Sturmnacht"
 patron = "Wodan + Perun"
 slot = "Duo"
 description = "Jeder Stapel Raserei gibt +{a} % Blitzschaden."
-requires = PackedStringArray("Sturmhand|Windritt|Jagdhorn","Donnerstahl|Himmelszorn|Gewitterruf|Donnerkeil|Wetterleuchten|Kugelblitz|Gewitterfront|Donnergrollen|Kreisende Äxte|Blitzschritt")
+requires = PackedStringArray("Sturmhand|Windritt|Jagdhorn","Donnerstahl|Himmelszorn|Gewitterruf|Donnerkeil|Wetterleuchten|Kugelblitz|Gewitterfront|Donnergrollen|Kreisende Äxte|Blitzschritt|Himmelshammer|Donnerringe|Funkenflug|Gewitteranker|Entladung|Donnerschlag|Zorn des Perun")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

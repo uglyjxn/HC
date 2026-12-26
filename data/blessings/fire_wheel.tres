@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "special"
 operation = "field_wheel"
-amount = 22
+amount = 32
 duration = 4
 radius = 0
 conditions = PackedStringArray()

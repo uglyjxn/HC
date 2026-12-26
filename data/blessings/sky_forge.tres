@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "ultimate"
 operation = "meteors"
-amount = 35
+amount = 50
 duration = 0
 radius = 95
 conditions = PackedStringArray()

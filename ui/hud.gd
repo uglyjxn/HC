@@ -186,12 +186,13 @@ func paint()->void:
 			face.draw_rect(Rect2(0,0,w,720),c)
 			face.draw_rect(Rect2(1280-w,0,w,720),c)
 	var mark:=282.0
-	for i in 2:
-		var n:=player.dash.maximum if i==0 else Hunter.MAX_AMMO
-		var amount:=player.dash.charges if i==0 else player.ammo
+	for i in 3:
+		# Dash, Silberkette und, wenn vorhanden, Zusatzladungen des Spezials.
+		var n:int=[player.dash.maximum,player.chains(),build.combos.spares()][i]
+		var amount:int=[player.dash.charges,player.ammo,build.combos.spare][i]
 		for j in n:
 			var v:=Vector2(mark,688)
-			var col:Color=(JADE if i==0 else GOLD) if j<amount else Color("524553")
+			var col:Color=[JADE,GOLD,Color("ff9a5a")][i] if j<amount else Color("524553")
 			if i==1 and j==amount:col=col.lerp(GOLD,.6*player.chain_wait/Hunter.CHAIN_REFILL)
 			face.draw_polyline(PackedVector2Array([v+Vector2(-6,4),v+Vector2(0,-4),v+Vector2(6,4)]),col,3,true)
 			mark+=18

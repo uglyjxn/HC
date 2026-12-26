@@ -37,6 +37,8 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 		if attack.door.bull <= 0:
 			push = impulse*0.3
 		return
+	if build and not secondary and health.immune <= 0 and not health.invincible and build.divine.shield():
+		return
 	# In der Bärenhaut wirft Elias nichts um.
 	if build and build.powers.bear > 0:
 		impulse = Vector2.ZERO
@@ -66,12 +68,16 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("cast") and not attack.bound() and (ammo > 0 or infinite_cast):
 		throw_chain()
 
+# Ladungen der Silberkette samt Segen.
+func chains() -> int:
+	return MAX_AMMO+(roundi(build.stat("chains")) if build else 0)
+
 # Eine Kettenladung nach der anderen kommt von selbst zurück.
 func rewind_chain(delta: float) -> void:
-	if ammo >= MAX_AMMO:
+	if ammo >= chains():
 		chain_wait = 0
 		return
-	chain_wait += delta
+	chain_wait += delta*(2.0 if build and build.stat("chains") > 0 else 1.0)
 	if chain_wait >= CHAIN_REFILL:
 		chain_wait = 0
 		ammo += 1

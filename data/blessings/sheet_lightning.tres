@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "dash"
 operation = "bolt_delayed"
-amount = 25
+amount = 40
 duration = 0.4
 radius = 90
 conditions = PackedStringArray()

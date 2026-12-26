@@ -22,6 +22,7 @@ var calm := 0.0
 var parrying := 0.0
 var parry_reach := 0.0
 var parry_cone := 0.0
+var parry_power := RETURNED
 # Gegner-ID -> Sekunden, bis er wieder dran sein kann.
 var pinned: Dictionary[int,float] = {}
 var toppled: Dictionary[int,float] = {}
@@ -35,6 +36,11 @@ func hero() -> Hunter:
 func has(key: String) -> bool:
 	var who := hero()
 	return who != null and who.build != null and who.build.stat("forge_"+key) > 0
+
+# Grundwert mal Seltenheit, 0 ohne das Augment. Derselbe Grundwert steht im Text in Klammern.
+func n(key: String, base: float) -> float:
+	var who := hero()
+	return base*who.build.stat("forge_"+key) if who and who.build else 0.0
 
 func reset() -> void:
 	honed = false
@@ -59,7 +65,7 @@ func update(dash: DashController, dt: float) -> void:
 				list.erase(id)
 	if parrying > 0:
 		parrying -= dt
-		if hero().build.powers.turn_back(parry_reach,RETURNED,parry_cone) > 0:
+		if hero().build.powers.turn_back(parry_reach,parry_power,parry_cone) > 0:
 			Sound.play("door_guard",hero().global_position)
 
 # Kurzes Aufblitzen über Elias: Der nächste Schuss oder Hieb ist etwas Besonderes.
@@ -73,20 +79,21 @@ func edge(damage: int) -> int:
 		return damage
 	honed = false
 	glint()
-	return damage*2
+	return roundi(damage*(1.0+n("whetstone",1.3)))
 
 # Faktor für den Schuss, der jetzt fällt.
 func breath() -> float:
 	var ready := calm >= CALM and has("breath")
 	calm = 0
-	return 2.0 if ready else 1.0
+	return 1.0+n("breath",1.8) if ready else 1.0
 
-func parry(reach: float, degrees: float, seconds := 0.13) -> void:
+func parry(reach: float, degrees: float, seconds := 0.13, key := "basket") -> void:
 	parrying = seconds
 	parry_reach = reach+20
+	parry_power = n(key,55)
 	parry_cone = deg_to_rad(degrees)*0.5
 
-# Bajonett: Stich statt Schuss, dreifacher Schaden, keine Munition.
+# Bajonett: Stich statt Schuss, viel mehr Schaden, keine Munition.
 func bayonet() -> void:
 	var who := hero()
 	var data := owner.weapon
@@ -95,8 +102,8 @@ func bayonet() -> void:
 	owner.struck.emit(4)
 	who.push = who.facing*380
 	# Drei Schrotkugeln trifft der Dash-Schuss sonst, die Flamme zählt einfach.
-	var base := data.damage[4]*(3 if data.gun else 1)*3
-	var box := HitboxComponent.create(who,who.facing,165,0,who.stats.roll(base),440,false,72)
+	var base := data.damage[4]*(3 if data.gun else 1)*(1.0+n("bayonet",2.5))
+	var box := HitboxComponent.create(who,who.facing,165,0,who.stats.roll(roundi(base)),440,false,72)
 	box.step = 4
 	box.critical = who.stats.critical
 	owner.acted.emit("dash_shot" if data.gun else "slug",0.3,Vector2.ZERO)
@@ -114,6 +121,7 @@ func pin(foe: Fighter) -> void:
 	foe.position = hit.position-way*26
 	foe.push = Vector2.ZERO
 	foe.stagger(PIN)
+	foe.receive(roundi(n("skewer",55)*hero().stats.force()),Vector2.ZERO,false,true)
 	var fx := FormFx.spawn(hero(),"pin",foe.position,PIN)
 	fx.aim = way
 	fx.follow = foe
@@ -128,5 +136,5 @@ func slammed(foe: Fighter) -> void:
 		if other == foe or toppled.has(other.get_instance_id()) or other.position.distance_to(foe.position) > 125:
 			continue
 		toppled[other.get_instance_id()] = 0.8
-		other.receive(roundi(20*hero().stats.force()),foe.position.direction_to(other.position)*430)
+		other.receive(roundi(n("wallbreaker",45)*hero().stats.force()),foe.position.direction_to(other.position)*430)
 		other.stagger(0.5)

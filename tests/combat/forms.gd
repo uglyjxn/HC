@@ -152,14 +152,14 @@ func sabres() -> void:
 	foe().position = spot+Vector2(90,0)
 	await tap("attack")
 	await frames(2)
-	assert(lost() == hero.attack.weapon.damage[0]*2 and not hero.attack.forge.honed)
+	assert(lost() == roundi(hero.attack.weapon.damage[0]*2.3) and not hero.attack.forge.honed)
 	# Parierkorb: Das Geschoss kehrt um.
 	for id: String in ["sabre","pair"]:
 		await stage(id,[Vector2(260,0)],"basket")
 		var shot := shoot(Vector2(110,0),Vector2.LEFT)
 		await tap("attack")
 		await frames(40)
-		assert(not is_instance_valid(shot) and lost() == WeaponAugments.RETURNED)
+		assert(not is_instance_valid(shot) and lost() == 55)
 	# Henkershieb: Hieb, Schlusshieb, Hieb.
 	await stage("sabre",[Vector2(500,0)],"headsman")
 	var steps: Array[int] = []
@@ -168,12 +168,12 @@ func sabres() -> void:
 	await tap("attack",95)
 	hero.attack.struck.disconnect(note)
 	assert(steps.slice(0,3) == [0,2,0])
-	# Kreiselschritt: dreimal 45 %.
+	# Kreiselschritt: dreimal 60 %.
 	await stage("sabre",[Vector2(80,0)],"gyre")
 	foe().set_physics_process(false)
 	await tap("special")
 	await frames(60)
-	assert(lost() == 3*roundi(hero.attack.weapon.damage[3]*0.45))
+	assert(lost() == 3*roundi(hero.attack.weapon.damage[3]*0.6))
 	# Säbelpaar: Treffer geben Takt, der Tanz gibt ihn wieder aus.
 	await stage("pair",[Vector2(80,0),Vector2(160,60)])
 	foe(0).set_physics_process(false)
@@ -194,7 +194,7 @@ func sabres() -> void:
 	hero.attack.form.takt = 9
 	await tap("special")
 	await frames(90)
-	assert(lost() == 2*9*24)
+	assert(lost() == 9*(24+29))
 	# Der erste Hieb besiegt schon: Der zweite darf nicht nach dem verschwundenen Gegner greifen.
 	await stage("pair",[Vector2(80,0),Vector2(110,60),Vector2(120,-60)],"last_waltz")
 	for enemy: Revenant in room.enemies:
@@ -217,7 +217,7 @@ func spears() -> void:
 	await stage("spear",[Vector2(150,0)],"steel_spring")
 	await tap("attack")
 	await frames(2)
-	assert(lost() == roundi(hero.attack.weapon.damage[0]*1.5))
+	assert(lost() == roundi(hero.attack.weapon.damage[0]*1.6))
 	await stage("spear",[Vector2(50,0)],"steel_spring")
 	await tap("attack")
 	await frames(2)
@@ -290,7 +290,7 @@ func spears() -> void:
 		await frames(1)
 	await tap("attack")
 	await frames(10)
-	assert(not hero.attack.bound() and lost() == 128)
+	assert(not hero.attack.bound() and lost() == 147)
 	# Dreisprung: nach dem Treffer sofort weiter, der dritte ist der letzte.
 	await stage("vane",[Vector2(170,0)],"skip_jump",5000)
 	foe().set_physics_process(false)
@@ -334,22 +334,22 @@ func guns() -> void:
 	await stage("gun",[Vector2(100,0)],"bayonet")
 	await rush()
 	await frames(3)
-	assert(lost() == 72 and hero.attack.gun.shells == 2)
+	assert(lost() == 84 and hero.attack.gun.shells == 2)
 	await stage("dragon",[Vector2(100,0)],"bayonet")
 	await rush()
 	await frames(3)
-	assert(lost() == 72)
+	assert(lost() == 84)
 	# Ruhiger Atem.
 	await stage("gun",[Vector2(100,0)],"breath")
 	await frames(125)
 	await tap("attack")
-	assert(lost() == 90)
+	assert(lost() == 126)
 	# Dritter Lauf: drei Schuss am Stück.
 	await stage("gun",[Vector2(100,0)],"third_barrel")
 	foe().set_physics_process(false)
 	hero.attack.gun.shells = hero.attack.gun.capacity()
 	await tap("attack",55)
-	assert(hero.attack.gun.shells == 0 and lost() == 3*45)
+	assert(hero.attack.gun.shells == 0 and lost() == 3*54)
 	# Handgriff: im Feld klicken, einmal je Nachladen.
 	await stage("gun",[Vector2(100,0)],"knack")
 	var gun := hero.attack.gun
@@ -359,7 +359,7 @@ func guns() -> void:
 	while gun.ready() < 0.5:
 		await frames(1)
 	await tap("attack")
-	assert(gun.reload <= 0 and lost() == roundi(45*1.5))
+	assert(gun.reload <= 0 and lost() in [85,86])
 	await stage("gun",[Vector2(100,0)],"knack")
 	gun.shells = 0
 	await frames(3)
@@ -408,7 +408,7 @@ func guns() -> void:
 	# Überdruck: stößt weg statt zu überhitzen.
 	await stage("dragon",[Vector2(-90,0)],"overpressure")
 	await tap("attack",175)
-	assert(not hero.attack.form.hot and lost() == 40 and foe().position.x < spot.x-120)
+	assert(not hero.attack.form.hot and lost() == 70 and foe().position.x < spot.x-120)
 	# Pechspur.
 	await stage("dragon",[Vector2(500,0)],"pitch_trail")
 	await tap("dash")
@@ -419,7 +419,7 @@ func doors() -> void:
 	# Mauerbrecher: Der Nachbar fällt mit.
 	await stage("door",[Vector2(100,0),Vector2(100,90)],"wallbreaker")
 	hero.attack.forge.slammed(foe(0))
-	assert(lost(1) == 20 and lost(0) == 0 and foe(1).push.length() > 300)
+	assert(lost(1) == 45 and lost(0) == 0 and foe(1).push.length() > 300)
 	# Hausrecht: Der Sturmlauf wirft Geschosse zurück.
 	for id: String in ["door","turnstile"]:
 		await stage(id,[Vector2(420,0)],"house_right")
@@ -444,7 +444,7 @@ func doors() -> void:
 	await frames(46)
 	Input.action_release("attack")
 	await frames(24)
-	assert(lost() == 18)
+	assert(lost() == 32)
 	# Drehtür: nimmt Gegner und Geschosse mit, wirft sie nach vorn.
 	await stage("turnstile",[Vector2(100,0),Vector2(-100,20),Vector2(330,0)])
 	var shot := shoot(Vector2(-140,-30),Vector2.RIGHT)

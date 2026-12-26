@@ -1,6 +1,6 @@
 extends Node
 
-# Die 44 Augments, die Tastenfolgen belohnen: jede Combo einmal genau, danach alle zusammen mit jeder Form
+# Die 56 Augments, die Tastenfolgen belohnen: jede Combo einmal genau, danach alle zusammen mit jeder Form
 # im echten Kampf. Fehlermeldungen des Spiels zählen als Fehlschlag.
 class ErrorCount extends Logger:
 	var count := 0
@@ -82,6 +82,7 @@ func stage(weapon: String, augment: String, places: Array = [Vector2(80,0)], lif
 	hero.push = Vector2.ZERO
 	hero.facing = Vector2.RIGHT
 	RunManager.gold = 0
+	build.hoard.clear()
 	if augment:
 		check(build.equip(build.make_entry(items[augment])),augment,"ausrüsten")
 	held.clear()
@@ -141,7 +142,10 @@ func _ready() -> void:
 	await spear()
 	await gun()
 	await door()
-	check(done.size() == 44,"anzahl",done.size())
+	await endless()
+	await charges()
+	await tiers()
+	check(done.size() == 56,"anzahl",done.size())
 	if "quick" not in OS.get_cmdline_user_args():
 		await brawl()
 	check(log_count.count == 0,"meldungen",log_count.count)
@@ -149,21 +153,20 @@ func _ready() -> void:
 		print("FAIL: ",failed)
 		get_tree().quit(1)
 		return
-	print("PASS: 44 combos, every form in a real fight")
+	print("PASS: 56 combos, every form in a real fight")
 	get_tree().quit()
 
 func sabre() -> void:
-	await stage("sabre","open_wounds")
-	blow(0)
-	blow(1)
-	check(foe().status.count(&"cut") == 2 and blow(2) == BLOW+24 and foe().status.count(&"cut") == 0,"open_wounds")
+	await stage("sabre","open_wounds",[Vector2(80,0),Vector2(150,50),Vector2(150,-50)])
+	check(blow(2) == BLOW and lost(1) == 38 and lost(2) == 38,"open_wounds",[lost(1),lost(2)])
 	await stage("sabre","red_thread")
-	hero.health.current = 100
 	blow(4)
-	check(blow(3) == BLOW+42 and hero.health.current == 103,"red_thread",hero.health.current)
+	check(count("thread") == 1 and blow(3) == BLOW,"red_thread")
+	await frames(20)
+	check(lost() == BLOW*2+60 and count("thread") == 0,"red_thread",lost())
 	await stage("sabre","riposte")
 	build.powers.dodged()
-	check(blow() == BLOW*3,"riposte")
+	check(blow() == 350,"riposte")
 	await frames(30)
 	check(blow() == BLOW,"riposte","nur einmal")
 	await stage("sabre","art_pause",[Vector2(-100,0)])
@@ -173,23 +176,24 @@ func sabre() -> void:
 	await frames(14)
 	combos.swung(2)
 	await frames(8)
-	check(lost() == hero.attack.weapon.damage[2],"art_pause",lost())
+	check(lost() == roundi(hero.attack.weapon.damage[2]*1.4),"art_pause",lost())
 	await stage("sabre","air_cut",[Vector2(300,0)])
 	combos.swung(2)
 	await frames(40)
-	check(lost() == 22,"air_cut",lost())
+	check(lost() == 38,"air_cut",lost())
 	await stage("sabre","cross_step",[Vector2(40,0)])
 	hero.dash.remaining = 0.05
 	dash()
 	await frames(5)
-	check(blow() == BLOW*2 and foe().status.count(&"cut") == 2 and blow() == BLOW,"cross_step")
+	check(blow() == 250 and blow() == BLOW,"cross_step")
 	await stage("sabre","hook_cut")
 	combos.caught(foe())
-	check(blow() == BLOW+40 and foe().status.count(&"cut") == 5 and blow() == BLOW,"hook_cut")
+	check(blow() == BLOW+120 and blow() == BLOW,"hook_cut")
 	await stage("sabre","flurry")
-	var calm := hero.attack.tempo(hero)
 	blow(3)
-	check(is_equal_approx(hero.attack.tempo(hero),calm+0.5),"flurry")
+	check(count("orbit") == 3,"flurry",count("orbit"))
+	await frames(60)
+	check(lost() >= BLOW+44,"flurry",lost())
 	await stage("sabre","coup",[Vector2(80,0),Vector2(160,0)])
 	hero.dash.charges = 0
 	foe(1).health.current = 345
@@ -200,82 +204,83 @@ func sabre() -> void:
 	check(count("blade") == 5,"ghost_blades",count("blade"))
 	build.executor.special()
 	await frames(30)
-	check(lost() == 5*26 and count("blade") == 0,"ghost_blades",lost())
+	check(lost() == 5*42 and count("blade") == 0,"ghost_blades",lost())
 	await stage("sabre","encore")
 	combos.swung(3)
 	dash()
 	await frames(4)
-	check(lost() == roundi(hero.attack.weapon.damage[3]*0.6),"encore",lost())
+	check(lost() == roundi(hero.attack.weapon.damage[3]),"encore",lost())
 
 func spear() -> void:
 	await stage("spear","bullseye",[Vector2(130,0)])
 	foe().position = spot+Vector2(hero.attack.weapon.reach[0]*0.95,0)
 	blow()
 	blow()
-	check(blow() == BLOW+70,"bullseye",lost())
+	check(blow() == BLOW+95,"bullseye",lost())
 	await stage("spear","shish",[Vector2(80,0),Vector2(120,0),Vector2(160,0)])
 	blow(0,[0,1,2])
-	check(lost(0) == 100 and lost(1) == 140 and lost(2) == 180,"shish",[lost(1),lost(2)])
+	check(lost(0) == 100 and lost(1) == 160 and lost(2) == 220,"shish",[lost(1),lost(2)])
 	await stage("spear","triple")
 	combos.swung(4)
 	await frames(28)
-	check(lost() == 2*roundi(hero.attack.weapon.damage[4]*0.5),"triple",lost())
+	check(lost() == 2*roundi(hero.attack.weapon.damage[4]*0.8),"triple",lost())
 	await stage("spear","backstep")
 	dash(Vector2.LEFT)
-	check(is_equal_approx(build.powers.reach(),1.5) and blow() == 180,"backstep")
+	check(is_equal_approx(build.powers.reach(),1.5) and blow() == 220,"backstep")
 	await stage("spear","rod",[Vector2(80,0),Vector2(160,0),Vector2(240,0)])
 	blow(3,[2])
 	blow()
-	check(count("rod") == 1 and lost(0) == 118 and lost(1) == 18,"rod",[lost(0),lost(1)])
+	check(count("rod") == 1 and lost(0) == 132 and lost(1) == 32,"rod",[lost(0),lost(1)])
 	await stage("spear","windmill",[Vector2(-120,0)])
 	combos.swung(2)
 	await frames(16)
-	check(lost() == roundi(hero.attack.weapon.damage[2]*0.6),"windmill",lost())
+	check(lost() == roundi(hero.attack.weapon.damage[2]),"windmill",lost())
 	await stage("spear","pitchfork",[Vector2(80,0),Vector2(170,0)])
 	combos.caught(foe())
 	blow()
 	await frames(20)
-	check(lost(0) >= 145 and lost(1) == 45,"pitchfork",[lost(0),lost(1)])
+	check(lost(0) >= 180 and lost(1) == 80,"pitchfork",[lost(0),lost(1)])
 	await stage("spear","rain",[Vector2(80,0),Vector2(120,60),Vector2(120,-60)])
 	blow(3,[0,1,2])
 	await frames(70)
-	check(lost(0)+lost(1)+lost(2) >= 300+5*30,"rain",[lost(0),lost(1),lost(2)])
-	await stage("spear","sewing")
+	check(lost(0)+lost(1)+lost(2) >= 300+5*50,"rain",[lost(0),lost(1),lost(2)])
+	await stage("spear","sewing",[Vector2(80,0)],5000)
 	var calm := hero.attack.tempo(hero)
 	for i: int in 12:
 		blow(0)
-	check(is_equal_approx(hero.attack.tempo(hero),calm+0.8),"sewing",hero.attack.tempo(hero))
+	check(is_equal_approx(hero.attack.tempo(hero),calm+0.96) and lost() == 12*BLOW+2*75,"sewing",[hero.attack.tempo(hero),lost()])
 	await stage("spear","phantom",[Vector2(120,0)])
 	dash()
 	for i: int in 4:
 		combos.swung(0)
 		await frames(12)
-	check(lost() == 3*roundi(hero.attack.weapon.damage[0]*0.6),"phantom",lost())
+	check(lost() == 3*roundi(hero.attack.weapon.damage[0]*0.9),"phantom",lost())
 	await stage("spear","counter")
 	foe().state = Revenant.State.TELEGRAPH
-	check(blow() == 220 and foe().state == Revenant.State.STUNNED,"counter")
+	check(blow() == 280 and foe().state == Revenant.State.STUNNED,"counter")
 
 func gun() -> void:
 	await stage("gun","tracer")
 	blow(3)
-	check(blow() == BLOW+45 and blow() == BLOW,"tracer")
+	await frames(50)
+	check(lost() == BLOW+90,"tracer",lost())
 	await stage("gun","powder_keg",[Vector2(200,0),Vector2(240,0),Vector2(150,-300)])
 	foe(0).receive(5000,Vector2.ZERO)
 	await frames(2)
 	check(count("keg") == 1,"powder_keg",count("keg"))
 	combos.swung(0)
 	await frames(6)
-	check(count("keg") == 0 and lost(1) == 60,"powder_keg",lost(1))
+	check(count("keg") == 0 and lost(1) == 95,"powder_keg",lost(1))
 	await stage("gun","rocket_jump")
 	hero.dash.charges = 0
 	combos.swung(4)
-	check(lost() == 40 and hero.dash.charges == 1,"rocket_jump")
+	check(lost() == 70 and hero.dash.charges == 1,"rocket_jump")
 	await stage("gun","ricochet",[Vector2(80,0),Vector2(160,60)])
 	blow()
-	check(lost(0) == 100 and lost(1) == roundi(hero.attack.weapon.damage[0]*1.5),"ricochet",lost(1))
+	check(lost(0) == 100 and lost(1) == roundi(hero.attack.weapon.damage[0]*2.4),"ricochet",lost(1))
 	await stage("gun","hot_shells")
 	combos.reloaded()
-	check(lost() == 24,"hot_shells")
+	check(lost() == 45,"hot_shells")
 	await stage("gun","fast_hands")
 	hero.attack.gun.shells = 0
 	dash()
@@ -286,22 +291,22 @@ func gun() -> void:
 	check(hero.attack.form.gauge() <= 0,"fast_hands","Pechdrache")
 	await stage("gun","skeet")
 	foe().push = Vector2(500,0)
-	check(blow() == 300,"skeet")
+	check(blow() == 350,"skeet")
 	await stage("gun","last_shell")
-	check(blow(0) == 100 and blow(2) == 200,"last_shell")
+	check(blow(0) == 100 and blow(2) == 250,"last_shell")
 	await stage("gun","trip_mine",[Vector2(200,0)])
 	for i: int in 4:
 		dash()
 	check(count("mine") == 3,"trip_mine",count("mine"))
 	foe().position = spot+Vector2(10,0)
 	await frames(50)
-	check(count("mine") == 0 and lost() >= 50,"trip_mine",lost())
+	check(count("mine") == 0 and lost() >= 80,"trip_mine",lost())
 	await stage("gun","quickdraw")
 	blow()
 	check(combos.quickdraw() and not combos.quickdraw(),"quickdraw")
 	await stage("gun","high_noon",[Vector2(120,0)])
 	build.powers.dodged()
-	check(blow() == 150,"high_noon")
+	check(blow() == 180,"high_noon")
 	Input.action_press("attack")
 	await frames(40)
 	Input.action_release("attack")
@@ -315,43 +320,108 @@ func door() -> void:
 	check(blow() == 250,"squash","zweiter Ballwechsel")
 	await stage("door","stand_firm",[Vector2(80,0),Vector2(120,60)])
 	foe().state = Revenant.State.TELEGRAPH
-	check(blow() == 180 and foe(1).state == Revenant.State.STUNNED,"stand_firm")
+	check(blow() == 230 and lost(1) == 40 and foe(1).push.length() > 300,"stand_firm")
 	await stage("door","big_bell")
 	blow(2)
-	check(blow(3) == roundi(BLOW*1.75) and lost() == 305,"big_bell",lost())
+	check(blow(3) == roundi(BLOW*2.2) and lost() == 385,"big_bell",lost())
 	await stage("door","plow",[Vector2(80,0),Vector2(80,60)])
 	blow(4,[0,1])
-	check(blow(2) == 150 and blow(2) == 100,"plow")
+	check(blow(2) == 180 and blow(2) == 100,"plow")
 	await stage("door","ghost_door",[Vector2(100,0)])
 	combos.swung(2)
 	foe().push = Vector2(700,0)
 	await frames(12)
-	check(count("door") == 1 and lost() == 15,"ghost_door",lost())
+	check(count("door") == 1 and lost() == 55,"ghost_door",lost())
 	await stage("door","stained_glass",[Vector2(80,0),Vector2(200,40),Vector2(180,-60)])
 	blow(3)
 	await frames(50)
-	check(lost(0)+lost(1)+lost(2) >= 114,"stained_glass",[lost(0),lost(1),lost(2)])
+	check(lost(0)+lost(1)+lost(2) >= 126,"stained_glass",[lost(0),lost(1),lost(2)])
 	await stage("door","wrecking",[Vector2(80,0),Vector2(170,0)])
 	combos.swung(2)
 	build.strike(foe(),BLOW,Vector2(800,0),"attack",2)
 	await frames(20)
-	check(lost(1) == 35 and lost(0) >= 135,"wrecking",[lost(0),lost(1)])
+	check(lost(1) == 60 and lost(0) >= 160,"wrecking",[lost(0),lost(1)])
 	await stage("door","foundation")
 	dash()
 	combos.called()
-	check(lost() == 55 and foe().state == Revenant.State.STUNNED,"foundation",lost())
+	check(lost() == 95 and foe().push.length() > 300,"foundation",lost())
 	await stage("door","liturgy")
-	check(blow(0) == 100 and blow(0) == 100 and blow(3) == 100 and blow(4) == 115 and blow(0) == 130,"liturgy",lost())
+	check(blow(0) == 100 and blow(0) == 100 and blow(3) == 100 and blow(4) == 120 and blow(0) == 140,"liturgy",lost())
 	await stage("door","bouncer")
 	combos.caught(foe())
 	combos.hauled(foe())
-	check(lost() == 35 and foe().state == Revenant.State.STUNNED,"bouncer")
+	check(lost() == 60 and foe().state == Revenant.State.STUNNED,"bouncer")
 	await stage("door","tithe")
 	hero.health.current = 50
 	foe().slam()
-	check(RunManager.gold == 3 and hero.health.current == 52,"tithe")
+	check(RunManager.gold == 4 and hero.health.current == 53,"tithe")
 
-# Echte Tasten: alle fünfzehn zugleich, für jede Form. Mit dem Namen einer Form hinter -- vorher auch jedes Augment einzeln.
+# Boni ohne Grenze.
+func endless() -> void:
+	for id: String in ["notches","bounty_list"]:
+		await stage("sabre" if id == "notches" else "gun",id,[Vector2(80,0),Vector2(120,0)],150)
+		foe(0).health.current = 50
+		blow(2)
+		check(is_equal_approx(build.hoard.get(id,0.0),1.0 if id == "notches" else 0.5),id,build.hoard)
+		build.hoard[id] = 40.0
+		check(blow(2,[1]) == 140,id,lost(1))
+	await stage("door","brick_by_brick",[Vector2(80,0)])
+	foe().slam()
+	foe().slam()
+	build.hoard.brick_by_brick = build.hoard.brick_by_brick*10
+	check(blow() == 120,"brick_by_brick",build.hoard)
+	await stage("spear","whetted_tip")
+	foe().position = spot+Vector2(hero.attack.weapon.reach[0]*0.95,0)
+	check(blow() == 100 and blow() == 103 and blow() == 106,"whetted_tip")
+	await stage("door","open_house")
+	hero.dash.charges = 0
+	foe().slam()
+	check(hero.dash.charges == 1 and blow() == 150,"open_house")
+
+# Ladungen und Resets.
+func charges() -> void:
+	for pair: Array in [["sabre","da_capo"],["spear","spare_lance"],["gun","double_load"],["door","second_wing"]]:
+		await stage(pair[0],pair[1])
+		check(combos.spares() == 1 and combos.spare == 1,pair[1],"Ladung")
+		hero.attack.cooldown = 0.9
+		combos.called()
+		check(combos.spare == 0 and hero.attack.cooldown <= 0 and blow(3) == 130,pair[1],lost())
+		combos.called()
+		await frames(250)
+		check(combos.spare == 1,pair[1],"kommt nicht zurück")
+	await stage("sabre","ovation",[Vector2(80,0),Vector2(120,0),Vector2(160,0)])
+	for i: int in 2:
+		foe(i).health.current = 10
+	hero.attack.cooldown = 0.9
+	blow(3)
+	check(hero.attack.cooldown <= 0 and combos.applause == 1,"ovation",combos.applause)
+	blow(3,[1])
+	check(blow(3,[2]) == 170,"ovation",lost(2))
+	await stage("spear","second_wind",[Vector2(80,0),Vector2(80,40)])
+	hero.dash.charges = 0
+	hero.attack.cooldown = 0.9
+	blow(4,[0,1])
+	check(hero.dash.charges == hero.dash.maximum and hero.attack.cooldown <= 0 and blow(3) == 150,"second_wind")
+	await stage("gun","lucky_round",[Vector2(80,0),Vector2(120,0)])
+	foe().health.current = 10
+	hero.attack.gun.shells = 0
+	blow()
+	check(hero.attack.gun.shells == hero.attack.gun.capacity() and blow(0,[1]) == 170,"lucky_round",lost(1))
+
+# Höhere Seltenheit trifft wirklich härter, und die Karte sagt das auch.
+func tiers() -> void:
+	for tier: int in 4:
+		await stage("sabre","")
+		var entry := build.make_entry(items.hook_cut,tier)
+		build.equip(entry)
+		combos.caught(foe())
+		var extra := roundi(60*BuildManager.SCALE[tier])
+		check(blow() == BLOW+2*extra and entry.info().contains("%d Schaden extra" % extra),"seltenheit",[tier,lost(),entry.info()])
+	for item: BuildItem in build.catalog:
+		for tier: int in 4:
+			check(not build.make_entry(item,tier).info().contains("{"),"text",item.title)
+
+# Echte Tasten: alle achtzehn zugleich, für jede Form. Mit dem Namen einer Form hinter -- vorher auch jedes Augment einzeln.
 func brawl() -> void:
 	var gear: Array[String] = []
 	gear.assign(GameState.WEAPONS.keys()+GameState.FORMS.keys())
@@ -361,7 +431,7 @@ func brawl() -> void:
 			continue
 		var data := GameState.form_data(id) if id in GameState.FORMS else GameState.weapon_named(id)
 		var fitting: Array = items.keys().filter(func(key: String) -> bool: return items[key].slot == "Augment" and items[key].fits(data))
-		check(fitting.size() == 15,"passend",[id,fitting.size()])
+		check(fitting.size() == 18,"passend",[id,fitting.size()])
 		for key: String in (fitting if id in picked else [])+["alle"]:
 			await stage(id,"" if key == "alle" else key,[Vector2(90,0),Vector2(140,70),Vector2(140,-70),Vector2(-120,30)],400)
 			if key == "alle":

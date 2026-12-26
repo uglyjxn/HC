@@ -56,7 +56,7 @@ func knack() -> void:
 
 # Faktor für den Schuss, der jetzt fällt.
 func boost() -> float:
-	var factor := owner.forge.breath()*(1.5 if swift else 1.0)
+	var factor := owner.forge.breath()*(1.0+owner.forge.n("knack",0.9) if swift else 1.0)*(1.0+owner.forge.n("third_barrel",0.2))
 	swift = false
 	return factor
 

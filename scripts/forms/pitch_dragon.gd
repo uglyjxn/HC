@@ -19,6 +19,7 @@ var spraying := false
 var tick := 0.0
 # Ruhiger Atem: So lange trifft der Strahl noch doppelt.
 var strong := 0.0
+var beat := 0
 var breath: FormFx
 var pools: Array[FormFx] = []
 var dropped := Vector2.INF
@@ -92,8 +93,11 @@ func spray(dt: float) -> void:
 		tick = TICK/owner.tempo(hero)
 		if owner.forge.breath() > 1:
 			strong = 1.0
-		owner.struck.emit(0)
-		scorch(0,2.0 if strong > 0 else 1.0)
+		# Jeder achte Stoß zählt als Schlusshieb, sonst hätte der Strahl nie einen.
+		beat += 1
+		var index := 2 if beat % 8 == 0 else 0
+		owner.struck.emit(index)
+		scorch(index,1.0+owner.forge.n("breath",1.8) if strong > 0 else 1.0)
 	warm = warm or heat > TANK*0.5
 	if heat < TANK:
 		return
@@ -115,7 +119,7 @@ func scorch(index: int, factor: float) -> void:
 	var far := Footing.clear(hero,hero.position,hero.position+hero.facing*reach(index))
 	for foe: Revenant in foes(hero.position,reach(index)):
 		if ahead(foe,deg_to_rad(data.arc[index])*0.5) and Footing.clear(hero,hero.position,foe.position) >= hero.position.distance_to(foe.position)-1:
-			hurt(foe,data.damage[index]*factor,hero.facing*(26.0 if index == 0 else data.push[index]),index)
+			hurt(foe,data.damage[index]*factor,hero.facing*(26.0 if index in [0,2] else data.push[index]),index)
 	echo(index,data.damage[index])
 	for pool: FormFx in pools:
 		var along := clampf((pool.position-hero.position).dot(hero.facing),0,far)
@@ -137,7 +141,7 @@ func vent() -> void:
 	fx("steam",hero.position,0.6)
 	Sound.play("gas_burst",hero.global_position)
 	for foe: Revenant in foes(hero.position,190):
-		hurt(foe,40,hero.position.direction_to(foe.position)*560,2)
+		hurt(foe,owner.forge.n("overpressure",70),hero.position.direction_to(foe.position)*560,2)
 
 # ---- Pech ----
 
@@ -183,7 +187,7 @@ func tend(dt: float) -> void:
 		pool.beat = 0.25
 		for foe: Revenant in foes(pool.position,pool.radius+10):
 			if pool.lit:
-				graze(foe,11)
+				graze(foe,11 if pool.radius > 60 else 11+owner.forge.n("pitch_trail",10))
 			else:
 				foe.mired = 0.35
 

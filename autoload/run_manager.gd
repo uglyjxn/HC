@@ -38,7 +38,7 @@ var finds: Dictionary[String,int] = {}
 
 const GOLD := 40
 # Augments dieser Nacht. Jede Waffenform kennt 15. Bleiben keine drei mehr zur Wahl, führt der Amboss zu einem Segen.
-const FORGE_LIMIT := 13
+const FORGE_LIMIT := 16
 var forged := 0
 
 func begin() -> void:

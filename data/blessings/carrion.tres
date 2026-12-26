@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "stat"
 operation = "weak_power"
-amount = 35
+amount = 45
 duration = 0
 radius = 0
 conditions = PackedStringArray()

@@ -1,6 +1,6 @@
 extends Node
 
-# Augments: nur für die getragene Waffe und Form, fünfzehn je Form, passende Partner, Amboss auf der Karte, Rüstkammer und Spielstand.
+# Augments: nur für die getragene Waffe und Form, achtzehn je Form, passende Partner, Amboss auf der Karte, Rüstkammer und Spielstand.
 func offered(room: OldTown) -> Array:
 	return room.build.choices.map(func(e: BuildManager.Entry) -> String: return e.item.slot)
 
@@ -12,7 +12,7 @@ func _ready() -> void:
 	var room: OldTown = main.get_node("Room")
 	var build := room.build
 	var all := build.catalog.filter(func(item: BuildItem) -> bool: return item.slot == "Augment")
-	assert(all.size() == 68)
+	assert(all.size() == 80)
 	var gear: Array[String] = []
 	gear.assign(GameState.WEAPONS.keys()+GameState.FORMS.keys())
 	for id: String in gear:
@@ -22,12 +22,12 @@ func _ready() -> void:
 		build.rebuild()
 		build.note_finds()
 		var fitting := all.filter(func(item: BuildItem) -> bool: return build.eligible(item))
-		assert(fitting.size() == 15 and fitting.all(func(item: BuildItem) -> bool: return item.weapon == data.family and item.form in ["",data.variant] and item.icon and item.combo and not item.partners.is_empty()))
+		assert(fitting.size() == 18 and fitting.all(func(item: BuildItem) -> bool: return item.weapon == data.family and item.form in ["",data.variant] and item.icon and item.combo and not item.partners.is_empty()))
 		for turn: int in RunManager.FORGE_LIMIT:
 			build.offer("Augment")
 			assert(offered(room) == ["Augment","Augment","Augment"])
 			for entry: BuildManager.Entry in build.choices:
-				assert(entry.item in fitting and entry.tier == 0 and not build.owned(entry.item) and build.conflict(entry.item) == null)
+				assert(entry.item in fitting and not build.owned(entry.item) and build.conflict(entry.item) == null)
 				assert(build.catalog.filter(func(other: BuildItem) -> bool: return BuildManager.key(other) in entry.item.partners).size() == entry.item.partners.size())
 				assert(entry.origin() == GameState.weapon_named(data.family).title and entry.label() != "")
 			# Gibt es noch einen passenden Partner, liegt er mit aus.

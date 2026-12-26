@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "kill"
 operation = "grave_storm"
-amount = 30
+amount = 45
 duration = 0
 radius = 110
 conditions = PackedStringArray()
@@ -15,5 +15,5 @@ title = "Schlachtgewitter"
 patron = "Perun + Morrígan"
 slot = "Duo"
 description = "Stirbt ein geschwächter Gegner, schlägt an seiner Stelle ein Blitz mit {a} Schaden ein."
-requires = PackedStringArray("Donnerstahl|Himmelszorn|Gewitterruf|Donnerkeil|Wetterleuchten|Kugelblitz|Gewitterfront|Donnergrollen|Kreisende Äxte|Blitzschritt","Schwarze Schwingen|Krähenschnabel|Unheilsruf")
+requires = PackedStringArray("Donnerstahl|Himmelszorn|Gewitterruf|Donnerkeil|Wetterleuchten|Kugelblitz|Gewitterfront|Donnergrollen|Kreisende Äxte|Blitzschritt|Himmelshammer|Donnerringe|Funkenflug|Gewitteranker|Entladung|Donnerschlag|Zorn des Perun","Schwarze Schwingen|Krähenschnabel|Unheilsruf")
 effects = Array[ExtResource("2")]([SubResource("effect0")])

@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "special"
 operation = "field_grasp"
-amount = 15
+amount = 26
 duration = 0
 radius = 340
 conditions = PackedStringArray()

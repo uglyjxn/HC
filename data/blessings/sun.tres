@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "ultimate"
 operation = "nova"
-amount = 45
+amount = 70
 duration = 0
 radius = 340
 conditions = PackedStringArray()

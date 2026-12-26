@@ -71,7 +71,7 @@ func contact(area: Area2D) -> void:
 		if kind == "attack" and forge.has("steel_spring"):
 			# Federstahl: außen immer kritisch.
 			if global_position.distance_to(target.global_position)/size_fx >= WeaponAugments.TIP and not critical:
-				amount = roundi(power*1.5)
+				amount = roundi(power*(1.0+forge.n("steel_spring",0.6)))
 		source.build.strike(target,amount,impulse,kind,step)
 		if kind == "attack" and lane_fx > 0:
 			forge.pin(target)

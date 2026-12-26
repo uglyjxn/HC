@@ -9,11 +9,19 @@ amount = 2
 duration = 4
 radius = 80
 conditions = PackedStringArray()
+[sub_resource type="Resource" id="effect1"]
+script = ExtResource("2")
+trigger = "cast"
+operation = "blast"
+amount = 26
+duration = 0
+radius = 95
+conditions = PackedStringArray()
 [resource]
 script = ExtResource("1")
 title = "Sumpflicht"
 patron = "Veles"
 slot = "Cast"
-description = "Die Silberkette vergiftet Gegner im Umkreis des Gepackten mit zwei Stapeln für {d} s ({s})."
+description = "Wo die Silberkette zupackt, platzt ein Sumpflicht: {b} Schaden im Umkreis und zwei Stapel Gift für {d} s ({s})."
 requires = PackedStringArray()
-effects = Array[ExtResource("2")]([SubResource("effect0")])
+effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

@@ -136,7 +136,7 @@ func swiftness() -> float:
 	return value
 
 func tempo() -> float:
-	return drum*build.stat("drum")*0.01 + (build.stat("slipstream")*0.01 if tug > 0 else 0.0) + (heat*HEAT_TEMPO if build.stat("heat") > 0 else 0.0) + build.combos.tempo()
+	return drum*build.stat("drum")*0.01 + (build.stat("slipstream")*0.01 if tug > 0 else 0.0) + (heat*HEAT_TEMPO if build.stat("heat") > 0 else 0.0) + build.combos.tempo() + build.divine.tempo()
 
 func reach() -> float:
 	return (1.4 if bear > 0 else 1.0)*build.combos.reach()
@@ -171,6 +171,7 @@ func weigh(target: Fighter, kind: String) -> float:
 		scale *= build.multiplier("blood_edge")
 	if bear > 0:
 		scale *= 1.0 + bear_power
+	scale *= build.divine.weigh()
 	return scale
 
 func shove(target: Fighter, impulse: Vector2, kind: String) -> Vector2:
@@ -188,6 +189,7 @@ func haul(target: Fighter) -> Vector2:
 # ---- Meldungen aus dem Kampf ----
 
 func landed(target: Fighter, kind: String) -> void:
+	build.divine.landed(target,kind)
 	if build.stat("drum") > 0 and kind in ["attack","special","cast"]:
 		drum = mini(DRUM_LIMIT,drum+1)
 		drum_left = DRUM_TIME
@@ -204,6 +206,7 @@ func landed(target: Fighter, kind: String) -> void:
 
 func hurt() -> void:
 	drum = 0
+	build.divine.hurt()
 
 # Jeder ausgelöste Schlag, auch wenn er nichts trifft.
 func swung(index: int) -> void:
@@ -277,6 +280,8 @@ func encase(foe: Fighter, seconds: float) -> void:
 # ---- Auslöser aus den Segen ----
 
 func apply(rule: EffectRule, target: Fighter, amount: int, seconds: float) -> void:
+	if build.divine.apply(rule,target,amount,seconds):
+		return
 	match rule.operation:
 		"trample":
 			hero.dash.remaining = 0.27
@@ -394,7 +399,7 @@ func rewind(share: int, radius: float) -> void:
 func throw(kind: String, patron: String, at: Vector2, way: Vector2, traits: Dictionary) -> void:
 	var node := body(kind,patron,at)
 	node.heading = way
-	var missile := {"node":node,"at":at,"way":way,"again":INF,"bounce":false,"single":false,"lightning":false,"force":0.0,"skip":0,"hits":{}}
+	var missile := {"node":node,"patron":patron,"at":at,"way":way,"again":INF,"bounce":false,"single":false,"lightning":false,"force":0.0,"skip":0,"homing":0.0,"bites":0,"burst":0.0,"grow":0.0,"drag":0.0,"ghostly":false,"hits":{}}
 	missile.merge(traits,true)
 	missiles.append(missile)
 
@@ -554,13 +559,18 @@ func tick_crows(dt: float) -> void:
 func tick_missiles(dt: float) -> void:
 	for missile: Dictionary in missiles.duplicate():
 		missile.left -= dt
+		if missile.homing > 0:
+			steer(missile,dt)
+		if missile.grow > 0:
+			# Der Schneeball wird im Rollen größer und schwerer.
+			missile.node.size = minf(2.6,missile.node.size+dt*1.3*missile.grow)
 		var next: Vector2 = missile.at+missile.way*missile.speed*dt
 		var ray := PhysicsRayQueryParameters2D.create(missile.at,next+missile.way*14,1)
 		# Was abprallt, bleibt auf dem Platz und rollt nicht in den Abgrund.
 		if missile.bounce:
 			ray.collision_mask |= AbyssPit.LAYER
 		var wall := hero.get_world_2d().direct_space_state.intersect_ray(ray)
-		if not wall.is_empty():
+		if not wall.is_empty() and not missile.ghostly:
 			if missile.bounce and wall.normal != Vector2.ZERO:
 				missile.way = missile.way.bounce(wall.normal)
 				next = missile.at
@@ -574,20 +584,46 @@ func tick_missiles(dt: float) -> void:
 			missile.hits[id] -= dt
 		for foe: Revenant in foes():
 			var id := foe.get_instance_id()
-			if id == missile.skip or missile.hits.get(id,0.0) > 0 or foe.position.distance_to(next) > missile.radius:
+			if id == missile.skip or missile.hits.get(id,0.0) > 0 or foe.position.distance_to(next) > missile.radius*missile.node.size:
 				continue
 			missile.hits[id] = missile.again
 			if missile.lightning:
 				# lightning() rechnet die Stärke von Elias selbst ein.
 				build.executor.lightning(foe,roundi(missile.amount/hero.stats.force()))
 			else:
-				foe.receive(missile.amount,missile.way*missile.force,false,missile.force == 0)
+				foe.receive(roundi(missile.amount*missile.node.size),missile.way*missile.force,false,missile.force == 0)
+			if missile.bites > 0:
+				missile.bites -= 1
+				if missile.bites == 0:
+					missile.left = 0
+					break
 			if missile.single:
 				missile.left = 0
 				break
+		if missile.drag > 0:
+			for foe: Revenant in foes():
+				if foe.data.second.is_empty() and foe.position.distance_to(next) < missile.radius*1.7:
+					foe.push = foe.position.direction_to(next)*missile.drag
 		if missile.left <= 0:
+			if missile.burst > 0:
+				build.executor.flare(missile.at,missile.patron,missile.burst)
+				build.executor.pulse(missile.at,missile.burst,roundi(missile.amount/hero.stats.force()),260)
 			drop(missile.node)
 			missiles.erase(missile)
+
+# Dreht ein Geschoss auf den nächsten Gegner, den es noch nicht getroffen hat.
+func steer(missile: Dictionary, dt: float) -> void:
+	var prey: Revenant
+	for foe: Revenant in foes():
+		var id := foe.get_instance_id()
+		if id == missile.skip or missile.hits.get(id,0.0) == INF:
+			continue
+		if prey == null or missile.at.distance_squared_to(foe.position) < missile.at.distance_squared_to(prey.position):
+			prey = foe
+	# Dreht mit der Zeit enger, sonst kreist es um nahe Ziele.
+	missile.homing += dt*30
+	if prey:
+		missile.way = Vector2.from_angle(rotate_toward(missile.way.angle(),missile.at.angle_to_point(prey.position),missile.homing*dt))
 
 func tick_stones(dt: float) -> void:
 	for stone: Dictionary in stones.duplicate():

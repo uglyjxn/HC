@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "kill"
 operation = "pyre"
-amount = 20
+amount = 42
 duration = 0
 radius = 110
 conditions = PackedStringArray()

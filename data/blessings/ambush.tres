@@ -5,7 +5,7 @@
 script = ExtResource("2")
 trigger = "stat"
 operation = "ambush"
-amount = 80
+amount = 90
 duration = 0
 radius = 0
 conditions = PackedStringArray()
