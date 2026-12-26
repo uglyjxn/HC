@@ -205,27 +205,42 @@ func _input(event: InputEvent) -> void:
 				if other:
 					other.grab_focus()
 
+# Kante wie mit dem Pinsel gezogen: unregelmäßig, an den Ecken ausgefranst.
+static func ragged(r: Rect2, wild: float, seed: int) -> PackedVector2Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var line := PackedVector2Array()
+	for side: Array in [[r.position,Vector2(r.end.x,r.position.y)],[Vector2(r.end.x,r.position.y),r.end],[r.end,Vector2(r.position.x,r.end.y)],[Vector2(r.position.x,r.end.y),r.position]]:
+		var n := maxi(2,int(side[0].distance_to(side[1])/34))
+		var out: Vector2 = side[0].direction_to(side[1]).orthogonal()
+		for i: int in n:
+			line.append(side[0].lerp(side[1],float(i)/n)+out*rng.randf_range(-wild,wild)+Vector2(rng.randf_range(-3,3),0))
+	return line
+
 func paint() -> void:
 	if entry.is_empty():
 		return
 	var own := speaker == Encounters.HERO
 	var hue: Color = HERO_TINT if own else entry.tint
-	board.draw_rect(BOX,Color("0b0f1af4"))
-	for i: int in 16:
-		board.draw_rect(Rect2(BOX.position.x,BOX.position.y+i*5,BOX.size.x,5),Color(hue,0.05*pow(1.0-i/16.0,2)))
-	board.draw_rect(BOX,Color(hue,0.85),false,1.5)
-	board.draw_rect(BOX.grow(-6),Color(hue,0.25),false,1)
-	UiStyle.Brass.frame(board,BOX,1.5,hue)
-	# Namensschild
-	var plate := Rect2(caption.position.x-24,BOX.position.y-24,caption.size.x+48,44)
-	board.draw_rect(plate,Color("0b0f1a"))
-	board.draw_rect(plate,hue,false,1.5)
-	for x: float in [plate.position.x,plate.end.x]:
-		UiStyle.Brass.point(board,Vector2(x,plate.get_center().y),6,hue)
+	var wild := 5.0
+	var shape := ragged(BOX,wild,5)
+	var back := ragged(BOX.grow(7),wild*1.3,9)
+	board.draw_colored_polygon(back,Color("04050c"))
+	board.draw_colored_polygon(shape,Color("10142a"))
+	var wash := ragged(Rect2(BOX.position+Vector2(5,5),Vector2(BOX.size.x-10,46)),wild*1.5,3)
+	board.draw_colored_polygon(wash,Color(hue,0.13))
+	board.draw_colored_polygon(ragged(Rect2(BOX.position+Vector2(5,5),Vector2(BOX.size.x-10,20)),wild,4),Color(hue,0.13))
+	shape.append(shape[0])
+	board.draw_polyline(shape,Color(hue,0.9),2.5,true)
+	var plate := Rect2(caption.position.x-26,BOX.position.y-26,caption.size.x+52,46)
+	board.draw_colored_polygon(ragged(plate.grow(5),wild*0.7,2),Color("04050c"))
+	board.draw_colored_polygon(ragged(plate,wild*0.7,6),Color("1a1f3a").lerp(hue,0.12))
+	var rim := ragged(plate,wild*0.7,6)
+	rim.append(rim[0])
+	board.draw_polyline(rim,hue,2.0,true)
 	if mode == Mode.LINES:
 		var ready := letters >= body.text.length()
-		var p := Vector2(BOX.end.x-44,BOX.end.y-30+(sin(time*5)*3 if ready else 0.0))
-		UiStyle.Brass.point(board,p,6,hue if ready else Color(hue,0.3))
+		UiStyle.Brass.point(board,Vector2(BOX.end.x-44,BOX.end.y-30),7,hue if ready else Color(hue,0.3))
 		board.draw_string(UiStyle.font("menu"),Vector2(BOX.end.x-330,BOX.end.y-22),"E / A   Weiter     Esc   Überspringen",HORIZONTAL_ALIGNMENT_RIGHT,262,15,Color(UiStyle.SOFT,0.75))
 
 # Eine Wahlmöglichkeit: oben die Tat, darunter die Folge.
@@ -248,8 +263,11 @@ class ChoiceButton extends Button:
 	func _draw() -> void:
 		var box := Rect2(Vector2.ZERO,size)
 		var lit := has_focus()
-		draw_rect(box,Color("241c26f5") if lit else Color("0e131ff0"))
-		draw_rect(box,Color(tint,0.95 if lit else (0.2 if disabled else 0.45)),false,2.0 if lit else 1.0)
-		draw_rect(Rect2(0,0,4,size.y),Color(tint,1.0 if lit else 0.35))
+		var edge := EncounterTalk.ragged(box,2.5,int(position.y))
+		draw_colored_polygon(EncounterTalk.ragged(box.grow(4),3.0,3),Color("04050c"))
+		draw_colored_polygon(edge,Color("2c1f36") if lit else Color("10142a"))
+		edge.append(edge[0])
+		draw_polyline(edge,Color(tint,0.95 if lit else (0.2 if disabled else 0.45)),2.5 if lit else 1.5,true)
+		draw_rect(Rect2(3,8,4,size.y-16),Color(tint,1.0 if lit else 0.35))
 		if lit:
 			UiStyle.Brass.point(self,Vector2(0,size.y*0.5),9,tint)

@@ -64,7 +64,7 @@ def pave(s, area, cols, size=(.62, 1.05), row=.62, turn=False, gap=.012, z=0.0, 
 		y += h
 
 
-def dial(s, x, y, R=2.0):
+def dial(s, x, y, R=2.0, hands=True):
 	"""Bodenscheibe mit dreizehn Stunden: Steinkranz, Mosaikblätter aus Glas, zwei stehen gebliebene Zeiger."""
 	with s.push((x, y, 0)):
 		s.lathe([(R, -.1), (R, .07), (R * .97, .1), (R * .86, .1), (R * .85, .06), (.01, .06)], '4a545e', 90, close=False)
@@ -88,7 +88,7 @@ def dial(s, x, y, R=2.0):
 		for i in range(8):
 			a = TAU * i / 8
 			s.slab([(math.cos(a + t) * R * r, math.sin(a + t) * R * r) for r, t in ((.05, 0), (.14, -.24), (.215, 0), (.14, .24))], .1, .15, ['c89a48', '8a6a3a'][i % 2])
-		for a, L, w in ((2.2, .78, .035), (.72, .52, .05)):
+		for a, L, w in ((2.2, .78, .035), (.72, .52, .05)) if hands else ():
 			d = np.array((math.cos(a), math.sin(a)))
 			n = np.array((-d[1], d[0]))
 			s.slab([d * R * r + n * w * k for r, k in ((-.12, 1), (.3, 1), (L - .16, .9), (L - .14, 3), (L, 0), (L - .14, -3), (L - .16, -.9), (.3, -1), (-.12, -1))], .16, .2, '14171d')

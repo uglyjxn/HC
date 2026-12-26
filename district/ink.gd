@@ -68,7 +68,7 @@ func _draw()->void:
 	var white:=Color("fff9d6")
 	modulate.a=minf(1,fade*1.65)
 	if ghost:
-		draw_set_transform(Vector2(0,-41)*ghost_scale,0,ghost_scale)
+		draw_set_transform(HunterSprite.LIFT*ghost_scale,0,ghost_scale)
 		draw_texture(ghost,-ghost.get_size()*.5,Color(ink,fade*.56))
 		return
 	if patron!="":detail(t)

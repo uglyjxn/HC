@@ -250,7 +250,7 @@ func impact() -> void:
 	var sprite := hero.get_node("Sprite") as Node2D
 	check(hit(foe,100) == 100 and sprite.modulate == Color.WHITE,"Bärenhaut endet")
 	await frames(20)
-	check(sprite.scale.is_equal_approx(powers.full_size()),"Bärenhaut schrumpft")
+	check(sprite.scale.is_equal_approx(HunterSprite.full_size()),"Bärenhaut schrumpft")
 	done.append("Bärenhaut")
 
 func tricks() -> void:
