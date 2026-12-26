@@ -36,6 +36,7 @@ func _ready() -> void:
 	hero = room.hero
 	await frames(2)
 	visit("shop")
+	room.goods = ["tonic","power","blessing","augment"]
 	station.open()
 	station.choose("power")
 	assert(RunManager.gold == 0 and hero.stats.power == 1)

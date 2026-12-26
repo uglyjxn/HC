@@ -82,7 +82,7 @@ func offer() -> void:
 	clear("Der Amboss   /   Wähle ein Augment" if kind == "Augment" else "Wähle einen Segen")
 	for i: int in build.choices.size():
 		var entry := build.choices[i]
-		var anchor := Vector2(68 + i*388,122)
+		var anchor := Vector2(650-build.choices.size()*194 + i*388,122)
 		card(entry,anchor,build.owned(entry.item))
 		var old := build.conflict(entry.item)
 		if old:
@@ -91,6 +91,8 @@ func offer() -> void:
 		if i == 0:
 			btn.grab_focus()
 	legend()
+	if build.can_reroll():
+		skin(button("Neu würfeln   ·   noch %d" % RunManager.count("dice"),Vector2(972,46),Vector2(240,48),build.reroll),UiStyle.Brass.GOLD)
 
 # Karte mit Seltenheit oben, dann Gott, Name, Wirkung und Zusatz.
 func card(entry: BuildManager.Entry, anchor: Vector2, before: BuildManager.Entry = null) -> void:

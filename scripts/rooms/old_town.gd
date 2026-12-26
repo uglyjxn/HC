@@ -3,6 +3,8 @@ extends "res://scripts/rooms/arena.gd"
 
 signal completed
 signal station_requested
+# Martas kleiner Stand in der Zuflucht.
+signal stall_requested
 # Neuer Raum geladen: Kamera bekommt neue Grenzen.
 signal layout_changed
 # Kurze Zeile am unteren Bildrand.
@@ -20,7 +22,10 @@ const DUEL_LIFE := 300
 var duel := 0.0
 var boss: Revenant
 var feud: SeverinFeud
+# In diesem Raum gekauft und was überhaupt ausliegt (Market).
 var stock: Array[String] = []
+var goods: Array[String] = []
+var stall: Node2D
 var service_result := ""
 const SPECIAL := {
 	"mini": preload("res://scenes/rooms/old_town/graveyard.tscn"),
@@ -132,6 +137,8 @@ func enter(saved := {}) -> void:
 	boss = null
 	end_feud()
 	stock.clear()
+	goods = Market.lay_out(RunManager.current,build)
+	stall = null
 	service_result = ""
 	duel = 0
 	if RunManager.sorrow > 0 and saved.is_empty():
@@ -171,6 +178,8 @@ func enter(saved := {}) -> void:
 		var station := preload("res://scripts/rooms/station.gd").new()
 		station.position = layout.get_node("Station").position
 		layout.add_child(station)
+		if RunManager.current.kind == "rest":
+			place_stall(station.position)
 		delay = 0
 	elif RunManager.cleared:
 		lamp.rest()
@@ -181,6 +190,7 @@ func enter(saved := {}) -> void:
 		store()
 	else:
 		stock.assign(saved.stock)
+		goods.assign(saved.goods)
 		if RunManager.cleared:
 			unlock()
 		if not build.choices.is_empty():
@@ -195,7 +205,7 @@ func store() -> void:
 
 # Im Kampf und im Gespräch gilt weiter der Stand vom Eingang des Raums.
 func steady() -> bool:
-	return RunManager.cleared or RunManager.current.kind == "shop" or (RunManager.aboard and wave == 0)
+	return RunManager.cleared or RunManager.current.kind in ["shop","rest"] or (RunManager.aboard and wave == 0)
 
 # Sichert am Ende des Bilds, damit Lohn und folgende Auswahl zusammen im Stand landen.
 func checkpoint() -> void:
@@ -297,6 +307,36 @@ func settle_spots() -> void:
 					score = room_left
 					best = point
 		spots.append(best)
+
+# Marta stellt sich neben die Kerze: ein freier Platz in Reichweite, weg von Türen und Eingang.
+func place_stall(station: Vector2) -> void:
+	var best := Vector2.INF
+	var score := -INF
+	for reach: float in [300.0,350.0,400.0]:
+		for turn: int in 24:
+			var point := station+Vector2.from_angle(turn*TAU/24)*reach
+			if not roomy(point,90):
+				continue
+			var gap := minf(point.distance_to(layout.get_node("PlayerStart").position),point.distance_to(lamp.position))
+			for door: TownDoor in doors:
+				gap = minf(gap,point.distance_to(door.position))
+			# Lieber neben als vor oder hinter der Kerze.
+			var value := minf(gap,260)-absf(point.y-station.y)*0.4-reach*0.2
+			if value > score:
+				score = value
+				best = point
+	if best == Vector2.INF:
+		return
+	stall = preload("res://scripts/rooms/station.gd").new()
+	stall.stall = true
+	stall.position = best
+	layout.add_child(stall)
+
+func roomy(at: Vector2, radius: float) -> bool:
+	for turn: int in 12:
+		if not free_way(at,at+Vector2.from_angle(turn*TAU/12)*radius):
+			return false
+	return true
 
 # Gerade Strecke ohne Loch, Wand, Requisit oder Rinne.
 func free_way(from: Vector2, to: Vector2) -> bool:
@@ -551,6 +591,9 @@ func _physics_process(dt: float) -> void:
 	if not build.choices.is_empty():
 		return
 	flow(dt)
+	if is_instance_valid(stall) and Input.is_action_just_pressed("interact") and hero.position.distance_to(stall.position) <= 115:
+		stall_requested.emit()
+		return
 	if RunManager.cleared:
 		for door: TownDoor in doors:
 			door.near = hero.position.distance_to(door.position) < 88

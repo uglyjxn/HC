@@ -48,6 +48,8 @@ func _physics_process(delta: float) -> void:
 	if health.current <= 0:
 		return
 	rewind_chain(delta)
+	if build:
+		stats.greed = RunManager.greed()
 	if reeling > 0:
 		fly_along(delta)
 		return
@@ -70,7 +72,7 @@ func _physics_process(delta: float) -> void:
 
 # Ladungen der Silberkette samt Segen.
 func chains() -> int:
-	return MAX_AMMO+(roundi(build.stat("chains")) if build else 0)
+	return MAX_AMMO+(roundi(build.stat("chains"))+RunManager.count("hook") if build else 0)
 
 # Eine Kettenladung nach der anderen kommt von selbst zurück.
 func rewind_chain(delta: float) -> void:

@@ -133,7 +133,7 @@ class Entry:
 
 	func label() -> String:
 		if item.slot == "Augment":
-			return "%s · %s" % [GameState.form_name(item.weapon,item.form),TIERS[tier]]
+			return "%s · %s%s" % [GameState.form_name(item.weapon,item.form),TIERS[tier]," · doppelt" if level > 1 else ""]
 		if item.slot in ["Duo","Trophäe"]:
 			return "%s · Stufe %d" % [item.slot,level]
 		return "%s · %s · Stufe %d" % [SLOT_NAMES.get(item.slot,item.slot), TIERS[tier], level]
@@ -158,6 +158,9 @@ var combo_step := -1
 var queue: Array[String] = []
 # Vorbereitete Auswahl einer Begegnung, abgerufen mit offer("Bereit").
 var prepared: Array[Entry] = []
+# Was gerade zur Wahl steht: [Art, nur dieser Gott, sicher eine Karte von diesem Gott, Mindestseltenheit].
+# Der Würfelbecher zieht damit neu. Leer bei vorbereiteten Karten.
+var asked: Array = []
 var stats: Dictionary[String,float] = {}
 var potencies: Dictionary[String,float] = {}
 
@@ -278,20 +281,51 @@ static func shelf(item: BuildItem) -> String:
 func can_forge() -> bool:
 	return catalog.filter(func(item: BuildItem) -> bool: return item.slot == "Augment" and eligible(item)).size() >= 3
 
-func offer(kind: String) -> void:
+# patron: alle Karten von diesem Gott. least: mindestens diese Seltenheit.
+func offer(kind: String, patron := "", least := 0) -> void:
 	if kind == "Bereit":
 		if prepared.is_empty():
 			offer("Segen")
 			return
 		choices.assign(prepared)
+		asked = []
 		prepared.clear()
 		offer_ready.emit()
 		return
 	if kind == "Augment" and not can_forge():
 		offer("Segen")
 		return
+	# Zwischenbosse lassen einen Segen ab Selten zurück.
+	if kind == "Selten":
+		kind = "Segen"
+		least = maxi(least,1)
 	# Die Münze im Brunnen lenkt die erste Segensauswahl der Nacht.
-	var god := RunManager.favor if kind in ["Segen","Selten"] else ""
+	var god := patron
+	var pen := ""
+	if kind == "Segen" and not god:
+		god = RunManager.favor
+		RunManager.favor = ""
+		if not god and RunManager.count("letters") > 0:
+			pen = RunManager.pen
+			RunManager.add("letters",-1)
+	asked = [kind,god,pen,least]
+	draw()
+
+# Neue Karten für dieselbe Auswahl, ohne die abgelegten. Kostet einen Wurf aus dem Becher.
+func reroll() -> void:
+	if not can_reroll():
+		return
+	RunManager.add("dice",-1)
+	draw(choices.map(func(entry: Entry) -> BuildItem: return entry.item))
+	town.checkpoint()
+
+func can_reroll() -> bool:
+	return RunManager.count("dice") > 0 and not asked.is_empty() and not choices.is_empty()
+
+func draw(skip := []) -> void:
+	var kind: String = asked[0]
+	var god: String = asked[1]
+	var pen: String = asked[2]
 	var pool: Array[BuildItem] = []
 	var priority: Array[BuildItem] = []
 	for item: BuildItem in catalog:
@@ -304,6 +338,11 @@ func offer(kind: String) -> void:
 			priority.append(item)
 		if (kind == "Stufe" and owned(item)) or (item.slot == "Duo" and not owned(item)):
 			priority.append(item)
+	# Abgelegte Karten bleiben weg, solange genug andere da sind. Eigene Segen darf die Kerze wieder zeigen.
+	var fresh := func(item: BuildItem) -> bool: return item not in skip or (kind == "Stufe" and owned(item) != null)
+	if pool.filter(fresh).size() >= 3:
+		pool = pool.filter(fresh)
+		priority = priority.filter(fresh)
 	if pool.size() < 3:
 		push_error("Mindestens drei verfügbare Segen erforderlich.")
 		return
@@ -327,6 +366,10 @@ func offer(kind: String) -> void:
 			# Eine Karte passt sicher zu dem, was Elias schon trägt, die anderen sind frei.
 			priority.clear()
 		var candidates := priority if not priority.is_empty() else pool
+		if i == 0 and pen:
+			var post := pool.filter(func(item: BuildItem) -> bool: return item.patron == pen)
+			if not post.is_empty():
+				candidates = post
 		var pick := candidates[RNG.builds.randi_range(0,candidates.size()-1)]
 		pool.erase(pick)
 		priority.erase(pick)
@@ -334,10 +377,35 @@ func offer(kind: String) -> void:
 			new_duos += 1
 		if about_status(pick):
 			status_cards += 1
-		choices.append(make_entry(pick,maxi(roll_tier(),int(kind == "Selten"))))
-	if god:
-		RunManager.favor = ""
+		choices.append(make_entry(pick,maxi(int(asked[3]),roll_tier())))
 	offer_ready.emit()
+
+# Duos, die Elias jetzt tragen könnte und noch nicht hat.
+func duos() -> Array[BuildItem]:
+	return catalog.filter(func(item: BuildItem) -> bool: return item.slot == "Duo" and not owned(item) and eligible(item) and useful(item))
+
+# Bis zu drei Duos zur Wahl.
+func offer_duos() -> void:
+	var pool := duos()
+	prepared.clear()
+	while prepared.size() < 3 and not pool.is_empty():
+		prepared.append(make_entry(pool.pop_at(RNG.builds.randi_range(0,pool.size()-1))))
+	offer("Bereit")
+
+# Politur: eine Seltenheit höher.
+func shine(entry: Entry) -> void:
+	entry.tier = mini(entry.tier+1,TIERS.size()-1)
+	settle_change()
+
+# Spiegelscherbe: Das Augment wirkt doppelt.
+func double(entry: Entry) -> void:
+	entry.level = Market.DOUBLE
+	settle_change()
+
+func settle_change() -> void:
+	rebuild()
+	note_finds()
+	changed.emit()
 
 # Mehrere Auswahlen nacheinander, die nächste folgt auf equip().
 func offer_all(kinds: Array[String]) -> void:
@@ -406,7 +474,7 @@ func rebuild() -> void:
 	hero.health.maximum += extra
 	hero.health.current = clampi(hero.health.current+extra,1,hero.health.maximum)
 	hero.stats.crit += (stat("crit")-old_crit)*0.01
-	hero.dash.maximum = 2 + GameState.level("shadow") + roundi(stat("dash"))
+	hero.dash.maximum = 2 + GameState.level("shadow") + roundi(stat("dash")) + RunManager.count("heel")
 	hero.dash.charges = clampi(hero.dash.charges+hero.dash.maximum-old_dash,0,hero.dash.maximum)
 	hero.stats.speed = 260 * multiplier("speed")
 	for door: TownDoor in town.doors:
