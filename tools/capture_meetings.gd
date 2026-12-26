@@ -51,7 +51,7 @@ func _ready() -> void:
 	set_physics_process(true)
 	var from := frame
 	var gold := RunManager.gold
-	while not RunManager.cleared and frame-from < 60*(24 if id == "tasse" else 75):
+	while not RunManager.cleared and frame-from < 60*(40 if id == "tasse" else 75):
 		await get_tree().physics_frame
 	print("%s seed=%s: %.1f s, Schaden an Elias %d, Gold +%d, %s, Auswahl %d, Preise %s" % [id,options.seed,(frame-from)/60.0,lost,RunManager.gold-gold,room.service_result,room.build.choices.size(),RunManager.price(100)])
 	await later(130)

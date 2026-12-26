@@ -40,9 +40,11 @@ func _draw() -> void:
 			draw_arc(Vector2(-52+i*26+5*sin(time*3+i),-18-t*76),3.0+3.5*t,0,TAU,14,Color(0.8,1,0.94,0.95*(1-t)),2,true)
 	# Wer die Seele aus der flüsternden Tasse befreit hat, sieht ihr Licht über der richtigen, auch während sie wandert.
 	if real and RunManager.soul == "free":
-		var at := Vector2(16*sin(time*2.3),-HEIGHT-30-hop+7*cos(time*3.1))
-		for i: int in 4:
-			draw_circle(at,34.0-i*8,Color(0.62,0.91,1,0.12+i*0.05))
-		draw_circle(at,8,Color("f2fdff"))
-		for i: int in 4:
-			draw_circle(at+Vector2(-9*sin(time*2.3-i*0.4),13+i*9),4.0-i*0.8,Color(0.75,0.95,1,0.7-i*0.15))
+		draw_circle(Vector2(0,2),96,Color(0.62,0.91,1,0.3+0.1*sin(time*5)))
+		var at := Vector2(9*sin(time*2.3),-HEIGHT+28-hop+4*cos(time*3.1))
+		for i: int in 5:
+			draw_circle(at,62.0-i*10,Color(0.62,0.91,1,0.1+i*0.07))
+		draw_colored_polygon(PackedVector2Array([at+Vector2(-14,2),at+Vector2(4*sin(time*7),-44),at+Vector2(14,2)]),Color("f2fdff"))
+		draw_circle(at+Vector2(0,4),15,Color("f2fdff"))
+		for side: int in [-1,1]:
+			draw_circle(at+Vector2(side*5,3),2.6,Color("16324a"))
