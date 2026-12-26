@@ -105,6 +105,7 @@ func line(value: String, size := 18) -> void:
 	list.add_child(label)
 
 func option(id: String, title: String, price := 0, enabled := true) -> void:
+	price = RunManager.price(price)
 	var button := Button.new()
 	var sold := id in town.stock
 	button.text = title + ("   ·   Ausverkauft" if sold else ("   /   %d Gold" % price if price else ""))
@@ -161,6 +162,8 @@ func conclude(result: Dictionary) -> void:
 		town.feud.ready_to_fight()
 	elif result.has("duel"):
 		town.start_duel()
+	elif result.has("trial"):
+		town.start_trial(result.trial)
 	else:
 		town.service_result = "Entscheidung"
 		town.finish_room(result.get("offer",""))

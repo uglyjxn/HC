@@ -962,6 +962,73 @@
      "foot": 86.5
     }
    }
+  },
+  "doppel": {
+   "head": 90,
+   "density": 1.5,
+   "fps": 24,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 61.5
+    },
+    "walk": {
+     "frames": 16,
+     "strike": 0,
+     "foot": 61.5
+    },
+    "hit": {
+     "frames": 8,
+     "strike": 0,
+     "foot": 61.5
+    },
+    "death": {
+     "frames": 16,
+     "strike": 0,
+     "foot": 61.5
+    },
+    "claws": {
+     "frames": 30,
+     "strike": 5,
+     "foot": 61.5
+    },
+    "smash": {
+     "frames": 28,
+     "strike": 10,
+     "foot": 61.5
+    },
+    "charge": {
+     "frames": 27,
+     "strike": 10,
+     "foot": 61.5
+    },
+    "blink": {
+     "frames": 19,
+     "strike": 10,
+     "foot": 61.5
+    },
+    "fan": {
+     "frames": 18,
+     "strike": 6,
+     "foot": 61.5
+    },
+    "spiral": {
+     "frames": 42,
+     "strike": 12,
+     "foot": 61.5
+    },
+    "blasts": {
+     "frames": 22,
+     "strike": 12,
+     "foot": 61.5
+    },
+    "swarm": {
+     "frames": 22,
+     "strike": 12,
+     "foot": 61.5
+    }
+   }
   }
  }
 }

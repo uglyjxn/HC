@@ -20,6 +20,8 @@ const HORDE := 5
 const DUEL_TIME := 30.0
 const DUEL_LIFE := 300
 var duel := 0.0
+# Aufgabe einer Begegnung, bei der Elias zur Waffe greift.
+var trial: RoomTrial
 var boss: Revenant
 var feud: SeverinFeud
 # In diesem Raum gekauft und was überhaupt ausliegt (Market).
@@ -140,6 +142,7 @@ func enter(saved := {}) -> void:
 	doors.clear()
 	enemies.clear()
 	boss = null
+	trial = null
 	end_feud()
 	stock.clear()
 	goods = Market.lay_out(RunManager.current,build)
@@ -195,8 +198,13 @@ func enter(saved := {}) -> void:
 		delay = 0
 	else:
 		announce(0.8)
+		if RunManager.twin:
+			MirrorAlly.new().join(self)
 	if saved.is_empty():
+		collect_work()
 		store()
+		if not build.choices.is_empty():
+			build.offer_ready.emit.call_deferred()
 	else:
 		stock.assign(saved.stock)
 		goods.assign(saved.goods)
@@ -206,6 +214,39 @@ func enter(saved := {}) -> void:
 			# Die Auswahl hört erst zu, wenn auch die Oberfläche steht.
 			build.offer_ready.emit.call_deferred()
 	layout_changed.emit()
+
+# Heinzelmann: Verliehene Segen rücken mit jedem Raum näher und kommen eine Seltenheit höher zurück.
+func collect_work() -> void:
+	var waiting: Array = []
+	var news: Array[String] = []
+	for job: Dictionary in RunManager.workshop:
+		job.rooms = int(job.rooms)-1
+		if job.rooms > 0:
+			waiting.append(job)
+			continue
+		var entry := build.make_entry(load(job.item),int(job.tier))
+		entry.level = maxi(entry.level,int(job.level))
+		var rival := build.conflict(entry.item)
+		if rival:
+			# Der Platz ist inzwischen belegt: Elias wählt, der andere steigt sonst eine Stufe. Ein zweiter wartet einen Raum.
+			if not build.choices.is_empty():
+				job.rooms = 1
+				waiting.append(job)
+				continue
+			build.choices.assign([entry,build.make_entry(rival.item,rival.tier)])
+		else:
+			var same := build.owned(entry.item)
+			if same:
+				build.active.erase(same)
+			build.active.append(entry)
+		news.append("%s (%s)" % [entry.item.title,BuildManager.TIERS[entry.tier]])
+	RunManager.workshop = waiting
+	if news.is_empty():
+		return
+	build.rebuild()
+	build.note_finds()
+	build.changed.emit()
+	remark.emit.call_deferred("Der Heinzelmann liefert: "+", ".join(news))
 
 # Hält die Nacht fest. Ohne geladenes Profil (Testszenen, F6) bleibt die Festplatte unberührt.
 func store() -> void:
@@ -250,6 +291,11 @@ func place_doors() -> void:
 		door.free()
 	doors.clear()
 	var exits := RunManager.routes()
+	if RunManager.ferry:
+		# Der Fährmann hat die Ware hinter den Türen ausgetauscht.
+		for stop: MapGenerator.Stop in exits:
+			if stop.bonus in ["Segen","Augment","Stufe"] and stop.kind in ["fight","elite","curse"]:
+				stop.bonus = RunManager.ferry
 	for i: int in exits.size():
 		var door := TownDoor.new()
 		door.target = exits[i]
@@ -276,8 +322,12 @@ func enemy_models() -> Array[String]:
 			for id: String in found:
 				if id not in models:
 					models.append(id)
-	if stop.kind == "event" and Encounters.at(stop.event_id).id == "severin":
-		models.append(EnemySprite.model_for(catalog["ancient_vampire"]))
+	if stop.kind == "event":
+		if Encounters.at(stop.event_id).id == "severin":
+			models.append(EnemySprite.model_for(catalog["ancient_vampire"]))
+		models.append_array(Encounters.models(Encounters.at(stop.event_id),self))
+	elif RunManager.twin and not stop.peaceful():
+		models.append(MirrorAlly.MODEL)
 	# Hirte der Toten ruft auch in fremden Räumen Wiedergänger.
 	var risen := EnemySprite.model_for(catalog["revenant"])
 	if build.find("undead") and risen not in models:
@@ -409,6 +459,8 @@ func spawn_wave() -> void:
 		unit.dozing = unit.data.second.is_empty()
 	lull = 0
 	notice(0)
+	if RunManager.current.kind == "mini" and is_instance_valid(boss):
+		hound(boss)
 	foe = enemies.front()
 	if is_instance_valid(boss) and not boss.data.barks.is_empty():
 		bark.emit(boss.data.barks[0])
@@ -417,6 +469,18 @@ func spawn_wave() -> void:
 		add_child(feud)
 		feud.start(self,boss)
 		RunManager.feud = feud
+
+# Der Kirchengrimm ist satt vom Knochen oder hat den Griff an seinen Schwanz nicht vergessen.
+func hound(grim: Revenant) -> void:
+	if RunManager.hound == "bone":
+		grim.health.setup(ceili(grim.data.life*0.5),grim.data.armor,grim.data.elite)
+		remark.emit("Der Kirchengrimm hat Bauchweh. Es war ein großer Knochen.")
+	elif RunManager.hound == "tail":
+		grim.data.patterns = grim.data.second
+		grim.data.warning *= 0.85
+		grim.stats.speed *= 1.15
+		grim.data.tint = Color("ff4a3a")
+		remark.emit("Der Kirchengrimm erinnert sich an deine Hand.")
 
 # Weckt Gruppen, denen Elias zu nahe kommt. Ist es zu lange still, kommt die nächste zu ihm.
 func notice(dt: float) -> void:
@@ -448,6 +512,7 @@ func end_feud() -> void:
 
 func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Revenant:
 	var enemy := ENEMY.instantiate() as Revenant
+	enemy.id = id
 	enemy.data = catalog[id].duplicate() as EnemyData
 	var data := enemy.data
 	if enhanced:
@@ -513,6 +578,13 @@ func end_duel(won: bool) -> void:
 	service_result = "Andenken" if won else "Weg frei"
 	finish_room("Augment" if won else "")
 
+# Eine Begegnung, bei der Elias zur Waffe greift. Der Raum bleibt zu, bis die Aufgabe vorbei ist.
+func start_trial(id: String) -> void:
+	trial = load("res://scripts/story/trials/%s.gd" % {"chase":"wisps","join":"theatre","hold":"stand","play":"skittles","duel":"mirror"}[id]).new()
+	layout.add_child(trial)
+	trial.begin(self)
+	foe = enemies.front() if not enemies.is_empty() else null
+
 func minions() -> int:
 	var count := 0
 	for unit: Revenant in enemies:
@@ -548,9 +620,16 @@ func on_kill(enemy: Revenant) -> void:
 			feud.won()
 			end_feud()
 	build.executor.killed(enemy)
+	if RunManager.soul == "keep":
+		RunManager.souls += 1
+		hero.stats.power += 0.01
 	if enemy.data.elite and enemy.data.second.is_empty():
 		build.trophies.triumph()
 	if RunManager.cleared:
+		return
+	if trial:
+		foe = enemies.front() if not enemies.is_empty() else null
+		trial.fell(enemy)
 		return
 	if not enemies.is_empty():
 		foe = enemies.front()
@@ -602,6 +681,10 @@ func finish_room(extra := "") -> void:
 			build.claim_trophy(RunManager.current.champion().trophy)
 		elif offer:
 			offers.append(offer)
+			if RunManager.current.kind == "mini" and RunManager.hound == "tail":
+				offers.append(offer)
+		if RunManager.current.kind == "mini":
+			RunManager.hound = ""
 		if RunManager.current.dance:
 			if RunManager.current.champion():
 				build.claim_trophy(RunManager.current.champion().trophy)
@@ -657,6 +740,8 @@ func _physics_process(dt: float) -> void:
 				if hero.position.distance_to(gift.position) <= 130:
 					take_gift(gift.gift)
 					return
+	elif trial:
+		trial.tick(dt)
 	elif RunManager.current.peaceful():
 		if Input.is_action_just_pressed("interact") and hero.position.distance_to(layout.get_node("Station").position) <= 115:
 			station_requested.emit()

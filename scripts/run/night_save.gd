@@ -6,8 +6,8 @@ extends RefCounted
 # Kämpfe selbst werden nicht festgehalten, ein angefangener Raum beginnt von vorn.
 
 # Erhöhen, sobald alte Nächte nicht mehr passen. Der Fortschritt (meta_save.json) bleibt davon unberührt.
-const VERSION := 6
-const RUN_KEYS := ["run_seed","base_memories","remaining","gold","receipt","cleared","soaked","ride","ambush","foresight","sorrow","toast","parting","favor","aboard","pen","favour"]
+const VERSION := 7
+const RUN_KEYS := ["run_seed","base_memories","remaining","gold","receipt","cleared","soaked","ride","ambush","foresight","sorrow","toast","parting","favor","aboard","pen","favour","workshop","hound","ferry","twin","soul","souls"]
 const STOP_KEYS := ["kind","event_id","area","depth","lane","layout","reward","bonus","visited","echo","ambush","dance"]
 const DICE := ["builds","combat","cosmetic","map","rewards","encounters"]
 const KINDS := ["fight","event","elite","shop","curse","rest","treasure","mini","boss"]
