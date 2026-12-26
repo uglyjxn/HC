@@ -3,7 +3,8 @@
 [resource]
 script = ExtResource("1")
 title = "Unruhige Gräber"
-detail = "Zusätzliche Welle in jedem Raum"
+detail = "Kämpfe bekommen eine Welle mehr"
 cost = 0
-limit = 1
-points = 2
+limit = 3
+points = 1
+strokes = PackedStringArray("Jeder 3. Kampf", "Jeder 2. Kampf", "Jeder Kampf")

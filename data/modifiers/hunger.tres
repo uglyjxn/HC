@@ -3,7 +3,8 @@
 [resource]
 script = ExtResource("1")
 title = "Hunger der Toten"
-detail = "+20 % gegnerischer Angriffsschaden"
+detail = "Gegner schlagen härter zu"
 cost = 0
-limit = 1
+limit = 3
 points = 1
+strokes = PackedStringArray("+15 % Schaden", "+30 % Schaden", "+45 % Schaden")

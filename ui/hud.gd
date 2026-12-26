@@ -159,10 +159,10 @@ func paint()->void:
 	var omens:=RunManager.omens()
 	for i in omens.size():
 		note(952,60+i*22,omens[i],14,Color("d9ccff"),HORIZONTAL_ALIGNMENT_RIGHT)
-	if is_instance_valid(town.boss):
+	if is_instance_valid(town.boss) and town.boss.health:
 		var b:=town.boss
 		plate(384,19,512,66,Color("d69373"))
-		label(398,46,484,b.data.title+"    ·    "+["I","II","III"][b.pattern.phase-1]+"    ·    "+str(b.health.current)+" LP",19 if b.data.title.length()<26 else 16,PAPER,"titel")
+		label(398,46,484,b.data.title+"    ·    "+["I","II","III","IV"][b.pattern.phase-1]+"    ·    "+str(b.health.current)+" LP",19 if b.data.title.length()<26 else 16,PAPER,"titel")
 		bar(411,55,458,10,float(b.health.current)/b.health.maximum,Color("c53e57"))
 		for mark:float in AttackPattern.marks(b.data):
 			face.draw_line(Vector2(411+458*mark,52),Vector2(411+458*mark,68),GOLD,2)
@@ -173,7 +173,7 @@ func paint()->void:
 	var red:=Color("d83e49").lerp(Color("ff5a4a"),.5+.5*sin(pulse*7)) if low else Color("d83e49")
 	bar(28,682,230,13,ratio,red,lag)
 	# Die Restzeit der Nacht läuft nur, wenn die Glocke „kurze Nacht“ läutet.
-	if "short" in GameState.bells:
+	if GameState.rung("short")>0:
 		var rest:=int(RunManager.remaining)
 		note(28,60,"Restzeit   %d:%02d"%[rest/60,rest%60],15,Color("ff8a80") if rest<60 else PAPER)
 	seek()
@@ -260,6 +260,7 @@ func watch_room()->void:
 	elif town.boss.pattern.phase!=last_act:
 		last_act=town.boss.pattern.phase
 		if town.feud:banner.announce(SeverinFeud.ACTS[last_act-1][0],SeverinFeud.ACTS[last_act-1][1])
+		elif last_act==AttackPattern.acts(town.boss.data).size() and not town.boss.data.encore.is_empty():banner.announce("Zugabe","Er ist noch nicht fertig mit dir")
 		elif town.boss.data.fury.size()>=last_act*2-2:banner.announce(town.boss.data.fury[last_act*2-4],town.boss.data.fury[last_act*2-3])
 	var now:Dictionary={}
 	for entry in town.build.active:

@@ -3,7 +3,8 @@
 [resource]
 script = ExtResource("1")
 title = "Eiserne Haut"
-detail = "+20 Rüstung je Gegner"
+detail = "Jeder Gegner trägt Rüstung"
 cost = 0
-limit = 1
+limit = 3
 points = 1
+strokes = PackedStringArray("+20 Rüstung", "+40 Rüstung", "+60 Rüstung")
