@@ -2,6 +2,7 @@ extends Node
 
 # Screenshots aller Begegnungen nach art_preview_ingame/begegnungen/.
 # Aufruf (mit Fenster, nicht headless):  <godot> --path . res://tools/capture_talk.tscn
+# Nur neuere Begegnungen:  -- from=7
 const OUT := "res://art_preview_ingame/begegnungen/"
 
 var main: Node
@@ -31,12 +32,17 @@ func _ready() -> void:
 	GameState.past = {"ice":1,"raven":2}
 	RunManager.gold = 90
 	room.hero.health.current = 70
-	for i: int in Encounters.LIST.size():
+	var start := 0
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("from="):
+			start = int(argument.trim_prefix("from="))
+	for i: int in range(start,Encounters.LIST.size()):
 		var id: String = Encounters.LIST[i].id
+		main.menu.go_down(main,room,Encounters.LIST[i].get("areas",[0])[0])
 		main.menu.open_talk(main,room,i)
 		room.hero.position = room.layout.get_node("Station").position+Vector2(-150,60)
 		main.view.snap()
-		await wait(3.6 if i == 0 else 0.4)
+		await wait(3.6 if i == start else 0.4)
 		await shot("%d_%s_raum" % [i,id])
 		main.station.open()
 		await wait(1.6)
@@ -56,6 +62,9 @@ func _ready() -> void:
 		main.station.hide()
 		main.station.talk.hide()
 		main.sync_pause()
+	if start > 6:
+		get_tree().quit()
+		return
 	# Nachwirkungen im HUD und das Duell
 	RunManager.sorrow = 3
 	RunManager.ambush = true

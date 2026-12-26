@@ -6,9 +6,11 @@ var damage: int
 var distance := 670.0
 var consumed := false
 var town: OldTown
+var shooter := ""
 
 func launch(source: Revenant, heading: Vector2) -> void:
 	town = source.build.town if source.build else null
+	shooter = source.id
 	position = source.position
 	direction = heading
 	damage = roundi(source.data.damage*source.weakness())
@@ -26,6 +28,8 @@ func contact(area: Area2D) -> void:
 	if consumed or not area is HurtboxComponent or (town and RunManager.cleared):
 		return
 	consumed = true
+	if shooter and area.get_parent() is Hunter:
+		RunManager.slayer = shooter
 	(area.get_parent() as Fighter).receive(damage,direction*124)
 	queue_free()
 

@@ -153,7 +153,7 @@ func paint()->void:
 	# Schlankes HUD: Werte ohne Tafeln an den Bildrändern, die Mitte bleibt frei.
 	for i in 40:
 		face.draw_rect(Rect2(0,720-i*2,1280,2),Color(.02,.03,.06,.55*(1.0-i/40.0)))
-	var info:="Erkundung" if RunManager.cleared else (("Duell   ·   noch %d s"%ceili(town.duel) if town.duel>0 else "Station   ·   E") if stop.peaceful() else "Welle %d / %d"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size()])
+	var info:="Erkundung" if RunManager.cleared else (("Duell   ·   noch %d s"%ceili(town.duel) if town.duel>0 else (town.trial.status() if town.trial else "Station   ·   E")) if stop.peaceful() else "Welle %d / %d"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size()])
 	note(28,36,info,16,GOLD)
 	note(952,36,"%d Gold"%RunManager.gold,16,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
 	var omens:=RunManager.omens()

@@ -2,6 +2,7 @@ extends Node2D
 # Bilder aus tools/atelier/sprites.py: zwei Bildpunkte je Spielpunkt, so weit liegt die Unterkante unter dem Fußpunkt.
 const FOOT := 110.0
 var art: Texture2D
+var talking := true
 # Martas kleiner Stand neben der Kerze. Er bleibt offen, auch wenn der Raum geschafft ist.
 var stall := false
 
@@ -10,8 +11,12 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(hero):
 		var v := hero.global_position-global_position
 		modulate.a = move_toward(modulate.a,0.28 if v.y<0 and v.y> -415 and absf(v.x)<135 else 1.0, _delta*4)
-	if not stall and (RunManager.cleared or (get_parent().get_parent() as OldTown).duel > 0):
-		hide()
+	var town := get_parent().get_parent() as OldTown
+	# Martas Stand bleibt stehen, während Elias ihn verteidigt. Alle anderen machen Platz.
+	if not stall:
+		visible = town.trial.stays() if town.trial else not (RunManager.cleared or town.duel > 0)
+	talking = town.trial == null
+	queue_redraw()
 
 func _draw() -> void:
 	var kind := "shop" if stall else RunManager.current.kind
@@ -27,6 +32,8 @@ func _draw() -> void:
 			art = load(["res://district/","res://assets/crypt/","res://assets/siele/"][RunManager.area()]+kind+".png")
 		var extent := art.get_size()*(0.34 if stall else 0.5)
 		draw_texture_rect(art,Rect2(Vector2(-extent.x*0.5,FOOT*(0.68 if stall else 1.0)-extent.y),extent),false)
+		if not talking:
+			return
 		# In der Zuflucht zeigen die beiden Schilder voneinander weg.
 		var room := get_parent().get_parent() as OldTown
 		var left: bool = is_instance_valid(room.stall) and (room.stall.position.x < room.layout.get_node("Station").position.x) == stall

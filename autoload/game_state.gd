@@ -45,6 +45,8 @@ var echo := 0
 # Segen der letzten Nacht (Dateiname -> Seltenheit) und wie oft Elias jemanden getroffen hat.
 var past: Dictionary[String,int] = {}
 var met: Dictionary[String,int] = {}
+# Wer Elias zuletzt besiegt hat (Name der Gegnerdatei), für das Puppentheater.
+var nemesis := ""
 var loaded := false
 # Gelesene Waffen bleiben im Speicher, sie sind ohne ihre Clips klein.
 var arms: Dictionary[String,WeaponData] = {}
@@ -72,6 +74,7 @@ func load_profile() -> void:
 	echo = clampi(int(trace),0,MapGenerator.offset(MapGenerator.AREAS.size())-1) if typeof(trace) in [TYPE_INT,TYPE_FLOAT] else 0
 	past = counts(data.get("past"),BuildManager.TIERS.size()-1)
 	met = counts(data.get("met"),9999)
+	nemesis = data.nemesis if data.get("nemesis") is String else ""
 	pieces.assign(names(data.get("pieces")))
 	fresh.assign(names(data.get("fresh")).filter(func(id: String) -> bool: return id in pieces))
 	bought = int(data.get("bought",-1))
@@ -126,7 +129,7 @@ func start_over() -> bool:
 func persist() -> void:
 	if loaded:
 		SaveManager.save({"version":SaveManager.VERSION,"memories":memories,"runs":runs,"wins":wins,
-			"best":best,"weapon":weapon,"form":form,"pieces":pieces,"fresh":fresh,"bought":bought,"deeds":deeds,"codex":codex,"patron":patron,"talents":ranks,"bells":bells.keys(),"strokes":bells,"records":records,"echo":echo,"past":past,"met":met})
+			"best":best,"weapon":weapon,"form":form,"pieces":pieces,"fresh":fresh,"bought":bought,"deeds":deeds,"codex":codex,"patron":patron,"talents":ranks,"bells":bells.keys(),"strokes":bells,"records":records,"echo":echo,"past":past,"met":met,"nemesis":nemesis})
 
 func level(key: String) -> int:
 	return ranks.get(key,0)

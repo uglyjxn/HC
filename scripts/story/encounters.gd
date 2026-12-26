@@ -208,6 +208,252 @@ const LIST: Array[Dictionary] = [
 			"attack": [["E", "Ich esse nicht mit Leuten, die ich noch umbringen muss."], ["S", "Endlich! Eine halbe Minute, Herr Dorn. Beeindrucken Sie mich."]],
 		},
 	},
+	{
+		"id": "heinzelmann", "title": "Heinzelmanns Werkstatt", "portrait": "heinzelmann", "prop": "res://district/workbench.png", "tint": Color("ffb25a"),
+		"speakers": {"H": "Der Heinzelmann"},
+		"first": [
+			["H", "Das nennst du einen Segen? Wer hat den zusammengeschraubt, ein Gott?"],
+			["E", "Ja."],
+			["H", "Merkt man. Gib her. Zwei Räume, dann ist er fertig. Und nicht zusehen, sonst kündige ich."],
+		],
+		"again": [
+			[
+				["H", "Du schon wieder. Hast du zugesehen?"],
+				["E", "Ich habe gekämpft."],
+				["H", "Sagen sie alle. Dann rascheln die Erbsen auf der Treppe, und ich muss mir einen neuen Kunden suchen."],
+			],
+			[
+				["E", "Arbeitest du auch bei Tag?"],
+				["H", "Bei welchem Tag?"],
+				["E", "Da ist etwas dran."],
+				["H", "Eben. Seit Februar mache ich Überstunden, und keiner führt ein Buch darüber. Also ich schon. Auf dich."],
+			],
+		],
+		"after": {
+			"lend": [["H", "Welchen? Und sag nicht „den schönen“. Sie sind alle nicht schön."]],
+			"pair": [["H", "Zwei auf einmal, mit Vorkasse. Endlich ein Mann mit Verstand. Den ersten bitte."]],
+			"second": [["H", "Und der zweite? Nicht so festhalten, der wird davon nicht besser."]],
+			"handed": [["H", "Zwei Räume. Und wenn hinterher eine Schraube übrig ist, dann war sie von Anfang an zu viel."]],
+			"leave": [["H", "Geh nur. Wenn das Ding dir im Kampf auseinanderfällt, war ich es nicht. Diesmal."]],
+		},
+	},
+	{
+		"id": "hund", "title": "Ein Knochen für den Hund", "portrait": "hund", "prop": "res://district/grave_dog.png", "tint": Color("ff9a4d"), "areas": [0], "before": "mini",
+		"speakers": {"N": "Der Kirchengrimm"},
+		"first": [
+			["N", "Auf einem frischen Grab liegt ein schwarzer Hund, so groß wie ein Kalb. Er schläft. Oder er tut so."],
+			["E", "Braver Hund."],
+			["N", "Ein Ohr geht hoch. Der Grabstein darunter trägt noch keinen Namen."],
+			["E", "Und wir sehen uns nachher am Friedhof, nehme ich an."],
+			["N", "Der Schwanz klopft genau einmal auf die Erde."],
+		],
+		"again": [
+			[
+				["N", "Der Hund liegt wieder da. Neben ihm liegt ein halber Stiefel. Es ist deiner."],
+				["E", "Von welcher Nacht ist der denn?"],
+				["N", "Der Hund gähnt. Es passen noch einige Stiefel hinein."],
+			],
+			[
+				["E", "Sitz."],
+				["N", "Der Hund liegt."],
+				["E", "Fast."],
+			],
+		],
+		"after": {
+			"bone": [["N", "Der Knochen verschwindet samt Papier. Der Hund rollt sich auf die Seite und wird schwer wie ein Sarg."], ["E", "Verdau schön langsam."]],
+			"tail": [["N", "Es wird sehr still. Dann ist das Grab leer, und irgendwo vor dir heult etwas deinen Namen."], ["E", "Das war es wert. Glaube ich."]],
+			"leave": [["N", "Du gehst auf Zehenspitzen vorbei. Hinter dir seufzt etwas, das sich mehr erhofft hatte."]],
+		},
+	},
+	{
+		"id": "irrlichter", "title": "Irrlichterzug", "portrait": "irrlicht", "prop": "res://district/wisp_train.png", "tint": Color("b9a0ff"), "areas": [0], "cast": ["will_o_wisp"],
+		"speakers": {"I": "Das erste Irrlicht", "Z": "Das sechste Irrlicht"},
+		"first": [
+			["I", "Bitte zusammenbleiben! Wir sind eine geschlossene Gesellschaft auf dem Weg zum Tor."],
+			["E", "Ihr leuchtet wie eine ganze Straße."],
+			["I", "Danke. Wir haben in jedem von uns einen Beutel Gold, das macht den Glanz. Das hätte ich nicht sagen sollen."],
+			["Z", "Hat er das gerade gesagt?"],
+			["I", "Zwanzig Sekunden bis zum Tor. Lauft."],
+		],
+		"again": [
+			[
+				["Z", "Der mit dem Hut ist wieder da!"],
+				["I", "Ruhig. Er hat das letzte Mal sicher alles vergessen."],
+				["E", "Hat er nicht."],
+				["I", "Lauft."],
+			],
+			[
+				["I", "Wir haben die Route geändert. Und die Beutel besser versteckt."],
+				["Z", "Meiner klimpert."],
+				["I", "Du gehst hinten."],
+			],
+		],
+		"after": {
+			"chase": [["I", "Nicht alle in dieselbe Richtung! Gut, dann eben alle in dieselbe Richtung!"]],
+			"leave": [["I", "Er lässt uns ziehen! Ein Ehrenmann."], ["Z", "Oder er kann nicht rennen."]],
+		},
+	},
+	{
+		"id": "vorhang", "title": "Vorhang auf", "portrait": "puppentheater", "prop": "res://district/puppets.png", "tint": Color("ff7a86"), "areas": [0],
+		"speakers": {"P": "Der Puppenspieler"},
+		"first": [
+			["P", "Hereinspaziert! Heute: „Der Tod des Elias Dorn“. Ein Trauerspiel in einem Akt, nach einer wahren Begebenheit."],
+			["E", "Ich lebe noch."],
+			["P", "Das macht nichts, das Stück geht ja noch weiter. In der Rolle des Mörders, vom Publikum gefürchtet: {feind}!"],
+			["P", "Die Titelrolle ist leider ausgefallen. Der Holzwurm. Sie hätten nicht zufällig Zeit?"],
+		],
+		"again": [
+			[
+				["P", "Der Herr von gestern! Wir haben umbesetzt. Heute sterben Sie durch: {feind}."],
+				["E", "Ich erinnere mich an die Vorstellung."],
+				["P", "Dann kennen Sie Ihren Text. Er ist kurz. Meistens ist es ein „Oh“."],
+			],
+			[
+				["E", "Bringt ihr auch einmal etwas Heiteres?"],
+				["P", "Das ist heiter! Der ganze Friedhof hat gelacht. Auf dem Zettel steht heute: {feind}."],
+			],
+		],
+		"after": {
+			"join": [["P", "Licht! Musik! Und bitte erst sterben, wenn das Publikum sitzt!"], ["E", "Ich ändere den Schluss."]],
+			"boo": [["E", "Buh."], ["P", "Ein Kritiker! Hier, zwanzig Gold, und Sie schreiben, es sei ergreifend gewesen."]],
+		},
+	},
+	{
+		"id": "marta", "title": "Marta braucht Hilfe", "portrait": "marta", "prop": "res://district/shop.png", "tint": Color("8fd0a0"), "areas": [0], "before": "shop", "cast": ["revenant"], "stays": true,
+		"speakers": {"M": "Marta, Nachtapothekerin"},
+		"first": [
+			["M", "Elias! Gut. Stell dich da hin. Nein, weiter links, sonst stehst du im Kamillentee."],
+			["E", "Was ist los?"],
+			["M", "Kundschaft. Dreißig Tote, und jeder behauptet, mein Hustensaft hätte nicht gewirkt."],
+			["E", "Hat er?"],
+			["M", "Den Husten sind sie los. Halt mir vierzig Sekunden den Rücken frei, dann packe ich zusammen."],
+		],
+		"again": [
+			[
+				["M", "Da bist du ja. Sie stehen schon wieder Schlange, und keiner hat ein Rezept."],
+				["E", "Vielleicht solltest du den Stand verlegen."],
+				["M", "Vielleicht solltest du den Säbel ziehen."],
+			],
+			[
+				["M", "Ich habe ein Schild aufgestellt: „Keine Rückgabe nach dem Ableben.“"],
+				["E", "Lesen sie es?"],
+				["M", "Einer hat es gegessen."],
+			],
+		],
+		"after": {
+			"hold": [["M", "Vierzig Sekunden! Und wenn einer an die Flaschen geht, dann hau ihm bitte von der anderen Seite auf den Kopf."]],
+			"leave": [["M", "Geh nur, ich komme zurecht. Ich habe Äther und schlechte Laune."]],
+		},
+	},
+	{
+		"id": "kegler", "title": "Alle neune", "portrait": "kegler", "prop": "res://assets/crypt/skittles.png", "tint": Color("8ff0c0"), "areas": [1], "cast": ["revenant"],
+		"speakers": {"K": "Der Kegelbruder", "S": "Die Kugel"},
+		"first": [
+			["K", "Neun Kegel, drei Würfe, und die Kugel ist mein Schwager."],
+			["S", "Angenehm. Bitte nicht auf die Nase."],
+			["E", "Du hast keine Nase."],
+			["S", "Eben. Rat mal, warum."],
+			["K", "Einfach draufhauen. Er rollt dorthin, wohin du schaust, und beschwert sich erst hinterher."],
+		],
+		"again": [
+			[
+				["K", "Der Mann mit dem harten Schlag! Der Schwager hat noch eine Beule von dir."],
+				["S", "Zwei. Ich zähle mit, ich habe ja sonst nichts zu tun."],
+			],
+			[
+				["K", "Wir spielen seit dreihundert Jahren, und noch nie hat einer alle neune mit einem Wurf geschafft."],
+				["E", "Woran liegt es?"],
+				["S", "An mir. Ich bin nicht rund."],
+			],
+		],
+		"after": {
+			"play": [["S", "Augen zu und durch. Augen hätte ich auch gern."], ["K", "Bahn frei!"]],
+			"leave": [["K", "Dann eben nicht. Schwager, du bist wieder Kerzenhalter."], ["S", "Ach, das ist auch ein ehrlicher Beruf."]],
+		},
+	},
+	{
+		"id": "spiegel", "title": "Der andere Elias", "portrait": "spiegel", "prop": "res://assets/crypt/mirror.png", "tint": Color("8fb8ff"), "areas": [1], "models": ["doppel"],
+		"speakers": {"A": "Der andere Elias"},
+		"first": [
+			["A", "Du bist spät dran. Ich stand hier schon gestern."],
+			["E", "Das ist ein Spiegel."],
+			["A", "Von deiner Seite aus. Von meiner aus ist es ein Fenster, und dahinter steht einer mit schiefem Hut."],
+			["E", "Der Hut sitzt gerade."],
+			["A", "Das dachte ich auch, bis ich gestorben bin. Ich habe noch meine Segen von letzter Nacht. Willst du sie dir holen, oder fragst du nett?"],
+		],
+		"again": [
+			[
+				["A", "Weißt du, was am Sterben das Schlimmste ist?"],
+				["E", "Dass du mir danach davon erzählst."],
+				["A", "Wir werden uns immer ähnlicher."],
+			],
+			[
+				["E", "Wer von uns beiden ist eigentlich der echte?"],
+				["A", "Der, der heute die Wäsche macht."],
+				["E", "Dann bist du es."],
+				["A", "Siehst du, und schon haben wir einen Grund zum Kämpfen."],
+			],
+		],
+		"after": {
+			"duel": [["A", "Gut. Ich kenne jeden deiner Tricks. Leider kennst du meine auch."]],
+			"hand": [["A", "Oh. Das habe ich mich nie getraut."], ["A", "Geh vor. Im nächsten Kampf steige ich aus und helfe dir. Und schau nicht auf meinen Hut."]],
+			"leave": [["A", "Er dreht den Spiegel um. Sehr reif. Jetzt sehe ich eine Wand. Die Wand hat mehr Charakter."]],
+		},
+	},
+	{
+		"id": "faehrmann", "title": "Der Fährmann", "portrait": "faehrmann", "prop": "res://assets/siele/ferry.png", "tint": Color("7fe0d0"), "areas": [2],
+		"speakers": {"F": "Der Fährmann"},
+		"first": [
+			["F", "Früher habe ich Seelen übergesetzt. Heute setze ich Hoffnungen herab."],
+			["E", "Wohin fährst du?"],
+			["F", "Zu jeder Tür. Ich kenne sie alle. Und das, was dahinter liegt, liegt dort, weil ich es hingelegt habe."],
+			["F", "Vierzig Gold, und du sagst mir, was du findest."],
+		],
+		"again": [
+			[
+				["F", "Wieder du. Der Fluss fließt im Kreis, seit die Uhr steht. Schlecht für die Fische, gut für Stammkunden."],
+				["E", "Bekomme ich Rabatt?"],
+				["F", "Nein."],
+			],
+			[
+				["E", "Hast du die Münzen noch, die man den Toten mitgibt?"],
+				["F", "Zwei Kisten voll. Keiner nimmt sie an. Sie sind alle ein wenig feucht."],
+			],
+		],
+		"after": {
+			"boon": [["F", "Ein Segen also. Ich lege ihn obenauf, dann wird er nicht nass."]],
+			"forge": [["F", "Werkzeug für die Klinge. Das schwere Ende trägst du selbst."]],
+			"step": [["F", "Du willst behalten, was du hast, nur mehr davon. Das sagen sie alle. Bei dir geht es."]],
+			"leave": [["F", "Dann nimm die Tür, wie sie kommt. Die meisten nehmen sie so. Die meisten habe ich auch übergesetzt."]],
+		},
+	},
+	{
+		"id": "tasse", "title": "Die flüsternde Tasse", "portrait": "tasse", "prop": "res://assets/siele/whisper_cup.png", "tint": Color("9fe8ff"), "areas": [2],
+		"speakers": {"T": "Die Tasse", "N": "Eine umgedrehte Tasse"},
+		"first": [
+			["N", "Mitten im Gang steht eine umgedrehte Teetasse. Sie beschlägt von innen."],
+			["T", "Hallo? Ist da jemand mit Händen?"],
+			["E", "Kommt darauf an."],
+			["T", "Der Wassermann sammelt uns. Ich bin Nummer vierhundertzwölf. Ich war einmal Buchhalter, die Nummer stört mich also weniger als der Geruch."],
+		],
+		"again": [
+			[
+				["T", "Schritte! Hut, Stiefel, ein wenig Blut. Du bist es!"],
+				["E", "Du bist wieder unter der Tasse."],
+				["T", "Er spült jede Nacht ab. Man gewöhnt sich an fast alles, nur nicht an die Bürste."],
+			],
+			[
+				["T", "Ich habe nachgerechnet. Wir sind uns schon öfter begegnet, als es Nächte gab."],
+				["E", "Das geht nicht auf."],
+				["T", "Danke! Das sage ich seit Februar, und niemand hört einer Tasse zu."],
+			],
+		],
+		"after": {
+			"free": [["N", "Du hebst die Tasse an. Etwas Kühles streift deine Wange und duftet nach Tinte."], ["T", "Beim Wassermann achte auf mein Licht. Ich setze mich auf die richtige Tasse. Aus Prinzip."]],
+			"keep": [["T", "In die Manteltasche? Na schön. Ich zähle mit. Jeder, den du umlegst, macht dich ein wenig stärker."], ["E", "Wie viel ist ein wenig?"], ["T", "Ein Prozent. Ich bin Buchhalter, ich runde nicht."]],
+			"leave": [["T", "Er geht. Nun gut. Ich wollte ohnehin gerade nachdenken."]],
+		},
+	},
 ]
 # Zeilen am unteren Bildrand während und nach dem Duell mit Severin.
 const DUEL_WON := "Severin: „Touché. Behalten Sie das Andenken, ich habe noch mehr davon.“"
@@ -217,6 +463,14 @@ const DRINK_ROOMS := 3
 const DRINK_FACTOR := 0.8
 const COIN_PRICE := 30
 const TOAST_HP := 25
+# Heinzelmann: So viele Räume lang fehlt der Segen, und was der zweite kostet.
+const WORK_ROOMS := 2
+const PAIR_PRICE := 40
+const BONE_PRICE := 20
+const FERRY_PRICE := 40
+const BOO := 20
+# Aufgaben, bei denen Elias im Raum der Begegnung zur Waffe greift.
+const TRIALS: Array[String] = ["chase","join","hold","play","duel"]
 
 static func at(event_id: int) -> Dictionary:
 	return LIST[clampi(event_id,0,LIST.size()-1)]
@@ -239,7 +493,27 @@ static func greet(entry: Dictionary) -> Array:
 		var news := SeverinFeud.table_talk()
 		if not news.is_empty():
 			return news
-	return entry.first if met == 0 else entry.again[(met-1) % entry.again.size()]
+	var lines: Array = entry.first if met == 0 else entry.again[(met-1) % entry.again.size()]
+	if entry.id == "vorhang":
+		var name: String = TheatreTrial.villain()
+		return lines.map(func(line: Array) -> Array: return [line[0],line[1].replace("{feind}",name)])
+	return lines
+
+# Passt eine Begegnung in diesen Raum? "areas" nennt ihre Gebiete, "before" einen Raum, der noch erreichbar sein muss.
+static func fits(entry: Dictionary, stop: MapGenerator.Stop) -> bool:
+	if stop.depth < entry.get("from",0) or entry.id in MapGenerator.AREAS[stop.area].without or stop.area not in entry.get("areas",[stop.area]):
+		return false
+	return not entry.has("before") or MapGenerator.leads_to(stop,entry.before)
+
+# Gegnermodelle, die in dieser Begegnung auftreten.
+static func models(entry: Dictionary, town: OldTown) -> Array[String]:
+	var found: Array[String] = []
+	found.assign(entry.get("models",[]))
+	for id: String in entry.get("cast",[]):
+		found.append(EnemySprite.model_for(town.catalog[id]))
+	if entry.id == "vorhang":
+		found.append_array(TheatreTrial.models(town))
+	return found
 
 static func choice(id: String, title: String, note: String, enabled := true, reason := "") -> Dictionary:
 	return {"id": id, "title": title, "note": note if enabled else reason, "enabled": enabled}
@@ -282,10 +556,56 @@ static func choices(entry: Dictionary, town: OldTown) -> Array[Dictionary]:
 				choice("toast","Mit ihm trinken","−%d maximale LP, am Domtor trägt er keine Rüstung" % TOAST_HP,hp.maximum > TOAST_HP,"Das würdest du nicht überleben"),
 				choice("decline","Ablehnen","+40 Gold für die Umstände"),
 				choice("attack","Angreifen","Nimm ihm in %d s %d LP ab, dann lässt er ein Augment fallen" % [roundi(OldTown.DUEL_TIME),OldTown.DUEL_LIFE])]
+		"heinzelmann":
+			var ready := upgradable(town.build).size()
+			return [
+				choice("lend","Einen Segen leihen","Er fehlt dir %d Räume lang und kommt eine Seltenheit höher zurück" % WORK_ROOMS,ready > 0,"Kein Segen, der noch steigen kann"),
+				choice("pair","Zwei Segen leihen, %d Gold" % PAIR_PRICE,"Beide kommen nach %d Räumen eine Seltenheit höher zurück" % WORK_ROOMS,
+					ready > 1 and RunManager.gold >= PAIR_PRICE,"Dir fehlt das Gold" if ready > 1 else "Dafür brauchst du zwei Segen, die noch steigen können"),
+				choice("leave","Alles behalten","Zu Fuß weiter")]
+		"hund":
+			return [
+				choice("bone","Einen Knochen kaufen, %d Gold" % BONE_PRICE,"Der Kirchengrimm startet satt, mit halbem Leben",RunManager.gold >= BONE_PRICE,"Dir fehlt das Gold"),
+				choice("tail","Am Schwanz ziehen","Der Kirchengrimm startet wütend und gibt doppelten Lohn"),
+				choice("leave","Schlafen lassen","Zu Fuß weiter")]
+		"irrlichter":
+			return [
+				choice("chase","Hinterher!","%d Gold je Licht in %d s, bei allen sechs dazu ein Segen" % [WispTrial.GOLD,roundi(WispTrial.TIME)]),
+				choice("leave","Ziehen lassen","Sie leuchten dir den Weg, mehr nicht")]
+		"vorhang":
+			return [
+				choice("join","Die Hauptrolle übernehmen",TheatreTrial.offer(town)),
+				choice("boo","Buhen","+%d Gold Schweigegeld" % BOO)]
+		"marta":
+			return [
+				choice("hold","Den Stand verteidigen","%d s gegen Wiedergänger. Steht er dann noch, kostet heute Nacht alles die Hälfte" % roundi(StandTrial.TIME)),
+				choice("leave","Ihr Glück wünschen","Zu Fuß weiter")]
+		"kegler":
+			return [
+				choice("play","Die Kugel schlagen","Drei Würfe mit deiner Waffe. %d Gold je Kegel, bei allen neun ein Augment" % SkittleTrial.GOLD),
+				choice("leave","Nicht mit dem Schwager","Zu Fuß weiter")]
+		"spiegel":
+			return [
+				choice("duel","Ihn herausfordern","Besiege ihn und nimm " + ("einen seiner Segen aus der letzten Nacht" if not remembered(town.build).is_empty() else "einen Segen")),
+				choice("hand","Ihm die Hand reichen","Er kämpft im nächsten Kampfraum an deiner Seite"),
+				choice("leave","Den Spiegel umdrehen","Zu Fuß weiter")]
+		"faehrmann":
+			var rich := RunManager.gold >= FERRY_PRICE
+			var poor := "Dir fehlen %d Gold" % maxi(0,FERRY_PRICE-RunManager.gold)
+			return [
+				choice("boon","Segen, %d Gold" % FERRY_PRICE,"Der nächste Kampfraum gibt eine Segenswahl",rich,poor),
+				choice("forge","Augment, %d Gold" % FERRY_PRICE,"Der nächste Kampfraum gibt eine Augmentwahl",rich and town.build.can_forge(),poor if not rich else "Für deine Waffe ist keines mehr übrig"),
+				choice("step","Stufe, %d Gold" % FERRY_PRICE,"Der nächste Kampfraum verbessert einen deiner Segen",rich,poor),
+				choice("leave","Die Türen nehmen, wie sie sind","Zu Fuß weiter")]
+		"tasse":
+			return [
+				choice("free","Die Seele freilassen","Beim Wassermann zeigt sie dir immer die richtige Tasse"),
+				choice("keep","Die Seele behalten","+1 % Schaden je besiegtem Gegner, bis zum Ende der Nacht"),
+				choice("leave","Die Tasse stehen lassen","Zu Fuß weiter")]
 	return []
 
 # Führt eine Wahl aus. Rückgabe:
-# offer: Auswahl nach dem Gespräch, duel: Severin greift an, ask: Rückfrage mit neuen Möglichkeiten,
+# offer: Auswahl nach dem Gespräch, duel: Severin greift an, trial: Aufgabe aus TRIALS, ask: Rückfrage mit neuen Möglichkeiten,
 # say: Schlüssel in after, falls er von der Wahl abweicht.
 static func resolve(id: String, town: OldTown) -> Dictionary:
 	var hp := town.hero.health
@@ -299,6 +619,18 @@ static func resolve(id: String, town: OldTown) -> Dictionary:
 			return {"say": "give_augment"}
 		build.prepared = replacements(build,given)
 		return {"say": "give_blessing", "offer": "Bereit"}
+	if id.begins_with("lend:") or id.begins_with("pair:"):
+		var lent := build.active[int(id.get_slice(":",1))]
+		build.active.erase(lent)
+		build.rebuild()
+		build.note_finds()
+		# Der Raum der Werkstatt zählt nicht mit.
+		RunManager.workshop.append({"item": lent.item.resource_path, "tier": mini(lent.tier+1,BuildManager.TIERS.size()-1), "level": lent.level, "rooms": WORK_ROOMS+1})
+		if id.begins_with("pair:"):
+			return {"say": "second", "ask": lendable(build,"lend")}
+		return {"say": "handed"}
+	if id in TRIALS:
+		return {"trial": id}
 	match id:
 		"blood":
 			hp.current -= 20
@@ -343,6 +675,21 @@ static func resolve(id: String, town: OldTown) -> Dictionary:
 			RunManager.toast = true
 		"decline": RunManager.gold += 40
 		"attack": return {"duel": true}
+		"lend": return {"ask": lendable(build,"lend")}
+		"pair":
+			RunManager.gold -= PAIR_PRICE
+			return {"ask": lendable(build,"pair")}
+		"bone":
+			RunManager.gold -= BONE_PRICE
+			RunManager.hound = "bone"
+		"tail": RunManager.hound = "tail"
+		"boo": RunManager.gold += BOO
+		"hand": RunManager.twin = true
+		"boon","forge","step":
+			RunManager.gold -= FERRY_PRICE
+			RunManager.ferry = {"boon": "Segen", "forge": "Augment", "step": "Stufe"}[id]
+			town.place_doors()
+		"free","keep": RunManager.soul = id
 	return {}
 
 static func ride_heal(town: OldTown) -> int:
@@ -351,6 +698,15 @@ static func ride_heal(town: OldTown) -> int:
 
 static func upgradable(build: BuildManager) -> Array[BuildManager.Entry]:
 	return build.active.filter(func(e: BuildManager.Entry) -> bool: return BuildManager.shelf(e.item) == "Segen" and e.item.slot != "Duo" and e.tier < BuildManager.TIERS.size()-1)
+
+# Bis zu vier Segen, die in die Werkstatt können, die niedrigsten Seltenheiten zuerst.
+static func lendable(build: BuildManager, verb: String) -> Array[Dictionary]:
+	var pool := upgradable(build)
+	pool.sort_custom(func(a: BuildManager.Entry, b: BuildManager.Entry) -> bool: return a.tier < b.tier)
+	var asked: Array[Dictionary] = []
+	for entry: BuildManager.Entry in pool.slice(0,4):
+		asked.append(choice("%s:%d" % [verb,build.active.find(entry)],entry.item.title,"%s, wird %s   ·   %s" % [BuildManager.TIERS[entry.tier],BuildManager.TIERS[entry.tier+1],entry.info()]))
+	return asked
 
 # Bis zu drei Funde, die das Gericht sehen will.
 static func evidence(build: BuildManager, augments: bool) -> Array[BuildManager.Entry]:
