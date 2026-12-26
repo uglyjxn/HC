@@ -1,50 +1,67 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://district/painted_room.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/rooms/sluice_channel.gd" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/hub/modules/sluice.tscn" id="sluice"]
 
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
 folder = "res://art/raeume/sewers/lock"
-outline = PackedVector2Array(650, -291, 1710.7, 769.7, 961.1, 1519.2, 805.6, 1363.6, 635.9, 1533.3, -269.2, 628.2)
-wall_edges = PackedInt32Array(0, 5)
+outline = PackedVector2Array(1639.9, 1547.5, 650, 557.5, -339.9, 1547.5, -269.2, 1618.2, -481.4, 1830.3, -976.3, 1335.3, -1612.7, 1971.7, -905.6, 2678.8, -269.2, 2042.5, -297.5, 2014.2, -85.4, 1802, 367.2, 2254.6, 155, 2466.7, 13.6, 2325.3, -552.1, 2891, 296.4, 3739.5, 862.1, 3173.8, 848, 3159.7, 989.4, 3018.3, 1357.1, 3386, 1922.8, 2820.3, 1682.4, 2579.9, 1894.5, 2367.7, 2205.6, 2678.8, 2912.7, 1971.7, 2276.3, 1335.3, 1781.4, 1830.3, 1569.2, 1618.2)
+wall_edges = PackedInt32Array(0, 1, 4, 5, 24, 25)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(565.1, 1292.9)
+position = Vector2(-99.5, 3089)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(536.9, 868.7)
+position = Vector2(876.3, 1292.9)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(211.6, 515.1)
+position = Vector2(-1032.9, 2042.5)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1328.8, 896.9)
+position = Vector2(2276.3, 2099)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(1031.8, 345.4)
+position = Vector2(1159.1, 1406.1)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(989.4, 1264.6)
+position = Vector2(1385.4, 2848.6)
+
+[node name="Spawn4" type="Marker2D" parent="."]
+position = Vector2(367.2, 1886.9)
+
+[node name="Spawn5" type="Marker2D" parent="."]
+position = Vector2(367.2, 3301.1)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(437.9, -78.9)
+position = Vector2(-1287.5, 1646.5)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(890.4, -50.6)
+position = Vector2(1031.8, 939.4)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(1427.8, 486.8)
+position = Vector2(2587.5, 1646.5)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(310.6, 981.8)
+position = Vector2(98.5, 1618.2)
+
+[node name="Pit0" type="StaticBody2D" parent="."]
+visible = false
+script = ExtResource("2")
+outline = PackedVector2Array(551, 2438.4, 650, 2537.4, 791.4, 2396, 1003.6, 2608.1, 791.4, 2820.3, 812.6, 2841.5, 671.2, 2982.9, 338.9, 2650.6)
+
+[node name="Pit1" type="StaticBody2D" parent="."]
+visible = false
+script = ExtResource("2")
+outline = PackedVector2Array(1597.5, 2014.2, 1569.2, 2042.5, 1710.7, 2183.9, 1498.5, 2396, 1357.1, 2254.6, 1187.4, 2424.3, 975.3, 2212.2, 1385.4, 1802)
 
 [node name="Channel" type="Node2D" parent="."]
 script = ExtResource("3")
-path = PackedVector2Array(225.7, 133.3, 1286.4, 1193.9)
-width = 240.4
-bridges = PackedFloat32Array(452.0, 1102.5)
+path = PackedVector2Array(155, 1052.5, 1145, 2042.5)
+width = 282.8
+bridges = PackedFloat32Array(310.6, 650.0, 989.4)
 
 [node name="Sluice1" parent="." instance=ExtResource("sluice")]
-position = Vector2(409.6, 119.1)
+position = Vector2(501.5, 1172.7)
