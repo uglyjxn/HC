@@ -197,7 +197,7 @@ room('graveyard', 'kirche', U((0, 0, 20, 16), (3, 16, 13, 19.8)), [('L0', 8.0), 
 	centre=('siegel', 10.0, 9.0, 2.6), power=dict(mond=.62), edge=.6)
 room('cathedral_gate', 'kirche', U((3, 3, 22, 21), (15, 0, 24, 7), (0, 14, 7, 23)), [('L0', 18.8), ('R3', 8.6), ('R0', 19.6)], (13.4, 19.6), (18.6, 18.2), (11.8, 11.6),
 	[(12.0, 6.8), (5.4, 12.6), (18.6, 6.4), (18.4, 14.4), (6.6, 18.0), (6.4, 6.4)], 'c8405a ff4a5a ff9a50 b040ff ff4060',
-	[('bloodwell', 4.5, 4.6, 0), ('statue', 12.2, 4.0, 0, dict(who='bearer', s=1.1)), ('statue', 3.95, 8.2, 90, dict(who='mourner')), ('statue', 3.95, 12.0, 90, dict(who='mourner')), ('pillar', 7.4, 9.4, 0), ('pillar', 16.4, 9.0, 0), ('pillar', 7.6, 15.6, 0), ('pillar', 16.4, 15.4, 0),
+	[('bloodwell', 4.5, 4.6, 0), ('statue', 12.2, 4.0, 0, dict(who='bearer', s=1.1)), ('statue', 3.95, 8.2, 90, dict(who='mourner')), ('statue', 3.95, 12.0, 90, dict(who='mourner')), ('candles', 4.4, 10.1, 90, dict(group='B')), ('candles', 7.6, 7.6, 0), ('pillar', 7.4, 9.4, 0), ('pillar', 16.4, 9.0, 0), ('pillar', 7.6, 15.6, 0), ('pillar', 16.4, 15.4, 0),
 	 ('gargoyle', 23.2, 5.8, 90), ('gargoyle', 5.6, 22.2, 0), ('brazier', 20.8, 10.0, 0), ('brazier', 9.4, 19.8, 0), ('brazier', 20.6, 19.6, 0)],
 	centre=('uhr', 11.8, 11.8, 4.2), glass=('violet', 'rose'), snow=.35, edge=.5)
 room('rest', 'kirche', L(11.5, 10.4, 8.8, 7.6), [('L', 5.0), ('R', 3.2), ('R', 8.6)], (7.4, 9.2), (5.8, 7.6), (6.0, 4.6),
