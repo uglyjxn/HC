@@ -15,8 +15,8 @@ var stuck := false
 var stay := STAY
 var host: Fighter
 var offset := Vector2.ZERO
-# Widerhaken: Diese Gegner kommen mit zurück.
-var hooked: Array[Fighter] = []
+# Widerhaken: Diese Gegner kommen mit zurück. Ohne Typ, sonst lässt sich ein freigegebener Gegner nicht mehr löschen.
+var hooked := []
 
 func launch(actor: Fighter, data: WeaponData) -> void:
 	hero = actor as Hunter

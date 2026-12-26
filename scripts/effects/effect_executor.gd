@@ -100,7 +100,7 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 			show_area(target.position,rule.radius,seconds,Color("79dcff44") if kind == "frost" else (Color("95cb6255") if kind == "poison" else Color("ff784653")))
 			fields.append({"kind":kind,"at":target.position,"radius":rule.radius,"left":seconds,"next":0.0})
 		"weak":
-			for foe: Revenant in build.town.enemies:
+			for foe: Revenant in build.town.enemies.duplicate():
 				var end := dash_origin + hero.dash.direction * 136
 				if Geometry2D.get_closest_point_to_segment(foe.position,dash_origin,end).distance_to(foe.position) < rule.radius:
 					inflict(foe,"weak",1,seconds)

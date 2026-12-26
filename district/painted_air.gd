@@ -33,6 +33,7 @@ func _draw() -> void:
 
 # Drei Ebenen: ferne Körner, Flocken und wenige große ganz vorn.
 func snow(tone: Color) -> void:
+	var view := (get_global_transform_with_canvas().affine_inverse()*get_viewport_rect()).grow(20)
 	var gust := 0.5+0.5*sin(time*0.23)+0.3*sin(time*0.71)
 	for i: int in roundi(420*plenty):
 		var near := 0 if i % 21 < 13 else (1 if i % 21 < 20 else 2)
@@ -41,6 +42,8 @@ func snow(tone: Color) -> void:
 		var drift := pace*(0.35+0.4*gust)
 		var x := box.position.x+fposmod(313.71*i-drift*0.35*time+18*sin(time*1.1+i),box.size.x)
 		var y := box.position.y+fposmod(543.17*i+pace*time,box.size.y)
+		if not view.has_point(Vector2(x,y)):
+			continue
 		var turn := time*(0.8+0.4*sin(i))+i
 		var way := Vector2(cos(turn),0.55*sin(turn)+0.7).normalized()*size
 		draw_line(Vector2(x,y)-way,Vector2(x,y)+way,Color(tone,[0.42,0.75,0.40][near]),size*0.95)

@@ -251,6 +251,21 @@ func spears() -> void:
 	await tap("special")
 	await frames(100)
 	assert(foe().position.distance_to(hero.position) < 190)
+	# Stirbt er am Haken, lässt die Lanze ihn ohne Fehler los.
+	var watch := ErrorCount.new()
+	OS.add_logger(watch)
+	await stage("spear",[Vector2(320,0),Vector2(500,0)],"barb")
+	var spear := ReturningSpear.new()
+	hero.get_parent().add_child(spear)
+	spear.launch(hero,hero.attack.weapon)
+	spear.set_physics_process(false)
+	spear.hooked.append(foe())
+	foe().fall()
+	await frames(2)
+	spear.drag()
+	assert(spear.hooked.is_empty())
+	OS.remove_logger(watch)
+	assert(watch.count == 0)
 	# Wetterhahn: weit gehalten, Landung trifft, in der Luft unverwundbar.
 	await stage("vane",[Vector2(330,40)])
 	await tap("special",48)
@@ -372,6 +387,24 @@ func guns() -> void:
 	assert(form.pools.size() == 1 and foe().mired > 0 and lost() == 0)
 	await tap("attack",24)
 	assert(form.pools[0].lit and lost() >= 45)
+	# Eine abgelaufene Lache verschwindet, auch wenn das Feuer gerade auf sie überspringt.
+	var watch := ErrorCount.new()
+	OS.add_logger(watch)
+	await stage("dragon",[Vector2(500,0)])
+	form = hero.attack.form
+	form.pour(spot+Vector2(100,0),88,8)
+	form.pour(spot+Vector2(200,0),88,8)
+	form.ignite(form.pools[0])
+	form.pools[1].age = 7.95
+	await frames(20)
+	assert(form.pools.size() == 1 and form.pools[0].lit)
+	form.pools[0].age = 10
+	await frames(4)
+	assert(form.pools.is_empty())
+	form.pour(spot,88,8)
+	assert(form.pools.size() == 1)
+	OS.remove_logger(watch)
+	assert(watch.count == 0)
 	# Überdruck: stößt weg statt zu überhitzen.
 	await stage("dragon",[Vector2(-90,0)],"overpressure")
 	await tap("attack",175)
@@ -429,6 +462,20 @@ func doors() -> void:
 	await frames(20)
 	await tap("dash")
 	assert(form.held < 0 and form.guests.is_empty())
+	# Stirbt ein Mitfahrer, wird sein Platz ohne Fehler frei.
+	var watch := ErrorCount.new()
+	OS.add_logger(watch)
+	await stage("turnstile",[Vector2(90,0),Vector2(500,0)])
+	form = hero.attack.form
+	Input.action_press("special")
+	await frames(20)
+	assert(form.guests.size() == 1)
+	foe().health.current = 1
+	await frames(30)
+	assert(form.held >= 0 and form.guests.is_empty())
+	Input.action_release("special")
+	OS.remove_logger(watch)
+	assert(watch.count == 0)
 	# Karussell: acht Plätze, wer nicht mitfährt, wird angerempelt.
 	var ring := []
 	for i: int in 9:

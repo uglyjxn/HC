@@ -16,8 +16,8 @@ var timer := 5.0
 var interval := 5.0
 var tone := Color(TONES[0])
 var prop: CourtProp
-var fire := Node2D.new()
-var flash := CourtGlow.new()
+var fire: Node2D
+var flash: CourtGlow
 # Zeit seit der letzten Stichflamme.
 var burnt := 9.0
 var lit := false
@@ -31,10 +31,12 @@ func plant(layout: RoomLayout, viewer: Node2D, area: int) -> void:
 	prop.position = position
 	prop.viewer = viewer
 	layout.add_child(prop)
+	flash = CourtGlow.new()
 	flash.radius = 330
 	flash.tint = Color(tone,0.0)
 	flash.z_index = 3
 	add_child(flash)
+	fire = Node2D.new()
 	fire.z_index = 5
 	fire.draw.connect(draw_fire)
 	add_child(fire)
