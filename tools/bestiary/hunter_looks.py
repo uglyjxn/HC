@@ -1,6 +1,6 @@
 """Fünf Entwürfe für einen neuen Elias. Skelett, Bewegungen und Waffen bleiben, nur Körper, Kopf und Kleidung sind neu.
 
-Auswahl über die Umgebungsvariable ELIAS (sturm, wolf, dreispitz, rabe, elfenbein), siehe hunter.body().
+Auswahl über die Umgebungsvariable ELIAS (sturm, wolf, dreispitz, rabe, elfenbein, mit Kapuze glut, feder, haupt), siehe hunter.body().
 Maße wie in hunter.py: vorn ist -y, Glieder zeigen nach -z, 10 Einheiten = 1 Meter.
 """
 import numpy as np
@@ -324,7 +324,126 @@ def elfenbein(Hero):
 	return c
 
 
-LOOKS = dict(sturm=sturm, wolf=wolf, dreispitz=dreispitz, rabe=rabe, elfenbein=elfenbein)
+# ------------------------------------------------------------------ Zweite Runde: Kapuze, Gesicht im Schatten
+def hood(c, mat, lining, eyes=None, peak=0.0, back=1.0, trim=None):
+	"""Tiefe Kapuze. Darin nur Schwarz, auf Wunsch zwei glühende Augen. peak zieht die Spitze nach vorn."""
+	c('head', 'void', loft([(0, .25, -1.3), (0, 0, .5)], [.72, .74], 1, 6), line=970)
+	c.head('void', sym((.7, -1.35, 2.0), (1.12, -1.05, 1.4), (1.1, -.95, .5), (.8, -.8, -.6), (0, -1.45, 2.2), (0, -1.25, .5), (0, -1.0, -.7), (.7, .6, 1), (.6, .5, 0)), line=970)
+	if eyes:
+		for s in (1, -1):
+			c.head(eyes, hull([(s * x, y, z) for x, y, z in ((.2, -1.52, .92), (.88, -1.32, 1.24), (.8, -1.3, .92), (.36, -1.5, .74), (.5, -1.0, .95))]))
+	rim = [(0, -2.35 - peak, 2.2 - peak * .25), (.75, -1.8, 2.15), (1.28, -1.45, 1.4), (1.3, -1.25, .4), (1.05, -1.15, -.6)]
+	for s in (1, -1):
+		R = [V(s * x, y, z) for x, y, z in rim]
+		c.head(mat, hull([*R[:3], V(0, -.6, 3.1), V(0, 1.5, 2.9), V(s * 1.25, .5, 2.3), V(s * .25, -1.3, 2.45)]), hull([*R[2:], V(s * 1.42, .4, 2.0), V(s * 1.5, .5, -.5), V(0, 1.75, -.5), V(0, 1.75, 2.4), V(s * 1.25, .6, 2.0), V(s * 1.38, -.4, .6)]), line=960)
+		c.head(lining, loft([p + V(s * .03, -.05, 0) for p in R], [.09, .15, .18, .18, .12], 1, 4), line=961)
+		if trim:
+			c.head(trim, loft([p + V(s * .1, .32, .1) for p in R], [.05, .1, .12, .12, .08], .8, 4), line=962)
+	c.head(mat, blade((0, .8, 2.3), (.1, 1.9 + 1.2 * back, .3), 1.15, .8, (0, .55, .5), (1, 0, 0), .3, .9), line=960)
+
+
+def cowl(c, mat, low=2.7):
+	"""Kragen der Kapuze: liegt über Schultern und Brust, vorn spitz."""
+	c('chest', mat, hull([(1.2, -1.0, 5.5), (-1.2, -1.0, 5.5), (1.2, 1.2, 5.6), (-1.2, 1.2, 5.6), (2.5, -.9, 4.1), (-2.5, -.9, 4.1), (2.6, 1.0, 4.2), (-2.6, 1.0, 4.2), (0, -2.0, 4.5), (0, -2.05, low), (.9, -1.9, low + .9), (-.9, -1.9, low + .9), (0, 1.9, 3.4), (1.5, 1.6, 3.6), (-1.5, 1.6, 3.6)]))
+
+
+def glut(Hero):
+	"""Rote Kapuze mit Halbumhang, glühende Augen, ein Arm bloß, der andere gepanzert."""
+	c = Kit(Hero, 'ffb070', 1.2, coat='05050e 11142a 232a4e 4a5a96', lining='1c0410 5a0c20 a81830 e84838', red='3a0414 8c0c22 d81e30 ff6a48', trouser='05050c 0e1020 1c2038 343c60', plate='08080f 262844 565c88 b4c0e8', void='020206 020206 030308 05050c')
+	c.P.glow('gleam', 'b03000', 'ff8a18', 'ffe070')
+	c.f.legs, c.f.chin, c.f.wide = 1.14, 8, .12
+	legs(c, 'trouser', 'coat', 'plate', .95, .5)
+	torso(c, 'coat', 2.3, 1.12)
+	c('chest', 'leather', loft([(-1.7, -1.45, 3.2), (-.2, -1.98, 1.8), (1.4, -1.3, -.1)], .32, .5, 4, (.7, 0, .7)))
+	buckle(c)
+	arm(c, -1, 'skin', 1.0)
+	c('hand-1', 'shirt', loft([(0, 0, -.6), (0, 0, -1.5), (0, 0, -3.1)], [.86, .84, .56], 1, 6))
+	fist(c, -1, 'coat')
+	arm(c, 1, 'coat', 1.0)
+	c('hand1', 'plate', loft([(0, 0, .5), (0, 0, -1.0), (0, 0, -3.1)], [1.1, 1.02, .66], 1, 6), blade((.5, .5, .1), (1.2, 1.5, 1.7), .5, .5))
+	c('hand1', 'gold', loft([(0, 0, -.2), (0, 0, -.6)], [1.16, 1.12], 1, 6), loft([(0, 0, -2.3), (0, 0, -2.7)], [.88, .82], 1, 6))
+	fist(c, 1, 'plate', 1.15)
+	c('chest', 'plate', hull([(1.7, -1.25, 4.4), (1.7, 1.25, 4.4), (3.3, -1.45, 4.0), (3.9, 0, 3.4), (3.3, 1.45, 4.0), (2.6, 0, 5.1), (3.5, -1.3, 2.7), (3.6, 1.3, 2.7)]), hull([(2.6, -1.35, 3.2), (3.8, -1.2, 2.9), (4.1, 0, 2.7), (2.6, 1.35, 3.2), (3.8, 1.2, 2.9), (3.5, -1.0, 1.4), (3.7, .9, 1.4)]))
+	c('chest', 'gold', loft([(1.9, -1.5, 4.25), (3.3, -1.55, 3.9), (4.0, 0, 3.3), (3.4, 1.55, 3.9)], [.12, .26, .26, .12], .8, 4), loft([(2.6, -1.4, 3.1), (3.6, -1.1, 1.5), (3.8, .9, 1.5)], [.1, .22, .1], .8, 4))
+	c.cloth('red', 'chest', lambda u, v: (3.4 - 4.6 * u + 1.0 * v, 1.2 + .7 * v + .35 * zig(u * TAU * 1.5) * v + .5 * math.sin(math.pi * u), 4.4 - .5 * abs(u - .5) - 5.6 * v), 11, 5, lambda u: 1 - .22 * abs(2 * ((u * 2) % 1) - 1), 'lining')
+	tail(c, 1, 'red', 'lining', 9.2, 1.0, .3)
+	tail(c, -1, 'coat', 'lining', 6.2, .9, .35)
+	front(c, 1, 'coat', 5.0)
+	cowl(c, 'red')
+	scarf(c, 'red', .8, False)
+	hood(c, 'red', 'lining', 'gleam', .15, .6, 'gold')
+	return c
+
+
+def feder(Hero):
+	"""Der Rabe, nachgeschärft: hellere Federn, spitzer Kapuzenschnabel, kaltes Augenlicht, kein Mundtuch."""
+	c = Kit(Hero, 'b9a0ff', 1.22, coat='05040c 1a1236 3e3074 8068c4', feather='04040c 10162e 28386a 5c84c4', lining='14042c 48188c 8c3ce0 cc90ff', red='1c0630 4c1880 9040e0 d8a0ff', trouser='05040c 0e0c1a 1c1a36 3a3666', wrap='1a1830 54548a a4a8d0 eceeff', void='020206 020206 030308 05050c')
+	c.P.glow('gleam', '06505c', '18c8c0', 'a0fff0')
+	c.f.legs, c.f.chin, c.f.wide = 1.16, 8, 0
+	legs(c, 'trouser', 'coat', None, .88, .4)
+	c.both('shin*', 'wrap', lambda s: loft([(0, 0, -.6), (0, .1, -1.2), (0, .1, -1.8)], [.94, .95, .86], 1, 6))
+	torso(c, 'coat', 2.1, 1.05)
+	c('chest', 'wrap', loft([(1.2, -1.45, 2.9), (0, -1.85, 1.7), (-1.2, -1.2, 0)], .28, .5, 4, (.7, 0, -.7)))
+	buckle(c, 'wrap', 'steel')
+	for s in (1, -1):
+		n = '1' if s > 0 else '-1'
+		arm(c, s, 'coat', .88)
+		c('hand' + n, 'wrap', loft([(0, 0, -.7), (0, 0, -1.8), (0, 0, -3.0)], [.84, .76, .54], 1, 6))
+		fist(c, s, 'coat', .95)
+	for r, (z, out, down, m, w) in enumerate(((3.7, 4.7, 3.7, 11, 1.05), (4.7, 3.9, 2.0, 9, 1.05))):
+		for i, a in enumerate(np.linspace(-2.15, 2.15, m)):
+			p = V(math.sin(a) * 1.5, math.cos(a) * .95 + .1, z)
+			q = V(math.sin(a) * out, math.cos(a) * (out * .62) + .1, z - down + .5 * (i % 2))
+			c('chest', 'feather', blade(p, q, w, .35, (0, 0, .8), (math.cos(a), -math.sin(a), 0), .55, .6), line=950 + r * 2 + i % 2)
+	for s in (1, -1):
+		n = '1' if s > 0 else '-1'
+		for i, (x, l) in enumerate(((-.7, 8.8), (.4, 9.6), (1.5, 8.4), (2.5, 6.6))):
+			c('tail' + n, 'feather' if i % 2 else 'coat', blade((s * x * .5, .5 - .25 * max(0, x), 1.6), (s * x * 1.35, .9 - .3 * x + .2 * (i % 2), 1.6 - l), .95, .22, (0, .3, 0), (1, 0, 0), .55, .7, 7))
+		c('tail' + n, 'lining', blade((s * .3, .2, 1.0), (s * .9, .5, -6.2), 1.3, .15, (0, 0, 0), (1, 0, 0), .5, .8, 7))
+	cowl(c, 'coat', 3.1)
+	scarf(c, 'red', .55, False)
+	hood(c, 'coat', 'lining', 'gleam', .75, 1.0)
+	return c
+
+
+def haupt(Hero):
+	"""Wolfshaupt als Kapuze: Ohren und Schnauze über schwarzem Nichts, schwerer Pelz, keine Augen."""
+	c = Kit(Hero, 'ffcf8a', 1.24, fur='16141f 474a5e 8c8a9e dcd8e2', coat='0c0a10 2a1c1c 4e3428 84603e', red='2a0410 7a1020 c0242c f86848', trouser='0a0a14 1a1e2c 303850 56628a', lining='0c0a10 241820 3c2830 5c4040', void='020206 020206 030308 05050c')
+	c.f.legs, c.f.chin, c.f.wide = 1.08, 6, .4
+	legs(c, 'trouser', 'coat', 'fur', 1.12, .4)
+	torso(c, 'coat', 2.7, 1.4, .74)
+	for s in (1, -1):
+		c('chest', 'leather', loft([(s * 1.6, -1.6, 3.2), (0, -2.05, 1.7), (-s * 1.5, -1.35, -.2)], .34, .5, 4, (.7, 0, s * .7)))
+	buckle(c, 'leather', 'steel')
+	for s in (1, -1):
+		n = '1' if s > 0 else '-1'
+		arm(c, s, 'skin', 1.2)
+		c('hand' + n, 'leather', loft([(0, 0, -.5), (0, 0, -1.6), (0, 0, -3.0)], [1.05, .96, .7], 1, 6))
+		c('hand' + n, 'steel', loft([(0, 0, -.45), (0, 0, -.9)], [1.13, 1.1], 1, 6))
+		fist(c, s, 'leather', 1.1)
+	for r, (z, out, down, m) in enumerate(((4.5, 4.5, 2.1, 13), (5.0, 3.3, 1.4, 9))):
+		for i, a in enumerate(np.linspace(-2.7, 2.7, m)):
+			p = V(math.sin(a) * 1.7, math.cos(a) * 1.0 + .1, z)
+			o = V(math.sin(a) * out, math.cos(a) * out * .56 + .1, z - down - .5 * (i % 2))
+			c('chest', 'fur', blade(p, o, 1.1, .6, (0, 0, .8), (math.cos(a), -math.sin(a), 0), .4, .8), line=950 + r)
+	c.cloth('fur', 'chest', lambda u, v: ((u - .5) * (4.6 - 1.4 * v), 1.6 + .5 * v + .3 * zig(u * TAU * 2.5), 4.0 - 5.6 * v), 13, 4, spikes(5, .45, 2), 'coat')
+	for s in (1, -1):
+		tail(c, s, 'fur', 'coat', 7.4, .95, .45, .8)
+		front(c, s, 'coat', 3.8)
+	scarf(c, 'red', .75, False)
+	hood(c, 'fur', 'lining', None, 0, .3)
+	# Schnauze, Fänge, Ohren und geschlossene Augen des Wolfs auf der Kapuze
+	c.head('fur', sym((.72, -1.6, 2.35), (.42, -2.95, 2.15), (.34, -3.0, 2.55), (.75, -1.2, 3.0), (.5, -.4, 3.35), (.95, -.4, 2.8)), line=963)
+	c.head('dark', sym((.3, -2.85, 2.62), (.26, -3.15, 2.5), (.3, -3.08, 2.25), (0, -3.2, 2.4)))
+	for s in (1, -1):
+		c.head('fur', hull([(s * x, y, z) for x, y, z in ((.35, -.2, 3.1), (1.2, -.1, 2.7), (.7, .6, 2.9), (1.25, .1, 4.5))]), line=964 + s)
+		c.head('lining', hull([(s * x, y, z) for x, y, z in ((.55, -.24, 3.15), (1.08, -.2, 2.95), (.8, -.05, 3.0), (1.18, -.02, 4.1))]))
+		c.head('dark', hull([(s * x, y, z) for x, y, z in ((.4, -1.75, 2.72), (.85, -1.2, 2.95), (.86, -1.25, 2.78), (.5, -1.75, 2.6), (.4, -1.2, 2.6))]))
+		c.head('shirt', blade((s * .42, -2.7, 2.2), (s * .44, -2.75, 1.45), .2, .8), blade((s * .62, -2.1, 2.2), (s * .66, -2.1, 1.65), .17, .8))
+	return c
+
+
+LOOKS = dict(sturm=sturm, wolf=wolf, dreispitz=dreispitz, rabe=rabe, elfenbein=elfenbein, glut=glut, feder=feder, haupt=haupt)
 
 
 def adapt(f, R, T):
