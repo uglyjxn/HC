@@ -289,13 +289,25 @@ static func assign_events(all: Array[Stop]) -> void:
 	for node: Stop in all:
 		if node.kind != "event":
 			continue
-		var fits := func(id: int) -> bool: return node.depth >= Encounters.at(id).get("from",0) and Encounters.at(id).id not in AREAS[node.area].without
+		var fits := func(id: int) -> bool: return Encounters.fits(Encounters.at(id),node)
 		if not bag.any(fits):
 			for id: int in Encounters.LIST.size():
 				bag.append(id)
 		var pool := bag.filter(fits)
 		node.event_id = pool[RNG.map.randi_range(0,pool.size()-1)]
 		bag.erase(node.event_id)
+
+# Führt ein Weg von hier noch zu einem Raum dieser Art?
+static func leads_to(from: Stop, kind: String) -> bool:
+	var reach: Array[Stop] = from.exits.duplicate()
+	while not reach.is_empty():
+		var stop: Stop = reach.pop_back()
+		if stop.kind == kind:
+			return true
+		for next: Stop in stop.exits:
+			if next not in reach:
+				reach.append(next)
+	return false
 
 static func fill(node: Stop) -> void:
 	var depth := node.depth

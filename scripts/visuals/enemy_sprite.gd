@@ -8,6 +8,7 @@ const TIMING := "res://assets/foes/timing.json"
 const MODELS := {
 	"Wiedergänger": "dead",
 	"Irrlicht": "wisp",
+	"Der andere Elias": "doppel",
 	"Grabwächter": "guard",
 	"Alb": "nightmare",
 	"Kirchengrimm": "dog",

@@ -76,6 +76,8 @@ func contact(area: Area2D) -> void:
 		if kind == "attack" and lane_fx > 0:
 			forge.pin(target)
 	else:
+		if target is Hunter and source is Revenant and source.id:
+			RunManager.slayer = source.id
 		target.receive(roundi(power*source.weakness()),impulse)
 
 func _physics_process(delta: float) -> void:

@@ -30,6 +30,21 @@ var foresight := false
 var sorrow := 0
 # Severin hat sein Wort gegeben, am Domtor keine Rüstung zu tragen.
 var toast := false
+# Heinzelmann: verliehene Segen mit Seltenheit, Stufe und Räumen bis zur Rückgabe.
+var workshop: Array = []
+# Kirchengrimm: "bone" hat ihn satt gemacht, "tail" wütend.
+var hound := ""
+# Fährmann: Lohn des nächsten Kampfraums.
+var ferry := ""
+# Der andere Elias kämpft im nächsten Kampfraum mit.
+var twin := false
+# Seele aus der Tasse: "free" zeigt die richtige Tasse, "keep" gibt Schaden je Gegner. souls zählt mit.
+var soul := ""
+var souls := 0
+# Marta verkauft heute Nacht zum halben Preis.
+var favour := false
+# Wer Elias zuletzt getroffen hat (Name der Gegnerdatei).
+var slayer := ""
 # Läuft gerade der Kampf gegen Severin? Danach steht hier sein letzter Satz der Nacht.
 var feud: SeverinFeud
 var parting := ""
@@ -157,6 +172,14 @@ func clear_omens() -> void:
 	foresight = false
 	sorrow = 0
 	toast = false
+	workshop = []
+	hound = ""
+	ferry = ""
+	twin = false
+	soul = ""
+	souls = 0
+	favour = false
+	slayer = ""
 	feud = null
 	parting = ""
 	favor = ""
@@ -175,7 +198,26 @@ func omens() -> Array[String]:
 		found.append("Im nächsten Kampf entfällt Welle 1")
 	if toast:
 		found.append("Severin kommt ohne Rüstung")
+	for job: Dictionary in workshop:
+		var left := int(job.rooms)-1
+		found.append("%s ist beim Heinzelmann   ·   %s" % [load(job.item).title,"noch %d %s" % [left,"Raum" if left == 1 else "Räume"] if left > 0 else "nächster Raum"])
+	if hound:
+		found.append("Der Kirchengrimm ist satt   ·   halbes Leben" if hound == "bone" else "Der Kirchengrimm ist wütend   ·   doppelter Lohn")
+	if ferry:
+		found.append("Fährmann   ·   nächster Kampfraum: "+ferry)
+	if twin and (current == null or current.peaceful() or cleared):
+		found.append("Der andere Elias hilft im nächsten Kampf")
+	if soul == "free":
+		found.append("Die Seele kennt die richtige Tasse")
+	elif soul == "keep":
+		found.append("Flüsternde Tasse   ·   +%d %% Schaden" % souls)
+	if favour:
+		found.append("Marta   ·   alles zum halben Preis")
 	return found
+
+# Preis einer Ware. Wer Martas Stand gehalten hat, zahlt die Hälfte.
+func price(base: int) -> int:
+	return ceili(base*0.5) if favour else base
 
 # Räume, in die man von hier aus gehen kann. Die Kutsche überspringt eine Reihe.
 func routes() -> Array[MapGenerator.Stop]:
@@ -198,6 +240,8 @@ func routes() -> Array[MapGenerator.Stop]:
 func settle_omens() -> void:
 	if current.kind not in ["fight","elite","curse"]:
 		return
+	if ferry and current.bonus == ferry:
+		ferry = ""
 	if foresight and current.waves.size() > 1:
 		foresight = false
 		current.waves.remove_at(0)
@@ -262,6 +306,7 @@ func advance(destination: MapGenerator.Stop) -> bool:
 		chalk.clear()
 		marked.clear()
 		remaining = 480.0
+		hound = ""
 	current = destination
 	current.visited = true
 	cleared = false
@@ -282,6 +327,11 @@ func claim(hero: Hunter) -> void:
 		Ledger.work("echo")
 	Ledger.clear(current)
 	var factor := current.factor()
+	if current.kind == "mini" and hound == "tail":
+		factor *= 2
+		receipt += " · doppelt"
+	if not current.peaceful():
+		twin = false
 	match current.reward:
 		0:
 			gold += GOLD*factor
@@ -301,6 +351,8 @@ func finish(victory: bool) -> void:
 	if not victory and is_instance_valid(feud):
 		feud.lost()
 	feud = null
+	if not victory and slayer:
+		GameState.nemesis = slayer
 	if not finds.is_empty():
 		GameState.past = finds.duplicate()
 	if victory:

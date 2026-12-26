@@ -34,14 +34,13 @@ func signature(value: int, area := 0) -> String:
 				for other: MapGenerator.Stop in row:
 					for end: MapGenerator.Stop in other.exits:
 						assert(other.lane <= node.lane or end.lane >= next.lane)
-	# Keine Begegnung doppelt, solange noch andere übrig sind, und Severin nie zu früh.
+	# Keine Begegnung doppelt, solange noch andere passen, und jede nur dort, wo sie hingehört.
 	var talks: Array[int] = []
 	for row: Array in rows:
 		for node: MapGenerator.Stop in row:
 			if node.kind == "event":
-				assert(node.depth >= Encounters.at(node.event_id).get("from",0))
-				assert(Encounters.at(node.event_id).id not in region.without)
-				assert(node.event_id not in talks or talks.size() >= Encounters.LIST.size()-1-region.without.size())
+				assert(Encounters.fits(Encounters.at(node.event_id),node))
+				assert(node.event_id not in talks or range(Encounters.LIST.size()).all(func(id: int) -> bool: return id in talks or not Encounters.fits(Encounters.at(id),node)))
 				talks.append(node.event_id)
 	assert(kinds.size() == 9 and kinds.mini == 1 and kinds.shop >= region.minimum.shop and kinds.event >= region.minimum.event)
 	return result
@@ -126,11 +125,11 @@ func _ready() -> void:
 					gold += 80
 				"event":
 					# Zweimal reden, dann die Wahl ohne Folgen für Karte und Kampf.
-					var pick: String = {"muenzerin":"gift","briefe":"forget","severin":"decline"}.get(Encounters.at(node.event_id).id,"leave")
+					var pick: String = {"muenzerin":"gift","briefe":"forget","severin":"decline","vorhang":"boo"}.get(Encounters.at(node.event_id).id,"leave")
 					main.station.talk.advance()
 					main.station.choose(pick)
 					main.station.talk.skip()
-					gold += {"gift":15,"decline":40}.get(pick,0)
+					gold += {"gift":15,"decline":40,"boo":20}.get(pick,0)
 		else:
 			assert(not room.warnings.is_empty())
 		for index: int in node.waves.size():

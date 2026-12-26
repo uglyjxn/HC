@@ -8,6 +8,12 @@ signal act_changed(act: int)
 const RANGED: Array[String] = ["shot","fan","summon","spiral","blasts","swarm"]
 enum State { IDLE, CHASE, TELEGRAPH, ATTACK, STUNNED, DEAD }
 @export var data: EnemyData
+# Name der Datei in data/enemies.
+var id := ""
+# Aufgabe einer Begegnung: liefert statt Angriff und Verfolgung die Geschwindigkeit. errand(gegner, dt) -> Vector2
+var errand: Callable
+# Ziel anstelle von Elias (Martas Stand), bis Elias ihn trifft.
+var quarry: Node2D
 var state := State.IDLE
 var timer := 0.8
 var paths: AStarGrid2D
@@ -79,6 +85,8 @@ func strand(seconds: float) -> void:
 func receive(base: int, impulse: Vector2, slam := false, secondary := false, armor_scale := 1.0) -> void:
 	if dozing and build:
 		build.town.rouse(squad)
+	if not secondary:
+		quarry = null
 	if stranded > 0:
 		base *= 2
 	if data.shell > 0 and impulse != Vector2.ZERO:
@@ -146,6 +154,16 @@ func _physics_process(dt: float) -> void:
 		return
 	timer -= dt*pace
 	var motion := Vector2.ZERO
+	if errand.is_valid():
+		if state == State.STUNNED and timer > 0:
+			travel(Vector2.ZERO,dt)
+			return
+		state = State.CHASE
+		motion = errand.call(self,dt)
+		if motion.length() > 1:
+			facing = motion.normalized()
+		travel(motion*pace,dt)
+		return
 	match state:
 		State.IDLE, State.STUNNED:
 			if timer <= 0:
@@ -155,10 +173,11 @@ func _physics_process(dt: float) -> void:
 			if timer <= 0:
 				state = State.CHASE
 		State.CHASE:
-			var toward := global_position.direction_to(target.global_position)
+			var goal := aim()
+			var toward := global_position.direction_to(goal)
 			facing = facing.rotated(clampf(facing.angle_to(toward),-PLOD*dt,PLOD*dt)) if data.shell > 0 else toward
-			var distance := position.distance_to(target.position)
-			var ray := PhysicsRayQueryParameters2D.create(position,target.position,1)
+			var distance := position.distance_to(goal)
+			var ray := PhysicsRayQueryParameters2D.create(position,goal,1)
 			var visible_target := get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 			if channel and not submerged:
 				motion = swim(channel)
@@ -183,11 +202,14 @@ func _physics_process(dt: float) -> void:
 		motion = -facing*stats.speed
 	travel(motion*pace,dt)
 
+func aim() -> Vector2:
+	return quarry.global_position if is_instance_valid(quarry) else target.global_position
+
 # Die Wegsuche läuft je Gegner nur jedes sechste Bild, in großen Räumen kostet sie sonst zu viel.
 var way := Vector2.ZERO
 func pursuit() -> Vector2:
 	if way == Vector2.ZERO or (Engine.get_physics_frames()+get_instance_id()) % 6 == 0:
-		way = steer(self,target.global_position,paths,facing)
+		way = steer(self,aim(),paths,facing)
 	return way
 
 # Weg zum Ziel, auch für verbündete Wiedergänger.
