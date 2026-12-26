@@ -49,14 +49,14 @@ const AFTER_DEATHS := {
 		["S", "Eine hübsche Rechnung. Ich führe trotzdem Buch. Seite eins, Herr Dorn."],
 	],
 	2: [
-		["S", "Zweimal tot und immer noch derselbe Hut. Ihre Treue rührt mich."],
-		["E", "Der Hut kann nichts dafür."],
+		["S", "Zweimal tot und immer noch dieselbe Kapuze. Ihre Treue rührt mich."],
+		["E", "Die Kapuze kann nichts dafür."],
 		["S", "Nein. Wir wissen beide, an wem es liegt."],
 	],
 	3: [
 		["S", "Dreimal. In meiner Familie gilt man ab dem dritten Besuch als Hausfreund."],
 		["E", "Bekomme ich einen Schlüssel?"],
-		["S", "Sie bekommen einen Haken an der Garderobe. Für den Hut. Der Rest fällt ja meist zu Boden."],
+		["S", "Sie bekommen einen Haken an der Garderobe. Für die Kapuze. Der Rest fällt ja meist zu Boden."],
 	],
 	5: [
 		["S", "Zum fünften Mal! Ich habe eine kleine Rede vorbereitet. „Lieber Elias.“ Darf ich Elias sagen?"],
@@ -228,7 +228,7 @@ const BARKS := {
 const LOST_FIRST := "Bis gleich, Herr Dorn. Es ist ja gleich wieder zwei Uhr."
 const LOST := [
 	"Das war Nummer {zahl}. Ich lasse die Tür angelehnt.",
-	"{tode}, Herr Dorn. Kehrt bitte jemand den Hut zusammen?",
+	"{tode}, Herr Dorn. Kehrt bitte jemand die Kapuze zusammen?",
 	"Gute Nacht. Wir sehen uns gestern.",
 	"Sie werden besser. Es hilft Ihnen nur nichts.",
 ]

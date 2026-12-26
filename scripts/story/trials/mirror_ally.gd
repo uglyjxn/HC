@@ -3,7 +3,6 @@ extends CharacterBody2D
 
 # Der andere Elias als Verbündeter: Er ficht einen Kampfraum lang mit und tritt dann zurück in den Spiegel.
 const MODEL := "doppel"
-const TINT := Color(0.6,0.8,1.35)
 const DAMAGE := 34
 const SPEED := 265.0
 const REACH := 118.0
@@ -33,7 +32,10 @@ func join(room: OldTown) -> void:
 	fps = entry.fps
 	sprite.sprite_frames = EnemySprite.frames_for(MODEL)
 	sprite.scale = EnemySprite.size_for(MODEL)
-	sprite.modulate = TINT
+	var glass := ShaderMaterial.new()
+	glass.shader = EnemySprite.shader
+	glass.set_shader_parameter("mirror",1.0)
+	sprite.material = glass
 	add_child(sprite)
 	pose("idle")
 	town.get_node("Entities").add_child(self)

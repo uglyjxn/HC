@@ -33,7 +33,7 @@ func stance() -> String:
 func bound() -> bool:
 	return false
 
-# Füllstand über dem Hut von 0 bis 1, unter 0 gibt es keinen.
+# Füllstand über der Kapuze von 0 bis 1, unter 0 gibt es keinen.
 func gauge() -> float:
 	return -1.0
 

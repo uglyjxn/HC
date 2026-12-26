@@ -118,7 +118,7 @@ func draw_overlay() -> void:
 	if hp.max_armor > 0:
 		bar(top-7, float(hp.armor)/hp.max_armor, Color("ffce68"), wide)
 
-# Fortschritt einer Tastenfolge über dem Hut.
+# Fortschritt einer Tastenfolge über der Kapuze.
 func combo_pips(top: float) -> void:
 	var state := actor.build.combos.pips()
 	if state.is_empty():
@@ -141,7 +141,7 @@ func write(value: String, y: float, size: int, color: Color, alpha := 1.0) -> vo
 	overlay.draw_string_outline(font,Vector2(-150,y),value,HORIZONTAL_ALIGNMENT_CENTER,300,size,6,Color(0.04,0.03,0.07,0.9*alpha))
 	overlay.draw_string(font,Vector2(-150,y),value,HORIZONTAL_ALIGNMENT_CENTER,300,size,Color(color,alpha))
 
-# Zwei Patronen über dem Hut, beim Nachladen füllen sie sich.
+# Zwei Patronen über der Kapuze, beim Nachladen füllen sie sich.
 func shells(top: float) -> void:
 	var attack := (actor as Hunter).attack
 	if not attack.weapon.gun:
@@ -174,7 +174,7 @@ func pressure(top: float) -> void:
 	overlay.draw_rect(frame.grow(2),Color("0c0d13"))
 	overlay.draw_rect(Rect2(frame.position,Vector2(52*minf(1,form.gauge()),7)),Color("7f8aa5") if form.get("hot") else Color("d8391c").lerp(Color("ffe08a"),form.gauge()))
 
-# Domschild beim Decken: Die Rose glüht, über dem Hut füllt sich der Speicher.
+# Domschild beim Decken: Die Rose glüht, über der Kapuze füllt sich der Speicher.
 func retribution(top: float) -> void:
 	var attack := (actor as Hunter).attack
 	if not attack.weapon.door or (attack.door.bracing < 0 and attack.door.stored == 0):
