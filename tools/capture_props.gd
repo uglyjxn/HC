@@ -35,6 +35,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	SaveManager.path = "res://.godot/capture_%d.json" % OS.get_process_id()
+	if not GameState.loaded:
+		GameState.load_profile()
+	Ledger.open_all()
+	GameState.fresh.clear()
 	var tower: Node = preload("res://scenes/hub/clock_tower.tscn").instantiate()
 	add_child(tower)
 	bare(tower)

@@ -10,15 +10,16 @@ const SHELF := 494.0
 # Mehr Funde passen nicht nebeneinander, der Rest steht als Zahl dahinter.
 const SHOWN := 14
 var victory := false
-var first_win := false
+# Was die Nacht im Hof oder im Auftragsbuch verändert hat.
+var news := ""
 var elapsed := 0.0
 var accent := Color("76dfd1")
 var kills := 0
 var finds: Array[BuildManager.Entry] = []
 
-func present(won: bool, first: bool, build: BuildManager) -> void:
+func present(won: bool, build: BuildManager) -> void:
 	victory = won
-	first_win = first
+	news = headline()
 	kills = build.kills
 	finds = build.active.duplicate()
 	accent = UiStyle.GOLD if won else (Color("ceabff") if RunManager.expired else Color("84e5d6"))
@@ -41,6 +42,16 @@ func present(won: bool, first: bool, build: BuildManager) -> void:
 		UiStyle.label(page,SaveManager.warning,"text",15,UiStyle.ORANGE,Vector2(215,692),850,HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		UiStyle.label(page,"Saat %d" % RunManager.run_seed,"text",14,UiStyle.MUTED,Vector2(960,690),296,HORIZONTAL_ALIGNMENT_RIGHT)
+
+func headline() -> String:
+	if not GameState.fresh.is_empty():
+		return "Neu im Hof: "+", ".join(GameState.fresh.map(func(id: String) -> String: return Ledger.PIECES[id].title))
+	if not Ledger.owns("book"):
+		return ""
+	var open := Ledger.PIECES.keys().filter(Ledger.can_buy)
+	if open.is_empty():
+		return ""
+	return "Im Auftragsbuch wartet: "+Ledger.PIECES[open[0]].title if open.size() == 1 else "Im Auftragsbuch warten %d Stücke auf dich" % open.size()
 
 func leave() -> void:
 	get_tree().paused = false
@@ -148,5 +159,5 @@ func draw_gain() -> void:
 	write(640,574,"+%d Erinnerungen" % count,"zahl",32,accent)
 	var line := "%d besiegt  ·  %d Funde  ·  %d Erinnerungen gesamt" % [kills,finds.size(),GameState.memories]
 	write(640,602,line,"text",17,UiStyle.SOFT)
-	if first_win:
-		write(640,626,"Die Glockenschläge im Hof sind jetzt offen","fett",17,UiStyle.GOLD)
+	if news:
+		write(640,626,news,"fett",17,UiStyle.GOLD)

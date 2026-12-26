@@ -283,10 +283,14 @@ func offer(kind: String) -> void:
 	if kind == "Augment" and not can_forge():
 		offer("Segen")
 		return
+	# Die Münze im Brunnen lenkt die erste Segensauswahl der Nacht.
+	var god := RunManager.favor if kind == "Segen" else ""
 	var pool: Array[BuildItem] = []
 	var priority: Array[BuildItem] = []
 	for item: BuildItem in catalog:
 		if shelf(item) != ("Augment" if kind == "Augment" else "Segen") or not eligible(item) or not useful(item):
+			continue
+		if god and item.patron != god:
 			continue
 		pool.append(item)
 		if kind == "Augment" and not partners(item).is_empty():
@@ -308,7 +312,10 @@ func offer(kind: String) -> void:
 			var fits := func(item: BuildItem) -> bool:
 				return not about_status(item) or (kind == "Stufe" and owned(item) != null)
 			priority = priority.filter(fits)
-			pool = pool.filter(fits)
+			# Ein Gott allein hat vielleicht nicht genug anderes.
+			var rest := pool.filter(fits)
+			if not god or not rest.is_empty():
+				pool = rest
 		if kind == "Augment" and i == 1:
 			# Eine Karte passt sicher zu dem, was Elias schon trägt, die anderen sind frei.
 			priority.clear()
@@ -321,6 +328,8 @@ func offer(kind: String) -> void:
 		if about_status(pick):
 			status_cards += 1
 		choices.append(make_entry(pick,roll_tier()))
+	if god:
+		RunManager.favor = ""
 	offer_ready.emit()
 
 # Mehrere Auswahlen nacheinander, die nächste folgt auf equip().
@@ -358,6 +367,8 @@ func note_finds() -> void:
 			RunManager.forged += 1
 		else:
 			RunManager.finds[key(entry.item)] = entry.tier
+	if GameState.loaded:
+		Ledger.carry(active.map(func(entry: Entry) -> BuildItem: return entry.item))
 
 func rebuild() -> void:
 	var old_hp := roundi(stat("hp"))

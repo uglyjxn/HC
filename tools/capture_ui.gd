@@ -100,12 +100,16 @@ func _ready() -> void:
 	await shot("9_station.png")
 	main.station.hide()
 	get_tree().paused = false
+	if not GameState.loaded:
+		GameState.load_profile()
+	Ledger.open_all()
+	GameState.fresh.clear()
 	get_tree().change_scene_to_file("res://scenes/hub/clock_tower.tscn")
 	await get_tree().scene_changed
 	await wait(1.5)
 	var tower: Node = get_tree().current_scene
 	await shot("10_hof.png")
-	tower.open(0)
+	tower.open("clock")
 	await wait(0.4)
 	await shot("11_talente.png")
 	get_tree().quit()

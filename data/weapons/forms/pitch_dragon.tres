@@ -8,7 +8,6 @@ title = "Pechdrache"
 form = ExtResource("2")
 family = "gun"
 variant = "dragon"
-price = 60
 clips = "res://assets/forms/pechdrache.tres"
 picture = ExtResource("4")
 damage = PackedInt32Array(16,16,16,45,24)

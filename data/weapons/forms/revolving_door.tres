@@ -8,7 +8,6 @@ title = "Drehtür"
 form = ExtResource("2")
 family = "door"
 variant = "turnstile"
-price = 60
 clips = "res://assets/forms/drehtuer.tres"
 picture = ExtResource("4")
 damage = PackedInt32Array(26,26,34,42,30)

@@ -41,6 +41,7 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 		build.gain(dealt * (1.0 if hero else 0.2))
 		if hero:
 			build.executor.wounded()
+			build.town.unscathed = false
 			if not secondary:
 				build.powers.hurt()
 	flash = 0.09
@@ -104,4 +105,6 @@ func fall() -> void:
 	health.immune = 0
 	blow = Vector2.ZERO
 	fell = true
+	if collision_layer == 4:
+		Ledger.work("pit")
 	health.hurt(health.current + health.armor + 1, 0.0)

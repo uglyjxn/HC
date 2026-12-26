@@ -14,6 +14,7 @@ const ITEMS := [
 	["+100 Erinnerungen", "Zum Testen, sofort im Glockenturm nutzbar"],
 	["Aufgeben", "Die Nacht endet wie ein Tod"],
 	["Beenden", "Zurück zum Glockenturm"],
+	["Hof freischalten", "Zum Testen, alle Stationen und Waffen auf einmal"],
 ]
 const CONTROLS := [
 	["Bewegen", "WASD  ·  linker Stick"], ["Zielen", "Maus  ·  rechter Stick"],
@@ -59,9 +60,9 @@ func open(focus := 0) -> void:
 		if hub and i == 0:
 			item = ["Fortsetzen", "Zurück in den Hof"]
 		# Testhilfe, fehlt im fertig exportierten Spiel.
-		if i == 3 and not OS.is_debug_build():
+		if i in [3,6] and not OS.is_debug_build() or i == 6 and not hub:
 			continue
-		var button := UiStyle.button(page, item[0], Vector2(RECT.position.x, RECT.position.y + 104 + (4 if hub and i == 5 else i) * 44), RECT.size.x, choose.bind(i), 25)
+		var button := UiStyle.button(page, item[0], Vector2(RECT.position.x, RECT.position.y + 104 + (i - 1 if hub and i > 4 else i) * 44), RECT.size.x, choose.bind(i), 25)
 		button.disabled = i == 4 and not can_give_up
 		button.focus_entered.connect(func() -> void: info.text = str(item[1]).to_upper())
 		button.mouse_entered.connect(func() -> void:
@@ -120,6 +121,9 @@ func choose(index: int) -> void:
 		5:
 			close()
 			quit.emit()
+		6:
+			Ledger.open_all()
+			close()
 
 func _input(event: InputEvent) -> void:
 	if not visible or settings.visible:

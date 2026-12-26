@@ -15,8 +15,9 @@ func _ready() -> void:
 		return
 	SaveManager.path = "res://.godot/capture_%d.json" % OS.get_process_id()
 	GameState.load_profile()
+	Ledger.open_all()
+	GameState.fresh.clear()
 	GameState.memories = 145
-	GameState.wins = 1
 	GameState.ranks.assign({"blood":3,"aim":1,"pocket":2,"breath":1})
 	await get_tree().process_frame
 	get_tree().change_scene_to_file("res://scenes/hub/clock_tower.tscn")
@@ -24,12 +25,12 @@ func _ready() -> void:
 	await wait(1.0)
 	var t: Node = get_tree().current_scene
 	await shot("hof.png")
-	for look: Array in [[0,"aim"],[0,"shadow"],[0,"reset"],[1,"door"],[1,"sabre"],[2,"wrath"],[2,"restless"]]:
+	for look: Array in [["clock","aim"],["clock","shadow"],["clock","reset"],["rack","door"],["rack","sabre"],["bells","wrath"],["bells","restless"]]:
 		t.open(look[0])
 		t.panel.rows[look[1]].grab_focus()
-		if look[0] == 2:
+		if look[0] == "bells":
 			t.panel.use()
 		await wait(0.4)
-		await shot("%d_%s.png" % look)
+		await shot("%s_%s.png" % look)
 		t.close()
 	get_tree().quit()

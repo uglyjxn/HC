@@ -8,7 +8,6 @@ title = "Wetterhahn"
 form = ExtResource("2")
 family = "spear"
 variant = "vane"
-price = 60
 clips = "res://assets/forms/wetterhahn.tres"
 picture = ExtResource("4")
 damage = PackedInt32Array(20,20,36,64,28)

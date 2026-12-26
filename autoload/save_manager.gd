@@ -1,5 +1,7 @@
 extends Node
 
+# 2: Auftragsbuch. Ältere Stände werden beiseitegelegt, alle beginnen neu.
+const VERSION := 2
 var path := "user://meta_save.json"
 var warning := ""
 var blocked := false
@@ -7,11 +9,8 @@ var blocked := false
 func read_file(file: String) -> Dictionary:
 	if not FileAccess.file_exists(file):
 		return {}
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(file)) != OK or not json.data is Dictionary:
-		return {}
-	var data: Dictionary = json.data
-	if data.get("version") != 1 or not data.get("talents") is Dictionary or not data.get("bells") is Array:
+	var data := parse(file)
+	if data.get("version") != VERSION or not data.get("talents") is Dictionary or not data.get("bells") is Array:
 		return {}
 	for key: String in ["memories","wins","runs","best"]:
 		if typeof(data.get(key)) not in [TYPE_INT,TYPE_FLOAT] or data[key] < 0:
@@ -19,6 +18,28 @@ func read_file(file: String) -> Dictionary:
 	if data.get("weapon") not in GameState.WEAPONS:
 		return {}
 	return data
+
+func parse(file: String) -> Dictionary:
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(file)) != OK or not json.data is Dictionary:
+		return {}
+	return json.data
+
+# Legt einen Stand aus der Zeit vor dem Auftragsbuch samt laufender Nacht als *_vor_auftragsbuch.json beiseite.
+func retire() -> bool:
+	var keep := path.get_basename()+"_vor_auftragsbuch"
+	var found := false
+	for suffix: String in ["",".bak",".tmp"]:
+		if not FileAccess.file_exists(path+suffix) or parse(path+suffix).get("version") != 1:
+			continue
+		if not found and DirAccess.copy_absolute(path+suffix,keep+".json") != OK:
+			return false
+		found = true
+		if DirAccess.remove_absolute(path+suffix) != OK:
+			return false
+	if found and FileAccess.file_exists(night_path()):
+		DirAccess.rename_absolute(night_path(),keep+"_nacht.json")
+	return found
 
 func exists() -> bool:
 	return FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak")
@@ -87,6 +108,7 @@ func archive_profile() -> bool:
 func load_meta() -> Dictionary:
 	warning = ""
 	blocked = false
+	var retired := retire()
 	var data := read_file(path)
 	if not data.is_empty():
 		return data
@@ -98,6 +120,8 @@ func load_meta() -> Dictionary:
 	if FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak"):
 		blocked = true
 		warning = "Spielstand unlesbar. Dateien bleiben geschützt."
+	elif retired:
+		warning = "Der Hof ist neu, alle beginnen von vorn. Dein alter Stand liegt als Sicherung bereit."
 	return {}
 
 func save(data: Dictionary) -> bool:

@@ -156,7 +156,6 @@ func finish_run(victory: bool) -> void:
 	if $Result.visible:
 		return
 	if $Room is OldTown:
-		var first := victory and GameState.wins == 0
 		RunManager.finish(victory)
 		$Result/Caption.hide()
 		hud.hide()
@@ -165,7 +164,7 @@ func finish_run(victory: bool) -> void:
 		builds.hide()
 		var result := preload("res://ui/night_result.gd").new()
 		$Result.add_child(result)
-		result.present(victory,first,$Room.build)
+		result.present(victory,$Room.build)
 	$Result.show()
 	menu.hide()
 	sync_pause.call_deferred()

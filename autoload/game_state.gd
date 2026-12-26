@@ -7,7 +7,7 @@ const WEAPONS: Dictionary[String,String] = {
 	"gun":"res://data/weapons/double_gun.tres",
 	"door":"res://data/weapons/cathedral_door.tres"
 }
-# Freischaltbare Formen, je Waffe eine. Die Waffe selbst ist die Grundform "base".
+# Zweite Formen, je Waffe eine. Die Waffe selbst ist die Grundform "base".
 const FORMS: Dictionary[String,String] = {
 	"pair":"res://data/weapons/forms/twin_sabres.tres",
 	"vane":"res://data/weapons/forms/weathercock.tres",
@@ -19,9 +19,16 @@ var modifiers: Dictionary[String,MetaOption] = {}
 var ranks: Dictionary[String,int] = {}
 var bells: Array[String] = []
 var weapon := "sabre"
-# Getragene Form ("base" oder Schlüssel aus FORMS) und alle schon bezahlten.
+# Getragene Form: "base" oder Schlüssel aus FORMS.
 var form := "base"
-var forms: Array[String] = []
+# Auftragsbuch (Ledger): gekaufte Stücke, davon noch nicht im Hof gezeigte, Nacht des letzten Kaufs, Ereignisse, Nachschlagewerk.
+var pieces: Array[String] = []
+var fresh: Array[String] = []
+var bought := -1
+var deeds: Dictionary[String,int] = {}
+var codex: Dictionary[String,int] = {}
+# Gott, für den eine Münze im Brunnen liegt. Gilt für die nächste Nacht.
+var patron := ""
 var memories := 0
 var runs := 0
 var wins := 0
@@ -58,16 +65,17 @@ func load_profile() -> void:
 	echo = clampi(int(trace),0,MapGenerator.offset(MapGenerator.AREAS.size())-1) if typeof(trace) in [TYPE_INT,TYPE_FLOAT] else 0
 	past = counts(data.get("past"),BuildManager.TIERS.size()-1)
 	met = counts(data.get("met"),9999)
+	pieces.assign(names(data.get("pieces")))
+	fresh.assign(names(data.get("fresh")).filter(func(id: String) -> bool: return id in pieces))
+	bought = int(data.get("bought",-1))
+	deeds = counts(data.get("deeds"),9999)
+	codex = counts(data.get("codex"),9999)
+	patron = data.patron if data.get("patron") in UiStyle.Seal.NAMES else ""
 	weapon = data.get("weapon","sabre")
-	forms.clear()
-	# Ältere Spielstände kennen keine Formen.
-	var bought: Variant = data.get("forms",[])
-	if bought is Array:
-		for id: Variant in bought:
-			if id is String and FORMS.has(id) and id not in forms:
-				forms.append(id)
+	if not carries(weapon):
+		weapon = "sabre"
 	var worn: Variant = data.get("form","base")
-	form = worn if worn is String and worn in forms and form_data(worn).family == weapon else "base"
+	form = worn if worn is String and worn in FORMS and worn in pieces and form_data(worn).family == weapon else "base"
 	ranks.clear()
 	bells.clear()
 	var saved: Dictionary = data.get("talents",{})
@@ -78,6 +86,15 @@ func load_profile() -> void:
 		if id is String and can_ring(id) and id not in bells:
 			bells.append(id)
 	loaded = true
+
+# Liest Stücke des Auftragsbuchs, jedes höchstens einmal.
+static func names(saved: Variant) -> Array[String]:
+	var result: Array[String] = []
+	if saved is Array:
+		for id: Variant in saved:
+			if id is String and Ledger.PIECES.has(id) and id not in result:
+				result.append(id)
+	return result
 
 # Liest ein Verzeichnis Name -> Zahl aus dem Spielstand, Unbrauchbares fällt weg.
 static func counts(saved: Variant, limit: int) -> Dictionary[String,int]:
@@ -98,8 +115,8 @@ func start_over() -> bool:
 
 func persist() -> void:
 	if loaded:
-		SaveManager.save({"version":1,"memories":memories,"runs":runs,"wins":wins,
-			"best":best,"weapon":weapon,"form":form,"forms":forms,"talents":ranks,"bells":bells,"echo":echo,"past":past,"met":met})
+		SaveManager.save({"version":SaveManager.VERSION,"memories":memories,"runs":runs,"wins":wins,
+			"best":best,"weapon":weapon,"form":form,"pieces":pieces,"fresh":fresh,"bought":bought,"deeds":deeds,"codex":codex,"patron":patron,"talents":ranks,"bells":bells,"echo":echo,"past":past,"met":met})
 
 func level(key: String) -> int:
 	return ranks.get(key,0)
@@ -128,7 +145,7 @@ func refund() -> void:
 	persist()
 
 func can_ring(key: String) -> bool:
-	return wins > 0 and key in modifiers and (key != "broken" or level("breath") > 0)
+	return "bells" in pieces and key in modifiers and (key != "broken" or level("breath") > 0)
 
 func toggle(key: String) -> void:
 	if not can_ring(key):
@@ -145,9 +162,13 @@ func points() -> int:
 		total += modifiers[key].points
 	return total
 
+# Den Säbel hat Elias immer, alles andere kommt aus dem Auftragsbuch.
+func carries(id: String) -> bool:
+	return id == "sabre" or id in pieces
+
 # Waffe in ihrer Grundform.
 func select_weapon(id: String) -> void:
-	if id in WEAPONS:
+	if id in WEAPONS and carries(id):
 		weapon = id
 		form = "base"
 		persist()
@@ -155,18 +176,8 @@ func select_weapon(id: String) -> void:
 func form_data(id: String) -> WeaponData:
 	return arm(FORMS[id])
 
-func can_buy_form(id: String) -> bool:
-	return id in FORMS and id not in forms and memories >= form_data(id).price
-
-# Bezahlt eine Form und legt sie gleich an.
-func buy_form(id: String) -> void:
-	if can_buy_form(id):
-		memories -= form_data(id).price
-		forms.append(id)
-		select_form(id)
-
 func select_form(id: String) -> void:
-	if id in forms:
+	if id in FORMS and carries(id):
 		weapon = form_data(id).family
 		form = id
 		persist()
@@ -202,4 +213,5 @@ func settle(earned: int, victory: bool) -> void:
 	if victory:
 		wins += 1
 		best = maxi(best,points())
+	Ledger.settle()
 	persist()

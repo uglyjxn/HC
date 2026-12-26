@@ -92,11 +92,15 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	SaveManager.path = "res://.godot/capture_%d.json" % OS.get_process_id()
 	await get_tree().process_frame
+	if not GameState.loaded:
+		GameState.load_profile()
+	Ledger.open_all()
+	GameState.fresh.clear()
 	get_tree().change_scene_to_file("res://scenes/hub/clock_tower.tscn")
 	await get_tree().scene_changed
 	var tower := get_tree().current_scene
 	await wait(0.8)
-	tower.open(1)
+	tower.open("rack")
 	await wait(0.7)
 	tower.panel.rows["gun"].grab_focus()
 	tower.panel.use()

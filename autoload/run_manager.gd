@@ -36,6 +36,15 @@ var parting := ""
 # Segen dieser Nacht (Dateiname -> Seltenheit) für die Briefe der nächsten.
 var finds: Dictionary[String,int] = {}
 
+# Gott aus dem Brunnen: Die nächste Segensauswahl kommt nur von ihm.
+var favor := ""
+# Kutsche: Gebiet, in dem die Nacht beginnt, und was die übersprungenen Räume hergeben.
+var pending_area := 0
+var haul: Array[String] = []
+var spoils := Vector2.ZERO
+# Elias wählt noch, was ihm die Fahrt gebracht hat. Bis zur ersten Welle ist jede Wahl gesichert.
+var aboard := false
+
 const GOLD := 40
 # Augments dieser Nacht. Jede Waffenform kennt 15. Bleiben keine drei mehr zur Wahl, führt der Amboss zu einem Segen.
 const FORGE_LIMIT := 16
@@ -62,6 +71,34 @@ func begin() -> void:
 	gold = GameState.level("pocket")*15
 	receipt = ""
 	clear_omens()
+	favor = GameState.patron
+	GameState.patron = ""
+	haul.clear()
+	spoils = Vector2.ZERO
+	var goal := pending_area
+	pending_area = 0
+	while current.area < goal:
+		ride_through()
+
+# Die Kutsche fährt einen Weg bis zum Boss ab und nimmt mit, was in den Räumen läge. Erinnerungen und Echo bleiben liegen.
+func ride_through() -> void:
+	aboard = true
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([run_seed,current.area,"Kutsche"])
+	while true:
+		current.visited = true
+		var offer := "Segen" if current.kind == "treasure" else current.lure()
+		if offer:
+			haul.append(offer)
+		match current.reward:
+			0: gold += GOLD*current.factor()
+			1: spoils.x += 15*current.factor()
+			2: spoils.y += 0.1*current.factor()
+		if current.exits.is_empty():
+			break
+		current = current.exits[dice.randi_range(0,current.exits.size()-1)]
+	cleared = true
+	advance(below())
 
 # Setzt die gesicherte Nacht fort. False, wenn es keine brauchbare gibt.
 func resume() -> bool:
@@ -118,6 +155,8 @@ func clear_omens() -> void:
 	toast = false
 	feud = null
 	parting = ""
+	favor = ""
+	aboard = false
 	finds.clear()
 	forged = 0
 
@@ -222,6 +261,7 @@ func advance(destination: MapGenerator.Stop) -> bool:
 	current = destination
 	current.visited = true
 	cleared = false
+	Ledger.arrive(current)
 	return true
 
 func claim(hero: Hunter) -> void:
@@ -235,6 +275,8 @@ func claim(hero: Hunter) -> void:
 		base_memories += ECHO_MEMORIES
 		GameState.echo = 0
 		receipt += " · Echo +%d Erinnerungen" % ECHO_MEMORIES
+		Ledger.work("echo")
+	Ledger.clear(current)
 	var factor := current.factor()
 	match current.reward:
 		0:

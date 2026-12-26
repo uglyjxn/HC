@@ -31,7 +31,7 @@ func _ready() -> void:
 	if scene_file_path.ends_with("/basin.tscn"):
 		saucers = SaucerField.new()
 		add_child(saucers)
-	var plate := sprite("raum.webp",-10)
+	var plate := sprite(plate_file(),-10)
 	plate.scale = pixel()
 	add_child(plate)
 	# Vor den Untertassen und dem Wasser, damit die auf dem Boden liegen.
@@ -76,6 +76,10 @@ func _ready() -> void:
 	lightmap = (load(folder+"/lichtkarte.png") as Texture2D).get_image()
 	if lightmap.is_compressed():
 		lightmap.decompress()
+
+# Bild, auf dem der ganze Raum steht.
+func plate_file() -> String:
+	return "raum.webp"
 
 # Ein Bildpunkt des Raumbilds in Weltpixeln.
 func pixel() -> Vector2:
@@ -124,6 +128,7 @@ func add_cover(item: Dictionary) -> void:
 		var shape := CollisionPolygon2D.new()
 		shape.polygon = foot
 		body.add_child(shape)
+		body.name = "Fuss_"+item.name
 		add_child(body)
 	var art: Texture2D = load("%s/v_%s.webp" % [folder,item.name])
 	var size := art.get_size()
@@ -151,7 +156,7 @@ func add_cover(item: Dictionary) -> void:
 		add_child(strip)
 		group.append(strip)
 		x += STRIP
-	covers.append({"strips":group,"box":Rect2(corner,size*pixel()),"foot":foot,"alpha":1.0})
+	covers.append({"name":item.name,"strips":group,"box":Rect2(corner,size*pixel()),"foot":foot,"alpha":1.0})
 
 func add_flame(item: Array) -> void:
 	var flame := PaintedFlame.new()

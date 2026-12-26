@@ -50,9 +50,9 @@ func _ready() -> void:
 		return
 	SaveManager.path = "res://.godot/night_test_%d.json" % OS.get_process_id()
 	await get_tree().process_frame
-	# Ein Fortschritt aus der Zeit vor dieser Funktion lädt wie bisher und führt in den Glockenturm.
+	# Ein Fortschritt ohne laufende Nacht und führt in den Glockenturm.
 	var file := FileAccess.open(SaveManager.path,FileAccess.WRITE)
-	file.store_string('{"version":1,"memories":300,"runs":4,"wins":1,"best":0,"weapon":"spear","talents":{"blood":1,"breath":1},"bells":["restless"],"echo":3}')
+	file.store_string('{"version":2,"pieces":["clock","book","spear","bells"],"memories":300,"runs":4,"wins":1,"best":0,"weapon":"spear","talents":{"blood":1,"breath":1},"bells":["restless"],"echo":3}')
 	file.close()
 	await go("res://scenes/title/title.tscn")
 	assert(main.night.is_empty() and main.whereabouts() == "Zurück in den Glockenturm" and GameState.memories == 300)

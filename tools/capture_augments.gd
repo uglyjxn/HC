@@ -21,19 +21,20 @@ func _ready() -> void:
 	var id: String = OS.get_cmdline_user_args()[0]
 	SaveManager.path = "res://.godot/capture_%d.json" % OS.get_process_id()
 	GameState.load_profile()
+	Ledger.open_all()
+	GameState.fresh.clear()
 	GameState.memories = 145
-	GameState.wins = 1
 	await get_tree().process_frame
 	get_tree().change_scene_to_file("res://scenes/hub/clock_tower.tscn")
 	await get_tree().scene_changed
 	await wait(1.0)
 	var tower: Node = get_tree().current_scene
-	tower.open(1)
+	tower.open("rack")
 	for row: String in GameState.FORMS:
 		tower.panel.rows[row].grab_focus()
 		await wait(0.4)
 		await shot("kammer_%s.png" % row)
-	GameState.buy_form(id)
+	GameState.select_form(id)
 	RunManager.pending_seed = 18800217
 	get_tree().change_scene_to_file("res://scenes/main/old_town.tscn")
 	await get_tree().scene_changed

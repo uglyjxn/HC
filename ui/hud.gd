@@ -42,6 +42,7 @@ func setup(actor:Hunter)->void:
 		floaters.append({"at":at,"text":"Wandaufprall","heavy":true,"friendly":false,"t":0.0,"dx":0.0}))
 	banner=Banner.new()
 	add_child(banner)
+	EventBus.notice.connect(func(heading:String,name:String)->void:banner.announce(heading,name))
 
 # Untertitel für Dialoge, z. B. über DialogueHook.
 func say(text:String,seconds:=3.0)->void:

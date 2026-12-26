@@ -15,16 +15,4 @@ y_sort_enabled = true
 [node name="Hunter" parent="World" instance=ExtResource("2")]
 position = Vector2(0, -260)
 
-[node name="Clock" type="Marker2D" parent="."]
-position = Vector2(0, 0)
-
-[node name="Rack" type="Marker2D" parent="."]
-position = Vector2(-725, -455)
-
-[node name="Bells" type="Marker2D" parent="."]
-position = Vector2(0, -470)
-
-[node name="Gate" type="Marker2D" parent="."]
-position = Vector2(725, -455)
-
 [node name="Interface" type="CanvasLayer" parent="."]

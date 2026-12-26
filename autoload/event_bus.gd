@@ -5,3 +5,5 @@ signal impact(at: Vector2, amount: int, heavy: bool, friendly: bool)
 signal hit(target: Fighter, impulse: Vector2, grade: int)
 signal finished
 signal wall_slam(at: Vector2)
+# Meldung des Auftragsbuchs: Überschrift und Name.
+signal notice(heading: String, name: String)

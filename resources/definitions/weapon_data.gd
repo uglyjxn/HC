@@ -25,8 +25,6 @@ func lane(index: int) -> float:
 # Schlüssel der Waffe aus GameState.WEAPONS und der Form aus GameState.FORMS. Danach richten sich die Augments.
 @export var family := ""
 @export var variant := "base"
-# Preis einer Form in Erinnerungen.
-@export var price := 0
 # Eigene Elias-Clips für diese Waffe. Leer = elias.tres mit Säbel- und Lanzen-Clips.
 # Nur der Pfad: Menüs lesen Name, Preis und Bild, ohne die großen Bilderbögen zu laden.
 @export_file("*.tres") var clips := ""

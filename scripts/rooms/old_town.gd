@@ -65,6 +65,8 @@ const PATIENCE := 4.0
 var lull := 0.0
 var delay := 0.0
 var lamp: GasLamp
+# Elias wurde in diesem Raum noch nicht getroffen.
+var unscathed := true
 # Eine Sicherung steht für das Ende des Bilds an.
 var due := false
 
@@ -94,7 +96,20 @@ func _ready() -> void:
 	build.changed.connect(checkpoint)
 	if not saved.is_empty():
 		NightSave.dress(self,saved)
+	else:
+		unload()
 	enter(saved)
+	if saved.is_empty() and not build.choices.is_empty():
+		build.offer_ready.emit.call_deferred()
+
+# Was die Kutsche unterwegs eingesammelt hat: LP und Schaden sofort, Segen und Augments nacheinander zur Wahl.
+func unload() -> void:
+	if RunManager.haul.is_empty():
+		return
+	hero.health.maximum += roundi(RunManager.spoils.x)
+	hero.health.current = hero.health.maximum
+	hero.stats.power += RunManager.spoils.y
+	build.offer_all(RunManager.haul.duplicate())
 
 # Mit saved geht es in einem gesicherten Raum weiter, dessen Eintritt schon abgerechnet ist.
 func enter(saved := {}) -> void:
@@ -144,6 +159,7 @@ func enter(saved := {}) -> void:
 	if wheel:
 		SluiceWheel.attach(self,wheel)
 	wave = 0
+	unscathed = true
 	if RunManager.current.peaceful():
 		var station := preload("res://scripts/rooms/station.gd").new()
 		station.position = layout.get_node("Station").position
@@ -172,7 +188,7 @@ func store() -> void:
 
 # Im Kampf und im Gespräch gilt weiter der Stand vom Eingang des Raums.
 func steady() -> bool:
-	return RunManager.cleared or RunManager.current.kind == "shop"
+	return RunManager.cleared or RunManager.current.kind == "shop" or (RunManager.aboard and wave == 0)
 
 # Sichert am Ende des Bilds, damit Lohn und folgende Auswahl zusammen im Stand landen.
 func checkpoint() -> void:
@@ -304,6 +320,7 @@ func clear_warnings() -> void:
 	warnings.clear()
 
 func spawn_wave() -> void:
+	RunManager.aboard = false
 	clear_warnings()
 	var slots := RunManager.current.waves[wave]
 	var types := RunManager.current.roster[wave]
@@ -383,6 +400,7 @@ func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Rev
 	enemy.health.setup(data.life,data.armor,data.elite)
 	enemies.append(enemy)
 	enemy.health.died.connect(on_kill.bind(enemy))
+	Ledger.met_foe(data.title)
 	return enemy
 
 # Severin steht vom Tisch auf: kurzer Kampf auf Zeit statt bis zum Ende.
@@ -431,6 +449,7 @@ func summon(at: Vector2) -> void:
 
 func on_kill(enemy: Revenant) -> void:
 	enemies.erase(enemy)
+	Ledger.beat_foe(enemy.data.title)
 	if boss == enemy:
 		boss = null
 		if enemy.data.barks.size() > 2 and RunManager.final_boss():
@@ -475,6 +494,8 @@ func finish_room(extra := "") -> void:
 		return
 	clear_warnings()
 	RunManager.claim(hero)
+	if unscathed and wave > 0:
+		Ledger.work("flawless")
 	build.divine.cleared()
 	if service_result != "":
 		RunManager.receipt = service_result

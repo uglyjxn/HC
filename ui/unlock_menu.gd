@@ -85,7 +85,8 @@ func open(kind: int) -> void:
 	size = Vector2(1280, 720)
 	theme = UiStyle.theme()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	chosen = worn() if mode == 1 else keys()[0]
+	var list := keys()
+	chosen = worn() if mode == 1 else (list[0] if not list.is_empty() else "")
 	show()
 	build()
 	modulate.a = 0
@@ -101,11 +102,13 @@ func keys() -> Array[String]:
 	match mode:
 		0: list.assign(TALENTS + (["reset"] as Array[String]))
 		1:
-			# Unter jeder Waffe steht ihre Form.
+			# Unter jeder Waffe steht ihre Form. Was noch im Auftragsbuch wartet, hängt nicht am Ständer.
 			for id: String in GameState.WEAPONS:
+				if not GameState.carries(id):
+					continue
 				list.append(id)
 				for other: String in GameState.FORMS:
-					if GameState.form_data(other).family == id:
+					if GameState.form_data(other).family == id and GameState.carries(other):
 						list.append(other)
 		2: list.assign(BELLS)
 	return list
@@ -134,10 +137,7 @@ func use() -> void:
 				GameState.buy(chosen)
 			Sound.play("bell_small")
 		1:
-			if locked(chosen):
-				GameState.buy_form(chosen)
-				Sound.play("bell_small")
-			elif chosen in GameState.FORMS:
+			if chosen in GameState.FORMS:
 				GameState.select_form(chosen)
 			else:
 				GameState.select_weapon(chosen)
@@ -172,10 +172,6 @@ func weapon(key: String) -> WeaponData:
 func worn() -> String:
 	return GameState.form if GameState.form in GameState.FORMS else GameState.weapon
 
-# Form, die noch bezahlt werden muss.
-func locked(key: String) -> bool:
-	return key in GameState.FORMS and key not in GameState.forms
-
 func art(key: String) -> Texture2D:
 	if mode == 1:
 		if not held.has(key):
@@ -200,15 +196,13 @@ func affordable(key: String) -> bool:
 func usable() -> bool:
 	match mode:
 		0: return GameState.refund_value() > 0 if chosen == "reset" else affordable(chosen)
-		1: return GameState.can_buy_form(chosen) if locked(chosen) else worn() != chosen
+		1: return worn() != chosen
 	return GameState.can_ring(chosen)
 
 func verb() -> String:
 	if mode == 1:
-		return "Freischalten" if locked(chosen) else ("Ausgerüstet" if worn() == chosen else "Ausrüsten")
+		return "Ausgerüstet" if worn() == chosen else "Ausrüsten"
 	if mode == 2:
-		if GameState.wins == 0:
-			return "Erst eine Nacht gewinnen"
 		if not GameState.can_ring(chosen):
 			return "Braucht Letzter Atemzug"
 		return "Verstummen lassen" if chosen in GameState.bells else "Einläuten"
@@ -316,7 +310,7 @@ func detail_weapon() -> void:
 		bar.name = "Wert%d" % i
 	var words := UiStyle.label(detail, USE[chosen], "fett", 18, UiStyle.TEXT, Vector2(LEFT + 304, 526), 250, HORIZONTAL_ALIGNMENT_CENTER)
 	words.size.x = 250
-	deed(Rect2(LEFT + 298, 580, 264, 48), str(weapon(chosen).price) if locked(chosen) else "")
+	deed(Rect2(LEFT + 298, 580, 264, 48))
 
 func detail_bell() -> void:
 	var option := GameState.modifiers[chosen]
@@ -444,19 +438,15 @@ func paint_talent(c: Button, key: String) -> void:
 func paint_weapon(c: Button, key: String) -> void:
 	var y := c.size.y / 2
 	var variant := key in GameState.FORMS
-	var shut := locked(key)
 	var shift := 44.0 if variant else 0.0
-	var lit := paint_row(c, key, Vector2(48 + shift, y), 56 if variant else 66, shut)
+	paint_row(c, key, Vector2(48 + shift, y), 56 if variant else 66)
 	if variant:
 		# Winkel zur Waffe darüber.
 		c.draw_polyline(PackedVector2Array([Vector2(30, 0), Vector2(30, y), Vector2(50, y)]), Color(EDGE, 0.7), 2)
-	write(c, heading(key), "menu_fett", 23 if variant else 26, UiStyle.SOFT if shut and not lit else UiStyle.TEXT, Vector2(96 + shift, y + 8))
+	write(c, heading(key), "menu_fett", 23 if variant else 26, UiStyle.TEXT, Vector2(96 + shift, y + 8))
 	if worn() == key:
 		gem(c, Vector2(356, y), 6, true, Color("ffcf7a"))
 		write(c, "ausgerüstet", "menu", 18, Color("ffcf7a"), Vector2(372, y + 6))
-	elif shut:
-		write(c, str(weapon(key).price), "zahl", 22, UiStyle.TEXT if GameState.can_buy_form(key) else Color("e06a5c"), Vector2(382, y + 8), 62, HORIZONTAL_ALIGNMENT_RIGHT)
-		wisp(c, Vector2(460, y), 9)
 
 func paint_bell(c: Button, key: String) -> void:
 	var y := c.size.y / 2

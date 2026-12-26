@@ -59,6 +59,10 @@ func _ready() -> void:
 	await go("res://scenes/title/title.tscn")
 	await wait(5)
 	mark("Hof")
+	if not GameState.loaded:
+		GameState.load_profile()
+	Ledger.open_all()
+	GameState.fresh.clear()
 	await go("res://scenes/hub/clock_tower.tscn")
 	Input.action_press("move_down")
 	await wait(2)

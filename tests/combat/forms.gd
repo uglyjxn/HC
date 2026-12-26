@@ -136,7 +136,7 @@ func clips() -> void:
 			for direction: String in HunterSprite.DIRECTIONS:
 				assert(sprite.sprite_frames.has_animation(clip+"_"+direction),id+clip)
 		var data := hero.attack.weapon
-		assert(data.variant == id and data.picture and data.price == 60)
+		assert(data.variant == id and data.picture and Ledger.PIECES[id].cost == 60)
 		assert(data.damage.size() == 5 and data.reach.size() == 5 and data.arc.size() == 5 and data.push.size() == 5 and data.recovery.size() == 5)
 
 func sabres() -> void:

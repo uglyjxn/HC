@@ -9,6 +9,15 @@ func act(tower: Node, key: String) -> void:
 	tower.panel.rows[key].grab_focus()
 	tower.panel.rows[key].pressed.emit()
 
+# Alles im Hof, ohne es einzeln vorzuführen. Die Aufträge für Erinnerungen gelten als erledigt.
+func furnish(tower: Node) -> void:
+	Ledger.open_all()
+	GameState.fresh.clear()
+	for id: String in Ledger.TASKS:
+		GameState.deeds["task_"+id] = Ledger.TASKS[id].goal
+	for id: String in tower.STATIONS:
+		tower.place(id,1.0)
+
 func click(at: Vector2) -> void:
 	for down: bool in [true,false]:
 		var event := InputEventMouseButton.new()
@@ -42,11 +51,17 @@ func _ready() -> void:
 	assert(GameState.memories == 0 and GameState.talents.size() == 7 and GameState.modifiers.size() == 7)
 	GameState.toggle("short")
 	assert(GameState.bells.is_empty())
-	tower.open(0)
+	# Am ersten Abend steht nur das Tor offen.
+	assert(tower.stations() == ["gate"])
+	tower.open("clock")
+	assert(not tower.panel.visible)
+	furnish(tower)
+	assert(tower.stations().size() == 7)
+	tower.open("clock")
 	act(tower,"blood")
 	assert(GameState.level("blood") == 0)
 	tower.close()
-	tower.open(1)
+	tower.open("rack")
 	# Durchblättern lädt keine Clips, sonst ruckelt die Rüstkammer.
 	for id: String in tower.panel.rows:
 		tower.panel.rows[id].grab_focus()
@@ -61,9 +76,9 @@ func _ready() -> void:
 		SettingsMenu.values["fps"] = shown
 		await frames(2)
 		assert(FrameRate.visible == shown)
-	tower.open(2)
+	tower.open("bells")
 	tower.close()
-	tower.open(3)
+	tower.open("gate")
 	await get_tree().scene_changed
 	var main := get_tree().current_scene
 	var town := main.get_node("Room") as OldTown
@@ -89,7 +104,7 @@ func _ready() -> void:
 	assert(GameState.memories == 5)
 	await return_to_tower(main)
 	tower = get_tree().current_scene
-	tower.open(3)
+	tower.open("gate")
 	await get_tree().scene_changed
 	main = get_tree().current_scene
 	town = main.get_node("Room")
@@ -107,21 +122,21 @@ func _ready() -> void:
 	await return_to_tower(main)
 	GameState.memories = 1000
 	tower = get_tree().current_scene
-	tower.open(0)
+	tower.open("clock")
 	for id: String in GameState.talents:
 		act(tower,id)
 	act(tower,"blood")
 	var balance := GameState.memories
 	assert(balance == 750)
 	tower.close()
-	tower.open(2)
+	tower.open("bells")
 	for id: String in GameState.modifiers:
 		act(tower,id)
 	tower.close()
 	GameState.load_profile()
 	assert(GameState.memories == balance and GameState.weapon == "spear" and GameState.points() == 11)
 	assert(GameState.runs == 2 and GameState.wins == 1)
-	tower.open(3)
+	tower.open("gate")
 	await get_tree().scene_changed
 	main = get_tree().current_scene
 	town = main.get_node("Room")
@@ -143,7 +158,7 @@ func _ready() -> void:
 	assert(RunManager.expired and main.get_node("Result").visible)
 	await return_to_tower(main)
 	tower = get_tree().current_scene
-	tower.open(0)
+	tower.open("clock")
 	act(tower,"reset")
 	assert(GameState.memories == balance)
 	act(tower,"reset")
