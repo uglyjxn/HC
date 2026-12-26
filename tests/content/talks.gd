@@ -168,6 +168,7 @@ func _ready() -> void:
 	room.delay = 0
 	room.spawn_wave()
 	check(room.enemies.size() == 2 and room.enemies.all(func(e: Revenant) -> bool: return e.data.title == "Alb" and not e.data.elite),"Alben normal")
+	room.wave = RunManager.current.waves.size()-1
 	for enemy: Revenant in room.enemies.duplicate():
 		enemy.receive(9999,Vector2.ZERO)
 	room.clear_warnings()

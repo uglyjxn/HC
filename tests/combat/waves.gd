@@ -104,6 +104,11 @@ func _ready() -> void:
 	# Eine Elite darf man erst zu Ende bringen.
 	fight("elite")
 	await frames(60)
+	assert(not room.enemies.any(func(unit: Revenant) -> bool: return unit.data.elite))
+	while room.wave < RunManager.current.waves.size():
+		while not room.enemies.is_empty():
+			slay(room.enemies[-1])
+		await frames(80)
 	while room.enemies.size() > 1:
 		slay(room.enemies[-1])
 	assert(room.enemies[0].data.elite and room.delay <= 0)

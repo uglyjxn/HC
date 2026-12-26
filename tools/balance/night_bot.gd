@@ -274,7 +274,7 @@ func observe() -> void:
 			var stop := RunManager.current
 			var pool: Array = MapGenerator.AREAS[stop.area].pool
 			var kind := "boss" if not unit.data.second.is_empty() else ("elite" if unit.data.elite else "normal")
-			var name_id: String = room.catalog.find_key(room.catalog.values().filter(func(d: EnemyData) -> bool: return d.title == unit.data.title)[0])
+			var name_id: String = room.catalog.find_key(room.catalog.values().filter(func(d: EnemyData) -> bool: return d.title == unit.data.title and d.alias == unit.data.alias)[0])
 			unit.health.died.connect(func() -> void:
 				var note: Dictionary = units[id]
 				var hit: int = note.hit if note.hit >= 0 else frame

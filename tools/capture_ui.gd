@@ -95,6 +95,7 @@ func _ready() -> void:
 		for node: MapGenerator.Stop in row:
 			if node.kind == "shop":
 				RunManager.current = node
+	main.station.room.goods = Market.lay_out(RunManager.current,main.station.room.build)
 	main.station.open()
 	await wait(0.4)
 	await shot("9_station.png")

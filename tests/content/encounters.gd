@@ -36,6 +36,7 @@ func _ready() -> void:
 	hero = room.hero
 	await frames(2)
 	visit("shop")
+	room.goods = ["tonic","power","blessing","augment"]
 	station.open()
 	station.choose("power")
 	assert(RunManager.gold == 0 and hero.stats.power == 1)
@@ -82,6 +83,7 @@ func _ready() -> void:
 	visit("curse")
 	assert(RunManager.current.factor() == 2 and RunManager.current.waves.size() == 3)
 	visit("elite")
+	room.wave = RunManager.current.waves.size()-1
 	await frames(55)
 	assert(room.foe.health.elite and room.foe.health.armor >= 50)
 	hero.health.invincible = true

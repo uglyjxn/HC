@@ -21,6 +21,8 @@ const ORANGE := Color("ff9a5a")
 const FOOTER := Color("1d1c1e")
 const RARITY: Array[Color] = [Color("b9bec8"), Color("5fb0ff"), Color("c58bff"), Color("ffc564")]
 const DUO := Color("d4f27a")
+# Trophäen besiegter Eliten, derselbe Ton wie die Elite auf der Karte.
+const TROPHY := Color("ff9a6e")
 const GODS: Dictionary[String, Color] = {
 	"Perun": Color("e8b93a"), "Brigid": Color("e2622a"), "Morrígan": Color("b0263e"),
 	"Perchta": Color("9fd8ee"), "Veles": Color("4f9a52"), "Wodan": Color("7d9cc4"),
@@ -36,7 +38,7 @@ const QUOTES: Dictionary[String, String] = {
 const SLOT_ORDER: Array[String] = ["Attack", "Special", "Cast", "Dash", "Ultimate"]
 const SLOT_NAMES: Dictionary[String, String] = {
 	"Attack": "Angriff", "Special": "Spezial", "Cast": "Silberkette", "Dash": "Dash",
-	"Ultimate": "Anrufung", "Passiv": "Passiv", "Duo": "Duo", "Augment": "Augment",
+	"Ultimate": "Anrufung", "Passiv": "Passiv", "Duo": "Duo", "Augment": "Augment", "Trophäe": "Trophäe",
 }
 const SLOT_ICONS: Dictionary[String, String] = {
 	"Attack": "angriff", "Special": "special", "Cast": "silberkeil", "Dash": "dash", "Ultimate": "ultimate",
@@ -149,6 +151,8 @@ static func god_color(patron: String) -> Color:
 	return Seal.tone(god_of(patron)) if patron else Brass.GOLD
 
 static func rarity_color(entry: BuildManager.Entry) -> Color:
+	if entry.item.slot == "Trophäe":
+		return TROPHY
 	if entry.item.slot == "Duo":
 		return DUO
 	return RARITY[clampi(entry.tier, 0, RARITY.size() - 1)]

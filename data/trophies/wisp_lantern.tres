@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/trophies/wisp_lantern.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "lantern"
+amount = 16
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Irrlaterne"
+patron = ""
+slot = "Trophäe"
+description = "Ein Licht kreist um dich und schießt auf den nächsten Gegner: {a} Schaden je Schuss. Jede weitere besiegte Elite gibt dir ein Licht dazu."
+requires = PackedStringArray()
+icon = ExtResource("3")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

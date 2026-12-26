@@ -97,6 +97,7 @@ func _ready() -> void:
 				RunManager.current = stop
 	RunManager.cleared = false
 	town.enter()
+	town.goods = ["tonic","augment","power"]
 	town.hero.health.current = 20
 	main.station.open()
 	main.station.choose("tonic")

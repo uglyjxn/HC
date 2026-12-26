@@ -626,7 +626,7 @@ func steer(missile: Dictionary, dt: float) -> void:
 	var prey: Revenant
 	for foe: Revenant in foes():
 		var id := foe.get_instance_id()
-		if id == missile.skip or missile.hits.get(id,0.0) == INF:
+		if id == missile.skip or missile.hits.get(id,0.0) > 0:
 			continue
 		if prey == null or missile.at.distance_squared_to(foe.position) < missile.at.distance_squared_to(prey.position):
 			prey = foe

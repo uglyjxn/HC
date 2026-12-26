@@ -3,6 +3,8 @@ extends "res://scripts/rooms/arena.gd"
 
 signal completed
 signal station_requested
+# Martas kleiner Stand in der Zuflucht.
+signal stall_requested
 # Neuer Raum geladen: Kamera bekommt neue Grenzen.
 signal layout_changed
 # Kurze Zeile am unteren Bildrand.
@@ -22,7 +24,10 @@ var duel := 0.0
 var trial: RoomTrial
 var boss: Revenant
 var feud: SeverinFeud
+# In diesem Raum gekauft und was überhaupt ausliegt (Market).
 var stock: Array[String] = []
+var goods: Array[String] = []
+var stall: Node2D
 var service_result := ""
 const SPECIAL := {
 	"mini": preload("res://scenes/rooms/old_town/graveyard.tscn"),
@@ -111,7 +116,14 @@ func unload() -> void:
 	hero.health.maximum += roundi(RunManager.spoils.x)
 	hero.health.current = hero.health.maximum
 	hero.stats.power += RunManager.spoils.y
-	build.offer_all(RunManager.haul.duplicate())
+	var offers: Array[String] = []
+	for what: String in RunManager.haul:
+		if what in MapGenerator.CHAMPIONS.values():
+			build.trophies.triumph()
+			build.claim_trophy(catalog[what].trophy)
+		else:
+			offers.append(what)
+	build.offer_all(offers)
 
 # Mit saved geht es in einem gesicherten Raum weiter, dessen Eintritt schon abgerechnet ist.
 func enter(saved := {}) -> void:
@@ -128,6 +140,8 @@ func enter(saved := {}) -> void:
 	trial = null
 	end_feud()
 	stock.clear()
+	goods = Market.lay_out(RunManager.current,build)
+	stall = null
 	service_result = ""
 	duel = 0
 	if RunManager.sorrow > 0 and saved.is_empty():
@@ -167,6 +181,8 @@ func enter(saved := {}) -> void:
 		var station := preload("res://scripts/rooms/station.gd").new()
 		station.position = layout.get_node("Station").position
 		layout.add_child(station)
+		if RunManager.current.kind == "rest":
+			place_stall(station.position)
 		delay = 0
 	elif RunManager.cleared:
 		lamp.rest()
@@ -182,6 +198,7 @@ func enter(saved := {}) -> void:
 			build.offer_ready.emit.call_deferred()
 	else:
 		stock.assign(saved.stock)
+		goods.assign(saved.goods)
 		if RunManager.cleared:
 			unlock()
 		if not build.choices.is_empty():
@@ -229,7 +246,7 @@ func store() -> void:
 
 # Im Kampf und im Gespräch gilt weiter der Stand vom Eingang des Raums.
 func steady() -> bool:
-	return RunManager.cleared or RunManager.current.kind == "shop" or (RunManager.aboard and wave == 0)
+	return RunManager.cleared or RunManager.current.kind in ["shop","rest"] or (RunManager.aboard and wave == 0)
 
 # Sichert am Ende des Bilds, damit Lohn und folgende Auswahl zusammen im Stand landen.
 func checkpoint() -> void:
@@ -282,10 +299,11 @@ func place_doors() -> void:
 func enemy_models() -> Array[String]:
 	var models: Array[String] = []
 	var stop := RunManager.current
-	for types: PackedStringArray in stop.roster:
+	for turn: int in stop.roster.size():
+		var types := stop.roster[turn]
 		for i: int in types.size():
 			var data := catalog[types[i]]
-			if stop.kind == "elite" and i == 0:
+			if strong(i,turn):
 				data = data.duplicate() as EnemyData
 				data.elite = true
 			var found: Array[String] = [EnemySprite.model_for(data)]
@@ -340,6 +358,36 @@ func settle_spots() -> void:
 					best = point
 		spots.append(best)
 
+# Marta stellt sich neben die Kerze: ein freier Platz in Reichweite, weg von Türen und Eingang.
+func place_stall(station: Vector2) -> void:
+	var best := Vector2.INF
+	var score := -INF
+	for reach: float in [300.0,350.0,400.0]:
+		for turn: int in 24:
+			var point := station+Vector2.from_angle(turn*TAU/24)*reach
+			if not roomy(point,90):
+				continue
+			var gap := minf(point.distance_to(layout.get_node("PlayerStart").position),point.distance_to(lamp.position))
+			for door: TownDoor in doors:
+				gap = minf(gap,point.distance_to(door.position))
+			# Lieber neben als vor oder hinter der Kerze.
+			var value := minf(gap,260)-absf(point.y-station.y)*0.4-reach*0.2
+			if value > score:
+				score = value
+				best = point
+	if best == Vector2.INF:
+		return
+	stall = preload("res://scripts/rooms/station.gd").new()
+	stall.stall = true
+	stall.position = best
+	layout.add_child(stall)
+
+func roomy(at: Vector2, radius: float) -> bool:
+	for turn: int in 12:
+		if not free_way(at,at+Vector2.from_angle(turn*TAU/12)*radius):
+			return false
+	return true
+
 # Gerade Strecke ohne Loch, Wand, Requisit oder Rinne.
 func free_way(from: Vector2, to: Vector2) -> bool:
 	for step: int in range(1,13):
@@ -359,10 +407,11 @@ func announce(seconds: float) -> void:
 		layout.add_child(mark)
 		warnings.append(mark)
 
-# Der erste Gegner jeder Welle eines Elite-Raums. Die Alben aus dem Koffer kommen davor und bleiben normal.
+# Die Elite steht vorn in der letzten Welle. Wo es keine mit Namen gibt, ist der erste Gegner jeder Welle verstärkt.
+# Die Alben aus dem Koffer kommen davor und bleiben normal.
 func strong(place: int, turn: int) -> bool:
 	var stop := RunManager.current
-	return stop.kind == "elite" and place == 0 and not (stop.ambush and turn == 0)
+	return stop.kind == "elite" and place == 0 and not (stop.ambush and turn == 0) and (stop.champion() == null or turn == stop.roster.size()-1)
 
 func clear_warnings() -> void:
 	for mark: SpawnMark in warnings:
@@ -378,7 +427,7 @@ func spawn_wave() -> void:
 	wave += 1
 	for i: int in slots.size():
 		var at := spots[slots[i]]
-		var unit := spawn(types[i],at,strong(i,turn))
+		var unit := spawn(types[i],at,strong(i,turn) and RunManager.current.champion() == null)
 		unit.squad = turn*MapGenerator.CAMPS+slots[i] % MapGenerator.CAMPS
 		unit.dozing = unit.data.second.is_empty()
 	lull = 0
@@ -533,6 +582,8 @@ func on_kill(enemy: Revenant) -> void:
 	if RunManager.soul == "keep":
 		RunManager.souls += 1
 		hero.stats.power += 0.01
+	if enemy.data.elite and enemy.data.second.is_empty():
+		build.trophies.triumph()
 	if RunManager.cleared:
 		return
 	if trial:
@@ -585,7 +636,9 @@ func finish_room(extra := "") -> void:
 	if not doors.is_empty():
 		var offer := extra if extra else RunManager.current.lure()
 		var offers: Array[String] = []
-		if offer:
+		if offer == "Trophäe":
+			build.claim_trophy(RunManager.current.champion().trophy)
+		elif offer:
 			offers.append(offer)
 			if RunManager.current.kind == "mini" and RunManager.hound == "tail":
 				offers.append(offer)
@@ -621,6 +674,9 @@ func _physics_process(dt: float) -> void:
 	if not build.choices.is_empty():
 		return
 	flow(dt)
+	if is_instance_valid(stall) and Input.is_action_just_pressed("interact") and hero.position.distance_to(stall.position) <= 115:
+		stall_requested.emit()
+		return
 	if RunManager.cleared:
 		for door: TownDoor in doors:
 			door.near = hero.position.distance_to(door.position) < 88

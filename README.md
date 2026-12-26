@@ -22,9 +22,10 @@ Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Go
 | Station | Ablauf |
 |---|---|
 | Kampf | Zwei Wellen, ab Station 5 drei, mit Wiedergängern, Irrlichtern, Grabwächtern und Alben im wachsenden Gegnerpool |
-| Elite | Verstärkter Gegner pro Welle, Goldrand und Rüstung, doppelte Grundprämie |
-| Kirchengrimm | Steht einmal pro Nacht hinter dem Fluss auf der Karte und lässt sich umgehen, Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
-| Nachtmarkt | Nachtelixier für 25 Gold, Silberschliff für 45, Segen für 55, Augment für 75. Jede Ware höchstens einmal. Zum Abschließen „Weiterziehen“ wählen. |
+| Elite in der Altstadt | Eine von vier benannten Eliten in der letzten Welle, doppelte Grundprämie. Wer sie besiegt, trägt ihre Trophäe bis zum Ende der Nacht |
+| Elite in Katakomben und Sielen | Verstärkter Gegner pro Welle, Goldrand und Rüstung, doppelte Grundprämie und ein Augment |
+| Kirchengrimm | Zwischenboss der Altstadt. Jeder Weg führt zu ihm. Lohn ist ein Segen ab Selten. Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
+| Nachtmarkt | Sechs Waren: Nachtelixier und ein Segen, bei dem der Gott schon dransteht, drei wechselnde aus einem Topf von zwölf und eine teure Rarität. Die Rarität zeigt schon die Karte. Jede Ware höchstens einmal, nur Politur gibt es, solange das Gold reicht. Zum Abschließen „Weiterziehen“ wählen. |
 | Begegnung | Gespräch mit Wahl, sieben verschiedene, siehe unten |
 | Zuflucht | 50 % der maximalen LP heilen oder eine Auswahl mit bevorzugten Segensverbesserungen |
 | Schatz | Augment wählen oder 80 Gold nehmen |
@@ -43,6 +44,17 @@ Altstadt: Domplatz, Eingestürzte Gasse, Einsturzmarkt, Friedhofsgasse, Brunnenp
 
 Neuer Raum: Bauplan in `tools/atelier/plan.py` (Umriss, Tore, Startpunkt, Laterne, Spawnpunkte, Lichtfarben, Requisiten), dann `python tools/atelier/room.py <gebiet>/<name>`. Das prüft den Grundriss, rendert ihn in Blender, zeichnet das Tuschebild nach art/raeume und schreibt die Szene nach scenes/rooms. Danach den Namen in `MapGenerator.AREAS` und die Datei in `OldTown.LAYOUTS`, `BELOW` oder `SEWERS` an derselben Stelle eintragen. tests/content/rooms.tscn prüft alle Räume, tools/capture_atelier.tscn macht Screenshots und Filme.
 
+## Eliten und Trophäen
+
+| Elite | Kampf | Trophäe |
+| --- | --- | --- |
+| Der Küster | Schlägt die Glocke, Ringe laufen durch den Raum | Totenglocke: Der Schlusshieb schickt bei einem Treffer einen Ring los |
+| Die Laternenfrau | Drei Lichter kreisen um sie und schießen | Irrlaterne: Ein Licht kreist um Elias, jede besiegte Elite gibt ein weiteres |
+| Der Sargträger | Wirft den Sargdeckel, der zu ihm zurückkehrt | Sargdeckel: Jeder vierte Treffer wirft einen Deckel, der von Gegner zu Gegner springt |
+| Der Nachtmahr | Verschwindet und lässt Schatten zurück, die platzen | Nachtschatten: Jeder Dash lässt einen Schatten zurück, der platzt |
+
+Unter halbem Leben verdoppelt jede Elite ihren Angriff. Eine zweite gleiche Trophäe hebt die Stufe um je 50 % der Wirkung, ohne Obergrenze. Wer in welchem Raum steht, verteilt `MapGenerator.assign_champions` reihum. Werte stehen in data/enemies (`alias`, `trophy`, `bulk`, `line`) und data/trophies, die Muster in scripts/enemies, die Kräfte in scripts/effects/trophy_powers.gd. Die Bilder zeichnet `python tools/props/trophies.py`. tests/builds/trophies.tscn prüft alles, tools/capture_elites.tscn filmt Eliten und Trophäen.
+
 ### Katakomben
 
 Nach Severin steht die Treppe in die Tiefe offen, davor liegt ein Augment. Das zweite Gebiet hat eine eigene Karte mit neun Stationen plus Endkampf (`MapGenerator.AREAS`). Kreide und Markierungen beginnen neu, Werte und Funde bleiben. Mit „Kurze Nacht“ läuft unten eine neue Frist.
@@ -51,7 +63,7 @@ Nach Severin steht die Treppe in die Tiefe offen, davor liegt ein Augment. Das z
 |---|---|
 | Räume | Gebeinkammer, Kerzengang, Versunkene Zisterne, Gruft der Domherren, Knochenmühle, Weinkeller, Wurzelkammer, Glockengrab, Totenarchiv und Klagespalt, dazu Kapelle, Rattennest und Gussgrube unter scenes/rooms/catacombs |
 | Gegner | Aufhocker, Nachzehrer, Basilisk, Weiße Frau, Pestmaid und Lehmgolem. Sie kommen nur hier vor, von Pestmaid und Lehmgolem höchstens je einer pro Welle. |
-| Rattenkönig | Zwischenboss, einmal hinter dem Grundwasser auf der Karte und umgehbar |
+| Rattenkönig | Zwischenboss hinter dem Grundwasser, jeder Weg führt zu ihm |
 | Gussgrube | Meister Veit, der Glockengießer: Hammerschlag mit Schallring, Geläut, Bahnen aus flüssiger Bronze und Ansturm. Ab 50 % LP fallen Glocken, der Ansturm hinterlässt Bronze und Aufhocker kommen dazu. Durch Schallringe kann man hindurchspringen. |
 
 Kutsche und Severins Einladung kommen unten nicht vor. Ein Echo merkt sich die Tiefe über alle Gebiete. Veits Angriffe stehen in scripts/enemies/founder_pattern.gd, eigene Muster hängt man über `brain` an die EnemyData. F1, „Katakomben“ springt direkt hinab, danach führen „Zwischenboss“ und „Boss“ zu Rattenkönig und Veit. tests/content/catacombs.tscn prüft das Gebiet, tools/capture_catacombs.tscn macht Screenshots.
@@ -65,7 +77,7 @@ Veit lässt ein Augment zurück, dahinter führt eine Treppe weiter hinab. Was d
 | Räume | Schleusenkammer, Kahnfahrt, Rohrgewirr und Porzellankabinett, dazu Pumpenhaus, Hakenhof und Strudelbecken unter scenes/rooms/sewers |
 | Flut | Quer durch jeden Kampfraum läuft eine Rinne (`SluiceChannel`). Es grollt, dann reißt das Wasser alles mit, was nicht auf einem Steg steht. In der Schleusenkammer holt ein Hieb auf das Rad die Flut sofort. |
 | Gegner | Ertrunkener (wird fortgespült), Unke, Tatzelwurm, Nixe und Wasserross (sammeln sich in der Rinne, liegen nach der Flut gestrandet da und nehmen doppelten Schaden) und Kettenkrebs (steht fest, sein Panzer hält von vorn und ist hinten offen) |
-| Hakenmann | Zwischenboss. Sein Bootshaken zieht Elias heran. Geht der Wurf daneben, steckt er fest. Ab 50 % LP ruft er die Flut, sie wirft auch ihn um. |
+| Hakenmann | Zwischenboss, jeder Weg führt zu ihm. Sein Bootshaken zieht Elias heran. Geht der Wurf daneben, steckt er fest. Ab 50 % LP ruft er die Flut, sie wirft auch ihn um. |
 | Strudelbecken | Der Wassermann in drei Akten: Kreiswellen mit Lücke, das Spiel mit den Seelentassen (unter der richtigen steigen Blasen auf) und die geflutete Halle, in der nur Untertassen trocken bleiben |
 
 Flut und Wasser stehen in scripts/rooms/sluice_channel.gd und saucer_field.gd, die Bossmuster in scripts/enemies/hook_pattern.gd und host_pattern.gd. In der EnemyData steuern `swims`, `firm` und `shell` das Verhalten im Wasser. F1, „Die Siele“ springt direkt hinab. tests/content/sewers.tscn prüft das Gebiet, tools/capture_sewers.tscn macht Screenshots.
@@ -101,7 +113,7 @@ Neue Blätter in assets/turns, assets/elias und assets/foes im Import-Dock auf �
 
 Der Domschild (Code-Schlüssel weiter `door`, Logik in scripts/player/cathedral_door.gd): Klick stößt zu. Halten deckt nach vorn, dort kommt kein Schaden durch. Loslassen stürmt an, 70 % des gefangenen Schadens kommen dazu. Spezial wirft den Schild (scripts/combat/thrown_shield.gd), er springt auf bis zu vier Gegner und kehrt zurück. Bis dahin hat Elias leere Hände (assets/elias/elias_door_bare.tres). Schaden ohne Richtung, etwa Gift, Fallen und Pfützen, geht durch die Deckung.
 
-Augments gibt es hinter Türen mit dem Amboss, bei Eliten, Flüchen, Zwischenbossen und Bossen, im Schatz und auf dem Nachtmarkt. Angeboten wird nur, was zur getragenen Waffe und Form passt, je Form achtzehn Stück. Am Ende der Nacht sind sie weg. Kein Augment hat einen Nachteil.
+Augments gibt es hinter Türen mit dem Amboss, bei Eliten in Katakomben und Sielen, bei Flüchen, bei Bossen, im Schatz und auf dem Nachtmarkt. Angeboten wird nur, was zur getragenen Waffe und Form passt, je Form achtzehn Stück. Am Ende der Nacht sind sie weg. Kein Augment hat einen Nachteil.
 
 Jedes Augment belohnt eine Tastenfolge. Die Karte zeigt sie als Plättchen (`combo`), nennt sie einfach oder schwer (`hard`) und sagt, welche anderen Augments dazu passen (`partners`, gilt in beide Richtungen). Trägt Elias schon ein Augment, passt immer mindestens eine der drei Karten dazu, solange es noch Partner gibt.
 
@@ -393,7 +405,7 @@ Starte tests/builds/builds.tscn mit F6 für die Build-Tests. tests/builds/finds.
 ## Altstadt testen
 
 1. Drücke Tab oder View für die pausierte Karte. Der Plan zeigt die ganze Nacht auf einen Blick, vom Start unten bis zum Dom oben. Das Porträt von Elias markiert deinen Standort, Türkis den besuchten Weg. Wege, die du nicht mehr erreichst, sind abgedunkelt. Ein Linksklick kreuzt ein Ziel an, das Kreuz erscheint dann auch an der passenden Tür. Rechts ziehen zeichnet mit Kreide, C wischt sie weg. Fahre über die Legende, um eine Raumart hervorzuheben. Wo die letzte Nacht endete, liegt ein Echo mit 15 Erinnerungen.
-2. Besiege zwei Wellen pro Station. Risse im Pflaster zeigen, wo gleich Gegner heraussteigen, bei Eliten in Gold. Ab dem zweiten Raum rückt die nächste Welle nach, sobald nur noch ein Gegner steht, nach einer Welle ab fünf Gegnern schon bei zweien (nicht, solange eine Elite lebt). Gegner ziehen ihren Schlag nach dem ersten Drittel der Warnzeit durch, nur schwere Hiebe, Wandstöße und Betäubungen brechen ihn dann noch ab (`COMMIT` in revenant.gd). Die Gaslaterne schlägt im markierten Ring zu und trifft Elias (10) wie Gegner (40). Ihr Intervall verkürzt sich während des Kampfes.
+2. Besiege zwei Wellen pro Station. Risse im Pflaster zeigen, wo gleich Gegner heraussteigen, bei Eliten in Gold. Die benannten Eliten der Altstadt kommen in der letzten Welle. Ab dem zweiten Raum rückt die nächste Welle nach, sobald nur noch ein Gegner steht, nach einer Welle ab fünf Gegnern schon bei zweien (nicht, solange eine Elite lebt). Gegner ziehen ihren Schlag nach dem ersten Drittel der Warnzeit durch, nur schwere Hiebe, Wandstöße und Betäubungen brechen ihn dann noch ab (`COMMIT` in revenant.gd). Die Gaslaterne schlägt im markierten Ring zu und trifft Elias (10) wie Gegner (40). Ihr Intervall verkürzt sich während des Kampfes.
 3. Der Lohn für den aktuellen Raum wird einmalig nach der letzten Welle gutgeschrieben. Türen im Norden zeigen den Lohn des **nächsten** Raums. Gehe nach der Freigabe zur gewünschten Tür und drücke E oder A am Gamepad.
 4. Leben, Boni, Gold und Dash-Ladungen bleiben beim Wechsel erhalten. Die Silberkette ist wieder voll geladen. Gold hat bis zur Shop-Phase noch keinen Verwendungszweck.
 5. Am Domtor endet der Testlauf nach drei Wellen. Der eigentliche Boss folgt in Phase 6. Enter oder A startet nach Tod oder Abschluss eine neue Nacht.

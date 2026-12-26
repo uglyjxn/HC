@@ -10,6 +10,10 @@ extends Resource
 @export var armor := 0
 @export var elite := false
 @export var title := "Wiedergänger"
+# Nur Eliten mit eigenem Namen: Name, Kraft, die sie beim Sieg hergeben, und Größe im Bild.
+@export var alias := ""
+@export var trophy: BuildItem
+@export var bulk := 1.0
 # Schwimmer der Siele: Bei Flut kämpfen sie in der Rinne, bei Ebbe stranden sie.
 @export var swims := false
 # Die Flut bewegt ihn nicht.

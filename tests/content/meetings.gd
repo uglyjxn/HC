@@ -205,19 +205,24 @@ func _ready() -> void:
 			check(RunManager.gold == 0 and build.choices.is_empty(),"kein Irrlicht")
 		open_doors("Irrlichter")
 	# Vorhang: der letzte Tod bestimmt die Elite, Bosse vertritt der Kleindarsteller.
-	for foe: String in ["will_o_wisp","ancient_vampire","doppel",""]:
-		GameState.nemesis = foe
-		check(not TheatreTrial.villain().is_empty() and TheatreTrial.actor() == ("will_o_wisp" if foe == "will_o_wisp" else "grave_guard"),"Besetzung "+foe)
-	GameState.nemesis = "will_o_wisp"
-	var talk := Encounters.greet(Encounters.at(index("vorhang")))
-	check(talk.all(func(line: Array) -> bool: return "{" not in line[1]),"Name im Text")
-	meet("vorhang")
-	pick("join")
-	check(room.enemies.size() == 1 and room.enemies[0].data.elite and room.enemies[0].id == "will_o_wisp","Bühne")
-	room.enemies[0].receive(99999,Vector2.ZERO)
-	check(not build.choices.is_empty(),"Lohn der Bühne")
-	take()
-	open_doors("Vorhang")
+	for part: Array in [["will_o_wisp","laternenfrau"],["laternenfrau","laternenfrau"],["aufhocker","aufhocker"],["ancient_vampire","kuester"],["doppel","kuester"],["","kuester"]]:
+		GameState.nemesis = part[0]
+		check(not TheatreTrial.villain().is_empty() and TheatreTrial.actor() == part[1],"Besetzung "+part[0])
+	# Erst die Trophäe, wer sie schon trägt oder gegen eine Elite ohne Trophäe spielt, bekommt ein Augment.
+	for part: Array in [["will_o_wisp",true],["will_o_wisp",false],["aufhocker",false]]:
+		GameState.nemesis = part[0]
+		var talk := Encounters.greet(Encounters.at(index("vorhang")))
+		check(talk.all(func(line: Array) -> bool: return "{" not in line[1]),"Name im Text")
+		meet("vorhang")
+		var trophies := build.active.filter(func(e: BuildManager.Entry) -> bool: return BuildManager.shelf(e.item) == "Trophäe").size()
+		pick("join")
+		check(room.enemies.size() == 1 and room.enemies[0].data.elite and room.enemies[0].id == TheatreTrial.actor(),"Bühne")
+		room.enemies[0].receive(99999,Vector2.ZERO)
+		check(build.active.filter(func(e: BuildManager.Entry) -> bool: return BuildManager.shelf(e.item) == "Trophäe").size() == trophies+int(part[1]),"Trophäe der Bühne")
+		check(build.choices.is_empty() == part[1],"Lohn der Bühne")
+		if not build.choices.is_empty():
+			take()
+		open_doors("Vorhang")
 	RunManager.gold = 0
 	meet("vorhang")
 	pick("boo")

@@ -11,7 +11,7 @@ const HARD := Color("ff9a5a")
 var entry: BuildManager.Entry
 
 static func rank(of: BuildManager.Entry) -> String:
-	return "Duo" if of.item.slot == "Duo" else BuildManager.TIERS[of.tier]
+	return of.item.slot if of.item.slot in ["Duo","Trophäe"] else BuildManager.TIERS[of.tier]
 
 static func effort(of: BuildManager.Entry) -> String:
 	return "Schwere Combo" if of.item.hard else "Einfache Combo"
@@ -20,6 +20,8 @@ static func effort_tone(of: BuildManager.Entry) -> Color:
 	return HARD if of.item.hard else EASY
 
 static func rank_tone(of: BuildManager.Entry) -> Color:
+	if of.item.slot == "Trophäe":
+		return UiStyle.TROPHY
 	return UiStyle.DUO if of.item.slot == "Duo" else UiStyle.RARITY[of.tier]
 
 func _draw() -> void:

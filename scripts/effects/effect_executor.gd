@@ -30,6 +30,7 @@ func reset_room() -> void:
 	powers.reset_room()
 	build.combos.reset_room()
 	build.divine.reset_room()
+	build.trophies.reset_room()
 	fields.clear()
 	volleys.clear()
 	strikes.clear()
@@ -48,6 +49,7 @@ func fire(trigger: String, target: Fighter) -> void:
 	if trigger == "dash":
 		dash_origin = build.hero.position
 		powers.dashed()
+		build.trophies.dashed()
 	for entry: BuildManager.Entry in build.active:
 		for rule: EffectRule in entry.item.effects:
 			if rule.trigger != trigger or trigger == "stat":
@@ -263,6 +265,7 @@ func killed(foe: Revenant) -> void:
 		build.heal(build.stat("kindle"))
 	build.combos.killed(foe)
 	build.divine.killed(foe)
+	Market.popped(build,foe)
 	fire("kill",foe)
 
 func streak(from: Vector2, to: Vector2, tint: Color, seconds: float) -> void:

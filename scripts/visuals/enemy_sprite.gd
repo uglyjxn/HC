@@ -122,6 +122,10 @@ static func size_for(id: String) -> Vector2:
 static func foot_offset(entry: Dictionary, key: String) -> Vector2:
 	return Vector2(0, -float(entry.get(key, {}).get("foot", 0)))
 
+# Eliten mit Namen stehen etwas größer im Raum.
+func full_size() -> Vector2:
+	return size_for(model)*actor.data.bulk
+
 func _ready() -> void:
 	actor = get_parent() as Revenant
 	model = model_for(actor.data)
@@ -130,7 +134,7 @@ func _ready() -> void:
 	head = float(entry.get("head", 100))
 	fps = float(entry.get("fps", 20))
 	sprite_frames = frames_for(model)
-	scale = size_for(model)
+	scale = full_size()
 	offset = foot_offset(clips, "idle")
 	material = ShaderMaterial.new()
 	material.shader = shader
@@ -140,7 +144,7 @@ func _ready() -> void:
 	actor.struck.connect(on_struck)
 
 func head_height() -> float:
-	return head * HunterSprite.SIZE
+	return head * HunterSprite.SIZE * actor.data.bulk
 
 func clip_time(key: String) -> float:
 	return float(clips.get(key, {}).get("frames", 1)) / fps
@@ -174,7 +178,7 @@ func on_struck(impulse: Vector2, grade: int) -> void:
 func recoil(delta: float) -> void:
 	since += minf(delta,1.0/60.0)
 	held += HitFeel.real
-	scale = size_for(model)
+	scale = full_size()
 	skew = 0.0
 	if since > 0.6:
 		return
@@ -249,7 +253,7 @@ func _process(delta: float) -> void:
 			else:
 				pose("idle", floori(clock * fps) % int(clips.idle.frames))
 	sunk = move_toward(sunk,float(actor.submerged and state != Revenant.State.ATTACK and position == Vector2.ZERO),delta*5)
-	(material as ShaderMaterial).set_shader_parameter("waterline",sunk*DIP/size_for(model).y)
+	(material as ShaderMaterial).set_shader_parameter("waterline",sunk*DIP/full_size().y)
 	(material as ShaderMaterial).set_shader_parameter("dry",1.0-sunk)
 	position.y += sunk*DIP
 	modulate = Color(1,0.93,0.72,alpha) if actor.stranded > 0 else Color(1,1,1,alpha)
@@ -267,7 +271,7 @@ func rise(delta: float) -> void:
 	var t := clampf(age/RISE,0,1)
 	var depth := head_height()/WorldView.PROJECTION*pow(1.0-t,2)
 	position.y += depth-sin(PI*t)*9.0
-	(material as ShaderMaterial).set_shader_parameter("buried",depth/size_for(model).y if t < 1 else 0.0)
+	(material as ShaderMaterial).set_shader_parameter("buried",depth/full_size().y if t < 1 else 0.0)
 
 # Der Gegner verschwindet sofort aus der Logik. Die Todesanimation läuft als eigenes Bild weiter.
 func leave_corpse() -> void:
@@ -280,7 +284,7 @@ func leave_corpse() -> void:
 	var corpse := AnimatedSprite2D.new()
 	corpse.sprite_frames = sprite_frames
 	corpse.animation = StringName("death_"+HunterSprite.DIRECTIONS[direction])
-	corpse.scale = size_for(model)
+	corpse.scale = full_size()
 	corpse.material = material
 	(material as ShaderMaterial).set_shader_parameter("buried",0.0)
 	corpse.offset = foot_offset(clips, "death")

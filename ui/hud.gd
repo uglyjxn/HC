@@ -102,7 +102,7 @@ func shelf(entries:Array,c:Vector2,limit:int)->Vector2:
 			return c+Vector2(0,GEM_STEP)
 		var entry:BuildManager.Entry=entries[i]
 		var ids:=entry.item.patron.split(" + ") if entry.item.patron else PackedStringArray([""])
-		var hue:=Seal.tone(ids[0])
+		var hue:=UiStyle.TROPHY if entry.item.slot=="Trophäe" else Seal.tone(ids[0])
 		gem(c,hue)
 		if entry.item.icon:
 			face.draw_texture_rect(entry.item.icon,Rect2(c-Vector2(15,15),Vector2(30,30)),false)
@@ -112,12 +112,12 @@ func shelf(entries:Array,c:Vector2,limit:int)->Vector2:
 			Seal.glyph(face,ids[1],c+Vector2(8,1),.55,Seal.tone(ids[1]))
 		else:
 			Seal.glyph(face,ids[0],c,.8,hue)
-		if entry.item.slot!="Augment":
+		if BuildManager.shelf(entry.item)=="Segen":
 			# Kleine Raute in der Farbe der Seltenheit.
 			var v:=c+Vector2(0,-GEM+3)
 			face.draw_colored_polygon(PackedVector2Array([v+Vector2(0,-6),v+Vector2(6,0),v+Vector2(0,6),v+Vector2(-6,0)]),FactCard.rank_tone(entry))
 		if entry.level>1:
-			label(c.x-9,c.y+21,18,str(entry.level),12,PAPER,"zahl")
+			label(c.x-9,c.y+21,18,"×2" if entry.item.slot=="Augment" else str(entry.level),12,PAPER,"zahl")
 		var off:=(get_viewport().get_mouse_position()-c).abs()
 		if off.x+off.y<GEM:
 			hovered=entry
@@ -200,12 +200,13 @@ func paint()->void:
 		mark+=16
 	note(952,678,"F   Anrufung   %d %%"%int(build.charge),14,PAPER,HORIZONTAL_ALIGNMENT_RIGHT)
 	bar(1112,688,140,7,build.charge/100,JADE)
-	# Segen außen, Augments um eine halbe Raute versetzt in den Lücken.
-	var shelves:={"Segen":[],"Augment":[]}
+	# Segen außen, Augments um eine halbe Raute versetzt in den Lücken, Trophäen auf der anderen Seite der Augments.
+	var shelves:={"Segen":[],"Augment":[],"Trophäe":[]}
 	for entry in build.active:shelves[build.shelf(entry.item)].append(entry)
 	hovered=null
 	shelf(shelves["Segen"],Vector2(50,108),9)
 	shelf(shelves["Augment"],Vector2(50+GEM_STEP*.5,108+GEM_STEP*.5),8)
+	shelf(shelves["Trophäe"],Vector2(50+GEM_STEP,108),9)
 	if hovered:
 		var hue:=Seal.tone(hovered.item.patron.split(" + ")[0])
 		var extra:=hovered.item.combo if hovered.item.slot=="Augment" else FactCard.rank(hovered)+"   ·   Stufe "+str(hovered.level)
@@ -240,7 +241,10 @@ func watch_room()->void:
 		was_cleared=RunManager.cleared
 	if not stop.peaceful() and stop.waves.size()>1 and town.wave!=last_wave and town.wave>0 and not RunManager.cleared:
 		last_wave=town.wave
-		banner.announce("Welle %d von %d"%[mini(town.wave,stop.waves.size()),stop.waves.size()],stop.title(),"",2.5 if town.wave==1 else .9)
+		if stop.champion() and town.wave==stop.waves.size():
+			banner.announce(stop.champion().alias,stop.champion().line)
+		else:
+			banner.announce("Welle %d von %d"%[mini(town.wave,stop.waves.size()),stop.waves.size()],stop.title(),"",2.5 if town.wave==1 else .9)
 	if RunManager.cleared and not was_cleared:
 		was_cleared=true
 		if not stop.peaceful():banner.announce("Raum befreit",RunManager.receipt)
@@ -263,7 +267,11 @@ func watch_room()->void:
 		if not primed:continue
 		if not known.has(entry.item.title):
 			if entry.item.slot=="Augment":banner.announce("Umgeschmiedet",entry.item.title)
+			elif entry.item.slot=="Trophäe":banner.announce("Trophäe: "+entry.item.title,entry.info())
 		elif entry.level>known[entry.item.title]:
-			banner.announce("Segen verstärkt","%s   ·   Stufe %d"%[entry.item.title,entry.level],entry.item.patron)
+			if entry.item.slot=="Augment":
+				banner.announce("Augment verdoppelt",entry.item.title,entry.item.patron)
+				continue
+			banner.announce("Trophäe verstärkt" if entry.item.slot=="Trophäe" else "Segen verstärkt","%s   ·   Stufe %d"%[entry.item.title,entry.level],entry.item.patron)
 	known=now
 	primed=true
