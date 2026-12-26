@@ -982,7 +982,14 @@ def build(name):
 	eye_level()
 	thick(1.9)
 	f = NAMES[name]()
-	im = Image.fromarray(f.image() if isinstance(f, Face) else f)
+	px = np.array(f.image() if isinstance(f, Face) else f)
+	if name == 'irrlicht':
+		# Der Schein läuft zum Bildrand hin aus, sonst sieht man im Gespräch das Rechteck.
+		h, w = px.shape[:2]
+		x, y = np.arange(w), np.arange(h)[:, None]
+		edge = np.clip(np.minimum(np.minimum(x, w - 1 - x), y) / (w * .1), 0, 1) ** 1.5
+		px[..., 3] = np.where(px[..., 3] < 250, px[..., 3] * edge, px[..., 3])
+	im = Image.fromarray(px)
 	out = Path(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].startswith('/') else OUT
 	im.save(out / f'{name}.png')
 	return name

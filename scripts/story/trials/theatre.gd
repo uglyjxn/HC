@@ -4,6 +4,8 @@ extends RoomTrial
 # Vorhang auf: Elias spielt seinen letzten Tod nach, gegen eine Elite der Art, die ihn besiegt hat.
 # Bosse waren dem Puppenspieler zu teuer, für sie springt der Kleindarsteller ein.
 const EXTRA := "grave_guard"
+# Allein auf der Bühne hält der Hauptdarsteller mehr aus als eine Elite in der Gruppe.
+const STAGE := 6
 
 # Wer auf der Bühne steht (Name der Gegnerdatei).
 static func actor() -> String:
@@ -39,6 +41,7 @@ static func models(town: OldTown) -> Array[String]:
 func begin(room: OldTown) -> void:
 	super.begin(room)
 	var unit := town.spawn(actor(),marker("Station"),true)
+	unit.health.setup(unit.data.life*STAGE,unit.data.armor,true)
 	Ink.spawn(unit.get_parent(),unit.position,"ring",Color("ff5566"),190,.6)
 	town.remark.emit("Der Puppenspieler: „Erster Akt, letzte Szene. Bitte!“")
 

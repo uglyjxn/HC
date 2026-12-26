@@ -2,7 +2,7 @@ class_name MirrorTrial
 extends RoomTrial
 
 # Der andere Elias: das Spiegelbild der letzten Nacht. Jeder Gott, dessen Segen er noch trägt, gibt ihm einen Angriff.
-const LIFE := 750
+const LIFE := 1600
 const ATTACKS: Dictionary[String,String] = {
 	"Wodan": "fan", "Perun": "blasts", "Morrígan": "blink", "Perchta": "spiral", "Veles": "swarm", "Brigid": "smash",
 }
@@ -27,6 +27,7 @@ func begin(room: OldTown) -> void:
 	super.begin(room)
 	var data := EnemyData.new()
 	data.title = "Der andere Elias"
+	data.line = "Er kennt jeden deiner Tricks"
 	data.life = LIFE
 	data.speed = 185
 	data.damage = 16

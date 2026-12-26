@@ -3,7 +3,7 @@ extends CharacterBody2D
 
 # Der andere Elias als Verbündeter: Er ficht einen Kampfraum lang mit und tritt dann zurück in den Spiegel.
 const MODEL := "doppel"
-const TINT := Color(0.62,0.78,1.25)
+const TINT := Color(0.42,0.72,1.7)
 const DAMAGE := 34
 const SPEED := 265.0
 const REACH := 118.0
