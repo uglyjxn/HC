@@ -85,8 +85,6 @@ def place(foot, a, b, yaw):
 def body(r, name, foot):
 	"""Was von einem Grundriss wirklich sperrt. INSET bleibt unter dem Radius der Figuren (16 Weltpixel): Ihre Mitte
 	kommt nie auf den Grundriss, die Reihenfolge beim Zeichnen stimmt also weiter. Kleinkram aus SOFT sperrt gar nicht."""
-	if not r.get('free'):
-		return foot
 	if name in SOFT:
 		return []
 	q = Polygon(foot).buffer(-INSET)
