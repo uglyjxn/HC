@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b14mcnp16jxdr"
-path="res://.godot/imported/licht_A.webp-07faee8917e2c8025df02af485c585b9.ctex"
+uid="uid://cyn8knukmx7cp"
+path="res://.godot/imported/v_rand25.webp-3ea64ec3232c55b98005859a9c20fafa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/raeume/old_town/gallows/licht_A.webp"
-dest_files=["res://.godot/imported/licht_A.webp-07faee8917e2c8025df02af485c585b9.ctex"]
+source_file="res://art/raeume/catacombs/canons/v_rand25.webp"
+dest_files=["res://.godot/imported/v_rand25.webp-3ea64ec3232c55b98005859a9c20fafa.ctex"]
 
 [params]
 
