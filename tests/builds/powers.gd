@@ -305,8 +305,9 @@ func tricks() -> void:
 	check(lost(foe) == 26 and foe.position.distance_to(hero.position) < 130,"Schlingen "+str(foe.position.distance_to(hero.position)))
 	done.append("Schlingen")
 
-	await fresh(["fire_wheel"],Vector2(150,0))
-	hero.facing = Vector2.RIGHT
+	# Nach oben, dort steht in jedem Raum die Rückwand.
+	await fresh(["fire_wheel"],Vector2(0,-150))
+	hero.facing = Vector2.UP
 	fx.special()
 	await frames(40)
 	check(lost(foe) >= 22 and powers.missiles.size() == 1,"Feuerrad rollt")
