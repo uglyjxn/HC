@@ -343,7 +343,7 @@ func apply(rule: EffectRule, target: Fighter, amount: int, seconds: float) -> vo
 			build.executor.flare(hero.position,"Veles",190)
 			Sound.play("howl",hero.global_position)
 		"meteors":
-			for i: int in 7:
+			for i: int in build.executor.salvo:
 				stones.append({"node":null,"wait":i*0.18,"left":0.45,"at":Vector2.ZERO,"amount":amount,"radius":rule.radius,"index":i})
 
 func calm() -> void:
@@ -389,15 +389,16 @@ func lay_ice(speed: float, seconds: float) -> void:
 func on_lane(lane: Dictionary, at: Vector2) -> bool:
 	return Geometry2D.get_closest_point_to_segment(at,lane.from,lane.to).distance_to(at) <= LANE_WIDTH
 
-# Zurückgedreht: Ort und Leben von vor vier Sekunden, der erlittene Schaden trifft die Gegner.
+# Zurückgedreht: Ort und Leben von vor vier Sekunden (je Viertel der Anrufung eine), der erlittene Schaden trifft die Gegner.
 func rewind(share: int, radius: float) -> void:
 	var before := hero.position
 	var lost := 0
 	if not past.is_empty():
-		lost = maxi(0,past[0].life-hero.health.current)
-		hero.position = past[0].at
+		var then := past[maxi(0,past.size()-roundi(REWIND/0.4)*build.executor.quarters)]
+		lost = maxi(0,then.life-hero.health.current)
+		hero.position = then.at
 		hero.push = Vector2.ZERO
-		hero.health.current = mini(hero.health.maximum,maxi(hero.health.current,past[0].life))
+		hero.health.current = mini(hero.health.maximum,maxi(hero.health.current,then.life))
 	hero.health.immune = maxf(hero.health.immune,0.8)
 	past.clear()
 	Sound.play("stasis",hero.global_position)

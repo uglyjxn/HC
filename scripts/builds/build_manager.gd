@@ -88,7 +88,7 @@ class Entry:
 			if key == "{s}" and stack():
 				now = stack()[1] % now
 			text = text.replace(key,now)
-		return text
+		return text+(" Ab 25 % rufbar, voll am stärksten." if item.slot == "Ultimate" else "")
 
 	# In Augment-Texten steht der Grundwert in Klammern: „{40} Schaden“ zeigt den Wert dieser Seltenheit.
 	func numbers(text: String) -> String:
@@ -582,12 +582,20 @@ func strike(target: Fighter, amount: int, impulse: Vector2, kind: String, step :
 			executor.front(target,roundi(stat("front")))
 	executor.fire(kind,target)
 
+# Volle Viertel der Anrufung. Ab einem lässt sie sich rufen, vier zusammen sind stärker als vier einzelne.
+func quarters() -> int:
+	return clampi(floori(charge/25.0),0,4)
+
 func call_power() -> void:
-	if charge < 100:
+	var held := quarters()
+	if held == 0:
 		return
-	charge = 0
-	executor.pulse(hero.position,230,45,300)
+	charge -= held*25
+	executor.muted = EffectExecutor.MUTE
+	executor.pulse(hero.position,130+25*held,roundi(45*EffectExecutor.PART[held-1]),300)
+	executor.quarters = held
 	executor.fire("ultimate",hero)
+	executor.quarters = 4
 
 # Aktiver Eintrag mit dieser Operation oder null.
 func find(operation: String) -> Entry:

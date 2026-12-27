@@ -363,7 +363,7 @@ func apply(rule: EffectRule, target: Fighter, amount: int, seconds: float) -> bo
 			if build.kills % GRAVE_KILLS == 0:
 				Ghoul.summon.call_deferred(build.town,at-hero.position,seconds)
 		"spear_storm":
-			rain("spear","Wodan",12,0.09,amount,70,180)
+			rain("spear","Wodan",build.executor.salvo,0.09,amount,70,180)
 		"wrath":
 			wrath = seconds
 			wrath_amount = amount
@@ -372,7 +372,7 @@ func apply(rule: EffectRule, target: Fighter, amount: int, seconds: float) -> bo
 		"crow_storm", "blizzard", "dragon_breath":
 			storms.append({"kind":rule.operation,"left":seconds,"next":0.0,"amount":amount,"radius":rule.radius})
 		"world_snake":
-			rain("serpent","Veles",3,0.55,amount,rule.radius,420)
+			rain("serpent","Veles",build.executor.salvo,0.55,amount,rule.radius,420)
 			Sound.play("howl",hero.global_position)
 		_:
 			return false

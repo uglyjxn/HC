@@ -49,7 +49,8 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 	if not health.hurt(amount, Tuning.value("grace") if hero else 0.0, armor_scale):
 		return
 	if build:
-		build.gain(dealt * (1.0 if hero else 0.2))
+		if hero or build.executor.muted <= 0:
+			build.gain(dealt * (1.0 if hero else 0.2))
 		if hero:
 			build.executor.wounded()
 			build.town.unscathed = false

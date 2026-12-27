@@ -25,8 +25,23 @@ var slow_rate := 1.0
 var stasis := 0.0
 var shed_used := false
 var powers: WildPowers
+# Die Anrufung wirkt in Vierteln. PART: Anteil an Schaden oder Dauer bei 25, 50, 75 und 100 %.
+# Voll ist sie ein Viertel stärker als vier kleine.
+const PART: Array[float] = [0.2,0.42,0.66,1.0]
+# Diese Anrufungen kommen in mehreren Schlägen, eine kleine hat weniger davon.
+const SALVOS: Dictionary[String,int] = {"storm":3,"riders":3,"world_snake":3,"spear_storm":12,"meteors":7,"undead":2}
+# Und diese wirken eine Weile, eine kleine kürzer.
+const SPELLS: Array[String] = ["slow_time","sisters","bear","wrath","crow_storm","blizzard","dragon_breath"]
+var quarters := 4
+# So lange lädt ausgeteilter Schaden die Anrufung nicht auf, sonst bezahlt sie sich selbst.
+const MUTE := 2.2
+const BARRAGE: Array[String] = ["crow_storm","blizzard","dragon_breath"]
+var muted := 0.0
+# So viele Schläge hat die laufende Anrufung.
+var salvo := 0
 
 func reset_room() -> void:
+	muted = 0
 	powers.reset_room()
 	build.combos.reset_room()
 	build.divine.reset_room()
@@ -70,6 +85,20 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 	# Nur TIMED skaliert die Dauer, sonst wirkt die Seltenheit über BuildManager.potency().
 	var seconds := rule.duration * (scale if rule.operation in BuildManager.TIMED else 1.0)
 	var hero := build.hero
+	salvo = SALVOS.get(rule.operation,0)
+	if rule.trigger == "ultimate" and quarters < 4:
+		var part := PART[quarters-1]
+		if salvo > 0:
+			var full := salvo
+			salvo = ceili(full*part)
+			amount = roundi(amount*part*full/salvo)
+			seconds *= part*full/salvo
+		elif rule.operation in SPELLS:
+			seconds *= part
+		elif rule.operation != "rewind":
+			amount = maxi(1,roundi(amount*part))
+	if rule.operation in BARRAGE:
+		muted = maxf(muted,seconds+0.5)
 	match rule.operation:
 		"rage":
 			hero.status.stack(&"rage",int(rule.amount),seconds,5)
@@ -78,9 +107,9 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 		"chain":
 			chain(target,amount,rule.radius)
 		"storm":
-			volleys.append({"kind":"storm","amount":amount,"left":3,"pause":0.35,"next":0.0})
+			volleys.append({"kind":"storm","amount":amount,"left":salvo,"pause":0.35,"next":0.0})
 		"riders":
-			volleys.append({"kind":"riders","amount":amount,"left":3,"pause":0.4,"next":0.0})
+			volleys.append({"kind":"riders","amount":amount,"left":salvo,"pause":0.4,"next":0.0})
 		"bolt":
 			lightning(target,amount)
 		"bolt_area":
@@ -161,7 +190,7 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 		"sisters":
 			call_sisters(seconds,amount*0.01)
 		"undead":
-			for i: int in int(rule.amount):
+			for i: int in salvo:
 				Ghoul.summon.call_deferred(build.town,Vector2(52*(1 if i % 2 == 0 else -1),0),seconds)
 		_:
 			powers.apply(rule,target,amount,seconds)
@@ -390,6 +419,7 @@ func echo(weapon: WeaponData, index: int, power: int) -> void:
 		box.position = sister.position
 
 func _physics_process(dt: float) -> void:
+	muted = maxf(0,muted-dt)
 	slow_time = maxf(0,slow_time-dt)
 	stasis = maxf(0,stasis-dt)
 	if sister_time > 0:

@@ -362,12 +362,14 @@ Jeder Kampfraum gibt genau einen Hauptlohn, und das Medaillon über der Tür zei
 
 Gold verfällt am Run-Ende und wird ab Phase 6 im Shop einsetzbar.
 
+**Anrufung in Vierteln:** Der Ring unten rechts hat vier Kerben. F verbraucht alle vollen Viertel, der angefangene Rest bleibt. Bei 25, 50, 75 und 100 % wirken 20, 42, 66 und 100 % der Kraft (`EffectExecutor.PART`), eine volle ist also ein Viertel stärker als vier kleine. Je nach Anrufung heißt das weniger Schläge (`SALVOS`), kürzere Dauer (`SPELLS`) oder weniger Schaden. „Zurückgedreht“ springt je Viertel eine Sekunde zurück. Ihr eigener Schaden füllt den Ring nicht wieder auf (`EffectExecutor.muted`). Die Werte auf den Karten gelten für die volle Anrufung. Test: tests/builds/calls.tscn, Bilder: tools/capture_calls.tscn.
+
 ## Builds testen
 
 1. Gewinne die erste Begegnung oder verwende F1 und „Raum abschließen“. Wähle eine von drei Karten. Bei einem bereits besetzten Aktionsslot kannst du den Tausch bestätigen oder zur Auswahl zurückkehren. Nach der Debug-Abkürzung schließt F1 die Entwicklungstools.
 2. B oder X öffnet die Übersicht. Angriffe, Special, Cast, Dash und Anrufung haben je einen Slot. Passive Segen, Duos und Augments lassen sich kombinieren.
 3. Räume mit „Stufe“ und die Zuflucht bieten nur eigene Segen an. Eine erneute Wahl desselben Segens steigert seine Stufe. Ist die neue Karte seltener, steigt auch die Seltenheit.
-4. Verursache oder erleide Schaden. Bei 100 Prozent löst F oder Y die Anrufung aus. F1 bietet „Anrufung aufladen“.
+4. Verursache oder erleide Schaden. Ab 25 Prozent löst F oder Y die Anrufung aus. F1 bietet „Anrufung aufladen“.
 5. Mit F1 kannst du über die Auswahlliste gezielt Inhalte geben. Teste Schlangenzahn und Glutkreis, danach Alchemistenbrand. Vergifte ein Ziel mit Linksklick und aktiviere im Nahbereich den Rundumschlag. Der Gegner muss den direkten Treffer überleben. Nutze dafür die Rüstungsoption. Als Alternative teste Frostklinge und Donnerstahl nacheinander für den Slotvergleich.
 
 Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel einen Gift- und einen Brandsegen für Alchemistenbrand. Die Bedingungen stehen im Feld requires der Ressource, „|“ trennt Alternativen. Nach dem Erwerb bleiben sie auch bei einem späteren Slotwechsel erhalten. Die zugehörigen Kampfbedingungen gelten weiterhin. Berechtigte neue Duos werden bei der Auswahl bevorzugt, aber höchstens eines je Angebot. Segen, die einen Status nur verstärken oder verbrauchen, erscheinen erst, wenn ein aktiver Segen diesen Status setzt (Liste NEEDS in build_manager.gd, für die Gespaltene Eiche gilt das mit Blitzen). Höchstens eine der drei Karten dreht sich um Statuseffekte, außer der Gott hat für einen freien Platz nichts anderes. Weitere Angebote hängen von Seed und bisherigen Entscheidungen ab.

@@ -140,11 +140,12 @@ func vein(x:float,y:float,w:float,h:float,value:float,col:Color,trail:float,tota
 	brush.draw_polyline(rim,GOLD,1.8,true)
 	preload("res://district/brass.gd").point(brush,rim[2],3.4)
 
-# Anrufung unten rechts: Der Ring füllt sich, voll glüht das Zeichen des Gottes.
+# Anrufung unten rechts: Der Ring füllt sich in vier Vierteln. Ab dem ersten lässt sie sich rufen, voll glüht das Zeichen des Gottes.
 func summon(build:BuildManager)->void:
 	var c:=Vector2(1212,656)
 	var k:=clampf(build.charge/100.0,0,1)
 	var ready:=k>=1.0
+	var held:=build.quarters()
 	var god:=UiStyle.god_of(Seal.for_slot(player,"Ultimate"))
 	var hue:=Seal.tone(god) if god else JADE
 	var swell:=.5+.5*sin(pulse*4)
@@ -156,19 +157,25 @@ func summon(build:BuildManager)->void:
 	brush.draw_circle(c,40,Color("0b0a14"),true,-1,true)
 	brush.draw_circle(c,31,Color("141a30"),true,-1,true)
 	brush.draw_arc(c,35,0,TAU,64,Color("32283c"),6,true)
-	if k>0:brush.draw_arc(c,35,-PI*.5,-PI*.5+TAU*k,64,hue.lightened(.25*swell) if ready else hue,6,true)
+	# Volle Viertel leuchten, das angefangene ist matt.
+	if k>held*.25:brush.draw_arc(c,35,-PI*.5+TAU*.25*held,-PI*.5+TAU*k,32,hue.darkened(.45),6,true)
+	if held>0:brush.draw_arc(c,35,-PI*.5,-PI*.5+TAU*.25*held,64,hue.lightened(.25*swell) if ready else hue,7,true)
+	for i in 4:
+		var way:=Vector2.from_angle(TAU*.25*i-PI*.5)
+		brush.draw_line(c+way*30.5,c+way*40,Color("0b0a14"),4.5,true)
+		brush.draw_line(c+way*31,c+way*39.5,GOLD,1.6,true)
 	brush.draw_arc(c,39.5,0,TAU,64,GOLD,1.6,true)
 	brush.draw_arc(c,31,0,TAU,64,Color(GOLD,.5),1,true)
-	var light:=Color.WHITE if ready else Color(.6,.6,.72)
+	var light:=Color.WHITE if held>0 else Color(.6,.6,.72)
 	var big:=50.0+(3*swell if ready else 0.0)
 	if god:
 		Seal.glyph(brush,god,c,big/32,light)
-		if not ready:brush.draw_circle(c,30,Color(.05,.06,.13,.45),true,-1,true)
+		if held==0:brush.draw_circle(c,30,Color(.05,.06,.13,.45),true,-1,true)
 	else:
 		brush.draw_texture_rect(CALL,Rect2(c-Vector2(big,big)*.5,Vector2(big,big)),false,light)
-	UiStyle.keycap(brush,"F",c+Vector2(0,41),17,hue if ready else GOLD)
-	note(860,658,"Anrufung",16,PAPER if ready else Color("c9bda8"),HORIZONTAL_ALIGNMENT_RIGHT)
-	note(860,680,"bereit" if ready else "%d %%"%int(build.charge),18 if ready else 15,hue if ready else Color("c9bda8"),HORIZONTAL_ALIGNMENT_RIGHT)
+	UiStyle.keycap(brush,"F",c+Vector2(0,41),17,hue if held>0 else GOLD)
+	note(860,658,"Anrufung",16,PAPER if held>0 else Color("c9bda8"),HORIZONTAL_ALIGNMENT_RIGHT)
+	note(860,680,"voll" if ready else "%d %%"%int(build.charge),18 if ready else 15,hue if held>0 else Color("c9bda8"),HORIZONTAL_ALIGNMENT_RIGHT)
 
 # Gesprochenes im Kampf: Band mit weichen Enden, Name und Gesicht, wenn jemand spricht.
 func caption()->void:
