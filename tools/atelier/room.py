@@ -29,6 +29,8 @@ C45 = math.sqrt(.5)
 WALL_H = 5.4
 DOOR = (.72, 1.72)	# halbe Breite und Kämpferhöhe der Tore
 STEP = 16
+INSET = .14
+SOFT = {'candles', 'urns', 'bonepile', 'bookpile', 'cups', 'kegs'}
 
 
 def world(r, a, b):
@@ -78,6 +80,17 @@ def place(foot, a, b, yaw):
 	"""Grundriss einer Requisite (y nach hinten) in Raumachsen (b nach vorne)."""
 	t = math.radians(yaw)
 	return [(a + x * math.cos(t) - y * math.sin(t), b - (x * math.sin(t) + y * math.cos(t))) for x, y in foot]
+
+
+def body(r, name, foot):
+	"""Was von einem Grundriss wirklich sperrt. INSET bleibt unter dem Radius der Figuren (16 Weltpixel): Ihre Mitte
+	kommt nie auf den Grundriss, die Reihenfolge beim Zeichnen stimmt also weiter. Kleinkram aus SOFT sperrt gar nicht."""
+	if not r.get('free'):
+		return foot
+	if name in SOFT:
+		return []
+	q = Polygon(foot).buffer(-INSET)
+	return list(q.exterior.coords)[:-1] if not q.is_empty else []
 
 
 def footprints(r):
@@ -239,7 +252,7 @@ def build(r):
 	scene = stage.reset()
 	R45 = Matrix.Rotation(math.radians(-45), 4, 'Z')
 	Ctx.lights, Ctx.flames, Ctx.halos = [], [], []
-	seed = zlib.crc32(r['key'].encode()) % 1000
+	seed = zlib.crc32(r.get('seed', r['key']).encode()) % 1000
 
 	def out(shape, name, idx, shadow=True):
 		if not shape.f:
@@ -679,7 +692,7 @@ def export(r, L, img, ex, info, windows, flames, halos, view, ppu, colors):
 		x0, x1, y0, y1 = max(xs.min() - 3, 0), xs.max() + 4, max(ys.min() - 3, 0), ys.max() + 4
 		m = cv2.dilate(m, np.ones((3, 3), np.uint8))[y0:y1, x0:x1]
 		webp(out / f'v_{q["name"]}.webp', np.dstack([rgb[y0:y1, x0:x1, ::-1], m]), 90)
-		covers.append({'name': q['name'], 'at': [int(x0), int(y0)], 'foot': [world(r, *t) for t in q['foot']], 'solid': q['solid'], 'flat': q.get('flat', False)})
+		covers.append({'name': q['name'], 'at': [int(x0), int(y0)], 'foot': [world(r, *t) for t in q['foot']], 'solid': q['solid'], 'flat': q.get('flat', False)} | ({'body': [world(r, *t) for t in body(r, q['name'].rstrip('0123456789'), q['foot'])]} if q['solid'] else {}))
 	ox, oy = r.get('shift', (0, 0))
 	lift = 100 * stage.UP / stage.PROJ
 	num = lambda v: [round(float(x), 1) for x in v]

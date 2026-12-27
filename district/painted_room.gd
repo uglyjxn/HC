@@ -120,13 +120,15 @@ static func front(foot: PackedVector2Array, x: float) -> float:
 
 func add_cover(item: Dictionary) -> void:
 	var foot := points(item.foot)
-	if item.solid:
-		feet.append(foot)
+	# Was sperrt, ist etwas kleiner als das Bild, damit man an Ecken nicht hängen bleibt. Kleinkram sperrt nicht.
+	var solid := points(item.get("body",item.foot))
+	if item.solid and not solid.is_empty():
+		feet.append(solid)
 		var body := StaticBody2D.new()
 		body.collision_layer = 1
 		body.collision_mask = 0
 		var shape := CollisionPolygon2D.new()
-		shape.polygon = foot
+		shape.polygon = solid
 		body.add_child(shape)
 		body.name = "Fuss_"+item.name
 		add_child(body)
