@@ -111,7 +111,7 @@ func _ready() -> void:
 	for unit: Revenant in room.enemies:
 		unit.dozing = true
 	# Ist es zu lange still, bricht die nächste Gruppe von selbst auf.
-	room.notice(OldTown.PATIENCE)
+	room.notice(Tuning.value("patience"))
 	assert(room.enemies.any(func(unit: Revenant) -> bool: return not unit.dozing))
 	# Eine Elite darf man erst zu Ende bringen.
 	fight("elite")

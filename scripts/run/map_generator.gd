@@ -42,9 +42,8 @@ const AREAS: Array[Dictionary] = [
 const SOLO := ["pestmaid","lehmgolem","wasserross","kettenkrebs"]
 # Gegner -> Elite, die aus ihm wird (data/enemies). Ohne Eintrag bleibt es beim verstärkten Gegner mit Augment.
 const CHAMPIONS: Dictionary[String,String] = {"revenant":"sargtraeger","will_o_wisp":"laternenfrau","grave_guard":"kuester","nightmare":"nachtmahr"}
-# Schützen je Welle. Mehr Geschosse gleichzeitig lassen sich kaum noch lesen.
+# Wie viele Schützen in einer Welle stehen dürfen, sagt Tuning ("shooters"). Mehr Geschosse gleichzeitig lassen sich kaum noch lesen.
 const SHOOTERS := ["will_o_wisp","basilisk","nixe"]
-const SHOOTER_LIMIT := 4
 # Größe einer Welle: Grundstock, dazu die Nummer der Welle und je GROWTH Stufen einer mehr. Die Zwischenwelle bleibt kleiner.
 const BASE := 4
 const GROWTH := 4.0
@@ -76,6 +75,8 @@ class Stop:
 	var ambush := false
 	# Glocke „Totentanz“: In der letzten Welle wartet eine Elite, ihr Lohn kommt zum Lohn des Raums dazu.
 	var dance := false
+	# Wellen und Gegner, bevor die Balance-Regler sie ändern (Tuning.muster).
+	var plain := []
 
 	func title() -> String:
 		if kind == "event" and visited:
@@ -99,9 +100,9 @@ class Stop:
 		if peaceful():
 			return {"event":"Entscheidung","shop":"Handel","rest":"Heilung / Stufe","treasure":"Freie Wahl","porch":"Segen oder Augment"}[kind]
 		if factor() == 2:
-			return ["+%d Gold" % (2*RunManager.GOLD),"+30 Max-LP","+20 % Schaden"][reward]
+			return ["+%d Gold" % (2*RunManager.purse()),"+30 Max-LP","+20 % Schaden"][reward]
 		if reward == 0:
-			return "+%d Gold" % RunManager.GOLD
+			return "+%d Gold" % RunManager.purse()
 		return REWARDS[reward]
 
 	# Die Elite dieses Raums. Sie steht vorn in der letzten Welle.
@@ -419,11 +420,13 @@ static func vary(node: Stop, level: int) -> void:
 
 # Zufällige Plätze für eine Welle: mindestens zwei Lager mit je zwei bis drei Gegnern. Platz = Lager + Ring*CAMPS (OldTown.settle_spots).
 static func places(count: int) -> PackedInt32Array:
-	count = mini(CROWD,ceili(count*MASS))
+	return spread(mini(CROWD,ceili(count*MASS)),RNG.encounters)
+
+static func spread(count: int, dice: RandomNumberGenerator) -> PackedInt32Array:
 	var camps := range(CAMPS)
 	var open := []
-	for i: int in maxi(2,ceili(count/float(GROUP))):
-		open.append(camps.pop_at(RNG.encounters.randi_range(0,camps.size()-1)))
+	for i: int in clampi(ceili(count/float(GROUP)),2,CAMPS):
+		open.append(camps.pop_at(dice.randi_range(0,camps.size()-1)))
 	var group := PackedInt32Array()
 	for i: int in count:
 		group.append(open[i % open.size()]+CAMPS*(i/open.size()))
@@ -433,7 +436,7 @@ static func crowded(group: PackedStringArray) -> bool:
 	var count := 0
 	for id: String in group:
 		count += int(id in SHOOTERS)
-	return count >= SHOOTER_LIMIT
+	return count >= int(Tuning.value("shooters"))
 
 # Unten gibt es keine Rangfolge, nur bleiben die Einzelgänger je Welle allein.
 static func delve(pool: Array, group: PackedStringArray, settled: bool) -> String:
