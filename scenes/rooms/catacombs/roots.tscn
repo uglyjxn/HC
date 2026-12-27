@@ -1,51 +1,45 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://district/painted_room.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
 
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
 folder = "res://art/raeume/catacombs/roots"
-outline = PackedVector2Array(1321.4, -135.9, 685, -772.3, 119.3, -206.6, -163.5, -489.5, -941.3, 288.3, -446.4, 783.3, -304.9, 641.9, -163.5, 783.3, -375.7, 995.5, 119.3, 1490.4, 685, 924.7, 472.9, 712.6, 685, 500.5, 755.7, 571.2, 1180, 146.9, 1533.5, 500.5, 1321.4, 712.6, 1180, 571.2, 614.3, 1136.9, 1250.7, 1773.3, 1816.4, 1207.6, 1533.5, 924.7, 1745.7, 712.6, 1887.1, 854, 2382.1, 359.1, 1604.2, -418.8)
-wall_edges = PackedInt32Array(0, 1, 2, 3, 24, 25)
+outline = PackedVector2Array(1723.7, -207.3, 1440.8, 75.5, 663, -702.3, 97.3, -136.6, -185.5, -419.5, -963.3, 358.3, 168, 1489.7, 592.3, 1065.5, 1228.7, 1701.8, 1794.4, 1136.2, 1766.1, 1107.9, 2402.5, 471.5)
+wall_edges = PackedInt32Array(0, 1, 2, 3, 4, 11)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(91, 1179.3)
+position = Vector2(97.3, 1136.2)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(614.3, 62.1)
+position = Vector2(592.3, 132.1)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(-573.7, 373.2)
+position = Vector2(-553.2, 429.1)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1943.7, 486.3)
+position = Vector2(1921.7, 556.3)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(670.9, -390.5)
+position = Vector2(663, -278.1)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(1250.7, 1405.6)
+position = Vector2(1257, 1334.2)
 
 [node name="Spawn4" type="Marker2D" parent="."]
-position = Vector2(996.1, 47.9)
+position = Vector2(974.1, 174.5)
 
 [node name="Spawn5" type="Marker2D" parent="."]
-position = Vector2(1477, 76.2)
+position = Vector2(1511.5, 287.6)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(-517.1, -135.9)
+position = Vector2(-539.1, -65.9)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(1010.3, -447)
+position = Vector2(988.3, -377)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(2014.4, -8.6)
+position = Vector2(1992.4, 61.4)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(586, -249.1)
-
-[node name="Pit0" type="StaticBody2D" parent="."]
-visible = false
-script = ExtResource("2")
-outline = PackedVector2Array(260.7, 500.5, 190, 429.8, 48.6, 571.2, -92.8, 429.8, 260.7, 76.2, 472.9, 288.3)
+position = Vector2(168, 216.9)
