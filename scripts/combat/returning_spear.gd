@@ -123,7 +123,7 @@ func _draw() -> void:
 	if stuck:
 		# Das Seil zurück zu Elias, straff am Schaft.
 		var home := to_local(hero.position+Vector2(0,-40))
-		var root := Vector2(-80,0)+Vector2(0,-LIFT/WorldView.PROJECTION).rotated(-rotation)
+		var root := Vector2(-80*FxSkin.FLYING,0)+Vector2(0,-LIFT/WorldView.PROJECTION).rotated(-rotation)
 		var sag := PackedVector2Array()
 		for i: int in 13:
 			var u := i/12.0
