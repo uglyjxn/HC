@@ -597,6 +597,8 @@ func tick_missiles(dt: float) -> void:
 			if id == missile.skip or missile.hits.get(id,0.0) > 0 or foe.position.distance_to(next) > missile.radius*missile.node.size:
 				continue
 			missile.hits[id] = missile.again
+			if missile.node.skin:
+				FxSkin.blast(build.town.layout,foe.position+Vector2(0,-30),34,missile.node.skin.tone,0.3)
 			if missile.lightning:
 				# lightning() rechnet die Stärke von Elias selbst ein.
 				build.executor.lightning(foe,roundi(missile.amount/hero.stats.force()))

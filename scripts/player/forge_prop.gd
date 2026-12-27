@@ -24,6 +24,7 @@ var homing := false
 var hit: Array[int] = []
 var shake := 0.0
 var sprite: AnimatedSprite2D
+var skin: FxSkin
 
 func _ready() -> void:
 	# Aufrecht trotz gestauchter Welt. Die Tür liegt mit ihrer Schwelle am Boden.
@@ -33,6 +34,7 @@ func _ready() -> void:
 		# Leuchtet von selbst, sonst verschluckt das Raumlicht Schrift und Geisterklingen.
 		material = PowerBody.unlit_material()
 	z_index = 4 if kind == "word" else (3 if kind in ["blade","lance"] else 0)
+	skin = FxSkin.dress(self,kind)
 	if kind == "phantom":
 		var original := get_parent().get_node("Player/Sprite") if get_parent().has_node("Player/Sprite") else null
 		for child: Node in get_parent().get_children():
@@ -73,6 +75,9 @@ func shadow(width: float) -> void:
 
 func _draw() -> void:
 	var fade := clampf(left*2.5,0,1)
+	if skin:
+		ground(fade)
+		return
 	match kind:
 		"word":
 			var pop := 1.0+0.5*pow(maxf(0,1.0-age/0.14),2)
@@ -167,3 +172,16 @@ func _draw() -> void:
 					var y := tall*(0.25+0.4*i)
 					draw_line(hinge*0.9+y,side*half*0.12+jolt+y,Color(GHOST,0.8*rise),4,true)
 			draw_line(-side,side,Color(GHOST,0.7*rise),5,true)
+
+# Neue Effekt-Stile: hier bleibt nur, was auf dem Boden liegt.
+func ground(fade: float) -> void:
+	if kind != "lance":
+		shadow({"keg":40,"mine":46,"rod":20}.get(kind,16)*fade)
+		return
+	var near := 1.0-left/fall
+	draw_set_transform(Vector2.ZERO,0,Vector2(1,WorldView.PROJECTION))
+	draw_circle(Vector2.ZERO,70,Color(GOLD,0.08+0.16*near))
+	if FxSkin.style == "tusche":
+		draw_arc(Vector2.ZERO,70,0,TAU,40,DARK,8,true)
+	draw_arc(Vector2.ZERO,70,0,TAU,40,Color(GOLD,0.5+0.5*near),4,true)
+	draw_set_transform(Vector2.ZERO)

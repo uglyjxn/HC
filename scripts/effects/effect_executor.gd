@@ -247,6 +247,9 @@ func pulse(at: Vector2, radius: float, amount: int, force := 0.0) -> void:
 			foe.receive(roundi(amount*build.hero.stats.force()),at.direction_to(foe.position)*force,false,force == 0)
 
 func show_area(at: Vector2, radius: float, seconds: float, tint: Color) -> void:
+	if FxSkin.style != "" and seconds <= 0.22:
+		# Der flache Kreis blitzte nur zur Explosion auf, die zeigt FxSkin.blast.
+		return
 	var shape := Polygon2D.new()
 	var points := PackedVector2Array()
 	for i: int in 36:

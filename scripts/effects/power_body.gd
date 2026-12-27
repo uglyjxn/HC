@@ -19,6 +19,7 @@ var falling := false
 # Geisterwolf: läuft er gerade?
 var moving := false
 var age := 0.0
+var skin: FxSkin
 
 const DARK := Color("14101f")
 const LIT: Array[String] = ["warm","spear","tornado","raven","snake","ghost","phoenix","flame","fireball","wolf","guard","statue","serpent","paw","hand","hammer","feather"]
@@ -56,6 +57,7 @@ func _ready() -> void:
 	# Aufrecht trotz gestauchter Welt.
 	if kind not in ["wave","arc","ice"]:
 		scale.y = 1.0/WorldView.PROJECTION
+	skin = FxSkin.dress(self,"crow" if kind == "raven" else kind,tone if tone != Color("efc686") else Color("ffd27a"))
 
 func _process(dt: float) -> void:
 	age += dt
@@ -74,6 +76,10 @@ func shadow(width: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 func _draw() -> void:
+	if skin:
+		if kind != "arc":
+			shadow(20)
+		return
 	match kind:
 		"warm": warm()
 		"axe": axe()

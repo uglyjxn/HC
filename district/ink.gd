@@ -10,6 +10,8 @@ var mode:="cut"
 var ink:=Color("45e6db")
 var reverse:=false
 var weight:=1.0
+# Neue Effekt-Stile zeigen Ringe als Explosion, hier bleibt nur das Licht.
+var hide_strokes:=false
 var ghost:Texture2D
 var ghost_scale:=Vector2.ONE
 
@@ -23,6 +25,9 @@ static func spawn(parent:Node,at:Vector2,kind:String,color:Color,size:float,seco
 	fx.rotation=angle
 	fx.z_index=3
 	parent.add_child(fx)
+	if kind=="ring" and FxSkin.style!="":
+		fx.hide_strokes=true
+		FxSkin.blast(parent,at,size,color,seconds+.08)
 	if kind!="echo":
 		fx.kindle()
 		var pool:=preload("res://district/reflection.gd").new()
@@ -77,7 +82,7 @@ func stroke(r:float,start:float,sweep:float,width:float,col:Color)->void:
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),band,pts,PackedColorArray([col]))
 
 func _draw()->void:
-	if age>=duration*.97:return
+	if hide_strokes or age>=duration*.97:return
 	var t:=age/duration
 	var fade:=1.0-t
 	var out:=1.0-pow(fade,3)
