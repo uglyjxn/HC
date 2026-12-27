@@ -18,13 +18,13 @@ const UNIQUE := ["shop","rest","elite","treasure","curse"]
 # "early": bis zu dieser Tiefe weder Elite noch Zuflucht noch Fluch. "swell" macht die Wellen größer.
 const AREAS: Array[Dictionary] = [
 	{
-		"name": "Altstadt", "names": NAMES, "last": LAST, "river": RIVER, "early": 4, "step": 5, "swell": 0, "minimum": MINIMUM,
+		"name": "Altstadt", "names": NAMES, "last": LAST, "river": RIVER, "early": 4, "swell": 0, "minimum": MINIMUM,
 		"pool": ["revenant","will_o_wisp","grave_guard","nightmare"], "minion": "revenant",
 		"mini": "church_grim", "mini_title": "Kirchengrimm", "boss": "ancient_vampire", "boss_title": "Domtor", "without": [],
 	},
 	{
 		"name": "Katakomben", "names": ["Gebeinkammer","Kerzengang","Versunkene Zisterne","Gruft der Domherren","Knochenmühle","Weinkeller","Wurzelkammer","Glockengrab","Totenarchiv","Klagespalt"],
-		"last": 9, "river": 4, "early": 2, "step": 2, "swell": 6, "minimum": {"shop":1,"elite":2,"event":2,"curse":1},
+		"last": 9, "river": 4, "early": 2, "swell": 6, "minimum": {"shop":1,"elite":2,"event":2,"curse":1},
 		"pool": ["aufhocker","nachzehrer","basilisk","weisse_frau","pestmaid","lehmgolem"], "minion": "aufhocker",
 		"mini": "rattenkoenig_alt", "mini_title": "Rattenkönig", "boss": "glockengiesser", "boss_title": "Gussgrube",
 		# Kutsche und Severins Tafel gehören nach oben.
@@ -32,7 +32,7 @@ const AREAS: Array[Dictionary] = [
 	},
 	{
 		"name": "Die Siele", "names": ["Schleusenkammer","Kahnfahrt","Rohrgewirr","Porzellankabinett"],
-		"last": 9, "river": 4, "early": 2, "step": 2, "swell": 7, "minimum": {"shop":1,"elite":2,"event":2,"curse":1},
+		"last": 9, "river": 4, "early": 2, "swell": 7, "minimum": {"shop":1,"elite":2,"event":2,"curse":1},
 		"pool": ["ertrunkener","unke","tatzelwurm","nixe","wasserross","kettenkrebs"], "minion": "unke",
 		"mini": "hakenmann", "mini_title": "Hakenmann", "boss": "wassermann", "boss_title": "Strudelbecken",
 		"without": ["kutsche","severin"],
@@ -53,7 +53,12 @@ const MASS := 4.0/3.0
 const CAMPS := 6
 const GROUP := 3
 const MIDDLE := 5
-const REWARDS := ["+40 Gold", "+15 Max-LP", "+10 % Schaden"]
+# Was hinter einem normalen Kampf liegen kann und wie oft. In einer Reihe kommt nichts doppelt vor, Segen nur von verschiedenen Göttern.
+const LOOT := {"Segen":58.0,"Augment":38.0,"Stufe":6.0,"Herz":8.0,"Gold":6.0}
+# Was schon im Raum davor lag, kommt so viel seltener.
+const STALE := 0.25
+# Vor dieser Tiefe der Altstadt trägt Elias noch zu wenig, das eine Stufe verdient.
+const FIRST_STEP := 4
 
 class Stop:
 	var kind := "fight"
@@ -63,8 +68,10 @@ class Stop:
 	var depth: int
 	var lane: int
 	var layout: int
-	var reward: int
+	# Der eine Lohn dieses Raums: Segen, Augment, Stufe, Herz, Gold, Selten (Segen ab Selten) oder Trophäe. Leer in ruhigen Räumen.
 	var bonus := ""
+	# Der Gott, von dem der Segen kommt.
+	var patron := ""
 	var waves: Array[PackedInt32Array] = []
 	var exits: Array[Stop] = []
 	var visited := false
@@ -96,14 +103,9 @@ class Stop:
 	func factor() -> int:
 		return 2 if kind in ["curse","elite","mini"] else 1
 
-	func base_prize() -> String:
-		if peaceful():
-			return {"event":"Entscheidung","shop":"Handel","rest":"Heilung / Stufe","treasure":"Freie Wahl","porch":"Segen oder Augment"}[kind]
-		if factor() == 2:
-			return ["+%d Gold" % (2*RunManager.purse()),"+30 Max-LP","+20 % Schaden"][reward]
-		if reward == 0:
-			return "+%d Gold" % RunManager.purse()
-		return REWARDS[reward]
+	# Der kleine Sold, den jeder Kampf zusätzlich bringt.
+	func wage() -> int:
+		return 0 if peaceful() else RunManager.wage()*factor()
 
 	# Die Elite dieses Raums. Sie steht vorn in der letzten Welle.
 	func champion() -> EnemyData:
@@ -111,16 +113,28 @@ class Stop:
 			return null
 		return load("res://data/enemies/%s.tres" % roster[-1][0]) as EnemyData
 
-	# Was es hinter der Tür wirklich gibt: Sind die Augments aufgebraucht, ist der Amboss kalt.
+	# Was es hinter der Tür wirklich gibt: Sind die Augments aufgebraucht, ist der Amboss kalt, und ohne Segen gibt es nichts zu stärken.
 	func lure() -> String:
-		return "Segen" if bonus == "Augment" and RunManager.forged >= RunManager.FORGE_LIMIT else bonus
+		if bonus == "Augment" and RunManager.forged >= RunManager.FORGE_LIMIT or bonus == "Stufe" and RunManager.finds.is_empty():
+			return "Segen"
+		return bonus
+
+	# Auswahl für BuildManager.offer. Leer, wenn es nichts zu wählen gibt.
+	func order() -> String:
+		match lure():
+			"Segen","Selten": return lure()+(":"+patron if patron else "")
+			"Augment","Stufe": return lure()
+		return ""
 
 	func prize() -> String:
-		if bonus == "":
-			return base_prize()
-		if dance:
-			return "%s · %s · %s" % [base_prize(),lure(),spoil()]
-		return base_prize() + " · " + (champion().trophy.title if champion() else {"Selten":"Segen ab Selten"}.get(lure(),lure()))
+		if peaceful():
+			return {"event":"Entscheidung","shop":"Handel","rest":"Heilung / Stufe","treasure":"Freie Wahl","porch":"Segen oder Augment"}[kind]
+		var text: String = {"Stufe":"Stufe für einen Segen","Herz":"+%d Max-LP" % RunManager.HEART,"Gold":"+%d Gold" % RunManager.hoard()}.get(lure(),lure())
+		if lure() in ["Segen","Selten"]:
+			text = ("Segen von "+patron if patron else "Segen")+(", ab Selten" if lure() == "Selten" else "")
+		elif bonus == "Trophäe" and champion():
+			text = champion().trophy.title
+		return text+" · "+spoil() if dance else text
 
 	# Was die Elite des Totentanzes zusätzlich hergibt.
 	func spoil() -> String:
@@ -133,7 +147,6 @@ static func porch(first: Stop) -> Stop:
 	stop.area = first.area
 	stop.depth = -1
 	stop.lane = first.lane
-	stop.reward = -1
 	stop.visited = true
 	stop.exits.append(first)
 	return stop
@@ -185,13 +198,10 @@ static func generate(area := 0) -> Array[Array]:
 			all.append(node)
 	assign_kinds(rows,all)
 	assign_layouts(rows)
-	for row: Array in rows:
-		var first := RNG.rewards.randi_range(0,2)
-		for i: int in row.size():
-			var node: Stop = row[i]
-			node.reward = (first + i) % 3
-			fill(node)
+	for node: Stop in all:
+		fill(node)
 	assign_champions(all)
+	assign_loot(rows)
 	assign_events(all)
 	return rows
 
@@ -325,8 +335,75 @@ static func assign_champions(all: Array[Stop]) -> void:
 					bag.append(CHAMPIONS[id])
 		if bag.is_empty():
 			return
-		node.roster[-1][0] = bag.pop_at(RNG.encounters.randi_range(0,bag.size()-1))
+		# Zwei Türen nebeneinander führen nicht zu derselben Elite.
+		var beside := all.filter(func(other: Stop) -> bool: return other.depth == node.depth and other.bonus == "Trophäe").map(func(other: Stop) -> String: return other.roster[-1][0])
+		var open := bag.filter(func(id: String) -> bool: return id not in beside)
+		if open.is_empty():
+			open = CHAMPIONS.values().filter(func(id: String) -> bool: return id not in beside)
+		var id: String = open[RNG.encounters.randi_range(0,open.size()-1)]
+		bag.erase(id)
+		node.roster[-1][0] = id
 		node.bonus = "Trophäe"
+
+# Der eine Lohn je Kampfraum. Räume derselben Reihe geben nie dasselbe, damit auch zwei Türen nebeneinander eine Wahl sind.
+static func assign_loot(rows: Array[Array]) -> void:
+	var area: int = rows[0][0].area
+	var before := {}
+	for row: Array in rows:
+		var gods := RunManager.gods(area)
+		var taken := {}
+		for node: Stop in row:
+			match node.kind:
+				"mini": bless(node,"Selten",gods)
+				# Nach dem letzten Boss endet die Nacht, sonst lässt er ein Augment zurück.
+				"boss": node.bonus = "Augment" if area < AREAS.size()-1 else ""
+				"elite","curse":
+					if node.bonus == "Trophäe":
+						continue
+					if taken.has("Augment"):
+						bless(node,"Selten",gods)
+					else:
+						node.bonus = "Augment"
+						taken.Augment = true
+		for node: Stop in row:
+			if node.kind != "fight":
+				continue
+			var odds := LOOT.duplicate()
+			for kind: String in LOOT:
+				if taken.has(kind) or kind == "Segen" and gods.is_empty() or kind == "Stufe" and area == 0 and node.depth < FIRST_STEP:
+					odds.erase(kind)
+				elif kind != "Segen" and before.values().any(func(old: Array) -> bool: return node in old[1] and old[0] == kind):
+					odds[kind] *= STALE
+			# Die Nacht beginnt mit einem Gott.
+			var pick := "Segen" if node.depth == 0 else draw(odds)
+			if pick == "Segen":
+				bless(node,pick,gods)
+			else:
+				node.bonus = pick
+				taken[pick] = true
+		before.clear()
+		for node: Stop in row:
+			before[node] = [node.bonus,node.exits]
+
+static func draw(odds: Dictionary) -> String:
+	var roll: float = RNG.rewards.randf()*odds.values().reduce(func(sum: float, part: float) -> float: return sum+part,0.0)
+	for kind: String in odds:
+		roll -= odds[kind]
+		if roll < 0:
+			return kind
+	return odds.keys()[-1]
+
+# Ein Segen von einem Gott, den in dieser Reihe noch keiner hat. Der erste Gott der Nacht, nach einer Münze der aus dem Brunnen,
+# meldet sich doppelt so oft.
+static func bless(node: Stop, kind: String, gods: Array) -> void:
+	node.bonus = kind
+	if gods.is_empty():
+		return
+	var lots := gods.duplicate()
+	if RunManager.pantheon[0] in gods:
+		lots.append(RunManager.pantheon[0])
+	node.patron = lots[RNG.rewards.randi_range(0,lots.size()-1)]
+	gods.erase(node.patron)
 
 # Reihum verteilt: Eine Begegnung kehrt erst wieder, wenn alle anderen auf der Karte liegen.
 static func assign_events(all: Array[Stop]) -> void:
@@ -355,35 +432,22 @@ static func leads_to(from: Stop, kind: String) -> bool:
 	return false
 
 static func fill(node: Stop) -> void:
+	if node.peaceful():
+		return
 	var depth := node.depth
 	var region := AREAS[node.area]
 	var final: int = region.last
 	# Unten sind die Wellen von Anfang an so groß wie oben kurz vor dem Domtor.
 	var level: int = depth + region.swell
-	if depth < final:
-		node.bonus = "Augment" if node.kind == "elite" else ("Stufe" if depth == region.step else "Segen")
 	for wave: int in (3 if depth == final else 2):
 		node.waves.append(places(BASE + wave + floori(level / GROWTH)))
-	if depth == 0:
-		node.reward = 0
-	if node.peaceful():
-		node.reward = -1
-		node.waves.clear()
-		node.bonus = ""
-		return
 	if node.kind in ["mini","boss"]:
 		node.waves.clear()
 		node.waves.append(PackedInt32Array([0]))
 		node.roster.append(PackedStringArray([region[node.kind]]))
-		if node.kind == "mini":
-			node.bonus = "Selten"
-		elif node.area < AREAS.size()-1:
-			# Nach dem letzten Boss endet die Nacht, sonst lässt er ein Augment zurück.
-			node.bonus = "Augment"
 		return
 	if node.kind == "curse":
 		node.waves.append(places(BASE + 1 + floori(level / GROWTH)))
-		node.bonus = "Augment"
 	elif node.kind == "fight" and level >= 4:
 		# Spätere Kampfräume bekommen eine Zwischenwelle aus normalen Gegnern.
 		node.waves.insert(1,places(MIDDLE + int(level >= 10)))

@@ -49,14 +49,18 @@ var parting := ""
 # Segen dieser Nacht (Dateiname -> Seltenheit) für die Briefe der nächsten.
 var finds: Dictionary[String,int] = {}
 
-# Gott aus dem Brunnen: Die nächste Segensauswahl kommt nur von ihm.
+# Gott aus dem Brunnen: Der nächste Segen kommt von ihm.
 var favor := ""
+# Die Götter dieser Nacht in ihrer Reihenfolge. Oben sprechen nur die ersten vier, je Gebiet kommt einer dazu.
+const CHOIR := 4
+var pantheon: Array = []
 # Kutsche: Gebiet, in dem die Nacht beginnt, und was die übersprungenen Räume hergeben.
 var pending_area := 0
 # Die Nacht beginnt im Kreuzgang. Der Hof setzt das, Testszenen springen gleich in den ersten Raum.
 var pending_porch := false
 var haul: Array[String] = []
-var spoils := Vector2.ZERO
+# Maximale LP aus den Herzen, an denen die Kutsche vorbeikam.
+var spoils := 0
 # Elias wählt noch, was ihm die Fahrt gebracht hat. Bis zur ersten Welle ist jede Wahl gesichert.
 var aboard := false
 # Von Marta: wie oft Elias eine Ware trägt oder was davon noch übrig ist (Market). Gilt für eine Nacht.
@@ -67,6 +71,9 @@ var pen := ""
 var favour := false
 
 const GOLD := 40
+# Sold je Kampf, doppelt bei Fluch, Elite und Zwischenboss. Und was ein Herz bringt.
+const WAGE := 15
+const HEART := 25
 # Augments dieser Nacht. Jede Waffenform kennt 18. Bleiben keine drei mehr zur Wahl, führt der Amboss zu einem Segen.
 const FORGE_LIMIT := 16
 var forged := 0
@@ -75,12 +82,14 @@ func begin() -> void:
 	run_seed = pending_seed if pending_seed >= 0 else RNG.seeds.randi()
 	pending_seed = -1
 	RNG.reset(run_seed)
+	clear_omens()
+	favor = GameState.patron
+	gather()
 	rows = MapGenerator.generate()
 	deeper.clear()
 	chalk.clear()
 	marked.clear()
 	place_echo(rows)
-	place_anvils(rows)
 	base_memories = 0
 	remaining = hours()
 	expired = false
@@ -91,14 +100,12 @@ func begin() -> void:
 	cleared = false
 	gold = GameState.level("pocket")*15
 	receipt = ""
-	clear_omens()
-	favor = GameState.patron
 	GameState.patron = ""
 	if favor:
 		# Sonst läge die Münze nach einem Neustart mitten in der Nacht wieder im Brunnen.
 		GameState.persist()
 	haul.clear()
-	spoils = Vector2.ZERO
+	spoils = 0
 	var goal := pending_area
 	pending_area = 0
 	while current.area < goal:
@@ -107,6 +114,25 @@ func begin() -> void:
 		pending_porch = false
 		current.visited = false
 		current = MapGenerator.porch(current)
+	elif favor:
+		current.patron = favor
+
+# Welche Götter in dieser Nacht sprechen. Der aus dem Brunnen ist immer dabei. Rührt keinen Run-Zufall an.
+func gather() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([run_seed,"Götter"])
+	var open: Array = UiStyle.Seal.NAMES.duplicate()
+	pantheon = []
+	if favor:
+		open.erase(favor)
+		pantheon.append(favor)
+	while not open.is_empty():
+		pantheon.append(open.pop_at(dice.randi_range(0,open.size()-1)))
+
+func gods(area: int) -> Array:
+	if pantheon.is_empty():
+		gather()
+	return pantheon.slice(0,CHOIR+area)
 
 # Die Kutsche fährt einen Weg bis zum Boss ab und nimmt mit, was in den Räumen läge. Erinnerungen und Echo bleiben liegen.
 func ride_through() -> void:
@@ -115,21 +141,24 @@ func ride_through() -> void:
 	dice.seed = hash([run_seed,current.area,"Kutsche"])
 	while true:
 		current.visited = true
-		var offer := "Segen" if current.kind == "treasure" else current.lure()
+		var offer := "Segen" if current.kind == "treasure" else current.order()
+		if favor and offer.begins_with("Segen"):
+			offer = "Segen:"+favor
+			favor = ""
 		if current.champion() and not current.dance:
 			offer = current.roster[-1][0]
 		if offer:
 			haul.append(offer)
 		if current.dance:
 			haul.append(current.roster[-1][0] if current.champion() else "Augment")
-		match current.reward:
-			0: gold += purse()*current.factor()
-			1: spoils.x += 15*current.factor()
-			2: spoils.y += 0.1*current.factor()
+		gold += current.wage()
+		match current.lure():
+			"Gold": gold += hoard()
+			"Herz": spoils += HEART
 		if current.exits.is_empty():
 			break
 		# Der Kutscher nimmt Straßen, in denen etwas zu holen ist.
-		var ways := current.exits.filter(func(stop: MapGenerator.Stop) -> bool: return stop.lure() != "")
+		var ways := current.exits.filter(func(stop: MapGenerator.Stop) -> bool: return stop.order() != "" or stop.champion() != null)
 		if ways.is_empty():
 			ways = current.exits
 		current = ways[dice.randi_range(0,ways.size()-1)]
@@ -227,7 +256,6 @@ func below() -> MapGenerator.Stop:
 		deeper = MapGenerator.generate(current.area+1)
 		strike_up(deeper)
 		place_echo(deeper)
-		place_anvils(deeper)
 	return deeper[0][0]
 
 # Elias hat in dieser Nacht schon eine Flut erlebt (Hinweis nur beim ersten Mal).
@@ -266,6 +294,13 @@ func price(base: int) -> int:
 func purse() -> int:
 	return roundi(GOLD*Tuning.value("gold"))
 
+func wage() -> int:
+	return roundi(WAGE*Tuning.value("gold"))
+
+# Gold als Hauptlohn eines Raums.
+func hoard() -> int:
+	return 2*purse()
+
 func count(what: String) -> int:
 	return bag.get(what,0)
 
@@ -295,7 +330,7 @@ func omens() -> Array[String]:
 	if hound:
 		found.append("Der Kirchengrimm ist satt   ·   halbes Leben" if hound == "bone" else "Der Kirchengrimm ist wütend   ·   doppelter Lohn")
 	if ferry:
-		found.append("Fährmann   ·   nächster Kampfraum: "+ferry)
+		found.append("Fährmann   ·   hinter einer der nächsten Türen: "+ferry)
 	if twin and (current == null or current.peaceful() or cleared):
 		found.append("Der andere Elias hilft im nächsten Kampf")
 	if soul == "free":
@@ -308,7 +343,7 @@ func omens() -> Array[String]:
 		var fights := count("crackers")
 		found.append("Knallfrösche   ·   Knall in %d Kills   ·   noch %s" % [Market.BANG_EVERY-count("pops") % Market.BANG_EVERY,"1 Kampf" if fights == 1 else "%d Kämpfe" % fights])
 	if count("letters") > 0:
-		found.append("Post von %s   ·   noch %s" % [pen,"1 Segenswahl" if count("letters") == 1 else "%d Segenswahlen" % count("letters")])
+		found.append("Post von %s   ·   noch %s" % [pen,"1 Tür" if count("letters") == 1 else "%d Türen" % count("letters")])
 	if count("tooth") > 0:
 		found.append("Goldzahn   ·   +%d %% Schaden" % roundi((greed()-1)*100))
 	return found
@@ -333,6 +368,41 @@ func routes() -> Array[MapGenerator.Stop]:
 	while far.size() > 3:
 		far.remove_at(1 if far.size() % 2 == 0 else far.size()-2)
 	return far
+
+# Was hinter einer der nächsten Türen liegen muss, als [Lohn, Gott]: Ware des Fährmanns, Münze im Brunnen, Brief.
+# Liegt es schon in diesem Raum, wartet keine weitere Tür damit.
+func wishes() -> Array[Array]:
+	var here := current.patron if not cleared and current.order().begins_with("Segen") else ""
+	var found: Array[Array] = []
+	if ferry:
+		found.append([ferry,""])
+	if favor and favor != here:
+		found.append(["Segen",favor])
+	if count("letters") > int(pen == here) and pen != favor:
+		found.append(["Segen",pen])
+	return found
+
+# Erfüllt die Wünsche an den Türen vor Elias. Ohne normalen Kampf dahinter warten sie auf die nächsten Türen.
+func steer(exits: Array[MapGenerator.Stop]) -> void:
+	var kept: Array[MapGenerator.Stop] = []
+	for wish: Array in wishes():
+		var door: MapGenerator.Stop = null
+		var ready := exits.filter(func(stop: MapGenerator.Stop) -> bool: return stop.kind in ["fight","elite","curse"] and stop.bonus == wish[0] and wish[1] in ["",stop.patron])
+		if not ready.is_empty():
+			kept.append(ready[0])
+			continue
+		for stop: MapGenerator.Stop in exits:
+			if stop.kind == "fight" and stop not in kept and (door == null or stop.bonus == wish[0] and door.bonus != wish[0]):
+				door = stop
+		if door == null:
+			continue
+		door.bonus = wish[0]
+		door.patron = ""
+		if door.bonus == "Segen":
+			var others := exits.map(func(stop: MapGenerator.Stop) -> String: return stop.patron)
+			var open := gods(door.area).filter(func(god: String) -> bool: return god not in others)
+			door.patron = wish[1] if wish[1] else open[0]
+		kept.append(door)
 
 # Beim Betreten eines Kampfraums lösen sich Koffer und Brief ein.
 func settle_omens() -> void:
@@ -361,26 +431,6 @@ func place_echo(plan: Array[Array]) -> void:
 		if not spots.is_empty():
 			spots[run_seed % spots.size()].echo = true
 			return
-
-# In einigen Kampfräumen steht statt des Segens ein Amboss: oben in zwei Abschnitten des Wegs, unten in einem.
-# Rührt wie das Echo keinen Run-Zufall an.
-func place_anvils(plan: Array[Array]) -> void:
-	var final := plan.size()-1
-	var bands: Array[Vector2i] = [Vector2i(2,final-2)]
-	if plan[0][0].area == 0:
-		bands = [Vector2i(1,4),Vector2i(6,final-2)]
-	for i: int in bands.size():
-		var spots: Array[MapGenerator.Stop] = []
-		for depth: int in range(bands[i].x,bands[i].y+1):
-			for stop: MapGenerator.Stop in plan[depth]:
-				if stop.kind == "fight" and stop.bonus == "Segen":
-					spots.append(stop)
-		var dice := RandomNumberGenerator.new()
-		dice.seed = hash([run_seed,plan[0][0].area,i])
-		for count: int in mini(3,spots.size()):
-			var pick := dice.randi_range(0,spots.size()-1)
-			spots[pick].bonus = "Augment"
-			spots.remove_at(pick)
 
 func toggle_mark(stop: MapGenerator.Stop) -> void:
 	if stop in marked:
@@ -418,7 +468,7 @@ func claim(hero: Hunter) -> void:
 	cleared = true
 	if current.kind != "porch":
 		base_memories += 5
-	receipt = current.base_prize()
+	receipt = "+%d Gold" % current.wage() if current.wage() > 0 else ""
 	if current.echo:
 		current.echo = false
 		base_memories += ECHO_MEMORIES
@@ -434,14 +484,20 @@ func claim(hero: Hunter) -> void:
 		receipt += " · doppelt"
 	if not current.peaceful():
 		twin = false
-	match current.reward:
-		0:
-			gold += purse()*factor
-		1:
-			hero.health.maximum += 15*factor
-			hero.health.current += 15*factor
-		2:
-			hero.stats.power += 0.1*factor
+	gold += wage()*factor if current.wage() > 0 else 0
+	match current.lure():
+		"Gold":
+			gold += hoard()
+			receipt = current.prize()+" · "+receipt
+		"Herz":
+			hero.health.maximum += HEART
+			hero.health.current += HEART
+			receipt = current.prize()+" · "+receipt
+		"Segen":
+			if current.patron and current.patron == favor:
+				favor = ""
+			elif current.patron and current.patron == pen:
+				add("letters",-1)
 
 func payout() -> int:
 	return roundi(base_memories*(1.0+GameState.points()*0.05))

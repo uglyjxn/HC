@@ -158,7 +158,7 @@ var combo_step := -1
 var queue: Array[String] = []
 # Vorbereitete Auswahl einer Begegnung, abgerufen mit offer("Bereit").
 var prepared: Array[Entry] = []
-# Was gerade zur Wahl steht: [Art, nur dieser Gott, sicher eine Karte von diesem Gott, Mindestseltenheit].
+# Was gerade zur Wahl steht: [Art, nur dieser Gott, Mindestseltenheit].
 # Der Würfelbecher zieht damit neu. Leer bei vorbereiteten Karten.
 var asked: Array = []
 var stats: Dictionary[String,float] = {}
@@ -281,8 +281,15 @@ static func shelf(item: BuildItem) -> String:
 func can_forge() -> bool:
 	return catalog.filter(func(item: BuildItem) -> bool: return item.slot == "Augment" and eligible(item)).size() >= 3
 
-# patron: alle Karten von diesem Gott. least: mindestens diese Seltenheit.
+# Segen, die Elias trägt und noch eine Stufe steigen lassen kann.
+func improvable() -> Array[BuildItem]:
+	return catalog.filter(func(item: BuildItem) -> bool: return shelf(item) == "Segen" and owned(item) != null and eligible(item))
+
+# patron: alle Karten von diesem Gott, geht auch als „Segen:Perun“. least: mindestens diese Seltenheit.
 func offer(kind: String, patron := "", least := 0) -> void:
+	if ":" in kind:
+		patron = kind.get_slice(":",1)
+		kind = kind.get_slice(":",0)
 	if kind == "Bereit":
 		if prepared.is_empty():
 			offer("Segen")
@@ -292,7 +299,7 @@ func offer(kind: String, patron := "", least := 0) -> void:
 		prepared.clear()
 		offer_ready.emit()
 		return
-	if kind == "Augment" and not can_forge():
+	if kind == "Augment" and not can_forge() or kind == "Stufe" and improvable().is_empty():
 		offer("Segen")
 		return
 	if kind == "Duo":
@@ -304,14 +311,10 @@ func offer(kind: String, patron := "", least := 0) -> void:
 		kind = "Segen"
 	# Die Münze im Brunnen lenkt die erste Segensauswahl der Nacht.
 	var god := patron
-	var pen := ""
 	if kind == "Segen" and not god:
 		god = RunManager.favor
 		RunManager.favor = ""
-		if not god and RunManager.count("letters") > 0:
-			pen = RunManager.pen
-			RunManager.add("letters",-1)
-	asked = [kind,god,pen,least]
+	asked = [kind,god,least]
 	draw()
 
 # Neue Karten für dieselbe Auswahl, ohne die abgelegten. Kostet einen Wurf aus dem Becher.
@@ -323,26 +326,28 @@ func reroll() -> void:
 	town.checkpoint()
 
 func can_reroll() -> bool:
-	return RunManager.count("dice") > 0 and not asked.is_empty() and not choices.is_empty()
+	return RunManager.count("dice") > 0 and not asked.is_empty() and not choices.is_empty() and (asked[0] != "Stufe" or improvable().size() > choices.size())
 
 func draw(skip := []) -> void:
 	var kind: String = asked[0]
 	var god: String = asked[1]
-	var pen: String = asked[2]
+	if kind == "Stufe":
+		draw_steps(skip)
+		return
 	var pool: Array[BuildItem] = []
 	var priority: Array[BuildItem] = []
 	for item: BuildItem in catalog:
 		if shelf(item) != ("Augment" if kind == "Augment" else "Segen") or not eligible(item) or not useful(item):
 			continue
-		if god and item.patron != god:
+		if god and god not in item.patron.split(" + "):
 			continue
 		pool.append(item)
 		if kind == "Augment" and not partners(item).is_empty():
 			priority.append(item)
-		if (kind == "Stufe" and owned(item)) or (item.slot == "Duo" and not owned(item)):
+		if item.slot == "Duo" and not owned(item):
 			priority.append(item)
-	# Abgelegte Karten bleiben weg, solange genug andere da sind. Eigene Segen darf die Kerze wieder zeigen.
-	var fresh := func(item: BuildItem) -> bool: return item not in skip or (kind == "Stufe" and owned(item) != null)
+	# Abgelegte Karten bleiben weg, solange genug andere da sind.
+	var fresh := func(item: BuildItem) -> bool: return item not in skip
 	if pool.filter(fresh).size() >= 3:
 		pool = pool.filter(fresh)
 		priority = priority.filter(fresh)
@@ -350,16 +355,21 @@ func draw(skip := []) -> void:
 		push_error("Mindestens drei verfügbare Segen erforderlich.")
 		return
 	choices.clear()
+	# Ohne Segen auf Angriff oder Spezial gelten zwei der drei Karten einem aktiven Platz, erst diesen beiden.
+	var main_slots := ["Attack","Special"].filter(func(slot: String) -> bool: return not filled(slot))
+	var free_slots := SLOT_NAMES.keys().filter(func(slot: String) -> bool: return not filled(slot))
+	var slotted := pool.duplicate()
+	var due := 2 if kind == "Segen" and not main_slots.is_empty() else 0
 	var status_cards := 0
 	var new_duos := 0
 	for i: int in 3:
 		if new_duos > 0:
 			# Ein neues Duo hat Vorrang, aber nicht auf allen drei Karten.
-			priority = priority.filter(func(item: BuildItem) -> bool: return item.slot != "Duo" or owned(item) != null)
+			var single := func(item: BuildItem) -> bool: return item.slot != "Duo" or owned(item) != null
+			priority = priority.filter(single)
+			pool = pool.filter(single)
 		if status_cards >= MAX_STATUS_CARDS:
-			# Verbesserungen eigener Segen in der „Stufe“-Auswahl bleiben erlaubt.
-			var fits := func(item: BuildItem) -> bool:
-				return not about_status(item) or (kind == "Stufe" and owned(item) != null)
+			var fits := func(item: BuildItem) -> bool: return not about_status(item)
 			priority = priority.filter(fits)
 			# Ein Gott allein hat vielleicht nicht genug anderes.
 			var rest := pool.filter(fits)
@@ -369,18 +379,48 @@ func draw(skip := []) -> void:
 			# Eine Karte passt sicher zu dem, was Elias schon trägt, die anderen sind frei.
 			priority.clear()
 		var candidates := priority if not priority.is_empty() else pool
-		if i == 0 and pen:
-			var post := pool.filter(func(item: BuildItem) -> bool: return item.patron == pen)
-			if not post.is_empty():
-				candidates = post
+		if priority.is_empty() and due > 0:
+			candidates = for_slots(pool,slotted,main_slots if due == 2 else free_slots)
+			due -= 1
 		var pick := candidates[RNG.builds.randi_range(0,candidates.size()-1)]
 		pool.erase(pick)
+		slotted.erase(pick)
 		priority.erase(pick)
 		if pick.slot == "Duo" and not owned(pick):
 			new_duos += 1
 		if about_status(pick):
 			status_cards += 1
-		choices.append(make_entry(pick,maxi(int(asked[3]),roll_tier())))
+		choices.append(make_entry(pick,maxi(maxi(int(asked[2]),roll_tier()),trade_tier(pick))))
+	offer_ready.emit()
+
+func filled(slot: String) -> bool:
+	return active.any(func(entry: Entry) -> bool: return entry.item.slot == slot)
+
+# Karten für diese Plätze. Der Platz geht vor der Grenze für Statuseffekte, wenn der Gott nichts anderes hat.
+func for_slots(pool: Array[BuildItem], all: Array[BuildItem], slots: Array) -> Array[BuildItem]:
+	var fits := func(item: BuildItem) -> bool: return item.slot in slots
+	for source: Array[BuildItem] in [pool,all]:
+		var found := source.filter(fits)
+		if not found.is_empty():
+			return found
+	return pool
+
+# Ein Segen, der einen anderen vom selben Platz verdrängt, ist eine Seltenheit besser als dieser.
+func trade_tier(item: BuildItem) -> int:
+	var old := conflict(item)
+	return mini(old.tier+1,TIERS.size()-1) if old else 0
+
+# „Stufe“: bis zu drei eigene Segen, von denen einer steigt.
+func draw_steps(skip: Array) -> void:
+	var pool := improvable()
+	var fresh := pool.filter(func(item: BuildItem) -> bool: return item not in skip)
+	choices.clear()
+	while choices.size() < 3 and not pool.is_empty():
+		var source := fresh if not fresh.is_empty() else pool
+		var pick: BuildItem = source[RNG.builds.randi_range(0,source.size()-1)]
+		fresh.erase(pick)
+		pool.erase(pick)
+		choices.append(make_entry(pick,maxi(int(asked[2]),roll_tier())))
 	offer_ready.emit()
 
 # Duos, die Elias jetzt tragen könnte und noch nicht hat.

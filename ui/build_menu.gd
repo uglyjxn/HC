@@ -81,10 +81,10 @@ func offer() -> void:
 	pending = null
 	var kind := build.shelf(build.choices[0].item)
 	var single := build.choices.size() == 1
-	if single:
+	if single and heading() != STRONGER:
 		clear("Ein Augment für dich" if kind == "Augment" else "Ein Segen für dich")
 	else:
-		clear("Der Amboss   /   Wähle ein Augment" if kind == "Augment" else "Wähle einen Segen")
+		clear("Der Amboss   /   Wähle ein Augment" if kind == "Augment" else heading())
 	hint = text("",Vector2(140,664),Vector2(1000,30),17,"bdb5a8")
 	var first: Button
 	for i: int in build.choices.size():
@@ -101,6 +101,13 @@ func offer() -> void:
 	first.grab_focus()
 	if build.can_reroll():
 		skin(button("Neu würfeln   ·   noch %d" % RunManager.count("dice"),Vector2(972,46),Vector2(240,48),build.reroll),UiStyle.Brass.GOLD)
+
+const STRONGER := "Welcher Segen soll stärker werden?"
+func heading() -> String:
+	if not build.asked.is_empty() and build.asked[0] == "Stufe":
+		return STRONGER
+	var god: String = build.asked[1] if not build.asked.is_empty() else ""
+	return god+"   /   Wähle einen Segen" if god else "Wähle einen Segen"
 
 # Hebt eine Karte hervor, die anderen treten zurück.
 func light(chosen: Control, entry: BuildManager.Entry) -> void:

@@ -156,16 +156,15 @@ func _ready() -> void:
 	if saved.is_empty() and not build.choices.is_empty():
 		build.offer_ready.emit.call_deferred()
 
-# Was die Kutsche unterwegs eingesammelt hat: LP und Schaden sofort, Segen und Augments nacheinander zur Wahl.
+# Was die Kutsche unterwegs eingesammelt hat: LP sofort, Segen und Augments nacheinander zur Wahl.
 func unload() -> void:
 	# Erst die Geschenke des Geläuts, dann der Fund der Fahrt.
 	var offers := RunManager.unwrap()
 	if offers.is_empty() and RunManager.haul.is_empty():
 		return
 	RunManager.aboard = true
-	hero.health.maximum += roundi(RunManager.spoils.x)
+	hero.health.maximum += RunManager.spoils
 	hero.health.current = hero.health.maximum
-	hero.stats.power += RunManager.spoils.y
 	for what: String in RunManager.haul:
 		if what in MapGenerator.CHAMPIONS.values():
 			build.trophies.triumph()
@@ -331,6 +330,7 @@ func keep() -> bool:
 	return GameState.loaded and not SaveManager.load_night().is_empty()
 
 func unlock() -> void:
+	RunManager.steer(RunManager.routes())
 	for door: TownDoor in doors:
 		door.unlocked = true
 		door.queue_redraw()
@@ -348,11 +348,8 @@ func place_doors() -> void:
 		door.free()
 	doors.clear()
 	var exits := RunManager.routes()
-	if RunManager.ferry:
-		# Der Fährmann hat die Ware hinter den Türen ausgetauscht.
-		for stop: MapGenerator.Stop in exits:
-			if stop.bonus in ["Segen","Augment","Stufe"] and stop.kind in ["fight","elite","curse"]:
-				stop.bonus = RunManager.ferry
+	if RunManager.current.kind != "porch":
+		RunManager.steer(exits)
 	for i: int in exits.size():
 		var door := TownDoor.new()
 		door.target = exits[i]
@@ -739,9 +736,9 @@ func finish_room(extra := "") -> void:
 	lamp.rest()
 	unlock()
 	if not doors.is_empty():
-		var offer := extra if extra else RunManager.current.lure()
+		var offer := extra if extra else RunManager.current.order()
 		var offers: Array[String] = []
-		if offer == "Trophäe":
+		if RunManager.current.lure() == "Trophäe" and not extra:
 			build.claim_trophy(RunManager.current.champion().trophy)
 		elif offer:
 			offers.append(offer)

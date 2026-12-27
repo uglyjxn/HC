@@ -60,7 +60,7 @@ func maps() -> void:
 						if foe:
 							seen[foe.alias] = seen.get(foe.alias,0)+1
 					else:
-						check(stop.lure() == "Augment","Unten bleibt das Augment")
+						check(stop.lure() in ["Augment","Selten"],"Unten bleibt das Augment")
 			check(plan[-1].all(func(stop: MapGenerator.Stop) -> bool: return lairs[stop] == 1),"Genau ein Zwischenboss je Weg")
 	check(seen.size() == 4 and seen.values().min()*2 > seen.values().max(),"Alle vier Eliten gleich oft %s" % seen)
 

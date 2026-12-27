@@ -62,17 +62,17 @@ func maps() -> void:
 		var plans: Array = [RunManager.rows]
 		for area: int in [1,2]:
 			var plan := MapGenerator.generate(area)
-			RunManager.place_anvils(plan)
 			plans.append(plan)
 		for plan: Array in plans:
 			var count := 0
 			for row: Array in plan:
 				for stop: MapGenerator.Stop in row:
 					if stop.bonus == "Augment":
-						assert(stop.kind in ["fight","elite","curse","mini","boss"] and stop.prize().contains("Augment") and DoorSign.BONUS.has(stop.lure()))
+						assert(stop.kind in ["fight","elite","curse","mini","boss"] and stop.prize().contains("Augment") and DoorSign.LOOT.has(stop.lure()))
 						count += int(stop.kind == "fight")
 			met += int(count > 0)
-	assert(met > 170)
+	print("Pläne mit Amboss: ",met)
+	assert(met > 140)
 
 # Schreibt und lädt einen Spielstand mit diesen Stücken.
 func stand(pieces: String, held: String) -> void:

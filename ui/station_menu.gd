@@ -169,7 +169,7 @@ func refresh() -> void:
 	if rest:
 		var gain := mini(ceili(hp.maximum*0.5),hp.maximum-hp.current)
 		option("rest","life","Ausruhen","Heilt %d LP, danach hast du %d von %d" % [gain,hp.current+gain,hp.maximum] if gain > 0 else "Du bist unverletzt",gain > 0)
-		option("upgrade","step","Segen stärken","Einen Segen verbessern oder neu wählen")
+		option("upgrade","step","Segen stärken","Einer deiner Segen steigt eine Stufe" if not town.build.improvable().is_empty() else "Du trägst noch keinen, also wählst du einen")
 	else:
 		var forge := town.build.can_forge()
 		option("augment","anvil","Augment wählen","Eins von drei für deine Waffe" if forge else "Für deine Waffe ist keins mehr übrig",forge)

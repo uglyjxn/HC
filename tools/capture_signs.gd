@@ -20,14 +20,14 @@ func place(at: Vector2) -> void:
 	room.hero.facing = Vector2(0.4,-1).normalized()
 	main.view.snap()
 
-# Drei Ziele: [Art, Raum, Lohn, Zusatz]
+# Drei Ziele: [Art, Raum, Lohn, Gott]
 func dress(targets: Array) -> void:
 	for i: int in room.doors.size():
 		var stop: MapGenerator.Stop = room.doors[i].target
 		stop.kind = targets[i][0]
 		stop.layout = targets[i][1]
-		stop.reward = targets[i][2]
-		stop.bonus = targets[i][3]
+		stop.bonus = targets[i][2]
+		stop.patron = targets[i][3]
 		stop.lane = i+1
 		stop.visited = false
 
@@ -53,7 +53,7 @@ func _ready() -> void:
 	room.enter()
 	await wait(0.5)
 	var middle: Vector2 = room.layout.get_node("Door1").position
-	dress([["fight",3,0,"Segen"],["elite",0,1,"Augment"],["event",0,-1,""]])
+	dress([["fight",3,"Segen","Perun"],["fight",0,"Segen","Morrígan"],["elite",0,"Augment",""]])
 	place(middle+Vector2(-150,330))
 	await wait(0.2)
 	await shot("zu")
@@ -65,7 +65,7 @@ func _ready() -> void:
 	await wait(7.0)
 	for set: int in 2:
 		if set == 1:
-			dress([["shop",0,-1,""],["fight",1,2,"Stufe"],["curse",0,0,"Augment"]])
+			dress([["fight",5,"Herz",""],["fight",1,"Stufe",""],["curse",0,"Selten","Brigid"]])
 		place(middle+Vector2(-150,330))
 		await wait(0.2)
 		await shot("offen%d" % (set+1))
