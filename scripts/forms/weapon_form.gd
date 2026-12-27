@@ -115,12 +115,14 @@ func reach(index: int) -> float:
 # Trefferfläche mit den Werten des Angriffs aus der .tres.
 func blow(index: int) -> void:
 	var data := owner.weapon
-	var power := hero.stats.roll(owner.forge.edge(data.damage[index]))
+	var power := hero.stats.roll(data.damage[index])
 	var box := HitboxComponent.create(hero,hero.facing,data.reach[index],data.arc[index],power,data.push[index],false,data.lane(index))
 	box.kind = "special" if index == 3 else "attack"
 	box.step = index
 	box.critical = hero.stats.critical
 	echo(index,power)
+	if index != 3 and hero.build:
+		hero.build.combos.mods.multiply(index,hero.build.combos.mods.slash.bind(index))
 
 func echo(index: int, power: int) -> void:
 	if hero.build:

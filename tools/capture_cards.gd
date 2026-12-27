@@ -39,7 +39,7 @@ func _ready() -> void:
 	await deck("seltenheiten",[entry("fang",0),entry("ember_wedge",1),entry("rigor",2)])
 	await deck("legendaer",[entry("gust",3),entry("adder",3),entry("alchemy")])
 	# Dasselbe Augment und derselbe Segen in drei Stufen, damit der Unterschied auffällt.
-	var sample: String = {"sabre":"flurry","spear":"shish","gun":"powder_keg","door":"big_bell"}.get(id,"flurry")
+	var sample: String = {"sabre":"flurry","spear":"trident","gun":"powder_keg","door":"quake"}.get(id,"flurry")
 	await deck("stufen_augment",[entry(sample,0),entry(sample,1),entry(sample,3)])
 	await deck("neue_segen",[entry("bear_paw",0),entry("sky_hammer",2),entry("world_snake",3)])
 	build.equip(entry("fang",1),true)

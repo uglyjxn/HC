@@ -9,6 +9,7 @@ extends RefCounted
 # after: Stücke, die schon im Hof sein müssen. Ohne cost kommt das Stück von selbst.
 const PIECES: Dictionary[String,Dictionary] = {
 	"clock": {"title": "Domuhr", "cost": 0, "latest": 1, "task": "Kehre zum ersten Mal in den Hof zurück", "use": "Hier verstärkst du Elias mit sieben Talenten."},
+	"dummy": {"title": "Übungsskelett", "cost": 0, "latest": 1, "task": "Kehre zum ersten Mal in den Hof zurück", "use": "Schlag zu, es hält still. Hier probierst du jede deiner Waffen aus."},
 	"book": {"title": "Bücherschrank", "cost": 0, "latest": 2, "task": "Kehre zum zweiten Mal in den Hof zurück", "use": "Aufträge, Neues für den Hof und alles, was dir begegnet ist."},
 	"spear": {"title": "Silberlanze und Waffenständer", "cost": 20, "deed": "reach_grim", "latest": 3, "after": ["book"], "task": "Komm bis zum Kirchengrimm", "use": "Am Ständer wechselst du die Waffe. Die Lanze hängt schon dran."},
 	"well": {"title": "Brunnen", "cost": 20, "latest": 4, "after": ["book"], "task": "Spiele vier Nächte", "use": "Wirf eine Münze für einen Gott. Dein erster Segen der Nacht kommt sicher von ihm."},
@@ -80,6 +81,11 @@ static func settle() -> void:
 	for id: String in PIECES:
 		if PIECES[id].cost == 0 and offered(id):
 			add(id)
+
+# Spielstände von früher: Was seither gratis dazukam, steht einfach da.
+static func catch_up() -> void:
+	if offered("dummy"):
+		GameState.pieces.append("dummy")
 
 # Testhilfe: der volle Hof auf einen Schlag.
 static func open_all() -> void:

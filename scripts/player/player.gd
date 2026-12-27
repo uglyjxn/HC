@@ -19,8 +19,20 @@ var reeling := 0.0
 var reel_time := 0.0
 var reel_from := Vector2.ZERO
 var reel_to := Vector2.ZERO
+# Kurzer Anlauf und kurzes Ausrollen, in Sekunden bis zum vollen Tempo.
+const START := 0.07
+const STOP := 0.09
+var drive := Vector2.ZERO
+var cast_buffer := 0.0
+var call_buffer := 0.0
+# Zeit seit dem letzten eigenen Schlag. Nur wer gerade zuschlägt, hält beim Treffer mit an.
+var struck_at := 9.0
+# Beim Raumwechsel läuft Elias von selbst, Tasten zählen dann nicht.
+var guided := Vector2.ZERO
+var guiding := false
 
 func _ready() -> void:
+	attack.struck.connect(func(_index: int) -> void: struck_at = 0.0)
 	health.setup(100)
 	health.died.connect(EventBus.finished.emit)
 	health.died.connect(func() -> void:
@@ -52,6 +64,16 @@ func _physics_process(delta: float) -> void:
 	rewind_chain(delta)
 	if build:
 		stats.greed = RunManager.greed()
+	if guiding:
+		walk(delta)
+		return
+	listen(delta)
+	if hold > 0:
+		hold -= delta
+		# Ein Dash bricht die Trefferpause ab.
+		if dash.buffer <= 0 or dash.charges <= 0:
+			return
+		hold = 0
 	if reeling > 0:
 		fly_along(delta)
 		return
@@ -62,15 +84,46 @@ func _physics_process(delta: float) -> void:
 		build.powers.run(movement,delta)
 		pace *= build.powers.swiftness()
 	dash.locked = attack.bound()
-	travel(dash.update(self, movement * pace * Tuning.value("walk"), delta), delta)
+	travel(accelerate(dash.update(self, movement * pace * Tuning.value("walk"), delta), delta), delta)
 	attack.update(self, dash, delta)
-	if build and Input.is_action_just_pressed("ultimate"):
-		var ready := build.charge >= 100
+	if build and call_buffer > 0 and build.charge >= 100:
+		call_buffer = 0
 		build.call_power()
-		if ready:
-			ultimate_called.emit()
-	if Input.is_action_just_pressed("cast") and not attack.bound() and (ammo > 0 or infinite_cast):
+		ultimate_called.emit()
+	if cast_buffer > 0 and not attack.bound() and (ammo > 0 or infinite_cast):
+		cast_buffer = 0
 		throw_chain()
+
+func listen(delta: float) -> void:
+	struck_at += delta
+	cast_buffer -= delta
+	call_buffer -= delta
+	dash.listen()
+	attack.listen(self)
+	if Input.is_action_just_pressed("cast"):
+		cast_buffer = DashController.BUFFER
+	if Input.is_action_just_pressed("ultimate"):
+		call_buffer = DashController.BUFFER
+
+func accelerate(wanted: Vector2, delta: float) -> Vector2:
+	if dash.remaining > 0 or dash.tail > 0 or attack.bound():
+		drive = wanted
+	else:
+		# Schwung aus Ansturm oder Flug zählt nicht mit, sonst rutscht er weit nach.
+		drive = drive.limit_length(maxf(stats.speed,wanted.length())).move_toward(wanted,stats.speed/(START if wanted.length() > 1 else STOP)*delta)
+	return drive
+
+# Durch die Tür hinaus und in den nächsten Raum hinein.
+func walk(delta: float) -> void:
+	if guided.length() > 0:
+		facing = guided.normalized()
+	drive = guided*stats.speed
+	travel(drive,delta)
+
+# Trefferpause, aber nicht mitten im Dash oder in der Luft.
+func freeze(seconds: float) -> void:
+	if dash.remaining <= 0 and reeling <= 0 and not attack.bound():
+		hold = maxf(hold,seconds)
 
 # Ladungen der Silberkette samt Segen.
 func chains() -> int:

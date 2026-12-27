@@ -32,7 +32,7 @@ var notice:=""
 var lag:=1.0
 # Ergänzungen aus PR 1: Banner, Schadenszahlen am Ziel, Restzeit, Warnung bei wenig Leben.
 var banner:Banner
-var floaters:Array[Dictionary]=[]
+var floaters:=DamageNumbers.new()
 var subtitle:=""
 var subtitle_time:=0.0
 var speaker:=""
@@ -64,10 +64,8 @@ func setup(actor:Hunter)->void:
 	add_child(face)
 	add_child(gauge)
 	face.draw.connect(paint)
-	EventBus.impact.connect(func(at:Vector2,amount:int,heavy:bool,friendly:bool)->void:
-		floaters.append({"at":at,"text":"−"+str(amount),"heavy":heavy,"friendly":friendly,"t":0.0,"dx":randf_range(-14,14)}))
-	EventBus.wall_slam.connect(func(at:Vector2)->void:
-		floaters.append({"at":at,"text":"Wandaufprall","heavy":true,"friendly":false,"t":0.0,"dx":0.0}))
+	EventBus.impact.connect(floaters.hit)
+	EventBus.wall_slam.connect(floaters.slam)
 	banner=Banner.new()
 	add_child(banner)
 	EventBus.notice.connect(func(heading:String,name:String)->void:banner.announce(heading,name))
@@ -85,8 +83,7 @@ func _process(dt:float)->void:
 	duration-=dt
 	pulse+=dt
 	subtitle_time-=dt
-	for f in floaters:f.t+=dt
-	floaters=floaters.filter(func(f:Dictionary)->bool:return f.t<.85)
+	floaters.step(dt)
 	if town:
 		watch_room()
 		watch_rack()
@@ -378,19 +375,11 @@ func paint()->void:
 			hovered_y=spot[0].y
 	if hovered:
 		var hue:=Seal.tone(hovered.item.patron.split(" + ")[0])
-		var extra:=hovered.item.combo if hovered.item.slot=="Augment" else FactCard.rank(hovered)+"   ·   Stufe "+str(hovered.level)
+		var extra:=hovered.item.part if hovered.item.slot=="Augment" else FactCard.rank(hovered)+"   ·   Stufe "+str(hovered.level)
 		plate(112,hovered_y-21,430,43,hue)
 		label(127,hovered_y+6,400,hovered.item.title+"   ·   "+extra,15)
-	var view:Object=get_parent().get("view")
-	for f in floaters:
-		if view==null:break
-		var at:Vector2=view.to_screen(f.at)+Vector2(f.dx,-40-f.t*46)
-		var col:=Color("ff6a5a") if f.friendly else (Color("ffd27a") if f.heavy else PAPER)
-		col.a=clampf(1.6-f.t*1.9,0,1)
-		# Springt groß auf und zieht sich in 0,12 s zusammen.
-		var size:=roundi((28 if f.heavy else 20)*(1.0+(0.7 if f.heavy else 0.4)*pow(maxf(0.0,1.0-f.t/0.12),2)))
-		face.draw_string_outline(UiStyle.font("zahl"),at-Vector2(60,0),f.text,HORIZONTAL_ALIGNMENT_CENTER,240,size,5,Color(0,0,0,col.a))
-		face.draw_string(UiStyle.font("zahl"),at-Vector2(60,0),f.text,HORIZONTAL_ALIGNMENT_CENTER,240,size,col)
+	var view:=get_parent().get("view") as WorldView
+	if view:floaters.paint(face,view)
 	if subtitle_time>0:
 		caption()
 

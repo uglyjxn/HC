@@ -38,6 +38,7 @@ static func fling(actor: Revenant, heading: Vector2, reach: float) -> void:
 	lid.scale.y = 1.0/WorldView.PROJECTION
 	lid.z_index = 2
 	actor.get_parent().add_child(lid)
+	FxSkin.dress(lid,"lid")
 
 func _physics_process(dt: float) -> void:
 	if RunManager.cleared or not is_instance_valid(source):
@@ -62,25 +63,7 @@ func _physics_process(dt: float) -> void:
 	if not spent and hero.position.distance_to(position) < TOUCH and hero.health.immune <= 0:
 		spent = true
 		hero.receive(damage,position.direction_to(track[goal])*260)
-	queue_redraw()
 
 func _draw() -> void:
-	paint(self,age,1.0)
-
-# Dreht sich flach wie eine Scheibe. Auch die Trophäe wirft diesen Deckel.
-static func paint(canvas: CanvasItem, time: float, size: float) -> void:
-	canvas.draw_set_transform(Vector2.ZERO,0,Vector2(1,0.42))
-	canvas.draw_circle(Vector2.ZERO,20*size,Color(0,0,0,0.32))
-	for layer: int in 4:
-		# Erst dunkler Rand, dann Holz, Leiste und Kreuz.
-		var grow: float = [1.22,1.0,0.78,0.0][layer]
-		canvas.draw_set_transform_matrix(Transform2D(0,Vector2(size,size*0.62),0,Vector2(0,-30*size))*Transform2D(time*13,Vector2.ZERO))
-		if layer < 3:
-			var shape := PackedVector2Array([Vector2(-9,-36),Vector2(9,-36),Vector2(17,-14),Vector2(10,36),Vector2(-10,36),Vector2(-17,-14)])
-			for i: int in shape.size():
-				shape[i] *= grow
-			canvas.draw_colored_polygon(shape,[Color("14101f"),Color("7a4a2c"),Color("a86c3e")][layer])
-		else:
-			canvas.draw_line(Vector2(0,-24),Vector2(0,18),Color("f0c878"),5,true)
-			canvas.draw_line(Vector2(-9,-13),Vector2(9,-13),Color("f0c878"),5,true)
-	canvas.draw_set_transform(Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO,0,Vector2(1,0.42))
+	draw_circle(Vector2.ZERO,30,Color(0,0,0,0.32))

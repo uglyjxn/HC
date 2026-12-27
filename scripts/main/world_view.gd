@@ -9,6 +9,13 @@ const PROJECTION := 0.65
 const ZOOM := 0.75
 # Kritisch gedämpfte Annäherung: je größer, desto straffer folgt die Kamera.
 const STIFFNESS := 6.0
+var stiffness := STIFFNESS
+# Vorausblick in Laufrichtung, in Sekunden Weg.
+var lead := 0.0
+var drift := Vector2.ZERO
+
+# Schneller zählt für den Vorausblick nicht, sonst reißt jeder Dash die Kamera mit.
+const LEAD_SPEED := 260.0
 
 var target: Node2D
 var bounds := Rect2(0,0,1280,720)
@@ -34,22 +41,25 @@ func snap() -> void:
 	if is_instance_valid(target):
 		focus = goal()
 	speed = Vector2.ZERO
+	drift = Vector2.ZERO
 	started = true
 	apply()
 
 func goal() -> Vector2:
-	var point := target.global_position
+	var point := (target as Fighter).seen() if target is Fighter else target.global_position
 	if lookahead > 0 and "facing" in target:
 		point += (target.facing as Vector2) * lookahead
-	return point
+	return point+drift
 
 # Echtzeit übergeben, damit die Kamera während der Zeitlupe nicht hängen bleibt.
 func step(dt: float) -> void:
 	if not started:
 		snap()
 	if is_instance_valid(target) and dt > 0:
+		if lead > 0 and target is Hunter:
+			drift = drift.lerp(target.velocity.limit_length(LEAD_SPEED)*lead,1.0-exp(-5.0*dt))
 		var error := focus - goal()
-		var accel := -STIFFNESS*STIFFNESS*error - 2.0*STIFFNESS*speed
+		var accel := -stiffness*stiffness*error - 2.0*stiffness*speed
 		speed += accel*dt
 		focus += speed*dt
 	apply()

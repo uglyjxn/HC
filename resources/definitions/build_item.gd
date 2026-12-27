@@ -12,9 +12,10 @@ extends Resource
 # Nur Augments: Waffe aus GameState.WEAPONS und Form ("base" = Grundform, leer = alle Formen).
 @export var weapon := ""
 @export var form := ""
-# Nur Augments: Tastenfolge für die Karte, ob sie Übung braucht, und Dateinamen der Augments, die dazu passen.
-@export var combo := ""
-@export var hard := false
+# Nur Augments: was sich an der Waffe ändert, ob es ein Umbau oder ein Verstärker ist, und Dateinamen der Augments,
+# die besonders gut damit stapeln.
+@export var part := ""
+@export var rebuild := false
 @export var partners: PackedStringArray
 @export var effects: Array[EffectRule] = []
 

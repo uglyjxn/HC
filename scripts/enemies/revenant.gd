@@ -32,6 +32,10 @@ const CHAIN := 1.5
 const PLOD := 2.2
 # So lange ist ein großer Boss zwischen zwei Akten unverwundbar.
 const TURN := 1.7
+# Kurzer Anlauf und kurzes Auslaufen beim Verfolgen, in Sekunden bis zum vollen Tempo.
+const START := 0.16
+const HALT := 0.08
+var drive := Vector2.ZERO
 
 func _ready() -> void:
 	if data.brain:
@@ -146,6 +150,11 @@ func _physics_process(dt: float) -> void:
 		return
 	pattern.update_phase(self)
 	stranded = maxf(0,stranded-dt)
+	if hold > 0:
+		hold -= dt
+		# Warnung und Schlag laufen weiter, sonst stimmen die roten Flächen nicht mehr.
+		if state in [State.IDLE,State.CHASE,State.STUNNED]:
+			return
 	var channel := water()
 	submerged = channel != null and channel.flooding() and channel.holds(position)
 	var pace := build.executor.pace(self) if build else 1.0
@@ -204,7 +213,11 @@ func _physics_process(dt: float) -> void:
 				pattern.execute(self)
 	if state == State.ATTACK and data.second.is_empty() and data.reach > 200 and pattern.kind in RANGED and position.distance_to(target.position) < 225:
 		motion = -facing*stats.speed
-	travel(motion*pace,dt)
+	if state == State.ATTACK or state == State.STUNNED:
+		drive = motion
+	else:
+		drive = drive.limit_length(maxf(stats.speed,motion.length())).move_toward(motion,stats.speed/(START if motion.length() > 1 else HALT)*dt)
+	travel(drive*pace,dt)
 
 func aim() -> Vector2:
 	return quarry.global_position if is_instance_valid(quarry) else target.global_position

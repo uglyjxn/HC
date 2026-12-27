@@ -95,7 +95,7 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 				build.heal(amount)
 		"field_frost", "field_poison", "field_burn":
 			var kind := rule.operation.trim_prefix("field_")
-			show_area(target.position,rule.radius,seconds,Color("79dcff44") if kind == "frost" else (Color("95cb6255") if kind == "poison" else Color("ff784653")))
+			show_area(target.position,rule.radius,seconds,Color("79dcff44") if kind == "frost" else (Color("95cb6255") if kind == "poison" else Color("ff784653")),kind)
 			fields.append({"kind":kind,"at":target.position,"radius":rule.radius,"left":seconds,"next":0.0})
 		"weak":
 			for foe: Revenant in build.town.enemies.duplicate():
@@ -107,11 +107,11 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 		"weaken":
 			inflict(target,"weak",int(rule.amount),seconds)
 		"poison_area":
-			show_area(target.position,rule.radius,0.22,Color("95cb6255"))
+			FxSkin.blast(build.town.layout,target.position,rule.radius,Color("95cb62"),0.3)
 			inflict_area(target.position,rule.radius,"poison",int(rule.amount),seconds)
 		"frost_burst":
 			if hero.status.count(&"rage"):
-				show_area(target.position,rule.radius,0.22,Color("79dcff44"))
+				FxSkin.blast(build.town.layout,target.position,rule.radius,Color("79dcff"),0.3)
 				inflict_area(target.position,rule.radius,"frost",int(rule.amount),seconds)
 		"spread_poison":
 			if chain_from.status.count(&"poison"):
@@ -208,7 +208,7 @@ func lightning(target: Fighter, amount: int) -> void:
 	Sound.play("lightning",target.global_position)
 
 func lightning_area(at: Vector2, radius: float, amount: int) -> void:
-	show_area(at,radius,0.22,Color("96ccff99"))
+	FxSkin.blast(build.town.layout,at,radius,Color("96ccff"),0.3)
 	for foe: Revenant in build.town.enemies.duplicate():
 		if at.distance_to(foe.position) <= radius:
 			lightning(foe,amount)
@@ -240,22 +240,15 @@ func chain(origin: Fighter, amount: int, radius: float) -> void:
 		previous = next
 
 func pulse(at: Vector2, radius: float, amount: int, force := 0.0) -> void:
-	show_area(at,radius,0.22,Color("ffcc7466"))
+	FxSkin.blast(build.town.layout,at,radius,Color("ffcc74"),0.3)
 	Sound.play("wave",at)
 	for foe: Revenant in build.town.enemies.duplicate():
 		if at.distance_to(foe.position) <= radius:
 			foe.receive(roundi(amount*build.hero.stats.force()),at.direction_to(foe.position)*force,false,force == 0)
 
-func show_area(at: Vector2, radius: float, seconds: float, tint: Color) -> void:
-	var shape := Polygon2D.new()
-	var points := PackedVector2Array()
-	for i: int in 36:
-		points.append(Vector2.from_angle(i*TAU/36)*radius)
-	shape.polygon = points
-	shape.position = at
-	shape.color = tint
-	build.town.layout.add_child(shape)
-	shape.create_tween().tween_callback(shape.queue_free).set_delay(seconds)
+# Kind: "frost", "poison", "burn" oder "mark" für die Marke vor einem Einschlag.
+func show_area(at: Vector2, radius: float, seconds: float, tint: Color, kind := "mark") -> void:
+	FxZone.lay(build.town.layout,at,radius,seconds,tint,kind)
 
 func killed(foe: Revenant) -> void:
 	build.kills += 1
@@ -311,7 +304,7 @@ func candle(at: Vector2) -> void:
 	var entry := build.find("candle")
 	if entry:
 		var rule := entry.item.effects[0]
-		show_area(at,rule.radius,0.22,Color("ff784653"))
+		FxSkin.blast(build.town.layout,at,rule.radius,Color("ff7846"),0.3)
 		inflict_area(at,rule.radius,"burn",int(rule.amount),rule.duration)
 
 # Starre: fünf Stapel Frost werden zu Eis.
@@ -464,7 +457,7 @@ func _physics_process(dt: float) -> void:
 			ride(volley.amount,1 if volley.left % 2 == 0 else -1)
 			continue
 		for foe: Revenant in build.town.enemies.duplicate():
-			show_area(foe.position,37,0.22,Color("96ccff99"))
+			FxSkin.blast(build.town.layout,foe.position,37,Color("96ccff"),0.3)
 			lightning(foe,volley.amount)
 
 # Geisterreiter fegen quer durch den Raum, side ist die Laufrichtung.

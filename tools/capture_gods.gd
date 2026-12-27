@@ -83,7 +83,7 @@ func endless() -> void:
 	await press("special",40)
 	hoard([Vector2(90,10),Vector2(70,-60)],20,["revenant"],20.0)
 	await press("special",60)
-	await scene("Klingensturm + Roter Faden:  Dash, Angriff, Spezial",["flurry","red_thread"],CROWD,900)
+	await scene("Klingensturm + Fliegende Klinge:  Dash, Angriff, Spezial",["flurry","air_cut"],CROWD,900)
 	await dash()
 	await press("attack",26)
 	await press("special",130)

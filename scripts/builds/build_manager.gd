@@ -94,6 +94,9 @@ class Entry:
 	func numbers(text: String) -> String:
 		for found: RegExMatch in RegEx.create_from_string("\\{([\\d,]+)\\}").search_all(text):
 			text = text.replace(found.get_string(),amount_text(found.get_string(1).replace(",",".").to_float()*factor(),"," in found.get_string(1) or found.get_string(1).length() == 1))
+		# „{+1}“ sind ganze Stücke wie Ladungen oder Schüsse.
+		for found: RegExMatch in RegEx.create_from_string("\\{\\+(\\d+)\\}").search_all(text):
+			text = text.replace(found.get_string(),str(roundi(found.get_string(1).to_float()*factor())))
 		return text
 
 	func value(key: String) -> String:
@@ -373,6 +376,11 @@ func draw(skip := []) -> void:
 			var post := pool.filter(func(item: BuildItem) -> bool: return item.patron == pen)
 			if not post.is_empty():
 				candidates = post
+		if kind == "Augment" and i == 2 and choices.all(func(entry: Entry) -> bool: return not entry.item.rebuild):
+			# Mindestens eine der drei Karten baut die Waffe um.
+			var rebuilds := pool.filter(func(item: BuildItem) -> bool: return item.rebuild)
+			if not rebuilds.is_empty():
+				candidates = rebuilds
 		var pick := candidates[RNG.builds.randi_range(0,candidates.size()-1)]
 		pool.erase(pick)
 		priority.erase(pick)

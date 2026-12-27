@@ -34,6 +34,8 @@ func rise(room: OldTown, offset: Vector2, seconds: float) -> void:
 	collider.shape = circle
 	add_child(collider)
 	move_and_collide(offset)
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
+	reset_physics_interpolation()
 	clips = EnemySprite.load_timing().models.dead.clips
 	sprite.sprite_frames = EnemySprite.frames_for("dead")
 	sprite.scale = EnemySprite.size_for("dead")

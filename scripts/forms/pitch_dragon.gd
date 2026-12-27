@@ -17,10 +17,10 @@ var hot := false
 var warm := false
 var spraying := false
 var tick := 0.0
-# Ruhiger Atem: So lange trifft der Strahl noch doppelt.
-var strong := 0.0
 var beat := 0
 var breath: FormFx
+# Hinterlader: die zweite Flamme aus dem Kessel.
+var rear: FormFx
 var pools: Array[FormFx] = []
 var dropped := Vector2.INF
 
@@ -31,11 +31,17 @@ func stance() -> String:
 	return "spray" if spraying else ""
 
 func gauge() -> float:
-	return heat/TANK if heat > 0 else -1.0
+	return heat/tank() if heat > 0 else -1.0
+
+# Drehlauf: Der Kessel hält doppelt so lange durch.
+func tank() -> float:
+	return TANK*(1.0+owner.forge.n("autofire",1.0))
 
 func leave() -> void:
 	if is_instance_valid(breath):
 		breath.queue_free()
+	if is_instance_valid(rear):
+		rear.queue_free()
 
 # Mündung auf dem Bild, beim Rendern aus dem Modell gemessen.
 func muzzle(clip: String) -> Vector2:
@@ -53,7 +59,6 @@ func step(dt: float) -> void:
 func update(dt: float) -> void:
 	tend(dt)
 	trail()
-	strong -= dt
 	spraying = false
 	if dash.remaining <= 0 and rushing():
 		if forged("bayonet"):
@@ -70,7 +75,6 @@ func update(dt: float) -> void:
 		hot = false
 	if dash.remaining <= 0:
 		if owner.cooldown <= 0 and called():
-			owner.forge.calm = 0
 			swing(3,"slug",0.07,spit)
 		elif owner.cooldown <= 0 and not hot and pressed():
 			spray(dt)
@@ -83,23 +87,28 @@ func show_breath() -> void:
 	breath.position = muzzle("spray")
 	breath.aim = hero.facing
 	breath.lit = spraying
+	if not forged("breech"):
+		return
+	if not is_instance_valid(rear):
+		rear = fx("breath",hero.position,0)
+	rear.position = 2*hero.position-breath.position
+	rear.position.y = breath.position.y
+	rear.aim = -hero.facing
+	rear.lit = spraying
 
 func spray(dt: float) -> void:
 	owner.buffer = 0
 	spraying = true
-	if hero.build == null or hero.build.combos.noon <= 0:
-		heat += dt*HEATING
+	heat += dt*HEATING
 	if tick <= 0:
-		tick = TICK/owner.tempo(hero)
-		if owner.forge.breath() > 1:
-			strong = 1.0
+		tick = TICK/owner.tempo(hero)/(1.6 if forged("autofire") else 1.0)
 		# Jeder achte Stoß zählt als Schlusshieb, sonst hätte der Strahl nie einen.
 		beat += 1
 		var index := 2 if beat % 8 == 0 else 0
 		owner.struck.emit(index)
-		scorch(index,1.0+owner.forge.n("breath",1.8) if strong > 0 else 1.0)
-	warm = warm or heat > TANK*0.5
-	if heat < TANK:
+		scorch(index)
+	warm = warm or heat > tank()*0.5
+	if heat < tank():
 		return
 	if forged("overpressure"):
 		vent()
@@ -114,21 +123,31 @@ func cooled() -> void:
 		hero.build.combos.reloaded()
 
 # Alles im Kegel brennt, Pech fängt Feuer.
-func scorch(index: int, factor: float) -> void:
+func scorch(index: int) -> void:
+	lick(0,1,index)
+	echo(index,owner.weapon.damage[index])
+	if hero.build:
+		hero.build.combos.mods.multiply(index,lick.bind(index))
+
+# Eine Flammenzunge, von der Blickrichtung aus gedreht. Grobschrot macht sie breiter und länger.
+func lick(turn: float, share: float, index: int) -> void:
 	var data := owner.weapon
-	var far := Footing.clear(hero,hero.position,hero.position+hero.facing*reach(index))
-	for foe: Revenant in foes(hero.position,reach(index)):
-		if ahead(foe,deg_to_rad(data.arc[index])*0.5) and Footing.clear(hero,hero.position,foe.position) >= hero.position.distance_to(foe.position)-1:
-			hurt(foe,data.damage[index]*factor,hero.facing*(26.0 if index in [0,2] else data.push[index]),index)
-	echo(index,data.damage[index])
+	var way := hero.facing.rotated(turn)
+	var broad := 1.0+owner.forge.n("buckshot",0.3)
+	var long := reach(index)*broad
+	var half := deg_to_rad(data.arc[index])*0.5*broad
+	var far := Footing.clear(hero,hero.position,hero.position+way*long)
+	for foe: Revenant in foes(hero.position,long):
+		if absf(way.angle_to(hero.position.direction_to(foe.position))) <= half and Footing.clear(hero,hero.position,foe.position) >= hero.position.distance_to(foe.position)-1:
+			hurt(foe,data.damage[index]*share,way*(26.0 if index in [0,2] else data.push[index]),index)
 	for pool: FormFx in pools:
-		var along := clampf((pool.position-hero.position).dot(hero.facing),0,far)
-		if not pool.lit and pool.position.distance_to(hero.position+hero.facing*along) < pool.radius+10:
+		var along := clampf((pool.position-hero.position).dot(way),0,far)
+		if not pool.lit and pool.position.distance_to(hero.position+way*along) < pool.radius+10:
 			ignite(pool)
 
 func puff() -> void:
 	hero.push = -hero.facing*160
-	scorch(4,owner.forge.breath())
+	scorch(4)
 	var burst := fx("blaze",hero.position+hero.facing*110,0.4)
 	burst.scale = Vector2.ONE*0.6
 
@@ -153,12 +172,6 @@ func spit() -> void:
 	var glob := fx("blob",muzzle("slug"),0.32)
 	glob.tip = land-glob.position
 	after(0.32,pour.bind(land,88.0,8.0))
-	if hero.build and hero.build.combos.quickdraw():
-		# Aus der Hüfte: Das Pech brennt schon, wenn es landet.
-		after(0.34,func() -> void:
-			for pool: FormFx in pools:
-				if pool.position == land:
-					ignite(pool))
 
 func pour(at: Vector2, radius: float, seconds: float) -> void:
 	var same := pools.filter(func(pool: FormFx) -> bool: return (pool.radius > 60) == (radius > 60))

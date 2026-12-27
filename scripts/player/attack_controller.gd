@@ -72,21 +72,23 @@ func pace() -> float:
 func tempo(actor: Fighter) -> float:
 	return 1.0 + 0.1*actor.status.count(&"rage")*actor.potency(&"rage") + actor.build.powers.tempo() if actor.build else 1.0
 
+# Jeden Physikschritt, auch im Kettenflug und in der Trefferpause. Zu frühe Tasten gelten noch kurz.
+func listen(actor: Fighter) -> void:
+	if Input.is_action_just_pressed("attack"):
+		buffer = DashController.BUFFER
+	if Input.is_action_just_pressed("special"):
+		special_buffer = DashController.BUFFER
+		if actor.build:
+			actor.build.combos.called()
+
 func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	timeout -= dt
 	cooldown -= dt
 	buffer -= dt
 	special_buffer -= dt
-	forge.update(dash,dt)
+	forge.update(dt)
 	if timeout <= 0:
 		combo = 0
-	if Input.is_action_just_pressed("attack"):
-		buffer = 0.12
-	# Special wird gepuffert, damit es während der Erholung nicht verloren geht.
-	if Input.is_action_just_pressed("special"):
-		special_buffer = 0.15
-		if actor.build:
-			actor.build.combos.called()
 	if form:
 		form.hero = actor as Hunter
 		form.dash = dash
@@ -127,7 +129,7 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 			strike(actor, combo)
 			# Henkershieb: Auf den ersten Hieb folgt gleich der schwere Schlusshieb.
 			combo = 2 if combo == 0 and forge.has("headsman") else (combo + 1) % 3
-			timeout = 0.65+(actor.build.combos.patience() if actor.build else 0.0)
+			timeout = 0.65
 
 func strike(actor: Fighter, index: int) -> void:
 	buffer = 0
@@ -153,7 +155,7 @@ func strike(actor: Fighter, index: int) -> void:
 	cut(actor,index,weapon.damage[index])
 
 func cut(actor: Fighter, index: int, base: int) -> void:
-	var power := actor.stats.roll(forge.edge(roundi(base*(1.0+forge.n("headsman",0.4) if index == 2 else 1.0))))
+	var power := actor.stats.roll(roundi(base*(1.0+forge.n("headsman",0.4) if index == 2 else 1.0)))
 	var box := HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], power, weapon.push[index], false, weapon.lane(index))
 	box.kind = "special" if index == 3 else "attack"
 	box.step = index
@@ -162,6 +164,8 @@ func cut(actor: Fighter, index: int, base: int) -> void:
 		forge.parry(weapon.reach[index],weapon.arc[index])
 	if actor.build:
 		actor.build.executor.echo(weapon,index,power)
+		if index != 3:
+			actor.build.combos.mods.multiply(index,actor.build.combos.mods.slash.bind(index))
 
 # Kreiselschritt: Jede Drehung sitzt dort, wo Elias gerade ist.
 func whirl(actor: Fighter) -> void:

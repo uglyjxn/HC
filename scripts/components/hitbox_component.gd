@@ -67,12 +67,7 @@ func contact(area: Area2D) -> void:
 		target.receive(power,Vector2.ZERO,false,true)
 	elif source is Hunter and source.build:
 		var forge: WeaponAugments = source.attack.forge
-		var amount := power
-		if kind == "attack" and forge.has("steel_spring"):
-			# Federstahl: außen immer kritisch.
-			if global_position.distance_to(target.global_position)/size_fx >= WeaponAugments.TIP and not critical:
-				amount = roundi(power*(1.0+forge.n("steel_spring",0.6)))
-		source.build.strike(target,amount,impulse,kind,step)
+		source.build.strike(target,power,impulse,kind,step)
 		if kind == "attack" and lane_fx > 0:
 			forge.pin(target)
 	else:
@@ -108,42 +103,10 @@ func paint()->void:
 		fx.patron=seal.for_slot(player,"Special" if kind=="special" else "Attack")
 		if fx.patron!="":fx.ink=seal.tone(fx.patron)
 	fx.span=angle_fx
-	if not player and source is Revenant and source.pattern.kind=="blasts":
-		fx.weight=.55
-		fx.modulate.a=.8
-	fx.weight*=1.5 if strong else 1.0
+	if player:
+		fx.weight*=1.5 if strong else 1.0
+	else:
+		# Der Hieb bestätigt nur die Warnung am Boden, er soll sie und die nächste nicht verdecken.
+		fx.weight=.6
+		fx.duration=.22
 	fx.reverse=player!=null and player.attack.combo==2
-
-func _process(_dt:float)->void:
-	if warning:queue_redraw()
-
-func _draw()->void:
-	if not warning or not is_instance_valid(source):return
-	var enemy:=source as Revenant
-	var progress:=clampf(1-enemy.timer/maxf(.01,enemy.data.warning),0,1) if fuse<=0 else clampf(burnt/fuse,0,1)
-	if enemy.pattern.kind=="blasts" and not enemy.pattern.points.is_empty():
-		var center:Vector2=enemy.pattern.points.back()
-		var local_center:Vector2=(center-position).rotated(-rotation)
-		draw_circle(Vector2.ZERO,size_fx,Color(1,.02,.08,.105+progress*.07))
-		if position==center:
-			draw_arc(Vector2.ZERO,20+progress*41,0,TAU,64,Color("ffe2aa"),2,true)
-			return
-		var a:=local_center.angle()+PI
-		var end:=1.48
-		draw_arc(Vector2.ZERO,size_fx,a-end,a+end,48,Color("420919"),7,true)
-		draw_arc(Vector2.ZERO,size_fx,a-end,a+end,48,Color("ff414f"),3,true)
-		draw_arc(Vector2.ZERO,size_fx*(.32+.68*progress),a-end,a+end,48,Color("ffdcb2"),2,true)
-		return
-	var half:=angle_fx*.5
-	var pts:=PackedVector2Array()
-	if angle_fx<TAU-.01:pts.append(Vector2.ZERO)
-	for i in (65 if angle_fx<TAU-.01 else 64):pts.append(Vector2.from_angle(half*(i/32.0-1))*size_fx)
-	draw_colored_polygon(pts,Color(1,.03,.095,.16+progress*.21))
-	draw_arc(Vector2.ZERO,size_fx,-half,half,64,Color("510e25"),6,true)
-	draw_arc(Vector2.ZERO,size_fx,-half,half,64,Color("ff4a56"),3,true)
-	draw_arc(Vector2.ZERO,size_fx*(.15+.85*progress),-half,half,64,Color("ffe2aa"),2,true)
-	for j in [-1,1]:
-		if angle_fx<TAU-.01:draw_line(Vector2.ZERO,Vector2.from_angle(half*j)*size_fx,Color("ff665a"),2)
-	for i in 12:
-		var d:=Vector2.from_angle(half*((i+.5)/6-1))
-		draw_line(d*(size_fx-9),d*(size_fx-3),Color("ffad78"),2)

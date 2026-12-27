@@ -29,6 +29,7 @@ const MODELS := {
 	"Der Hakenmann": "hakenmann",
 	"Der Wassermann": "wassermann",
 	"Meister Veit, der Glockengießer": "glockengiesser",
+	"Übungsskelett": "dummy",
 }
 const BY_PATTERN := {"bite": "dead", "shot": "wisp", "smash": "guard", "summon": "nightmare", "charge": "dog", "blink": "count"}
 # Angriffe ohne eigenes Blatt leihen sich die Bewegung eines anderen.
@@ -56,6 +57,12 @@ var last_beat := 0
 var last_flash := 0.0
 var last_position := Vector2.ZERO
 var travel := 0.0
+var fade: Crossfade
+# Drehen über Zwischenrichtungen: so lange dauert eine Achteldrehung.
+const TURN := 0.045
+var turning := 0.0
+# Schrittzähler, läuft mit dem echten Tempo.
+var strides := 0.0
 var hurt := 0.0
 # Wie tief er im Wasser steckt, 0 bis 1.
 var sunk := 0.0
@@ -136,6 +143,9 @@ func _ready() -> void:
 	sprite_frames = frames_for(model)
 	scale = full_size()
 	offset = foot_offset(clips, "idle")
+	fade = Crossfade.on(self)
+	if actor.facing.length_squared() > 0.001:
+		direction = side()
 	material = ShaderMaterial.new()
 	material.shader = shader
 	(actor.get_node("Health") as HealthComponent).died.connect(leave_corpse)
@@ -176,7 +186,7 @@ func on_struck(impulse: Vector2, grade: int) -> void:
 
 # Biegt, staucht und schüttelt das Bild nach einem Treffer. Der Fußpunkt bleibt stehen.
 func recoil(delta: float) -> void:
-	since += minf(delta,1.0/60.0)
+	since += 0.0 if actor.hold > 0 else minf(delta,1.0/60.0)
 	held += HitFeel.real
 	scale = full_size()
 	skew = 0.0
@@ -186,27 +196,59 @@ func recoil(delta: float) -> void:
 	skew = clampf(jolt.x*0.3*k,-0.32,0.32)
 	scale *= Vector2(1.0+0.13*k,1.0-0.13*k)
 	position += Vector2(jolt.x,jolt.y/WorldView.PROJECTION)*13.0*k
-	if Engine.time_scale < 0.1:
+	if Engine.time_scale < 0.1 or actor.hold > 0:
 		position.x += HitFeel.tremble(held)*4.0*bend
 
+func side() -> int:
+	return posmod(roundi(atan2(actor.facing.x,actor.facing.y)*8/TAU),8)
+
+# Dreht auf dem kürzeren Weg über die Zwischenrichtungen. Im Schlag selbst stimmt die Richtung sofort.
+func turn(delta: float) -> void:
+	if actor.facing.length_squared() <= 0.001:
+		return
+	if actor.state == Revenant.State.ATTACK:
+		direction = side()
+	var gap := posmod(side()-direction+4,8)-4
+	if gap == 0:
+		turning = 0.0
+		return
+	turning += delta
+	while turning >= TURN and gap != 0:
+		turning -= TURN
+		direction = posmod(direction+signi(gap),8)
+		gap -= signi(gap)
+
 func pose(key: String, index: int) -> void:
-	var facing := actor.facing
-	if facing.length_squared() > 0.001:
-		direction = posmod(roundi(atan2(facing.x,facing.y)*8/TAU),8)
 	var next := StringName(key+"_"+HunterSprite.DIRECTIONS[direction])
 	if animation != next:
+		if key == "hit":
+			fade.cut()
+		elif key != clip:
+			fade.catch_frame()
 		clip = key
 		animation = next
 		offset = foot_offset(clips, key)
 	var count: int = clips[key].frames if clips.has(key) else sprite_frames.get_frame_count(animation)
 	frame = clampi(index, 0, count - 1)
 
-func _process(delta: float) -> void:
-	if actor == null or sprite_frames == null:
+func _physics_process(delta: float) -> void:
+	if actor == null:
 		return
 	var moved := actor.global_position - last_position
 	last_position = actor.global_position
+	if actor.hold > 0 or moved.length() > Fighter.JUMP:
+		return
 	travel = lerpf(travel, moved.length() / maxf(delta, 0.0001), 0.3)
+
+func _process(real: float) -> void:
+	if actor == null or sprite_frames == null:
+		return
+	# In der Trefferpause steht das Bild, außer bei Warnung und Schlag: die laufen in der Logik weiter.
+	var delta := real
+	if actor.hold > 0 and actor.state != Revenant.State.TELEGRAPH and actor.state != Revenant.State.ATTACK:
+		delta = 0.0
+	turn(delta)
+	strides += delta*clampf(travel/maxf(1.0,actor.data.speed),0.4,1.6)
 	var state := actor.state
 	if state != last_state or actor.pattern.beat != last_beat:
 		last_state = state
@@ -249,7 +291,7 @@ func _process(delta: float) -> void:
 			if hurt > 0:
 				pose("hit", floori((hurt_time() - hurt) * fps))
 			elif travel > 12:
-				pose("walk", floori(clock * fps) % int(clips.walk.frames))
+				pose("walk", floori(strides * fps) % int(clips.walk.frames))
 			else:
 				pose("idle", floori(clock * fps) % int(clips.idle.frames))
 	sunk = move_toward(sunk,float(actor.submerged and state != Revenant.State.ATTACK and position == Vector2.ZERO),delta*5)

@@ -27,7 +27,7 @@ def schedule(clip, frames, strike):
 	if clip == 'walk':
 		return [(i / frames, i) for i in range(frames)]
 	if clip == 'hit':
-		return [(i / 20, i) for i in (0, 1, 2, 4)]
+		return [(i / 20, i) for i in ((0, 1, 2, 4) if frames < 8 else range(frames))]
 	if clip == 'death':
 		return [(i / 20, i) for i in (0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12)]
 	n = 7
@@ -168,7 +168,7 @@ def build(model, pool=None):
 	a, P = book.build(model)
 	half, top, bottom = 170, 190, 120
 	OUT.mkdir(exist_ok=True)
-	specs = {c: (n, 0) for c, n in catalog.BASIC.items()}
+	specs = {c: (n, 0) for c, n in catalog.STILL.get(model, catalog.BASIC).items()}
 	specs.update(catalog.clips(model))
 	head, info, ext, subs, anims = 0, {}, [], [], []
 	for clip, (frames, strike) in specs.items():

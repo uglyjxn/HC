@@ -19,6 +19,10 @@ const CLOSE := 120.0
 # So weit neben der Bahn trifft eine Schrotkugel noch den Körper.
 const BODY := 32.0
 const RECOIL := 450.0
+# Drehlauf: So viel schneller fällt der nächste Schuss.
+const RAPID := 2.2
+# Grobschrot streut breiter.
+const BROAD := 1.7
 
 var owner: AttackController
 var shells := SHELLS
@@ -38,7 +42,11 @@ func _init(controller: AttackController) -> void:
 
 # Dritter Lauf: ein Schuss mehr vor dem Nachladen.
 func capacity() -> int:
-	return SHELLS+int(owner.forge.has("third_barrel"))
+	return SHELLS+int(owner.forge.has("third_barrel"))+roundi(owner.forge.n("autofire",4))
+
+# Schrotkugeln je Schuss, mit Grobschrot mehr.
+func pellets(index: int) -> int:
+	return (3 if index == 4 else pellet_count)+roundi(owner.forge.n("buckshot",4))
 
 func ready() -> float:
 	return 1.0-clampf(reload/span,0,1)
@@ -56,7 +64,7 @@ func knack() -> void:
 
 # Faktor für den Schuss, der jetzt fällt.
 func boost() -> float:
-	var factor := owner.forge.breath()*(1.0+owner.forge.n("knack",0.9) if swift else 1.0)*(1.0+owner.forge.n("third_barrel",0.2))
+	var factor := (1.0+owner.forge.n("knack",0.9) if swift else 1.0)*(1.0+owner.forge.n("third_barrel",0.2))
 	swift = false
 	return factor
 
@@ -97,7 +105,7 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 		return
 	if owner.special_buffer > 0 or Input.is_action_pressed("special"):
 		owner.special_buffer = 0
-		aiming = AIM_FULL if actor.build and actor.build.combos.quickdraw() else 0.0
+		aiming = 0.0
 	elif owner.buffer > 0 or Input.is_action_pressed("attack"):
 		# Der letzte Lauf zählt als Schlusshieb der Combo.
 		scatter(actor,2 if shells == 1 else 0)
@@ -112,12 +120,10 @@ func load_shells(actor: Fighter) -> void:
 		actor.build.combos.reloaded()
 
 func spend(actor: Fighter, index: int, clip: String) -> void:
-	# Zwölf Uhr mittags: Der Schuss kostet nichts.
-	if actor.build == null or actor.build.combos.noon <= 0:
-		shells -= 1
+	shells -= 1
 	quiet = 0
 	owner.buffer = 0
-	owner.cooldown = owner.weapon.recovery[index]/(1.0 if index == 3 else owner.tempo(actor))
+	owner.cooldown = owner.weapon.recovery[index]/(1.0 if index == 3 else owner.tempo(actor)*(RAPID if owner.forge.has("autofire") else 1.0))
 	fired.emit(clip)
 	owner.struck.emit(index)
 
@@ -141,24 +147,31 @@ func scatter(actor: Fighter, index: int) -> void:
 	var weapon := owner.weapon
 	var factor := boost()
 	spend(actor,index,"dash_shot" if index == 4 else "shoot")
-	var count := 3 if index == 4 else pellet_count
+	pepper(0,factor,index,actor)
+	if actor.build:
+		actor.build.executor.echo(weapon,index,weapon.damage[index]*pellets(index))
+		actor.build.combos.mods.multiply(index,pepper.bind(index,actor),factor)
+
+# Eine Ladung Schrot in diese Richtung, von der Blickrichtung aus gedreht.
+func pepper(turn: float, factor: float, index: int, actor: Fighter) -> void:
+	var weapon := owner.weapon
+	var count := pellets(index)
+	var spread := deg_to_rad(weapon.arc[index])*(BROAD if owner.forge.has("buckshot") else 1.0)
 	var hits: Dictionary[Fighter,int] = {}
 	var tips := PackedVector2Array()
 	for i: int in count:
-		var direction := actor.facing.rotated(deg_to_rad(weapon.arc[index])*(float(i)/(count-1)-0.5))
+		var direction := actor.facing.rotated(turn+spread*(float(i)/(count-1)-0.5))
 		var reach := wall(actor,direction,weapon.reach[index])
 		var struck := along(actor,direction,reach,BODY)
 		if not struck.is_empty():
 			hits[struck[0]] = hits.get(struck[0],0)+1
 			reach = minf(reach,actor.position.distance_to(struck[0].position))
 		tips.append(direction*reach)
-	GunBlast.shot(actor,tips,"dash_shot" if index == 4 else "shoot",1.0)
+	GunBlast.shot(actor,tips,"dash_shot" if index == 4 else "shoot",1.0,turn)
 	# Alle Kugeln eines Schusses zählen als ein Treffer, sonst lösen Segen fünfmal aus.
 	for foe: Fighter in hits:
 		var close := actor.position.distance_to(foe.position) <= CLOSE
 		hurt(actor,foe,roundi(weapon.damage[index]*hits[foe]*(1.5 if close else 1.0)*factor),weapon.push[index]*hits[foe],"attack",index)
-	if actor.build:
-		actor.build.executor.echo(weapon,index,weapon.damage[index]*count)
 
 func slug(actor: Fighter) -> void:
 	var weapon := owner.weapon

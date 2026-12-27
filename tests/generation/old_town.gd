@@ -149,7 +149,7 @@ func _ready() -> void:
 			for door: TownDoor in room.doors:
 				assert(not door.unlocked and not RunManager.advance(door.target))
 			for enemy: Revenant in room.enemies.duplicate():
-				enemy.receive(9999,Vector2.ZERO)
+				enemy.receive(99999,Vector2.ZERO)
 			await frames(9)
 		assert(RunManager.cleared)
 		RunManager.claim(hero)
@@ -180,6 +180,11 @@ func _ready() -> void:
 		Input.action_press("interact")
 		await frames(2)
 		Input.action_release("interact")
+		# Elias geht erst durch die Tür, dann wechselt der Raum.
+		for i: int in 40:
+			if RunManager.current == dest:
+				break
+			await frames(1)
 		assert(RunManager.current == dest)
 	assert(shapes.size() == 3 and shapes.has(2) and shapes.has(4))
 	print("PASS: 100 seeds, map, locked doors, waves, single rewards, transitions, victory, rooms=",RunManager.reached()+1)

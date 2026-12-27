@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/bloodrush.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_bloodrush"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Rausch"
+patron = ""
+slot = "Augment"
+description = "Jeder Treffer macht dich {4} % schneller, bis zu zwanzigmal. Hält 2 s nach dem letzten Treffer."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "sabre"
+form = ""
+part = "Tempo"
+rebuild = false
+partners = PackedStringArray("air_cut", "double_edge", "upbeat")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

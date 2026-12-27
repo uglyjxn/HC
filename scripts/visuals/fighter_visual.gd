@@ -1,6 +1,6 @@
 extends Node2D
 
-# Bodenanzeigen (Schatten, Reichweite, Telegraph) unter der Figur.
+# Bodenanzeigen (Schatten, Reichweite) unter der Figur. Warnungen zeichnet DangerGround.
 # Balken, Titel, Marken und Status liegen in einer eigenen Ebene über allen Figuren.
 # Den Körper zeichnet das Sprite (HunterSprite bzw. EnemySprite).
 @onready var actor := get_parent() as Fighter
@@ -21,6 +21,9 @@ func _ready() -> void:
 	overlay.draw.connect(draw_overlay)
 	add_child(overlay)
 
+func _physics_process(_delta: float) -> void:
+	actor.note()
+
 func _process(delta: float) -> void:
 	age += delta
 	# Namen und Balken ragen bis zu 200 Pixel über die Figur hinaus.
@@ -40,17 +43,17 @@ func tint() -> Color:
 func _draw() -> void:
 	var hero := actor as Hunter
 	draw_circle(Vector2.ZERO, 26, Color("00000070"))
+	# Bei Gegnern zählt die Blickrichtung nur, wenn ihr Rücken offen ist.
+	var pointed := true
 	if actor is Revenant:
 		var enemy := actor as Revenant
+		pointed = enemy.data.shell > 0
 		if enemy.data.elite:
 			draw_circle(Vector2.ZERO, 40, Color("f1ca76"), false, 3)
-		var sprite := enemy.get_node_or_null("Sprite") as EnemySprite
-		if sprite and enemy.state == Revenant.State.TELEGRAPH:
-			# Fortschrittsbogen wie in der Bewegungsstudie.
-			draw_arc(Vector2.ZERO, 47, -PI/2, -PI/2 + TAU*maxf(0.001,sprite.telegraph), 48, Color("ffd694"), 2)
 	var front := actor.facing
 	var side := front.orthogonal()
-	draw_colored_polygon(PackedVector2Array([front*38, front*24+side*6, front*24-side*6]), Color("fff3db99"))
+	if pointed:
+		draw_colored_polygon(PackedVector2Array([front*38, front*24+side*6, front*24-side*6]), Color("fff3db99"))
 	if hero:
 		var spear := hero.attack.weapon.returning
 		if hero.attack.windup > 0:
@@ -101,11 +104,13 @@ func draw_overlay() -> void:
 	if actor.build and actor.build.town:
 		if actor is Revenant and not actor.data.second.is_empty():return
 		if actor is Hunter:
-			shells(top)
-			retribution(top)
-			pressure(top)
+			gear(top)
 			combo_pips(top)
 			return
+	elif actor is Hunter and actor.health.current == actor.health.maximum:
+		# Im Hof, wo ihm nichts geschieht.
+		gear(top)
+		return
 	var marked := marks()
 	if actor is Revenant:
 		var data: EnemyData = actor.data
@@ -126,7 +131,13 @@ func draw_overlay() -> void:
 	if hp.max_armor > 0:
 		bar(top-7, float(hp.armor)/hp.max_armor, Color("ffce68"), wide)
 
-# Fortschritt einer Tastenfolge über der Kapuze.
+# Was die Waffe gerade bereithält.
+func gear(top: float) -> void:
+	shells(top)
+	retribution(top)
+	pressure(top)
+
+# Zählstand eines Augments über der Kapuze, etwa Rausch oder Nähmaschine.
 func combo_pips(top: float) -> void:
 	var state := actor.build.combos.pips()
 	if state.is_empty():

@@ -20,6 +20,12 @@ const COMBO: Array[String] = ["slash","reverse","finish","special","dash_attack"
 # Elias ohne Domschild.
 const BARE: SpriteFrames = preload("res://assets/elias/elias_door_bare.tres")
 const UNINTERRUPTIBLE: Array[String] = ["special","ultimate","death"]
+# Schläge und Schüsse sitzen sofort, ohne Überblenden.
+const INSTANT: Array[String] = ["slash","reverse","finish","special","dash_attack","shoot","slug","dash_shot","hit"]
+# Drehen beim Laufen und Stehen: so lange dauert eine Achteldrehung.
+const TURN := 0.03
+# Bei diesem Tempo passen die Schritte in Originalgeschwindigkeit.
+const GAIT_SPEED := 260.0
 
 var actor: Hunter
 var clips: Dictionary = {}
@@ -36,6 +42,10 @@ var echo_at:=Vector2.ZERO
 var travel := 0.0
 var way := Vector2.ZERO
 var gait := "run"
+var turning := 0.0
+var fade: Crossfade
+# Clip ohne Richtung, der gerade zu sehen ist.
+var shown := ""
 var gait_time := 0.0
 # Ausfallschritt beim Schlag, Rückstoß beim Schuss, Nachfedern beim Treffer. Verschiebt nur das Bild.
 const LUNGE: Array[float] = [11.0,13.0,22.0,0.0,16.0]
@@ -58,6 +68,7 @@ func _ready() -> void:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(TIMING))
 	clips = data.clips if data is Dictionary else {}
 	basis = clips
+	fade = Crossfade.on(self)
 	material = ShaderMaterial.new()
 	material.shader = shader
 	(actor.get_node("Attack") as AttackController).struck.connect(on_struck)
@@ -99,6 +110,27 @@ func heading(vector: Vector2) -> int:
 		return direction
 	return (roundi(atan2(vector.x, vector.y) * 8 / TAU) + 8) % 8
 
+# Dreht über die Zwischenrichtungen, auf dem kürzeren Weg.
+func turn(delta: float) -> void:
+	var gap := posmod(heading(actor.facing)-direction+4,8)-4
+	if gap == 0:
+		turning = 0.0
+		return
+	turning += delta
+	while turning >= TURN and gap != 0:
+		turning -= TURN
+		direction = posmod(direction+signi(gap),8)
+		gap -= signi(gap)
+
+func blend(clip: String) -> void:
+	if clip == shown:
+		return
+	if clip in INSTANT:
+		fade.cut()
+	elif shown != "":
+		fade.catch_frame()
+	shown = clip
+
 func clip_name(clip: String) -> StringName:
 	var attack := actor.get_node("Attack") as AttackController
 	if worn != attack.weapon:
@@ -126,6 +158,7 @@ func show_clip(clip: String) -> void:
 		return
 	# Alle Laufclips teilen denselben Takt: beim Wechsel läuft der Schritt weiter.
 	var keep := animation.begins_with(clip + "_") or (clip in GAITS and String(animation).trim_prefix("lance_").begins_with("run"))
+	blend(clip)
 	var index := frame
 	var progress := frame_progress
 	play(next)
@@ -148,7 +181,8 @@ func stride(delta: float) -> String:
 func perform(clip: String, start := 0, duration := 0.0, toward := Vector2.ZERO) -> void:
 	if not clips.has(clip) or action == "death":
 		return
-	if action in UNINTERRUPTIBLE and action != clip and clip != "death" and is_playing():
+	# Ein Dash bricht alles ab, sonst gleitet Elias in der Hiebpose davon.
+	if action in UNINTERRUPTIBLE and action != clip and clip not in ["death","dash"] and is_playing():
 		return
 	action = clip
 	still_time = 0.0
@@ -158,6 +192,7 @@ func perform(clip: String, start := 0, duration := 0.0, toward := Vector2.ZERO) 
 	speed_scale = 1.0
 	if duration > 0:
 		speed_scale = maxf(1.0, remaining / info.fps / duration)
+	blend(clip)
 	play(clip_name(clip))
 	set_frame_and_progress(start, 0.0)
 
@@ -165,7 +200,9 @@ func on_struck(index: int) -> void:
 	var weapon := (actor.get_node("Attack") as AttackController).weapon
 	if weapon.family != "gun":
 		lunge(LUNGE[index])
-	if index == 3 or weapon.gun or weapon.door or weapon.form:
+	if weapon.gun or weapon.door or weapon.form:
+		return
+	if index == 3 and (weapon.returning or action == "special" or actor.dash.remaining > 0):
 		return
 	var clip := COMBO[index]
 	var info: Dictionary = clips[clip]
@@ -189,6 +226,8 @@ func lunge(reach: float) -> void:
 	stepped = 0.0
 
 func sway(delta: float) -> void:
+	if actor.hold > 0:
+		delta = 0.0
 	stepped += delta
 	since += minf(delta,1.0/60.0)
 	held += HitFeel.real
@@ -203,7 +242,7 @@ func sway(delta: float) -> void:
 	var k := HitFeel.spring(since)
 	skew = jolt.x*0.2*k
 	scale *= Vector2(1.0+0.08*k,1.0-0.08*k)
-	if Engine.time_scale < 0.1:
+	if Engine.time_scale < 0.1 or actor.hold > 0:
 		position.x += HitFeel.tremble(held)*4.0
 
 func on_finished() -> void:
@@ -211,13 +250,22 @@ func on_finished() -> void:
 		action = ""
 		speed_scale = 1.0
 
-func _process(delta: float) -> void:
+# Das echte Tempo steht nur in den Physikschritten fest, nicht in jedem Bild.
+func _physics_process(delta: float) -> void:
 	if actor == null:
 		return
 	var moved := actor.global_position - last_position
 	last_position = actor.global_position
+	if actor.hold > 0 or moved.length() > Fighter.JUMP:
+		return
 	travel = lerpf(travel, moved.length() / maxf(delta, 0.0001), 0.35)
 	way = way.lerp(moved / maxf(delta, 0.0001), 0.35)
+
+func _process(delta: float) -> void:
+	if actor == null:
+		return
+	# In der Trefferpause steht auch das Bild.
+	set_process_internal(actor.hold <= 0)
 	if actor.health.current <= 0:
 		if action != "death":
 			perform("death")
@@ -252,18 +300,20 @@ func _process(delta: float) -> void:
 			show_clip(attack.form.stance())
 		elif action == "":
 			if travel > 25:
-				direction = heading(actor.facing)
+				turn(delta)
 				still_time = 0.0
 				# Die Laufrichtung (WASD) wählt nur den Schritt, der Blick bleibt bei der Maus.
 				show_clip(stride(delta))
+				speed_scale = clampf(travel/GAIT_SPEED,0.4,1.6)
 			else:
 				still_time += delta
-				direction = heading(actor.facing)
+				speed_scale = 1.0
+				turn(delta)
 				var focus := not attack.weapon.returning and not attack.weapon.gun and not attack.weapon.door and not attack.form and fmod(still_time,7.0)>5.29
 				show_clip("focus" if focus else "idle")
-	if (actor.dash.remaining>0 or actor.attack.door.bull>0) and last_position.distance_to(echo_at)>25:
-			echo_at=last_position
-			var echo=preload("res://district/ink.gd").spawn(actor.get_parent(),actor.position,"echo",Color("49edec"),0,.21)
+	if (actor.dash.remaining>0 or actor.attack.door.bull>0) and actor.seen().distance_to(echo_at)>25:
+			echo_at=actor.seen()
+			var echo=preload("res://district/ink.gd").spawn(actor.get_parent(),echo_at,"echo",Color("49edec"),0,.21)
 			var id:=preload("res://district/seal.gd").for_slot(actor,"Dash")
 			if id!="":echo.ink=preload("res://district/seal.gd").tone(id)
 			echo.ghost=sprite_frames.get_frame_texture(animation,frame)

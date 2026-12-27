@@ -1,5 +1,7 @@
 """Spielwerte der neuen Gegner und Zeiten aller Clips. Einzige Quelle für build.py."""
 BASIC = {'idle': 24, 'walk': 12, 'hit': 6, 'death': 14}
+# Das Übungsskelett läuft und stirbt nicht, dafür schwingt es nach einem Treffer länger nach.
+STILL = {'dummy': {'idle': 24, 'hit': 14}}
 
 # Die Bosse bringen ihre Zeiten selbst mit (bosses.py).
 # Bestehende Gegner: Clip -> (Bilder, Trefferbild); Zahlen wie bisher in timing.json.
@@ -46,6 +48,8 @@ def clips(model):
 	"""Clip -> (Bilder, Trefferbild) ohne Grundclips."""
 	if model in OLD:
 		return OLD[model]
+	if model in STILL:
+		return {}
 	_, _, _, _, reach, warn, _, _, patterns = NEW[model]
 	strike = round(warn * 20)
 	after = {'spiral': 35, 'song': 35, 'claws': 25}.get

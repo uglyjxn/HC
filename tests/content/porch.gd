@@ -38,6 +38,11 @@ func press(at: Vector2) -> void:
 	Input.action_release("interact")
 	await frames(2)
 
+# Durch das Tor: Elias geht erst hinaus, dann beginnt der nächste Raum.
+func pass_gate() -> void:
+	await press(room.layout.get_node("Door1").position+Vector2(0,40))
+	await frames(20)
+
 func reachable(at: Vector2) -> bool:
 	var cell := func(p: Vector2) -> Vector2i: return Vector2i((p/room.paths.cell_size).round())
 	return not room.paths.is_point_solid(cell.call(at)) and not room.paths.get_id_path(cell.call(room.hero.position),cell.call(at)).is_empty()
@@ -81,7 +86,7 @@ func _ready() -> void:
 	check(room.build.active.size() == 1 and not get_tree().paused,"Segen getragen")
 	await press(room.gifts[1].position)
 	check(room.build.choices.is_empty() and room.build.active.size() == 1,"nur eine Gabe")
-	await press(room.layout.get_node("Door1").position+Vector2(0,40))
+	await pass_gate()
 	check(RunManager.current == RunManager.rows[0][0] and RunManager.current.visited and not RunManager.cleared and RunManager.reached() == 0,"weiter in den ersten Raum")
 	check(room.gifts.is_empty() and room.delay > 0,"dort beginnt der Kampf")
 	# Augment: passt zur Waffe, Zufall je Nacht verschieden.
@@ -123,7 +128,7 @@ func _ready() -> void:
 	check(room.build.choices.size() == 1 and RunManager.cleared,"Gabe nach der Fahrt")
 	room.build.equip(room.build.choices[0],true)
 	await frames(2)
-	await press(room.layout.get_node("Door1").position+Vector2(0,40))
+	await pass_gate()
 	check(RunManager.reached() == 13 and room.layout.scene_file_path.contains("catacombs"),"weiter in die Katakomben")
 	# Geläut: Seine Geschenke kommen zuerst, Kurze Nacht läuft erst hinter dem Tor.
 	GameState.bells.assign({"short":3,"wrath":3,"hunger":2})
