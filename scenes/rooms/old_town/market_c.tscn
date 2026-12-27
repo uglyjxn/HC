@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://district/painted_room.gd" id="1"]
+
+[node name="Layout" type="Node2D"]
+script = ExtResource("1")
+folder = "res://art/raeume/old_town/market_c"
+outline = PackedVector2Array(706, -829, -609.2, 486.2, 734.3, 1829.7, 2049.5, 514.5)
+wall_edges = PackedInt32Array(0, 3)
+
+[node name="PlayerStart" type="Marker2D" parent="."]
+position = Vector2(182.7, 1051.9)
+
+[node name="Lamp" type="Marker2D" parent="."]
+position = Vector2(720.1, 1504.5)
+
+[node name="Spawn0" type="Marker2D" parent="."]
+position = Vector2(-114.2, 415.5)
+
+[node name="Spawn1" type="Marker2D" parent="."]
+position = Vector2(1611.1, 585.2)
+
+[node name="Spawn2" type="Marker2D" parent="."]
+position = Vector2(677.7, -291.6)
+
+[node name="Spawn3" type="Marker2D" parent="."]
+position = Vector2(1045.4, 1150.9)
+
+[node name="Spawn4" type="Marker2D" parent="."]
+position = Vector2(1087.8, 203.4)
+
+[node name="Spawn5" type="Marker2D" parent="."]
+position = Vector2(409, 542.8)
+
+[node name="Door0" type="Marker2D" parent="."]
+position = Vector2(27.2, -150.2)
+
+[node name="Door1" type="Marker2D" parent="."]
+position = Vector2(1130.3, -404.7)
+
+[node name="Door2" type="Marker2D" parent="."]
+position = Vector2(1695.9, 160.9)
+
+[node name="Station" type="Marker2D" parent="."]
+position = Vector2(69.6, 429.7)
