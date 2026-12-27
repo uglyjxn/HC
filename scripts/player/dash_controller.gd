@@ -23,7 +23,7 @@ func update(actor: Fighter, movement: Vector2, dt: float) -> Vector2:
 		charges = maximum
 	if charges < maximum:
 		refill += dt
-		if refill >= 1.1:
+		if refill >= Tuning.value("dash"):
 			charges += 1
 			refill = 0
 	if buffer > 0 and charges > 0 and remaining == 0 and not locked:

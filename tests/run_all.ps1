@@ -31,6 +31,7 @@ $tests = @(
 	"res://tests/meta/title.tscn",
 	"res://tests/meta/pointer.tscn",
 	"res://tests/meta/night.tscn",
+	"res://tests/meta/balance.tscn",
 	"res://tests/content/encounters.tscn",
 	"res://tests/content/talks.tscn",
 	"res://tests/content/meetings.tscn",

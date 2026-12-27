@@ -123,7 +123,7 @@ func ride_through() -> void:
 		if current.dance:
 			haul.append(current.roster[-1][0] if current.champion() else "Augment")
 		match current.reward:
-			0: gold += GOLD*current.factor()
+			0: gold += purse()*current.factor()
 			1: spoils.x += 15*current.factor()
 			2: spoils.y += 0.1*current.factor()
 		if current.exits.is_empty():
@@ -261,7 +261,10 @@ func clear_omens() -> void:
 	forged = 0
 
 func price(base: int) -> int:
-	return ceili(base/2.0) if favour else base
+	return ceili(base*Tuning.value("prices")*(0.5 if favour else 1.0))
+
+func purse() -> int:
+	return roundi(GOLD*Tuning.value("gold"))
 
 func count(what: String) -> int:
 	return bag.get(what,0)
@@ -433,7 +436,7 @@ func claim(hero: Hunter) -> void:
 		twin = false
 	match current.reward:
 		0:
-			gold += GOLD*factor
+			gold += purse()*factor
 		1:
 			hero.health.maximum += 15*factor
 			hero.health.current += 15*factor

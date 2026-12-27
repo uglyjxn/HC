@@ -66,6 +66,7 @@ func _ready() -> void:
 
 func load_profile() -> void:
 	var data := SaveManager.load_meta()
+	Tuning.restore()
 	memories = int(data.get("memories",0))
 	runs = int(data.get("runs",0))
 	wins = int(data.get("wins",0))
@@ -233,7 +234,7 @@ func form_name(family: String, id: String) -> String:
 
 func apply_to(hero: Hunter) -> void:
 	hero.attack.weapon = weapon_data()
-	hero.health.setup(100+10*level("blood"))
+	hero.health.setup(int(Tuning.value("start"))+10*level("blood"))
 	hero.health.lives = maxi(0,level("breath")-rung("broken"))
 	hero.dash.maximum = 2+level("shadow")
 	hero.dash.charges = hero.dash.maximum
