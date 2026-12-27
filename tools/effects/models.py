@@ -247,6 +247,347 @@ def rod(q, g, t):
 	g.hull([(.02, -.07, 1.62), (.06, -.08, 1.42), (-.02, -.08, 1.42), (.02, -.09, 1.34)], 'fff6b0', .0)
 
 
+def wheel(q, g, t):
+	"""Brennendes Wagenrad, acht Speichen: eine Achteldrehung schließt die Schleife."""
+	turn = t * TAU / 8
+	q.ring((0, 0, 0), .40, .062, '8a4e2c', 'y', 24)
+	for i in range(8):
+		a = TAU * i / 8 + turn
+		c, s = math.cos(a), -math.sin(a)
+		q.tube([(c * .08, -.02, s * .08), (c * .38, -.02, s * .38)], .036, 'c27a3c', 6)
+		q.ring((c * .40, 0, s * .40), .072, .02, BRASS, 'x' if abs(c) < .7 else 'z', 10)
+	q.tube([(0, -.13, 0), (0, .1, 0)], [.10, .12], BRASS, 10)
+	g.tube([(0, -.15, 0), (0, -.12, 0)], [.03, .055], 'fff4b8', 8)
+	for i in range(12):
+		a = TAU * i / 12 + .1
+		k = .20 + .07 * math.sin(i * 2.4 + t * TAU)
+		c, s = math.cos(a), math.sin(a)
+		o = np.array((-s, c))
+		p = lambda r, w: (c * r + o[0] * w, s * r + o[1] * w)
+		g.prism([p(.42, -.09), p(.47 + k * .3, -.03), p(.46 + k, .12), p(.46 + k * .2, .08), p(.42, .09)], .06, .09, 'ff7a24', .0)
+		g.prism([p(.42, -.05), p(.45 + k * .5, .05), p(.42, .05)], .03, .06, 'ffd45a', .0)
+
+
+def stone(q, g, t):
+	"""Glutstein vom Himmel: schwarzer Fels, in den Rissen glüht es."""
+	r = np.random.default_rng(11)
+	n = 30
+	ball = np.array([((1 - 2 * (i + .5) / n), math.sqrt(1 - (1 - 2 * (i + .5) / n) ** 2) * math.cos(i * 2.399), math.sqrt(1 - (1 - 2 * (i + .5) / n) ** 2) * math.sin(i * 2.399)) for i in range(n)])
+	g.hull(ball * .36, 'ff8a24', .0)
+	for i in range(17):
+		a, b = i * 2.399, 1 - 2 * (i + .5) / 17
+		d = np.array((b, -abs(math.sin(a)) * math.sqrt(1 - b * b), math.cos(a) * math.sqrt(1 - b * b)))
+		q.hull(d * .31 + r.uniform(-1, 1, (9, 3)) * (.145, .06, .145), '6a4a4e', .2)
+
+
+def lid(q, g, t):
+	"""Sargdeckel, dreht sich flach wie eine Scheibe."""
+	with q.push((0, 0, .34), yaw=t * 360):
+		for k, z0, z1, col in ((1.0, 0, .09, '7a4a2c'), (.76, .09, .14, 'a86c3e')):
+			out = [(x * k, y * k) for x, y in ((-.13, -.52), (.13, -.52), (.26, -.2), (.15, .52), (-.15, .52), (-.26, -.2))]
+			q.slab(out, z0, z1, col)
+		q.box((-.035, -.34, .14), (.035, .28, .185), 'f0c878')
+		q.box((-.13, -.2, .14), (.13, -.13, .185), 'f0c878')
+		for x, y in ((-.18, -.2), (.18, -.2), (.11, .43), (-.11, .43)):
+			q.box((x - .03, y - .03, .09), (x + .03, y + .03, .12), BRASS)
+
+
+def feather(q, g, t):
+	"""Rabenfeder mit heller Rippe, so scharf wie ein Dolch."""
+	for z, col in ((1, '5a40a8'), (-1, '33225e')):
+		for i in range(7):
+			x = -.40 + i * .125
+			w = .15 * math.sin(math.pi * min(1, (i + 1.6) / 8.2)) ** .7
+			q.hull([(x, 0, 0), (x + .2, 0, 0), (x - .09, .0, w * z), (x + .05, -.02, w * z), (x + .1, -.035, .02 * z), (x, .03, .02 * z)], col, .1)
+	q.hull([(.44, 0, .045), (.44, 0, -.045), (.42, -.04, 0), (.74, 0, 0), (.42, .04, 0)], 'e8d8ff')
+	g.tube([(-.62, -.04, .0), (-.1, -.05, .012), (.5, -.04, 0)], [.014, .022, .01], 'e6c8ff', 5)
+
+
+def ghost(q, g, t):
+	"""Arme Seele: leere Kapuze mit glühenden Augen, das Tuch weht nach hinten aus."""
+	q.hull([(.30, -.02, .02), (.26, -.12, .24), (.10, -.16, .36), (-.12, -.12, .33), (-.28, 0, .16), (-.26, -.10, -.08), (0, .2, .2), (.12, -.14, -.18), (.24, -.08, -.12), (-.1, .1, -.16)], 'cdb4f0', .08)
+	q.hull([(.10, -.16, .36), (.30, -.18, .22), (-.05, -.18, .30), (.02, -.05, .44)], 'e8dcff', .04)
+	q.prism([(.255, .04), (.20, .20), (.08, .22), (.0, .08), (.06, -.08), (.19, -.07)], -.26, -.17, '1a1026', .0)
+	for i in range(6):
+		w = math.sin(t * TAU + i * 1.3) * .05
+		z = .22 - i * .085
+		k = (.50, .74, .60, .86, .64, .42)[i]
+		q.hull([(-.12, -.06, z + .07), (-.10, -.06, z - .07), (-.12, .04, z), (-.12 - k * .5, -.02, z + .05 + w), (-.12 - k * .5, -.02, z - .05 + w), (-.12 - k, 0, z - w - .03)], ('b796e6', '9a78cc')[i % 2], .06)
+	for x, z in ((.075, .10), (.185, .10)):
+		g.hull([(x + a, -.29, z + b) for a, b in ((.038, .012), (-.034, .03), (.0, -.032), (.02, .035))] + [(x, -.31, z)], 'f8f0ff', .0)
+	for i, y in enumerate((-.22, -.12)):
+		q.tube([(.14, y, -.12), (.32, y - .03, -.10 - i * .05), (.44, y - .03, -.02 - i * .07)], [.05, .035, .012], 'cdb4f0', 6)
+
+
+def bird(q, g, t, body_, dark, wing, back, crest):
+	"""Seitenansicht mit schlagendem Flügel, für den Phönix. Der Schweif läuft in lange Federn aus."""
+	flap = math.sin(t * TAU)
+	q.hull([(.36, 0, .05), (.12, -.13, .11), (-.2, -.09, .05), (-.36, 0, 0), (.1, .12, .1), (.1, -.07, -.12), (-.1, .0, -.09)], body_)
+	for i in range(5):
+		z = .14 - i * .075
+		sway = .05 * math.sin(t * TAU + i)
+		q.hull([(-.26, -.02, .03), (-.28, .02, -.05), (-.72, 0, z + .04 + sway), (-.72, 0, z - .04 + sway), (-1.02 + .09 * abs(i - 2), 0, z * 1.5 + sway * 1.6)], (dark, body_)[i % 2])
+		g.hull([(-.86 + .09 * abs(i - 2) + a, -.03, z * 1.3 + sway * 1.4 + b) for a, b in ((.06, 0), (0, .035), (-.06, 0), (0, -.035))], 'fff0a0', .0)
+	q.hull([(.3, -.02, .02), (.32, -.1, .14), (.44, -.11, .24), (.54, 0, .16), (.48, -.08, .04), (.36, .1, .19), (.2, -.12, .1), (.3, -.05, -.06)], body_)
+	for i in range(3):
+		q.hull([(.42 - i * .05, -.03, .22), (.38 - i * .05, .02, .18), (.30 - i * .10, 0, .46 - i * .06), (.36 - i * .06, -.05, .24)], crest)
+	q.hull([(.52, -.03, .18), (.54, -.05, .09), (.70, 0, .07), (.48, .04, .12)], 'fff0c0')
+	g.hull([(.48, -.12, .16), (.43, -.13, .19), (.44, -.13, .13), (.46, -.14, .16)], 'ffffff', .0)
+	for y, col in ((1, back), (-1, wing)):
+		up = flap * .62
+		s = np.array((.12, .08 * y, .08))
+		e = s + (.02, .22 * y, .30 * flap + .14 + (.1 if y > 0 else 0))
+		w = e + (-.16, .30 * y, .46 * up + .06)
+		q.tube([s, e, w], [.07, .06, .02], crest, 6)
+		for i in range(8):
+			k = i / 7
+			root = s + (e - s) * min(1, k * 2) if k < .5 else e + (w - e) * (k * 2 - 1)
+			tip = root + np.array((-.36 - .20 * math.sin(k * 2.6), .06 * y * k, -.18 + .24 * k * flap))
+			side = (w - s) / np.linalg.norm(w - s) * .055
+			q.hull([root - side, root + side, (root + tip) / 2 + side * 1.2 + (0, -.02, 0), (root + tip) / 2 - side * 1.2, tip, root + (0, -.03, .02)], (col, dark)[i % 2] if y < 0 else col, .1)
+
+
+def phoenix(q, g, t):
+	bird(q, g, t, 'ffb030', 'e8481c', 'ff8a24', 'b83418', 'ffe070')
+
+
+def wolf(q, g, t):
+	"""Geisterwolf im Sprung, acht Bilder je Galopp."""
+	fur, dark, moon = '5a786c', '30483f', 'b8f080'
+	a = t * TAU
+	bob = .04 * math.sin(a * 1.0)
+	arch = .05 * math.cos(a)
+	z = .06 + bob
+	# Beine: hinten und vorn gegeneinander versetzt
+	for y, col, ph in ((.09, dark, .5), (-.10, fur, 0)):
+		for x, base in ((-.42, 0), (.34, math.pi)):
+			sw = math.sin(a + base + ph)
+			lift = max(0, math.cos(a + base + ph)) * .14
+			hip = np.array((x, y, z - .04))
+			knee = hip + (.20 * sw + (.08 if x > 0 else .10), 0, -.20 + lift * .5)
+			ankle = knee + (.12 * sw - (.04 if x > 0 else .16), 0, -.18 + lift)
+			paw = ankle + (.10, -.01, -.05)
+			q.tube([hip, knee, ankle], [.13, .07, .045], col, 7)
+			q.hull([ankle + v for v in ((-.05, .04, .04), (.02, -.05, .05), (.14, 0, -.05), (-.05, 0, -.06), (.1, -.04, -.06))], col)
+	q.hull([(-.56, 0, z + .02), (-.44, -.15, z + .14 + arch), (0, -.15, z + .13 + arch * 2), (.34, -.20, z + .24), (.46, -.12, z + .02), (.28, -.16, z - .16), (-.2, -.10, z - .06), (-.46, -.12, z - .08), (0, .15, z + .1), (.3, .16, z + .1)], fur)
+	for i in range(8):
+		x = -.42 + i * .105
+		h = z + .16 + arch * 1.6 * math.sin(math.pi * i / 7) + .07 * (i / 7)
+		q.hull([(x - .08, -.07, h - .06), (x + .09, -.07, h - .03), (x, .05, h - .05), (x - .15, 0, h + .11 + .03 * (i % 2))], moon if i % 2 else fur)
+	# Buschige Rute, Halskrause aus Fellzotteln
+	for i, c in enumerate((dark, fur, moon, dark)):
+		k = (i - 1.5) * .07
+		q.hull([(-.50, -.03 * i, z + .10), (-.50, .05, z - .02), (-.80, -.05, z + .16 + k * 1.6 - bob), (-.78, .05, z + .02 + k * 1.6 - bob), (-1.02 + .06 * abs(i - 1), 0, z + .20 + k * 2.4 - bob * 2)], c)
+	for i in range(9):
+		u = -.7 + i * .42
+		c, sn = math.cos(u + 1.2), math.sin(u + 1.2)
+		p = np.array((.38 + c * .13, -.17, z + .13 + sn * .20))
+		q.hull([p + (-.07, 0, .06), p + (.07, -.02, -.06), p + (0, .1, 0), p + (-.24 + .05 * c, .02, sn * .20 - .06), p + (0, -.05, 0)], (fur, moon, dark)[i % 3])
+	h = np.array((.56, -.04, z + .25))
+	q.hull([(.26, -.15, z + .26), (.32, -.12, z - .04), (.3, .12, z + .1), h + (.02, -.12, .10), h + (.04, -.10, -.12), h + (0, .1, 0)], fur)
+	q.hull([h + v for v in ((-.08, -.12, .12), (.12, -.10, .12), (.15, -.13, -.04), (.36, -.06, -.04), (.36, .03, .02), (.31, -.04, .05), (-.02, .11, .08), (0, -.10, -.08))], fur)
+	jaw = .05 + .03 * math.sin(a)
+	q.hull([h + v for v in ((.02, -.10, -.06), (.06, .05, -.07), (.29, -.04, -.10 - jaw), (.08, -.07, -.18))], dark)
+	for x in (.33, .26, .19):
+		q.hull([h + v for v in ((x, -.07, -.015), (x - .045, -.07, -.015), (x - .02, -.09, -.01), (x - .02, -.07, -.085))], 'fffbe0')
+	for y in (.05, -.09):
+		q.hull([h + v for v in ((-.06, y, .10), (.05, y, .12), (.0, y + .05, .1), (-.09, y, .32))], moon if y < 0 else dark)
+	g.hull([h + v for v in ((.15, -.14, .055), (.07, -.15, .09), (.08, -.15, .03), (.11, -.16, .06))], 'fbffb0', .0)
+
+
+def floe(q, g, t):
+	"""Aufrechte Eisscholle, kreist als Panzer um Elias."""
+	crystal(q, (0, 0, -.44), (.03, 0, .47), .19, 'a8dcff', 6, .5, .2)
+	crystal(q, (.09, -.09, -.36), (.19, -.15, .13), .09, '78bcf4', 5, .4, .1)
+	g.prism([(-.04, -.18), (.03, .04), (.0, .31), (-.07, .04)], -.24, -.215, 'f2fcff')
+
+
+def shards(q, g, t):
+	"""Eiszacken, die aus dem Boden wachsen. t wählt eine von drei Formen."""
+	r = np.random.default_rng(3 + round(t * 3))
+	for i in range(6):
+		a = TAU * i / 6 + r.uniform(0, .6)
+		d = .02 if i == 0 else .15
+		b = np.array((math.cos(a) * d, math.sin(a) * d * .7, 0))
+		h = .56 if i == 0 else r.uniform(.2, .36)
+		crystal(q, b - (0, 0, .04), b * 1.9 + (0, 0, h), .09 if i == 0 else .065, ('a8dcff', '78bcf4', '5c9ce8')[i % 3], 5, .3, .15)
+
+
+def statue(q, g, t):
+	"""Elias als Eisfigur: Mantel mit Kapuze, aus einem Block geschlagen."""
+	n = 9
+	q.lathe([(.27, 0), (.24, .16), (.17, .5), (.20, .78), (.24, .94), (.12, 1.04)], '7cc0f0', n, vary=.14)
+	for k in (1, -1):
+		q.hull([(.22 * k, -.06, .94), (.10 * k, -.14, .98), (.18 * k, .12, .94), (.28 * k, -.10, .52), (.17 * k, -.20, .5), (.2 * k, .08, .5)], 'a8dcff', .12)
+	q.hull([(-.16, -.05, 1.02), (.16, -.05, 1.02), (-.18, .02, 1.22), (.18, .02, 1.22), (0, .16, 1.1), (0, .05, 1.46), (-.1, -.12, 1.34), (.1, -.12, 1.34), (0, .2, 1.28)], 'c8ecff', .1)
+	q.prism([(-.095, 1.04), (.095, 1.04), (.115, 1.2), (0, 1.35), (-.115, 1.2)], -.17, -.05, '1f3a66', .0)
+	for k in (1, -1):
+		g.hull([(.045 * k + a, -.19, 1.19 + b) for a, b in ((.028, .0), (-.028, .0), (0, .016), (0, -.016))] + [(.045 * k, -.2, 1.19)], 'e8ffff', .0)
+	r = np.random.default_rng(5)
+	for i in range(9):
+		a = TAU * i / 9 + .2
+		b = np.array((math.cos(a) * .27, math.sin(a) * .25, -.02))
+		crystal(q, b, b * 1.5 + (0, 0, r.uniform(.16, .4)), .06, ('a8dcff', '5c9ce8')[i % 2], 5, .3, .15)
+	g.prism([(-.10, .36), (-.075, .62), (-.12, .86), (-.055, .6)], -.225, -.21, 'f2fcff')
+
+
+def serpent(q, g, t):
+	"""Weltenschlange: der Leib steigt aus dem Boden, das Maul steht offen."""
+	hide, dark, belly, moon = '3c7a44', '265434', 'b8d078', '9ce860'
+	path = lambda k: np.array((math.sin(k * 4.6 + t * TAU) * .20 * (1 - k * .55), .0, -1.22 + k * 1.62))
+	ks = np.linspace(0, 1, 15)
+	for i, (a, b) in enumerate(zip(ks, ks[1:])):
+		r = lambda k: .36 - .15 * k
+		q.tube([path(a), path(b) + (0, 0, .015)], [r(a) * 1.06, r(b) * .97], (hide, dark)[i % 2], 12, .05)
+		m = path((a + b) / 2)
+		w = r(a)
+		q.hull([m + v for v in ((-w * .5, -w * .92, .05), (w * .5, -w * .92, .05), (-w * .42, -w * 1.02, -.05), (w * .42, -w * 1.02, -.05), (0, -w * 1.1, 0))], belly, .06)
+		for k in (1, -1):
+			q.hull([m + v for v in ((w * .8 * k, -.1, .05), (w * .8 * k, .08, -.05), (w * .7 * k, -.1, -.06), ((w + .13) * k, 0, .10))], moon)
+	h = path(1) + (0, -.10, .10)
+	# Oberkiefer, Rachen, Unterkiefer
+	q.hull([h + v for v in ((-.24, 0, .1), (.24, 0, .1), (-.40, -.05, .30), (.40, -.05, .30), (-.26, -.24, .50), (.26, -.24, .50), (0, -.30, .60), (0, .2, .5), (-.15, -.38, .30), (.15, -.38, .30))], hide)
+	q.prism([(h[0] + x, h[2] + z) for x, z in ((-.24, -.10), (.24, -.10), (.28, .20), (.17, .30), (-.17, .30), (-.28, .20))], h[1] - .28, h[1] - .1, '7a1428', .0)
+	q.hull([h + v for v in ((-.25, -.05, -.06), (.25, -.05, -.06), (-.16, -.44, -.14), (.16, -.44, -.14), (-.2, -.2, -.26), (.2, -.2, -.26), (0, -.36, -.28))], hide)
+	for k in (1, -1):
+		q.hull([h + v for v in ((.11 * k, -.42, .31), (.22 * k, -.40, .30), (.16 * k, -.36, .30), (.17 * k, -.50, -.04))], 'fffbe0')
+		q.hull([h + v for v in ((.12 * k, -.42, -.12), (.19 * k, -.42, -.12), (.15 * k, -.36, -.12), (.15 * k, -.47, .05))], 'fffbe0')
+		g.hull([h + v for v in ((.10 * k, -.42, .38), (.29 * k, -.36, .47), (.22 * k, -.36, .36), (.18 * k, -.40, .45))], 'ffe04a', .0)
+		q.hull([h + v for v in ((.05 * k, -.40, .42), (.33 * k, -.32, .55), (.30 * k, -.2, .50), (.1 * k, -.26, .55))], dark)
+		for i in range(3):
+			q.hull([h + v for v in ((.30 * k, -.1, .42 - i * .10), (.33 * k, 0, .34 - i * .10), (.3 * k, .1, .4 - i * .1), ((.56 - .05 * i) * k, .05, .56 - i * .16))], moon)
+	for k in (1, -1):
+		g.tube([h + (0, -.45, -.02), h + (.02 * k, -.6, -.14), h + (.09 * k, -.62, -.26)], [.028, .02, .008], 'ff5a78', 5)
+
+
+def paw(q, g, t):
+	"""Bärentatze von oben: dunkles Fell, Ballen, lange Krallen."""
+	fur, pad = '3c6a44', '86b860'
+	r = np.random.default_rng(2)
+	q.hull([(math.cos(a) * .44, y, math.sin(a) * .34 - .16) for a in np.linspace(0, TAU, 15)[:-1] for y in (-.1, .12)] + [(math.cos(a) * .3, -.2, math.sin(a) * .22 - .16) for a in np.linspace(0, TAU, 9)[:-1]], fur, .1)
+	for i in range(16):
+		a = TAU * i / 16
+		c, s = math.cos(a), math.sin(a)
+		k = r.uniform(1.18, 1.36)
+		q.hull([(c * .40 - s * .09, -.02, s * .31 + c * .08 - .16), (c * .40 + s * .09, -.02, s * .31 - c * .08 - .16), (c * .36, -.14, s * .28 - .16), (c * .44 * k, 0, s * .34 * k - .16)], fur, .14)
+	q.hull([(x, y, z) for x, z in ((0, .02), (.21, -.08), (.25, -.26), (.10, -.36), (-.10, -.36), (-.25, -.26), (-.21, -.08)) for y in (-.18, -.27)], pad)
+	for i in range(4):
+		x, z = -.42 + i * .28, .22 + (.13 if i in (1, 2) else 0)
+		q.hull([(x + math.cos(a) * .15, y, z + math.sin(a) * .16) for a in np.linspace(0, TAU, 9)[:-1] for y in (-.1, .1)] + [(x + math.cos(a) * .1, -.18, z + math.sin(a) * .1) for a in np.linspace(0, TAU, 7)[:-1]], fur)
+		q.hull([(x + math.cos(a) * .075, y, z - .02 + math.sin(a) * .08) for a in np.linspace(0, TAU, 8)[:-1] for y in (-.17, -.23)], pad)
+		lean = (i - 1.5) * .06
+		q.tube([(x, -.10, z + .12), (x + lean, -.16, z + .28), (x + lean * 1.8, -.10, z + .44)], [.07, .055, .004], 'fff2c8', 7)
+
+
+def hand(q, g, t):
+	"""Knochenhand: fährt aus dem Boden und greift zu. t 0..1 von gestreckt bis zur Faust."""
+	bone, joint = 'f0e6c0', 'fffbe4'
+	grip = t * 6 / 5
+	base = -.66
+	for x in (-.07, .08):
+		q.tube([(x, 0, base - .1), (x * .8, 0, base + .24)], [.06, .075], bone, 7)
+	q.hull([(x, y, base + z) for x, z in ((-.13, .22), (.13, .22), (-.25, .52), (.24, .52), (0, .58)) for y in (-.07, .06)], 'd8c898', .1)
+	for i in range(4):
+		x = -.21 + i * .14
+		long = (.30, .38, .36, .27)[i]
+		p = np.array((x, -.02, base + .52))
+		out = (i - 1.5) * .09
+		pts = [p]
+		for k in range(3):
+			bend = grip * (k + .55) * .85
+			d = np.array((out * (1 - grip * .6), -math.sin(bend) * .9, math.cos(bend)))
+			pts.append(pts[-1] + d * long * (1, .8, .62)[k])
+		for k in range(3):
+			a, b = pts[k], pts[k + 1]
+			q.tube([a, a + (b - a) * .5, b], [.058 - k * .008, .036, .05 - k * .008] if k < 2 else [.045, .035, .004], bone, 6)
+			q.hull([a + np.array((math.cos(u) * math.cos(v), math.sin(u) * math.cos(v), math.sin(v))) * (.072 - k * .008) for u in np.linspace(0, TAU, 7)[:-1] for v in (-.9, 0, .9)], joint)
+	th = [np.array((.22, -.03, base + .34)), np.array((.44 - grip * .1, -.08 - grip * .1, base + .48)), np.array((.50 - grip * .28, -.12 - grip * .26, base + .74 - grip * .08))]
+	q.tube([th[0], th[1]], [.06, .045], bone, 6)
+	q.tube([th[1], th[2]], [.05, .004], bone, 6)
+	r = np.random.default_rng(6)
+	for i in range(11):
+		a = math.pi * i / 10
+		x = math.cos(a) * .44
+		q.hull(np.array((x, -.1 - math.sin(a) * .1, base - .06)) + r.uniform(-1, 1, (8, 3)) * (.09, .05, .075), '5a5468', .2)
+
+
+def hammer(q, g, t):
+	"""Himmelshammer: Kopf unten, Blitz auf der Schlagfläche."""
+	q.tube([(0, 0, -.16), (0, 0, .82)], .062, WOOD, 8)
+	for z in (.2, .5, .78):
+		q.tube([(0, 0, z - .04), (0, 0, z + .04)], .09, BRASS, 8)
+	q.stone((-.40, -.20, -.62), (.40, .20, -.14), '93a6c4', .07, .0, 0)
+	for k in (1, -1):
+		q.stone((.36 * k - .08, -.24, -.66), (.36 * k + .08, .24, -.10), '6a7a9c', .05, .0, 0)
+		q.hull([(.44 * k, y, z) for y in (-.12, .12) for z in (-.56, -.2)] + [(.56 * k, 0, -.38)], BRASS)
+	g.prism([(.06, -.18), (-.12, -.40), (-.01, -.39), (-.08, -.58), (.12, -.34), (.02, -.35)], -.24, -.21, 'ffe45c', .0)
+
+
+def anvil(q, g, t):
+	"""Amboss, frisch aus der Esse: Bahn und Fuß glühen."""
+	q.hull([(x, y, z) for x, z in ((-.34, -.42), (.34, -.42), (-.27, -.28), (.27, -.28)) for y in (-.2, .2)], '58607a')
+	q.hull([(x, y, z) for x, z in ((-.17, -.30), (.17, -.30), (-.13, -.04), (.13, -.04)) for y in (-.13, .13)], '6c7690')
+	q.stone((-.30, -.19, -.08), (.44, .19, .22), '7c88a8', .035, .0, 0)
+	q.hull([(-.28, y, z) for y in (-.17, .17) for z in (-.02, .21)] + [(-.70, 0, .19), (-.66, 0, .12)], '6c7690')
+	g.box((-.27, -.17, .215), (.41, .17, .245), 'ffb04a', .01, 0)
+	g.prism([(-.27, -.35), (.27, -.35), (.29, -.385), (-.29, -.385)], -.215, -.2, 'ff7a30', .0)
+	q.hull([(.1 + math.cos(a) * .09, y, .06 + math.sin(a) * .09) for a in np.linspace(0, TAU, 7)[:-1] for y in (-.2, -.23)], BRASS)
+
+
+def snowball(q, g, t):
+	"""Rollender Schneeball mit allem, was unterwegs hängen blieb."""
+	a = -t * TAU
+	c, s = math.cos(a), math.sin(a)
+	spin = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]])
+	r = np.random.default_rng(9)
+	n = 46
+	ball = np.array([((1 - 2 * (i + .5) / n), math.sqrt(1 - (1 - 2 * (i + .5) / n) ** 2) * math.cos(i * 2.399), math.sqrt(1 - (1 - 2 * (i + .5) / n) ** 2) * math.sin(i * 2.399)) for i in range(n)]) * r.uniform(.94, 1.05, (n, 1))
+	q.hull(ball @ spin.T * .5, 'e4f4ff', .05)
+	for i in range(9):
+		d = ball[i * 5 % n]
+		if (spin @ d)[1] > .5:
+			continue
+		q.hull((d * .5 + r.uniform(-1, 1, (8, 3)) * .11) @ spin.T, ('ffffff', 'a8d0f0', 'c8e6ff')[i % 3], .05)
+	for d, long in (((.7, -.55, .45), .36), ((-.6, -.6, -.5), .30), ((-.2, -.5, .85), .26)):
+		d = np.array(d) / np.linalg.norm(d)
+		q.tube([spin @ (d * .42), spin @ (d * (.5 + long * .6)), spin @ (d * (.5 + long) + (.05, 0, .06))], [.035, .028, .01], '7a4a30', 6)
+
+
+def bread(q, g, t):
+	q.hull([(x, y, z) for x, z in ((-.32, -.06), (-.26, .12), (-.12, .20), (.12, .20), (.26, .12), (.32, -.06), (.2, -.12), (-.2, -.12)) for y in (-.12, .12)] + [(x, -.2, .02) for x in (-.22, 0, .22)], 'd08038', .06)
+	for i in range(3):
+		x = -.16 + i * .15
+		q.hull([(x + a, y, z) for a, y, z in ((-.05, -.13, .205), (.0, -.14, .215), (.07, -.215, .02), (.02, -.215, .01), (.03, -.2, .12))], 'ffe0a0')
+
+
+def silver(q, g, t):
+	"""Die Silberlanze, von Elias geworfen."""
+	q.tube([(-1.0, 0, 0), (.3, 0, 0)], .045, WOOD, 7)
+	for x in (-.96, -.5, .06, .28):
+		q.tube([(x - .035, 0, 0), (x + .035, 0, 0)], .075, BRASS, 8)
+	ridge(q, [(.30, 0), (.44, .17), (.66, .13), (1.08, 0), (1.08, 0), (.66, -.13), (.44, -.17), (.30, 0)], 0, 'ffffff', '7cc4cc')
+	q.hull([(-.05, .0, .04), (-.40, 0, .04), (-.62, -.05, .20), (-.5, .03, .13), (-.36, -.05, .24)], 'c83038')
+	g.prism([(.5, 0), (.6, .035), (.78, 0), (.6, -.035)], -.075, -.06, 'd8fff8', .0)
+
+
+def door(q, g, t):
+	"""Geistertür des Doms: zwei Flügel mit Spitzbogen. t dreht sie um eine halbe Runde."""
+	with q.push((0, 0, 0), yaw=-t * 180):
+		with g.push((0, 0, 0), yaw=-t * 180):
+			for k in (1, -1):
+				top = [(.0, 1.44), (.22, 1.36), (.48, 1.16), (.70, .84)]
+				q.prism([(.02 * k, 0), (.72 * k, 0)] + [(x * k + .02 * k * (x == 0), z) for x, z in top[::-1]], -.045, .045, '5cc0b8', .05)
+				for x in (.2, .38, .56):
+					q.prism([((x - .012) * k, .05), ((x + .012) * k, .05), ((x + .012) * k, 1.0), ((x - .012) * k, 1.0)], -.06, .06, '2c6a74')
+				for z in (.28, .78):
+					q.prism([(.06 * k, z - .045), (.70 * k, z - .06), (.70 * k, z + .06), (.06 * k, z + .045)], -.075, .075, 'b8fff0')
+				q.ring((.13 * k, -.09, .56), .06, .016, BRASS, 'y', 12)
+				q.ring((.13 * k, .09, .56), .06, .016, BRASS, 'y', 12)
+				q.tube([(.76 * k, 0, 0), (.76 * k, 0, .86), (.5 * k, 0, 1.24), (.02 * k, 0, 1.54)], .06, '8adcd4', 7)
+			for y in (-.075, .075):
+				g.prism([(math.cos(a) * .13, 1.06 + math.sin(a) * .13) for a in np.linspace(0, TAU, 9)[:-1]], y - .012, y + .012, 'eafffb', .0)
+
+
 # Name -> (Funktion, liegt in der Bildebene, Richtungen, Bewegungsbilder, halbe Bildbreite, Lichtfarbe)
 LIST = {
 	'spear': (spear, True, 16, 1, 1.2, '53efd8'),
@@ -257,10 +598,29 @@ LIST = {
 	'fireball': (fireball, True, 16, 1, .6, 'ff6a20'),
 	'shot': (shot, True, 16, 1, .6, 'ffffff'),
 	'axe': (axe, True, 16, 1, .85, 'ffd048'),
-	'snake': (snake, True, 16, 4, 1.1, '9cf050'),
+	'snake': (snake, True, 8, 4, 1.1, '9cf050'),
 	'crow': (crow, True, 1, 8, 1.0, 'b070ff'),
 	'lance': (lance, True, 1, 1, 1.65, 'ffc452'),
 	'keg': (keg, False, 1, 1, .75, 'ff7a30'),
 	'mine': (mine, False, 1, 1, .75, 'ff5030'),
 	'rod': (rod, False, 1, 1, 1.0, 'ffe060'),
+	'wheel': (wheel, True, 1, 4, .82, 'ff8a34'),
+	'stone': (stone, True, 1, 1, .62, 'ff6a20'),
+	'lid': (lid, False, 1, 16, .72, 'ffb860'),
+	'feather': (feather, True, 16, 1, .85, 'b070ff'),
+	'ghost': (ghost, True, 1, 6, 1.08, 'ce92ff'),
+	'phoenix': (phoenix, True, 1, 8, 1.3, 'ff8a24'),
+	'wolf': (wolf, True, 1, 8, 1.15, 'b1ed65'),
+	'floe': (floe, True, 1, 1, .64, '98dfff'),
+	'shards': (shards, False, 1, 3, .44, '98dfff'),
+	'statue': (statue, False, 1, 1, .82, '98dfff'),
+	'serpent': (serpent, True, 1, 4, 1.35, 'b1ed65'),
+	'paw': (paw, True, 1, 1, .95, 'b1ed65'),
+	'hand': (hand, True, 1, 6, .98, 'b1ed65'),
+	'hammer': (hammer, True, 1, 1, .95, 'ffdb68'),
+	'anvil': (anvil, True, 1, 1, .84, 'ff8244'),
+	'snowball': (snowball, True, 1, 12, .88, '98dfff'),
+	'bread': (bread, True, 1, 1, .45, 'ffb860'),
+	'silver': (silver, True, 16, 1, 1.2, '83dfde'),
+	'door': (door, False, 1, 8, 1.1, '7ff3e4'),
 }

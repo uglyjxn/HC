@@ -10,8 +10,6 @@ var mode:="cut"
 var ink:=Color("45e6db")
 var reverse:=false
 var weight:=1.0
-# Neue Effekt-Stile zeigen Ringe als Explosion, hier bleibt nur das Licht.
-var hide_strokes:=false
 var ghost:Texture2D
 var ghost_scale:=Vector2.ONE
 
@@ -25,9 +23,9 @@ static func spawn(parent:Node,at:Vector2,kind:String,color:Color,size:float,seco
 	fx.rotation=angle
 	fx.z_index=3
 	parent.add_child(fx)
-	if kind=="ring" and FxSkin.style!="":
-		fx.hide_strokes=true
-		FxSkin.blast(parent,at,size,color,seconds+.08)
+	# Ringe und Aufschläge zeigt FxSkin, hier bleibt davon nur das Licht.
+	if kind=="ring":FxSkin.blast(parent,at,size,color,seconds+.08)
+	elif kind=="hit":FxSkin.hit(parent,at,size*.95,color,seconds,angle)
 	if kind!="echo":
 		fx.kindle()
 		var pool:=preload("res://district/reflection.gd").new()
@@ -82,7 +80,7 @@ func stroke(r:float,start:float,sweep:float,width:float,col:Color)->void:
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),band,pts,PackedColorArray([col]))
 
 func _draw()->void:
-	if hide_strokes or age>=duration*.97:return
+	if mode in ["ring","hit"] or age>=duration*.97:return
 	var t:=age/duration
 	var fade:=1.0-t
 	var out:=1.0-pow(fade,3)
@@ -100,10 +98,11 @@ func _draw()->void:
 		var r:=radius*(.86+.14*out)
 		var w:=weight*fade
 		stroke(r*.89,start,sweep,24*w,Color(ink,.19))
+		# Dunkler Tuscherand, damit der Hieb auch auf hellem Boden steht.
+		stroke(r*.95,start,sweep,21*w,Color("0e0a16e6"))
 		if patron!="":
 			signature(r,start,sweep,w,t)
 			return
-		stroke(r*.96,start,sweep,12*w,Color("111323bc"))
 		stroke(r*.97,start,sweep,10*w,ink)
 		stroke(r,start,sweep,4*w,white)
 		stroke(r*1.06,start+.14*sweep,sweep*.68,1.3*w,Color(ink,.9))
@@ -120,31 +119,11 @@ func _draw()->void:
 		shard(p*t,p*fade,17*fade,Color(ink,.36))
 		shard(p*t,p*fade,6*fade,ink)
 		shard(p*t,p*fade,2.6*fade,white)
-	else:
-		var ring:=mode=="ring"
-		var r:=radius*(.42+.58*out) if ring else radius*out
-		if ring:
-			for i in 6:
-				stroke(r,i*TAU/6+t,.96,10*fade,ink)
-				stroke(r*1.025,i*TAU/6+t,.94,3*fade,white)
-				stroke(r*.84,i*TAU/6-t,.82,4*fade,Color(ink,.64))
-		else:
-			for i in 6:
-				draw_circle(Vector2.ZERO,radius*.093*(7-i)*fade,Color(ink,.075))
-			for i in 4:
-				var v:=Vector2.from_angle(i*PI/2-.45)*radius*fade*fade*(.78 if i%2==0 else .44)
-				shard(-v*.1,v,6*fade,white)
-		for i in (28 if ring else 17):
-			var d:=Vector2.from_angle(i*2.39996)
-			var p:=d*r*(.56+.07*(i%8))
-			if not ring:p.y+=t*t*34
-			shard(p,d*radius*(.09+.05*(i%5))*fade,fade*(1+i%4),white if i%3==0 else ink)
-
 
 func detail(t:float)->void:
 	var f:=1-t
 	for i in 7:
-		var a:=span*(i/6.0-.5) if mode!="ring" else TAU*i/7
+		var a:=span*(i/6.0-.5)
 		var d:=Vector2.from_angle(a)
 		var p:=d*radius*(.68+.46*t+.055*(i%3))
 		var v:=d.orthogonal()

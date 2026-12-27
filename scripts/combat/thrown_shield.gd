@@ -26,7 +26,6 @@ var hits: Array[int] = []
 # Von einer Wand prallt er einmal ab.
 var banked := false
 var age := 0.0
-var trail: Array[Vector2] = []
 
 func launch(actor: Fighter, data: WeaponData) -> void:
 	hero = actor as Hunter
@@ -35,6 +34,9 @@ func launch(actor: Fighter, data: WeaponData) -> void:
 	direction = hero.facing
 	remaining = data.reach[3]*(hero.build.powers.reach() if hero.build else 1.0)
 	z_index = 2
+	var skin := FxSkin.dress(self,"shield")
+	skin.scale.y = 1.0/WorldView.PROJECTION
+	skin.show_behind_parent = true
 
 # Nächster noch nicht getroffener Gegner mit freier Bahn.
 func seek() -> Revenant:
@@ -75,9 +77,6 @@ func _physics_process(dt: float) -> void:
 		queue_free()
 		return
 	age += dt
-	trail.push_front(position)
-	if trail.size() > 7:
-		trail.pop_back()
 	queue_redraw()
 	if returning or age > LONGEST:
 		# Der Rückweg führt durch alles hindurch.
@@ -121,12 +120,6 @@ func _physics_process(dt: float) -> void:
 func _draw() -> void:
 	draw_circle(Vector2.ZERO,24,Color(0.03,0.03,0.08,0.35))
 	var rise := Vector2(0,-HEIGHT/WorldView.PROJECTION)
-	for i: int in range(trail.size()-1,0,-1):
-		var fade := 1.0-float(i)/trail.size()
-		var from := trail[i]-position+rise
-		var to := trail[i-1]-position+rise
-		draw_line(from,to,Color(1,0.62,0.2,0.30*fade),34*fade,true)
-		draw_line(from,to,Color(1,0.9,0.6,0.5*fade),9*fade,true)
 	var side := SHEET.get_height()
 	draw_set_transform(rise,0,HunterSprite.full_size())
 	draw_texture_rect_region(SHEET,Rect2(-side*0.5,-side*0.5,side,side),Rect2(int(age*40)%PHASES*side,0,side,side),Color(1,1,1,1 if share >= 1 else 0.5))

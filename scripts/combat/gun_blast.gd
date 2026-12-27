@@ -77,11 +77,11 @@ func _draw() -> void:
 	var trail := 0.26 if slug else 0.17
 	if age < trail:
 		var t := age/trail
-		var width := (9.0*strength if slug else 3.6)*(1.0-t*t)
+		var width := (13.0*strength if slug else 6.5)*(1.0-t*t)
 		for tip: Vector2 in tips:
 			var tail := tip*(t*t*0.9)
 			shard(tail,tip,width*2.4,Color(ink,0.22))
-			shard(tail,tip,width+2.5,Color(DARK,0.8))
+			shard(tail,tip,width+4.5,DARK)
 			shard(tail,tip,width+0.8,ink)
 			shard(tail,tip,width*0.45,Color.WHITE)
 		if slug:
