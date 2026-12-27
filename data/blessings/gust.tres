@@ -22,6 +22,6 @@ script = ExtResource("1")
 title = "Sturmböe"
 patron = "Wodan"
 slot = "Special"
-description = "Special stößt {a} % weiter zurück. Wandaufprall verursacht +{b} Schaden."
+description = "Dein Spezial stößt {a} % weiter zurück. Wandaufprall verursacht +{b} Schaden."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0"),SubResource("effect1")])

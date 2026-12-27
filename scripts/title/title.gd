@@ -95,7 +95,7 @@ func entries() -> Array[Array]:
 	var list: Array[Array] = []
 	if has_save():
 		list.append(["Fortsetzen", whereabouts(), start])
-	list.append(["Neues Spiel", "Ganz von vorn beginnen" if has_save() else "Die erste Nacht in Falkenbrück", new_game])
+	list.append(["Neues Spiel", "Ganz von vorn beginnen" if has_save() else "Die erste Nacht in der Domstadt", new_game])
 	list.append(["Einstellungen", "Bild, Ton und Trefferpause", open_settings])
 	list.append(["Steuerung", "Tasten und Knöpfe", open_controls])
 	list.append(["Beenden", "Bis zur nächsten Nacht", quit])

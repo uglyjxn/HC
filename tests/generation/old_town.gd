@@ -1,4 +1,6 @@
 extends Node
+# Späte Kämpfe je Zahl ihrer Wellen.
+var shapes := {}
 
 func signature(value: int, area := 0) -> String:
 	RNG.reset(value)
@@ -25,6 +27,12 @@ func signature(value: int, area := 0) -> String:
 				assert(reachable)
 			kinds[node.kind] = kinds.get(node.kind,0)+1
 			assert(node.waves.size() == node.roster.size())
+			if node.kind == "fight" and node.depth+region.swell >= 8:
+				shapes[node.waves.size()] = shapes.get(node.waves.size(),0)+1
+				var crowd := 0
+				for wave: PackedInt32Array in node.waves:
+					crowd += wave.size()
+				assert(crowd >= 23)
 			assert(node.peaceful() == node.waves.is_empty())
 			result += str(node.kind,node.event_id,node.layout,node.reward,node.waves,node.roster)
 			for next: MapGenerator.Stop in node.exits:
@@ -173,5 +181,6 @@ func _ready() -> void:
 		await frames(2)
 		Input.action_release("interact")
 		assert(RunManager.current == dest)
+	assert(shapes.size() == 3 and shapes.has(2) and shapes.has(4))
 	print("PASS: 100 seeds, map, locked doors, waves, single rewards, transitions, victory, rooms=",RunManager.reached()+1)
 	get_tree().quit()

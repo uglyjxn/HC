@@ -67,7 +67,7 @@ var pen := ""
 var favour := false
 
 const GOLD := 40
-# Augments dieser Nacht. Jede Waffenform kennt 15. Bleiben keine drei mehr zur Wahl, führt der Amboss zu einem Segen.
+# Augments dieser Nacht. Jede Waffenform kennt 18. Bleiben keine drei mehr zur Wahl, führt der Amboss zu einem Segen.
 const FORGE_LIMIT := 16
 var forged := 0
 
@@ -94,6 +94,9 @@ func begin() -> void:
 	clear_omens()
 	favor = GameState.patron
 	GameState.patron = ""
+	if favor:
+		# Sonst läge die Münze nach einem Neustart mitten in der Nacht wieder im Brunnen.
+		GameState.persist()
 	haul.clear()
 	spoils = Vector2.ZERO
 	var goal := pending_area

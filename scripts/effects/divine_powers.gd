@@ -35,12 +35,12 @@ var kills := 0
 # Je Schlag zündet ein Schlusshieb-Segen nur einmal, egal wie viele Gegner er trifft.
 var spent: Array[String] = []
 var last_step := -1
-# Zorn des Perun: Restzeit und Schaden je Blitz.
 # Wachsen ohne Grenze, aber nur in diesem Raum: Tempo aus Treffern und Stärke der Blitze, beides in Prozent.
 var speed := 0.0
 var current := 0.0
 var untouched := true
 var bites := 0
+# Zorn des Perun: Restzeit und Schaden je Blitz.
 var wrath := 0.0
 var wrath_amount := 0
 var zapping := false

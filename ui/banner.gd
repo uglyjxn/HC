@@ -19,7 +19,6 @@ func _ready() -> void:
 	page = UiStyle.root(self)
 	page.modulate.a = 0
 
-# heading wird gesperrt in Versalien gezeigt, icon ist ein Bild aus assets/ui (optional).
 # heading wird gesperrt in Versalien gezeigt. patron zeigt darunter das Götterzeichen (optional).
 # hold kürzt Meldungen, die mitten im Kampf kommen.
 func announce(heading: String, name := "", patron := "", hold := HOLD) -> void:

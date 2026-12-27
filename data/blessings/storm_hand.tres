@@ -22,6 +22,6 @@ script = ExtResource("1")
 title = "Sturmhand"
 patron = "Wodan"
 slot = "Attack"
-description = "Der Schlusshieb entlädt eine Windböe für {b} Schaden. Säbeltreffer geben Raserei für {d} s ({s})."
+description = "Der Schlusshieb entlädt eine Windböe für {b} Schaden. Treffer geben Raserei für {d} s ({s})."
 requires = PackedStringArray()
 effects = Array[ExtResource("2")]([SubResource("effect0"), SubResource("effect1")])

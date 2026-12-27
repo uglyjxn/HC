@@ -386,6 +386,8 @@ static func fill(node: Stop) -> void:
 	elif node.kind == "fight" and level >= 4:
 		# Spätere Kampfräume bekommen eine Zwischenwelle aus normalen Gegnern.
 		node.waves.insert(1,places(MIDDLE + int(level >= 10)))
+		if level >= 8:
+			vary(node,level)
 	for wave: PackedInt32Array in node.waves:
 		var types := PackedStringArray()
 		for slot: int in wave:
@@ -403,6 +405,17 @@ static func fill(node: Stop) -> void:
 				pick = 0
 			types.append(pool[pick])
 		node.roster.append(types)
+
+# Damit späte Kämpfe nicht alle gleich ablaufen: drei Wellen wie bisher, zwei große oder vier kleine mit gleich vielen Gegnern.
+# Tief unten passen die Gegner nicht mehr in zwei Wellen (CROWD), dort bleiben drei oder vier.
+static func vary(node: Stop, level: int) -> void:
+	var parts: int = ([2,3,4] if level < 12 else [3,4])[RNG.encounters.randi_range(0,2 if level < 12 else 1)]
+	if parts == 3:
+		return
+	var total := 2*(BASE + floori(level / GROWTH)) + 1 + MIDDLE + int(level >= 10)
+	node.waves.clear()
+	for i: int in parts:
+		node.waves.append(places((total + i) / parts))
 
 # Zufällige Plätze für eine Welle: mindestens zwei Lager mit je zwei bis drei Gegnern. Platz = Lager + Ring*CAMPS (OldTown.settle_spots).
 static func places(count: int) -> PackedInt32Array:

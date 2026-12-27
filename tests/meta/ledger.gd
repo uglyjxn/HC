@@ -144,6 +144,12 @@ func night() -> void:
 				assert(entry.item.patron == god)
 			build.free()
 			hero.free()
+	# Die Münze ist mit Beginn der Nacht ausgegeben, auch wenn das Spiel danach neu startet.
+	GameState.patron = "Wodan"
+	GameState.persist()
+	RunManager.begin()
+	GameState.load_profile()
+	assert(GameState.patron == "")
 	# Die Kutsche: gleicher Weg bei gleicher Saat, keine Erinnerungen, das Echo bleibt liegen.
 	GameState.echo = 3
 	for goal: int in [1,2]:

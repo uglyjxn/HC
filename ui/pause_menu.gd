@@ -18,8 +18,8 @@ const ITEMS := [
 ]
 const CONTROLS := [
 	["Bewegen", "WASD  ·  linker Stick"], ["Zielen", "Maus  ·  rechter Stick"],
-	["Angriff", "Linke Maustaste"], ["Special", "Rechte Maustaste"], ["Silberkette", "Q"],
-	["Dash", "Leertaste"], ["Anrufung", "F"], ["Benutzen", "E"], ["Karte", "Tab"], ["Segen", "B"],
+	["Angriff", "Linke Maustaste  ·  RB"], ["Spezial", "Rechte Maustaste  ·  RT"], ["Silberkette", "Q  ·  LB"],
+	["Dash", "Leertaste  ·  LT"], ["Anrufung", "F  ·  Y"], ["Benutzen", "E  ·  A"], ["Karte", "Tab  ·  Ansicht"], ["Segen", "B  ·  X"],
 ]
 
 var page: Control

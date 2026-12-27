@@ -1,6 +1,6 @@
 # Die dreizehnte Stunde
 
-Ein 2D-Action-Roguelike in Godot 4.8 und GDScript. Im Februar 1880 steht die Uhr von Falkenbrück still. Elias Dorn nimmt seine Erinnerungen aus jeder gescheiterten Nacht mit in die nächste.
+Ein 2D-Action-Roguelike in Godot 4.8 und GDScript. Im Februar 1880 steht die Uhr einer namenlosen Domstadt still. Elias Dorn nimmt seine Erinnerungen aus jeder gescheiterten Nacht mit in die nächste.
 
 ## Start
 
@@ -21,7 +21,7 @@ Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Go
 
 | Station | Ablauf |
 |---|---|
-| Kampf | Zwei Wellen, ab Station 5 drei, mit Wiedergängern, Irrlichtern, Grabwächtern und Alben im wachsenden Gegnerpool |
+| Kampf | Zwei Wellen, ab Station 5 drei, ab Station 9 zwei bis vier, mit Wiedergängern, Irrlichtern, Grabwächtern und Alben im wachsenden Gegnerpool |
 | Elite in der Altstadt | Eine von vier benannten Eliten in der letzten Welle, doppelte Grundprämie. Wer sie besiegt, trägt ihre Trophäe bis zum Ende der Nacht |
 | Elite in Katakomben und Sielen | Verstärkter Gegner pro Welle, Goldrand und Rüstung, doppelte Grundprämie und ein Augment |
 | Kirchengrimm | Zwischenboss der Altstadt. Jeder Weg führt zu ihm. Lohn ist ein Segen ab Selten. Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
@@ -34,7 +34,7 @@ Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Go
 
 Alb und Graf können zusammen maximal drei beschworene Gegner gleichzeitig im Raum halten. Auch diese müssen besiegt sein. Was die Glocken daran ändern, steht unter „Das Geläut“. Vor dem Domtor liegt immer eine Zuflucht.
 
-Wie groß die Wellen sind, steht oben in `MapGenerator`: `BASE` ist die erste Welle, jede weitere hat einen Gegner mehr, und alle `GROWTH` Stationen kommt einer dazu, bis höchstens `CROWD`. In den Katakomben und Sielen zählt `swell` als zusätzliche Stationen. Höchstens drei Schützen (`SHOOTERS`) stehen in einer Welle. Die ersten vier Gegner steigen an den Markern Spawn0 bis Spawn3 auf, die übrigen an Plätzen daneben, die `OldTown.settle_spots` selbst findet.
+Wie groß die Wellen sind, steht oben in `MapGenerator`: `BASE` ist die erste Welle, jede weitere hat einen Gegner mehr, und alle `GROWTH` Stationen kommt einer dazu, bis höchstens `CROWD`. `MASS` macht jede Welle um ein Drittel größer, `CAMPS` verteilt sie auf Lager im Raum. Ab Stufe 8 wechselt `vary` den Ablauf: drei Wellen, zwei große oder vier kleine. In den Katakomben und Sielen zählt `swell` als zusätzliche Stationen. Höchstens vier Schützen (`SHOOTERS`) stehen in einer Welle. Die ersten vier Gegner steigen an den Markern Spawn0 bis Spawn3 auf, die übrigen an Plätzen daneben, die `OldTown.settle_spots` selbst findet.
 
 ### Kampfräume
 

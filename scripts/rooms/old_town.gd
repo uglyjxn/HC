@@ -234,6 +234,8 @@ func collect_work() -> void:
 				waiting.append(job)
 				continue
 			build.choices.assign([entry,build.make_entry(rival.item,rival.tier)])
+			# Hier gibt es nichts neu zu ziehen, der Würfelbecher bleibt zu.
+			build.asked = []
 		else:
 			var same := build.owned(entry.item)
 			if same:

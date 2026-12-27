@@ -229,7 +229,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("debug_restart") or ($Result.visible and (event.is_action_pressed("ui_accept") or event.is_action_pressed("interact"))):
+	if (OS.is_debug_build() and event.is_action_pressed("debug_restart")) or ($Result.visible and (event.is_action_pressed("ui_accept") or event.is_action_pressed("interact"))):
 		get_tree().paused = false
 		if $Room is OldTown and $Result.visible:
 			get_tree().change_scene_to_file("res://scenes/hub/clock_tower.tscn")

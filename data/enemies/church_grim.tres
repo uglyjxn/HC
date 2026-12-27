@@ -3,7 +3,7 @@
 [resource]
 script = ExtResource("1")
 title = "Kirchengrimm"
-life = 1500
+life = 2000
 speed = 155.0
 damage = 22
 reach = 430.0

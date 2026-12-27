@@ -1,4 +1,4 @@
-"""Erzeugt alle Geräusche und Umgebungsklänge von Falkenbrück rein rechnerisch.
+"""Erzeugt alle Geräusche und Umgebungsklänge des Spiels rein rechnerisch.
 
 Aufruf: python3 tools/sound/effects.py [Name ...]
 Braucht numpy, scipy, soundfile. Ergebnis: assets/sound/*.wav, lange Stereoklänge als .ogg

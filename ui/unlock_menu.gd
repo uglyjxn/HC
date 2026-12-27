@@ -25,7 +25,7 @@ const BELLS: Array[String] = ["cold", "hunger", "iron", "restless", "dance", "sh
 const WAX: Array[Color] = [Color("8d8791"), Color("cfe0ee"), Color("ffcf5a")]
 const WAX_NAMES: Array[String] = ["Zinn", "Silber", "Gold"]
 const TALK: Dictionary[String, String] = {
-	"blood": "Falkenbrücker Blut gerinnt schnell. Muss es auch.",
+	"blood": "In dieser Stadt gerinnt Blut schnell. Muss es auch.",
 	"aim": "Die Hand zittert erst danach.",
 	"breath": "Der Tod hat Elias notiert. Mit Bleistift.",
 	"lore": "Steht alles in den Büchern. Auch, wie es ausgeht.",

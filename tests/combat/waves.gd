@@ -10,7 +10,8 @@ func frames(count: int) -> void:
 func fight(kind: String) -> void:
 	for row: Array in RunManager.rows:
 		for stop: MapGenerator.Stop in row:
-			if stop.depth >= 5 and stop.kind == kind:
+			# Späte Kämpfe haben auch zwei oder vier Wellen, hier zählt der Ablauf mit drei.
+			if stop.depth >= 4 and stop.kind == kind and (kind != "fight" or stop.waves.size() == 3):
 				RunManager.current = stop
 				RunManager.cleared = false
 				room.enter()
@@ -24,7 +25,18 @@ func freeze() -> void:
 func slay(foe: Revenant) -> void:
 	foe.receive(9999,Vector2.ZERO)
 
+# Liegt das Ziel in einer gesperrten Rinne, endet der Weg am Ufer auf der eigenen Seite.
+func banks() -> void:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0,0,30,30)
+	grid.update()
+	grid.fill_solid_region(Rect2i(0,10,30,10))
+	assert(Revenant.open_cell(grid,Vector2i(15,15),Vector2i(15,2)) == Vector2i(15,9))
+	assert(Revenant.open_cell(grid,Vector2i(15,14),Vector2i(15,28)) == Vector2i(15,20))
+	assert(Revenant.open_cell(grid,Vector2i(3,3),Vector2i(15,28)) == Vector2i(3,3))
+
 func _ready() -> void:
+	banks()
 	RunManager.pending_seed = 18800217
 	var main := preload("res://scenes/main/old_town.tscn").instantiate()
 	add_child(main)
