@@ -37,12 +37,14 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 	var amount := roundi(base * (1.0 + 0.15 * status.count(&"mark") + 0.15 * status.count(&"vulnerable") * potency(&"vulnerable")))
 	if not hero and status.count(&"mark") > 0:
 		amount = roundi(amount*(1.0+0.1*GameState.level("silver")))
+	if not hero:
+		amount = roundi(amount*Tuning.value("power"))
 	var dealt := mini(amount, health.current + health.armor)
 	var shielded := health.armor > 0
 	# Vor hurt() merken, denn die Leiche entsteht schon beim Signal died.
 	if health.immune <= 0 and not health.invincible:
 		blow = impulse
-	if not health.hurt(amount, 0.6 if hero else 0.0, armor_scale):
+	if not health.hurt(amount, Tuning.value("grace") if hero else 0.0, armor_scale):
 		return
 	if build:
 		build.gain(dealt * (1.0 if hero else 0.2))

@@ -140,7 +140,7 @@ static func write_plan(plan: Array[Array]) -> Array:
 	for depth: int in plan.size():
 		var row := []
 		for stop: MapGenerator.Stop in plan[depth]:
-			var saved := {"jitter": [stop.jitter.x,stop.jitter.y], "waves": stop.waves, "roster": stop.roster,
+			var saved := {"jitter": [stop.jitter.x,stop.jitter.y], "waves": stop.plain[0] if stop.plain else stop.waves, "roster": stop.plain[1] if stop.plain else stop.roster,
 				"exits": stop.exits.map(func(next: MapGenerator.Stop) -> int: return plan[depth+1].find(next))}
 			for key: String in STOP_KEYS:
 				saved[key] = stop.get(key)

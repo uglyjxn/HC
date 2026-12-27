@@ -8,6 +8,7 @@ var station: StationMenu
 var builds: BuildMenu
 var chart: CanvasLayer
 var pause_menu: PauseMenu
+var balance: BalanceMenu
 var shake_scale := 1.0
 # Hitstop läuft über Zeitlupe statt Pause, damit keine Eingaben verloren gehen.
 const HITSTOP_SCALE := 0.02
@@ -54,6 +55,11 @@ func _ready() -> void:
 		add_child(builds)
 		builds.setup($Room.build)
 		builds.visibility_updated.connect(sync_pause)
+	if OS.is_debug_build() and $Room is OldTown:
+		balance = BalanceMenu.new()
+		add_child(balance)
+		balance.setup($Room)
+		balance.changed.connect(sync_pause)
 	menu.setup(self, $Room)
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
@@ -138,7 +144,7 @@ func land(target: Fighter, impulse: Vector2, grade: int) -> void:
 func sync_pause() -> void:
 	if not is_inside_tree():
 		return
-	get_tree().paused = (station != null and station.visible) or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible or (pause_menu != null and pause_menu.visible)
+	get_tree().paused = (station != null and station.visible) or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible or (pause_menu != null and pause_menu.visible) or (balance != null and balance.visible)
 
 func _process(_delta: float) -> void:
 	# Echtzeit messen, weil delta während der Zeitlupe mitskaliert wird.
@@ -213,7 +219,7 @@ func quit_run() -> void:
 		get_tree().quit()
 
 func _input(event: InputEvent) -> void:
-	if $Result.visible:
+	if $Result.visible or balance and balance.visible:
 		return
 	if builds and builds.visible:
 		if builds.viewing and (event.is_action_pressed("toggle_build") or event.is_action_pressed("ui_cancel")):
@@ -250,6 +256,11 @@ func _input(event: InputEvent) -> void:
 			chart.hide()
 			sync_pause()
 			get_viewport().set_input_as_handled()
+		return
+	if balance and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2:
+		menu.hide()
+		balance.open()
+		get_viewport().set_input_as_handled()
 		return
 	if OS.is_debug_build() and event.is_action_pressed("debug_toggle") and not $Result.visible:
 		menu.visible = not menu.visible

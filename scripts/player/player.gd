@@ -11,7 +11,6 @@ signal ultimate_called
 
 
 # Würfe der Silberkette.
-const CHAIN_REFILL := 3.0
 const MAX_AMMO := 2
 var ammo := MAX_AMMO
 var chain_wait := 0.0
@@ -54,7 +53,10 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 	# In der Bärenhaut wirft Elias nichts um.
 	if build and build.powers.bear > 0:
 		impulse = Vector2.ZERO
+	var before := health.current
 	super(base,impulse,slam,secondary,armor_scale)
+	if build:
+		build.town.toll += maxi(0,before-health.current)
 
 func _physics_process(delta: float) -> void:
 	if health.current <= 0:
@@ -82,7 +84,7 @@ func _physics_process(delta: float) -> void:
 		build.powers.run(movement,delta)
 		pace *= build.powers.swiftness()
 	dash.locked = attack.bound()
-	travel(accelerate(dash.update(self, movement * pace, delta), delta), delta)
+	travel(accelerate(dash.update(self, movement * pace * Tuning.value("walk"), delta), delta), delta)
 	attack.update(self, dash, delta)
 	if build and call_buffer > 0 and build.charge >= 100:
 		call_buffer = 0
@@ -133,7 +135,7 @@ func rewind_chain(delta: float) -> void:
 		chain_wait = 0
 		return
 	chain_wait += delta*(2.0 if build and build.stat("chains") > 0 else 1.0)
-	if chain_wait >= CHAIN_REFILL:
+	if chain_wait >= Tuning.value("chain"):
 		chain_wait = 0
 		ammo += 1
 

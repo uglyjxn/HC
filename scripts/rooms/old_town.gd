@@ -12,8 +12,6 @@ signal remark(text: String)
 # Severin spricht: vor dem Kampf als Gespräch, währenddessen als Einwurf.
 signal parley_requested(lines: Array)
 signal bark(text: String)
-# Vorlauf der nächsten Welle.
-const GAP := 1.15
 # Ab dieser Wellengröße rückt die nächste schon bei zwei Übrigen nach.
 const HORDE := 5
 # Duell mit Severin an seiner Tafel.
@@ -68,15 +66,19 @@ var build := BuildManager.new()
 var wave := 0
 # Plätze, an denen Gegner aufsteigen: ein Lager je Marker des Raums, je Lager drei Plätze (MapGenerator.places).
 var spots: Array[Vector2] = []
-# Gruppen warten in ihrem Lager, bis Elias so nah ist oder einen von ihnen trifft.
-const NOTICE := 640.0
-# Kämpft gerade niemand, bricht nach dieser Zeit die nächste Gruppe von selbst auf.
-const PATIENCE := 4.0
+# Gruppen warten in ihrem Lager, bis Elias nah genug ist (Tuning „notice“) oder einen von ihnen trifft.
+# Kämpft gerade niemand, bricht nach einer Weile (Tuning „patience“) die nächste Gruppe von selbst auf.
 var lull := 0.0
 var delay := 0.0
 var lamp: GasLamp
 # Elias wurde in diesem Raum noch nicht getroffen.
 var unscathed := true
+# Messung für die Balance: Dauer des Kampfes, verlorene LP und erschienene Gegner.
+var clock := 0.0
+var toll := 0
+var met := 0
+# Stand am Eingang dieses Raums, damit man ihn mit anderen Werten noch einmal spielen kann (nur Entwicklungsbuild).
+var entry := {}
 # Eine Sicherung steht für das Ende des Bilds an.
 var due := false
 
@@ -142,6 +144,7 @@ func _ready() -> void:
 	hero = PLAYER.instantiate()
 	$Entities.add_child(hero)
 	GameState.apply_to(hero)
+	hero.health.died.connect(func() -> void: record("gefallen"))
 	add_child(build)
 	build.setup(self)
 	build.changed.connect(checkpoint)
@@ -196,6 +199,7 @@ func enter(saved := {}) -> void:
 	hero.stats.burden = Encounters.DRINK_FACTOR if RunManager.sorrow > 0 else 1.0
 	if saved.is_empty():
 		RunManager.settle_omens()
+	Tuning.muster(RunManager.current)
 	EnemySprite.prepare(enemy_models())
 	layout = room_scene().instantiate()
 	add_child(layout)
@@ -229,6 +233,9 @@ func enter(saved := {}) -> void:
 		SluiceWheel.attach(self,wheel)
 	wave = 0
 	unscathed = true
+	clock = 0
+	toll = 0
+	met = 0
 	if RunManager.current.kind == "porch":
 		place_gifts()
 		delay = 0
@@ -249,9 +256,11 @@ func enter(saved := {}) -> void:
 	if saved.is_empty():
 		collect_work()
 		store()
+		entry = JSON.parse_string(JSON.stringify(NightSave.capture(self),"",true,true)) if OS.is_debug_build() else {}
 		if not build.choices.is_empty():
 			build.offer_ready.emit.call_deferred()
 	else:
+		entry = {} if RunManager.cleared else saved
 		stock.assign(saved.stock)
 		goods.assign(saved.goods)
 		if RunManager.cleared:
@@ -395,14 +404,18 @@ func settle_spots() -> void:
 		if marker:
 			camps.append(marker.position)
 	var start: Vector2 = layout.get_node("PlayerStart").position
-	for slot: int in MapGenerator.CAMPS*MapGenerator.GROUP:
+	var rings := MapGenerator.GROUP
+	for slots: PackedInt32Array in RunManager.current.waves:
+		for slot: int in slots:
+			rings = maxi(rings,slot/MapGenerator.CAMPS+1)
+	for slot: int in MapGenerator.CAMPS*rings:
 		if slot < camps.size():
 			spots.append(camps[slot])
 			continue
 		var base := camps[slot % MapGenerator.CAMPS % camps.size()]
 		var best := base
 		var score := 0.0
-		for reach: float in [90.0,130.0,170.0,210.0]:
+		for reach: float in [90.0,130.0,170.0,210.0] if slot < MapGenerator.CAMPS*MapGenerator.GROUP else [130.0,190.0,250.0,310.0]:
 			for turn: int in 16:
 				var point := base+Vector2.from_angle(turn*TAU/16)*reach
 				if not free_way(base,point) or point.distance_to(start) < 300:
@@ -538,13 +551,13 @@ func notice(dt: float) -> void:
 		if not unit.dozing:
 			fighting = true
 			continue
-		if unit.position.distance_to(hero.position) < NOTICE:
+		if unit.position.distance_to(hero.position) < Tuning.value("notice"):
 			rouse(unit.squad)
 			fighting = true
 		elif nearest == null or unit.position.distance_to(hero.position) < nearest.position.distance_to(hero.position):
 			nearest = unit
 	lull = 0.0 if fighting else lull+dt
-	if lull >= PATIENCE and nearest:
+	if lull >= Tuning.value("patience") and nearest:
 		rouse(nearest.squad)
 
 func rouse(squad: int) -> void:
@@ -563,6 +576,8 @@ func spawn(id: String, at: Vector2, enhanced := false, summoned := false) -> Rev
 	enemy.id = id
 	enemy.data = catalog[id].duplicate() as EnemyData
 	var data := enemy.data
+	Tuning.shape(id,data,RunManager.area(),enhanced)
+	met += 1
 	if enhanced:
 		data.elite = true
 		data.armor += 50
@@ -682,7 +697,7 @@ func on_kill(enemy: Revenant) -> void:
 	if not enemies.is_empty():
 		foe = enemies.front()
 		if hurry():
-			announce(GAP)
+			announce(Tuning.value("gap"))
 		return
 	foe = null
 	if duel > 0:
@@ -694,7 +709,7 @@ func on_kill(enemy: Revenant) -> void:
 		# Die nächste Welle ist schon unterwegs.
 		return
 	if wave < RunManager.current.waves.size():
-		announce(GAP)
+		announce(Tuning.value("gap"))
 	else:
 		build.savor = true
 		finish_room()
@@ -706,12 +721,13 @@ func hurry() -> bool:
 	return enemies.size() <= rest() and delay <= 0 and duel <= 0 and wave < RunManager.current.waves.size() and RunManager.reached() > 0 and not enemies.any(func(unit: Revenant) -> bool: return unit.data.elite)
 
 func rest() -> int:
-	return 2 if wave > 0 and wave <= RunManager.current.waves.size() and RunManager.current.waves[wave-1].size() >= HORDE else 1
+	return int(Tuning.value("rest")) if wave > 0 and wave <= RunManager.current.waves.size() and RunManager.current.waves[wave-1].size() >= HORDE else 1
 
 func finish_room(extra := "") -> void:
 	if RunManager.cleared or hero.health.current <= 0:
 		return
 	clear_warnings()
+	record("")
 	RunManager.claim(hero)
 	if unscathed and wave > 0:
 		Ledger.work("flawless")
@@ -743,6 +759,20 @@ func finish_room(extra := "") -> void:
 	else:
 		completed.emit()
 
+func record(ending: String) -> void:
+	if met > 0:
+		Tuning.note({"title":RunManager.current.title(),"area":RunManager.region().name,"foes":met,"time":clock,"toll":toll,"changes":Tuning.changes(),"ending":ending})
+
+# Derselbe Raum noch einmal, mit Leben, Funden und Gold vom Eingang. False, wenn es keinen Stand gibt.
+func rewind() -> bool:
+	var saved: Dictionary = entry.duplicate(true)
+	if saved.is_empty() or not NightSave.restore(saved):
+		return false
+	RunManager.resumed = saved
+	if GameState.loaded:
+		SaveManager.save_night(saved)
+	return true
+
 func skip() -> void:
 	if RunManager.cleared:
 		return
@@ -759,6 +789,8 @@ func _physics_process(dt: float) -> void:
 		return
 	if RunManager.expired:
 		return
+	if wave > 0 and not RunManager.cleared:
+		clock += dt
 	if GameState.rung("short") > 0 and RunManager.current.kind != "porch":
 		RunManager.remaining = maxf(0,RunManager.remaining-dt)
 		if RunManager.remaining <= 0:

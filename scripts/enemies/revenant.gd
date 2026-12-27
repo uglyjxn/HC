@@ -32,8 +32,6 @@ const CHAIN := 1.5
 const PLOD := 2.2
 # So lange ist ein großer Boss zwischen zwei Akten unverwundbar.
 const TURN := 1.7
-# Anteil der Warnzeit am Ende, in dem ihn leichte Treffer nicht mehr unterbrechen.
-const COMMIT := 0.7
 # Kurzer Anlauf und kurzes Auslaufen beim Verfolgen, in Sekunden bis zum vollen Tempo.
 const START := 0.16
 const HALT := 0.08
@@ -133,7 +131,7 @@ func fall() -> void:
 # Nach dem ersten Drittel des Ausholens zieht er seinen Schlag durch: Leichte Treffer schaden, halten ihn
 # aber nicht mehr auf. Eliten mit Namen ziehen ihn von Anfang an durch. Schwere Hiebe, Wandstöße und Betäubungen brechen den Angriff weiter ab.
 func committed(duration: float) -> bool:
-	return state == State.TELEGRAPH and (data.alias != "" or timer < data.warning*COMMIT) and duration < 0.2 and blow.length() <= 400
+	return state == State.TELEGRAPH and (data.alias != "" or timer < data.warning*Tuning.value("commit")) and duration < 0.2 and blow.length() <= 400
 
 func stagger(duration: float) -> void:
 	if not data.second.is_empty():

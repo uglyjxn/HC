@@ -266,7 +266,7 @@ static func key(item: BuildItem) -> String:
 
 func roll_tier() -> int:
 	var odds: Array = ODDS[RunManager.area()]
-	var roll := RNG.builds.randi_range(1,100)+3*GameState.level("lore")
+	var roll := RNG.builds.randi_range(1,100)+3*GameState.level("lore")+int(Tuning.value("luck"))
 	var tier := 0
 	while tier < 3 and roll > odds[tier]:
 		roll -= odds[tier]
