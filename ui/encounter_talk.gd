@@ -11,7 +11,8 @@ const BOX := Rect2(28,510,1224,172)
 const FACE := Vector2(492,510)
 const LEFT := Vector2(28,34)
 const RIGHT := Vector2(760,34)
-const DIM := Color(0.42,0.42,0.55)
+# Wer zuhört, tritt als dunkle Gestalt zurück.
+const DIM := Color(0.24,0.25,0.34)
 const HERO_TINT := Color("7fd8cc")
 
 var town: OldTown
@@ -24,6 +25,9 @@ var offered: Array[Dictionary] = []
 var letters := 0.0
 var time := 0.0
 var speaker := ""
+var backdrop := Backdrop.new(0.75)
+var shine := Color.TRANSPARENT
+var spot := Vector2.ZERO
 var guest := TextureRect.new()
 var hero := TextureRect.new()
 var board := Control.new()
@@ -36,6 +40,7 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	theme = UiStyle.theme()
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(backdrop)
 	for face: TextureRect in [guest,hero]:
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -176,6 +181,11 @@ func _process(delta: float) -> void:
 	hero.modulate = hero.modulate.lerp(Color(DIM,0) if choosing else (Color.WHITE if own else DIM),blend)
 	guest.position.y = LEFT.y+(0.0 if own and not choosing else -8.0)+sin(time*1.6)*2
 	hero.position.y = RIGHT.y+(-8.0 if own else 0.0)+sin(time*1.6+2)*2
+	# Der Schein steht hinter dem, der spricht.
+	var lit := hero if own and not choosing else guest
+	shine = shine.lerp(Color(HERO_TINT if lit == hero else entry.tint,0.2),blend)
+	spot = spot.lerp(lit.position+FACE*0.5,blend)
+	backdrop.shine(shine,spot)
 	board.queue_redraw()
 
 func _input(event: InputEvent) -> void:
@@ -228,20 +238,31 @@ func paint() -> void:
 	board.draw_colored_polygon(back,Color("04050c"))
 	board.draw_colored_polygon(shape,Color("10142a"))
 	var wash := ragged(Rect2(BOX.position+Vector2(5,5),Vector2(BOX.size.x-10,46)),wild*1.5,3)
-	board.draw_colored_polygon(wash,Color(hue,0.13))
-	board.draw_colored_polygon(ragged(Rect2(BOX.position+Vector2(5,5),Vector2(BOX.size.x-10,20)),wild,4),Color(hue,0.13))
+	board.draw_colored_polygon(wash,Color(hue,0.07))
 	shape.append(shape[0])
-	board.draw_polyline(shape,Color(hue,0.9),2.5,true)
+	board.draw_polyline(shape,Color(hue,0.45),1.5,true)
 	var plate := Rect2(caption.position.x-26,BOX.position.y-26,caption.size.x+52,46)
 	board.draw_colored_polygon(ragged(plate.grow(5),wild*0.7,2),Color("04050c"))
 	board.draw_colored_polygon(ragged(plate,wild*0.7,6),Color("1a1f3a").lerp(hue,0.12))
 	var rim := ragged(plate,wild*0.7,6)
 	rim.append(rim[0])
-	board.draw_polyline(rim,hue,2.0,true)
+	board.draw_polyline(rim,Color(hue,0.7),1.5,true)
+	if mode == Mode.CHOICES:
+		purse()
 	if mode == Mode.LINES:
 		var ready := letters >= body.text.length()
 		UiStyle.Brass.point(board,Vector2(BOX.end.x-44,BOX.end.y-30),7,hue if ready else Color(hue,0.3))
 		board.draw_string(UiStyle.font("menu"),Vector2(BOX.end.x-330,BOX.end.y-22),"E / A   Weiter     Esc   Überspringen",HORIZONTAL_ALIGNMENT_RIGHT,262,15,Color(UiStyle.SOFT,0.75))
+
+# Leben und Gold für die Wahl, die Anzeige des Spiels ist im Gespräch aus.
+func purse() -> void:
+	var hp := town.hero.health
+	var x := BOX.end.x-34
+	for part: Array in [["gold",str(RunManager.gold)],["life","%d / %d" % [hp.current,hp.maximum]]]:
+		var wide := UiStyle.font("zahl").get_string_size(part[1],HORIZONTAL_ALIGNMENT_LEFT,-1,20).x
+		board.draw_string(UiStyle.font("zahl"),Vector2(x-wide,BOX.end.y-22),part[1],HORIZONTAL_ALIGNMENT_LEFT,-1,20,UiStyle.TEXT)
+		DoorSign.put(board,part[0],Vector2(x-wide-22,BOX.end.y-29),Color.WHITE,30)
+		x -= wide+70
 
 # Eine Wahlmöglichkeit: oben die Tat, darunter die Folge.
 class ChoiceButton extends Button:
@@ -256,6 +277,8 @@ class ChoiceButton extends Button:
 		note.add_theme_constant_override("line_spacing",-3)
 		note.max_lines_visible = 2
 		note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		# Lange Texte sind vor dem Umbruch schon über den Rand gewachsen.
+		note.set_deferred("size",Vector2(596,40))
 		mouse_entered.connect(func() -> void:
 			if not disabled:
 				grab_focus())
@@ -267,7 +290,7 @@ class ChoiceButton extends Button:
 		draw_colored_polygon(EncounterTalk.ragged(box.grow(4),3.0,3),Color("04050c"))
 		draw_colored_polygon(edge,Color("2c1f36") if lit else Color("10142a"))
 		edge.append(edge[0])
-		draw_polyline(edge,Color(tint,0.95 if lit else (0.2 if disabled else 0.45)),2.5 if lit else 1.5,true)
+		draw_polyline(edge,Color(tint,0.95 if lit else (0.12 if disabled else 0.25)),2.5 if lit else 1.5,true)
 		draw_rect(Rect2(3,8,4,size.y-16),Color(tint,1.0 if lit else 0.35))
 		if lit:
 			UiStyle.Brass.point(self,Vector2(0,size.y*0.5),9,tint)
