@@ -10,6 +10,9 @@ uniform float dry : hint_range(0.0, 1.0) = 1.0;
 uniform float buried = 0.0;
 // Spiegelbild: Alle Farben werden kaltes Glas, Rot wird helles Eis. Eine reine Tönung ließe die rote Kapuze rot.
 uniform float mirror : hint_range(0.0, 1.0) = 0.0;
+// Goldrand um Gegner mit Rüstung.
+uniform float plate : hint_range(0.0, 1.0) = 0.0;
+const float RIM = 5.0;
 varying float height;
 
 void vertex() {
@@ -17,6 +20,17 @@ void vertex() {
 }
 
 void fragment() {
+	if (plate > 0.0 && COLOR.a < 0.95) {
+		float near = 0.0;
+		for (int i = 0; i < 8; i++) {
+			float turn = float(i) * 0.7854;
+			vec2 at = UV + vec2(cos(turn), sin(turn)) * RIM * TEXTURE_PIXEL_SIZE;
+			// Nicht ins Nachbarbild des Blatts greifen.
+			vec2 inside = step(REGION_RECT.xy, at) * step(at, REGION_RECT.xy + REGION_RECT.zw);
+			near = max(near, texture(TEXTURE, at).a * inside.x * inside.y);
+		}
+		COLOR = mix(vec4(vec3(1.0, 0.80, 0.36), 1.0) * near, COLOR, COLOR.a);
+	}
 	if (mirror > 0.0) {
 		float light = dot(COLOR.rgb, vec3(0.62, 0.35, 0.18));
 		vec3 glass = mix(vec3(0.02, 0.06, 0.20), vec3(0.20, 0.55, 1.0), smoothstep(0.0, 0.5, light));

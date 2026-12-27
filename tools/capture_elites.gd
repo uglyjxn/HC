@@ -110,7 +110,7 @@ func pictures() -> void:
 			var stop := from.exits[i]
 			stop.kind = "mini" if i == 2 else "elite"
 			stop.bonus = "Selten" if i == 2 else "Trophäe"
-			stop.reward = [0,1,2][i]
+			stop.patron = "Veles" if i == 2 else ""
 			stop.roster.assign([PackedStringArray([ids[(set*2+i) % 4]])])
 		room.enter()
 		RunManager.claim(hero)

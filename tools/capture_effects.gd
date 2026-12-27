@@ -140,10 +140,8 @@ func bodies() -> void:
 	await press("attack",22)
 	await press("special",30)
 	wear("sabre")
-	await scene("",["red_thread"],[Vector2(190,40),Vector2(260,-70)],9000)
-	title("Hiebe und Roter Faden (Säbel)")
-	room.build.combos.place("thread",hero.position,6.0).host = room.enemies[0].get_instance_id()
-	room.build.combos.threaded[room.enemies[0].get_instance_id()] = 6.0
+	await scene("",["splinter","air_cut"],[Vector2(190,40),Vector2(260,-70)],9000)
+	title("Hiebe und fliegende Klingen (Säbel)")
 	await combo(3,16)
 	await wait(12)
 	await blessed("",[],FAR,9000)

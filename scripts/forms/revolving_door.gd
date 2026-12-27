@@ -40,8 +40,6 @@ func update(dt: float) -> void:
 	if dash.remaining <= 0 and rushing():
 		# Sturmlauf: einmal ganz herum, mit dem Schwung des Dashs.
 		stop()
-		if forged("house_right"):
-			owner.forge.parry(reach(4),360,0.3,"house_right")
 		swing(4,"bash_b",0.05,ram)
 		return
 	if waiting(dt):

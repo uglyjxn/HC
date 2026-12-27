@@ -43,7 +43,7 @@ static func burst(target: Fighter, impulse: Vector2, power: int, armored: bool, 
 	fx.tilt = dice.randf_range(0.25,0.6)*(1.0 if dice.randf() < 0.5 else -1.0)
 	for i: int in 5:
 		fx.spikes.append(dice.randf_range(0.55,1.0))
-	for i: int in [9,18,26][power]+(8 if broken else 0):
+	for i: int in [9,18,26][power]+(22 if broken else 0):
 		# Ohne Richtung und bei zerbrechender Rüstung fliegt es nach allen Seiten.
 		var around := fx.way == Vector2.ZERO or i % 5 == 0 or (broken and i % 2 == 0)
 		var angle := dice.randf()*TAU if around else fx.way.angle()+dice.randfn(0.0,0.34)

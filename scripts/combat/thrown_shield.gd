@@ -52,7 +52,7 @@ func seek() -> Revenant:
 	return best
 
 func hop() -> void:
-	prey = seek() if hits.size() < TARGETS else null
+	prey = seek() if hits.size() < TARGETS+(2 if hero.attack.forge.has("great_portal") else 0) else null
 	if prey:
 		remaining = HOP*1.4
 	else:
@@ -94,7 +94,7 @@ func _physics_process(dt: float) -> void:
 	for child: Node in get_parent().get_children():
 		if not child is Revenant or child.get_instance_id() in hits or child.health.current <= 0:
 			continue
-		if Geometry2D.get_closest_point_to_segment(child.position,position,end).distance_to(child.position) > RADIUS:
+		if Geometry2D.get_closest_point_to_segment(child.position,position,end).distance_to(child.position) > RADIUS*(1.35 if hero.attack.forge.has("great_portal") else 1.0):
 			continue
 		if goal == null or child.position.distance_to(position) < goal.position.distance_to(position):
 			goal = child
@@ -123,5 +123,5 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO,24,Color(0.03,0.03,0.08,0.35))
 	var rise := Vector2(0,-HEIGHT/WorldView.PROJECTION)
 	var side := SHEET.get_height()
-	draw_set_transform(rise,0,HunterSprite.full_size())
+	draw_set_transform(rise,0,HunterSprite.full_size()*(1.35 if hero.attack.forge.has("great_portal") else 1.0))
 	draw_texture_rect_region(SHEET,Rect2(-side*0.5,-side*0.5,side,side),Rect2(int(age*40)%PHASES*side,0,side,side),Color(1,1,1,1 if share >= 1 else 0.5))

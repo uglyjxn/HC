@@ -29,7 +29,7 @@ func launch(actor: Fighter, data: WeaponData) -> void:
 	position = hero.position
 	reset_physics_interpolation()
 	direction = hero.facing
-	remaining = data.reach[3]
+	remaining = data.reach[3]*(hero.build.powers.reach() if hero.build else 1.0)
 	z_index = 2
 	FxSkin.dress(self,"silver").scale.y = 1.0/WorldView.PROJECTION
 
@@ -104,6 +104,10 @@ func _physics_process(dt: float) -> void:
 			hero.build.strike(child,amount,direction*weapon.push[3],"special",3)
 		else:
 			child.receive(amount,direction*weapon.push[3])
+		if hero.build and share >= 1 and not returning and forged("fork"):
+			# Gabelung: Auch die geworfene Lanze teilt sich an jedem Gegner.
+			for turn: float in [-0.6,0.6]:
+				hero.build.combos.mods.fly("spear",child.position,direction.rotated(turn),weapon.damage[3]*hero.attack.forge.n("fork",0.6),{"speed":1000.0,"left":0.35,"split":0.0,"skip":child.get_instance_id()})
 		if returning and forged("barb") and child.health.current > 0 and child.data.second.is_empty():
 			hooked.append(child)
 		if not returning and forged("rope") and child.health.current > 0:

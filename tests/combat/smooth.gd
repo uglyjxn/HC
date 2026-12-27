@@ -111,6 +111,7 @@ func _ready() -> void:
 	while main.stop > 0 or main.slow > 0:
 		await get_tree().process_frame
 	await frames(20)
+	room.take_reward()
 	while not room.build.choices.is_empty():
 		room.build.equip(room.build.choices[0],true)
 	get_tree().paused = false

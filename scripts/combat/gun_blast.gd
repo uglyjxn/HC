@@ -25,15 +25,16 @@ var age := 0.0
 var duration := SMOKE
 
 # ends: Endpunkte der Kugelbahnen relativ zum Schützen, auf Brusthöhe.
-static func shot(actor: Fighter, ends: PackedVector2Array, clip: String, power: float) -> void:
+static func shot(actor: Fighter, ends: PackedVector2Array, clip: String, power: float, turn := 0.0) -> void:
 	var fx := GunBlast.new()
 	fx.slug = clip == "slug"
 	fx.strength = power
-	var direction := posmod(roundi(atan2(actor.facing.x,actor.facing.y)*8/TAU),8)
+	var aimed := actor.facing.rotated(turn)
+	var direction := posmod(roundi(atan2(aimed.x,aimed.y)*8/TAU),8)
 	var mouth: Vector2 = MUZZLES[clip][direction]
 	for end: Vector2 in ends:
 		fx.tips.append(end+PlayerInput.CHEST-mouth)
-	fx.aim = actor.facing
+	fx.aim = aimed
 	var patron := Seal.for_slot(actor as Hunter,"Special" if fx.slug else "Attack")
 	if patron != "":
 		fx.ink = Seal.tone(patron)

@@ -51,6 +51,7 @@ func _ready() -> void:
 	build.active.append(build.make_entry(items.lament))
 	assert(not build.useful(items.roots) and not build.useful(items.carrion))
 	build.active.clear()
+	drafts()
 	give("fang")
 	assert(not build.eligible(items.alchemy))
 	give("embers")
@@ -123,6 +124,37 @@ func _ready() -> void:
 	assert(await new_content(foe) == true)
 	print("PASS: 121 blessings, 19 duo gates, potency, secondary power, rarity, replacement, levels, stacks, reactions, ultimate, fields, overview")
 	get_tree().quit()
+
+# Was hinter den Türen zur Wahl steht: ein Gott, zwei Karten für aktive Plätze, bessere Karten beim Tausch, bei „Stufe“ nur Eigenes.
+func drafts() -> void:
+	var in_slot := func(e: BuildManager.Entry) -> bool: return e.item.slot in BuildManager.SLOT_NAMES
+	for god: String in UiStyle.Seal.NAMES:
+		for i: int in 40:
+			build.offer("Segen:"+god)
+			assert(build.choices.size() == 3 and build.choices.all(func(e: BuildManager.Entry) -> bool: return e.item.patron == god))
+			assert(build.choices.filter(in_slot).size() >= 2)
+			assert(build.choices.any(func(e: BuildManager.Entry) -> bool: return e.item.slot in ["Attack","Special"]))
+		build.offer("Selten:"+god)
+		assert(build.choices.all(func(e: BuildManager.Entry) -> bool: return e.tier >= 1))
+	# Ohne eigene Segen führt „Stufe“ zu einer normalen Wahl.
+	build.offer("Stufe")
+	assert(build.choices.size() == 3 and build.asked[0] == "Segen")
+	give("fang")
+	build.owned(items.fang).tier = 1
+	build.offer("Stufe")
+	assert(build.choices.size() == 1 and build.choices[0].item == items.fang and build.choices[0].level == 2)
+	var traded := 0
+	for i: int in 60:
+		build.offer("Segen:Perun")
+		for entry: BuildManager.Entry in build.choices:
+			if entry.item.slot == "Attack":
+				traded += 1
+				assert(entry.tier >= 2)
+	assert(traded > 0)
+	build.choices.clear()
+	build.active.clear()
+	build.rebuild()
+	build.note_finds()
 
 # Tiefer in der Nacht fällt Besseres, Duos haben keine Seltenheit, Legendäre schenken etwas.
 func rarity() -> void:

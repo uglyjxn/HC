@@ -593,9 +593,9 @@ static func choices(entry: Dictionary, town: OldTown) -> Array[Dictionary]:
 			var rich := RunManager.gold >= FERRY_PRICE
 			var poor := "Dir fehlen %d Gold" % maxi(0,FERRY_PRICE-RunManager.gold)
 			return [
-				choice("boon","Segen, %d Gold" % FERRY_PRICE,"Der nächste Kampfraum gibt eine Segenswahl",rich,poor),
-				choice("forge","Augment, %d Gold" % FERRY_PRICE,"Der nächste Kampfraum gibt eine Augmentwahl",rich and town.build.can_forge(),poor if not rich else "Für deine Waffe ist keines mehr übrig"),
-				choice("step","Stufe, %d Gold" % FERRY_PRICE,"Der nächste Kampfraum verbessert einen deiner Segen",rich,poor),
+				choice("boon","Segen, %d Gold" % FERRY_PRICE,"Hinter einer der nächsten Türen liegt ein Segen",rich,poor),
+				choice("forge","Augment, %d Gold" % FERRY_PRICE,"Hinter einer der nächsten Türen liegt ein Augment",rich and town.build.can_forge(),poor if not rich else "Für deine Waffe ist keines mehr übrig"),
+				choice("step","Stufe, %d Gold" % FERRY_PRICE,"Hinter einer der nächsten Türen steigt einer deiner Segen",rich,poor),
 				choice("leave","Die Türen nehmen, wie sie sind","Zu Fuß weiter")]
 		"tasse":
 			return [

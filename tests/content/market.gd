@@ -107,14 +107,30 @@ func _ready() -> void:
 	buy("dice")
 	for i: int in 3:
 		build.offer("Segen")
-		check(build.choices.any(func(e: BuildManager.Entry) -> bool: return e.item.patron == "Veles"),"Post von Veles")
 		var shown := build.choices.map(func(e: BuildManager.Entry) -> BuildItem: return e.item)
 		build.reroll()
 		check(build.choices.size() == 3 and not build.choices.any(func(e: BuildManager.Entry) -> bool: return e.item in shown),"drei neue Karten")
-		check(build.choices.any(func(e: BuildManager.Entry) -> bool: return e.item.patron == "Veles"),"Post bleibt beim Würfeln")
 		build.choices.clear()
 		main.builds.close()
-	check(RunManager.count("letters") == 0 and not build.can_reroll(),"Brief und Becher leer")
+	check(not build.can_reroll(),"Becher leer")
+	# Der Brief lenkt die Türen und zählt erst, wenn Elias den Segen dahinter holt.
+	var stop := MapGenerator.Stop.new()
+	var other := MapGenerator.Stop.new()
+	stop.bonus = "Gold"
+	other.bonus = "Segen"
+	other.patron = "Perun"
+	var here := RunManager.current
+	RunManager.steer([stop,other] as Array[MapGenerator.Stop])
+	check(other.patron == "Veles" and stop.bonus == "Gold","Tür von Veles")
+	RunManager.current = other
+	RunManager.cleared = false
+	RunManager.claim(hero)
+	RunManager.collect(hero)
+	check(RunManager.count("letters") == 2,"Ein Brief beantwortet")
+	RunManager.current = here
+	RunManager.cleared = false
+	RunManager.gold = 950
+	RunManager.add("letters",-2)
 	buy("crackers")
 	station.choose("leave")
 	check(RunManager.cleared and not station.visible,"Weiterziehen")

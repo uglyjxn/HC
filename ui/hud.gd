@@ -66,6 +66,7 @@ func setup(actor:Hunter)->void:
 	face.draw.connect(paint)
 	EventBus.impact.connect(floaters.hit)
 	EventBus.wall_slam.connect(floaters.slam)
+	EventBus.armor_broken.connect(floaters.shatter)
 	banner=Banner.new()
 	add_child(banner)
 	EventBus.notice.connect(func(heading:String,name:String)->void:banner.announce(heading,name))
@@ -139,11 +140,12 @@ func vein(x:float,y:float,w:float,h:float,value:float,col:Color,trail:float,tota
 	brush.draw_polyline(rim,GOLD,1.8,true)
 	preload("res://district/brass.gd").point(brush,rim[2],3.4)
 
-# Anrufung unten rechts: Der Ring füllt sich, voll glüht das Zeichen des Gottes.
+# Anrufung unten rechts: Der Ring füllt sich in vier Vierteln. Ab dem ersten lässt sie sich rufen, voll glüht das Zeichen des Gottes.
 func summon(build:BuildManager)->void:
 	var c:=Vector2(1212,656)
 	var k:=clampf(build.charge/100.0,0,1)
 	var ready:=k>=1.0
+	var held:=build.quarters()
 	var god:=UiStyle.god_of(Seal.for_slot(player,"Ultimate"))
 	var hue:=Seal.tone(god) if god else JADE
 	var swell:=.5+.5*sin(pulse*4)
@@ -155,19 +157,25 @@ func summon(build:BuildManager)->void:
 	brush.draw_circle(c,40,Color("0b0a14"),true,-1,true)
 	brush.draw_circle(c,31,Color("141a30"),true,-1,true)
 	brush.draw_arc(c,35,0,TAU,64,Color("32283c"),6,true)
-	if k>0:brush.draw_arc(c,35,-PI*.5,-PI*.5+TAU*k,64,hue.lightened(.25*swell) if ready else hue,6,true)
+	# Volle Viertel leuchten, das angefangene ist matt.
+	if k>held*.25:brush.draw_arc(c,35,-PI*.5+TAU*.25*held,-PI*.5+TAU*k,32,hue.darkened(.45),6,true)
+	if held>0:brush.draw_arc(c,35,-PI*.5,-PI*.5+TAU*.25*held,64,hue.lightened(.25*swell) if ready else hue,7,true)
+	for i in 4:
+		var way:=Vector2.from_angle(TAU*.25*i-PI*.5)
+		brush.draw_line(c+way*30.5,c+way*40,Color("0b0a14"),4.5,true)
+		brush.draw_line(c+way*31,c+way*39.5,GOLD,1.6,true)
 	brush.draw_arc(c,39.5,0,TAU,64,GOLD,1.6,true)
 	brush.draw_arc(c,31,0,TAU,64,Color(GOLD,.5),1,true)
-	var light:=Color.WHITE if ready else Color(.6,.6,.72)
+	var light:=Color.WHITE if held>0 else Color(.6,.6,.72)
 	var big:=50.0+(3*swell if ready else 0.0)
 	if god:
 		Seal.glyph(brush,god,c,big/32,light)
-		if not ready:brush.draw_circle(c,30,Color(.05,.06,.13,.45),true,-1,true)
+		if held==0:brush.draw_circle(c,30,Color(.05,.06,.13,.45),true,-1,true)
 	else:
 		brush.draw_texture_rect(CALL,Rect2(c-Vector2(big,big)*.5,Vector2(big,big)),false,light)
-	UiStyle.keycap(brush,"F",c+Vector2(0,41),17,hue if ready else GOLD)
-	note(860,658,"Anrufung",16,PAPER if ready else Color("c9bda8"),HORIZONTAL_ALIGNMENT_RIGHT)
-	note(860,680,"bereit" if ready else "%d %%"%int(build.charge),18 if ready else 15,hue if ready else Color("c9bda8"),HORIZONTAL_ALIGNMENT_RIGHT)
+	UiStyle.keycap(brush,"F",c+Vector2(0,41),17,hue if held>0 else GOLD)
+	note(860,658,"Anrufung",16,PAPER if held>0 else Color("c9bda8"),HORIZONTAL_ALIGNMENT_RIGHT)
+	note(860,680,"voll" if ready else "%d %%"%int(build.charge),18 if ready else 15,hue if held>0 else Color("c9bda8"),HORIZONTAL_ALIGNMENT_RIGHT)
 
 # Gesprochenes im Kampf: Band mit weichen Enden, Name und Gesicht, wenn jemand spricht.
 func caption()->void:
@@ -308,13 +316,13 @@ func watch_gauge()->void:
 		measured=state
 		gauge.queue_redraw()
 
-# Ist kein Gegner im Bild, zeigt eine Klinge am Rand zum nächsten.
+# Ist kein Gegner im Bild, zeigt eine Klinge am Rand zum nächsten. Nach dem Kampf zeigt sie zum Lohn.
 func seek()->void:
 	var view:Object=get_parent().get("view")
 	if view==null:return
 	var best:=Vector2.INF
 	var mid:=Vector2(640,360)
-	for unit in town.enemies:
+	for unit in ([town.reward] if is_instance_valid(town.reward) else town.enemies):
 		var at:Vector2=view.to_screen(unit.position)-Vector2(0,40)
 		if Rect2(20,20,1240,680).has_point(at):return
 		if at.distance_to(mid)<best.distance_to(mid):best=at
@@ -324,7 +332,7 @@ func seek()->void:
 	var tip:=mid+way*(reach+5*sin(pulse*5))
 	var side:=way.orthogonal()
 	var blade:=PackedVector2Array([tip+way*16,tip-way*10+side*10,tip-way*4,tip-way*10-side*10])
-	face.draw_colored_polygon(blade,Color("ff6a5a"))
+	face.draw_colored_polygon(blade,town.reward.tone() if is_instance_valid(town.reward) else Color("ff6a5a"))
 	blade.append(blade[0])
 	face.draw_polyline(blade,DARK,2,true)
 
@@ -336,7 +344,7 @@ func paint()->void:
 	# Schlankes HUD: Werte ohne Tafeln an den Bildrändern, die Mitte bleibt frei.
 	var night:=Color(.02,.03,.06,.55)
 	face.draw_primitive(PackedVector2Array([Vector2(0,720),Vector2(1280,720),Vector2(1280,640),Vector2(0,640)]),PackedColorArray([night,night,Color(night,0),Color(night,0)]),PackedVector2Array())
-	var info:="Erkundung" if RunManager.cleared else (("Duell   ·   noch %d s"%ceili(town.duel) if town.duel>0 else (town.trial.status() if town.trial else "Station   ·   E")) if stop.peaceful() else "Welle %d / %d"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size()])
+	var info:="Hol dir deinen Lohn" if RunManager.waiting else "Erkundung" if RunManager.cleared else (("Duell   ·   noch %d s"%ceili(town.duel) if town.duel>0 else (town.trial.status() if town.trial else "Station   ·   E")) if stop.peaceful() else "Welle %d / %d"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size()])
 	note(28,36,info,16,GOLD)
 	note(952,36,"%d Gold"%RunManager.gold,16,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
 	var omens:=RunManager.omens()
@@ -375,7 +383,7 @@ func paint()->void:
 			hovered_y=spot[0].y
 	if hovered:
 		var hue:=Seal.tone(hovered.item.patron.split(" + ")[0])
-		var extra:=hovered.item.combo if hovered.item.slot=="Augment" else FactCard.rank(hovered)+"   ·   Stufe "+str(hovered.level)
+		var extra:=hovered.item.part if hovered.item.slot=="Augment" else FactCard.rank(hovered)+"   ·   Stufe "+str(hovered.level)
 		plate(112,hovered_y-21,430,43,hue)
 		label(127,hovered_y+6,400,hovered.item.title+"   ·   "+extra,15)
 	var view:=get_parent().get("view") as WorldView

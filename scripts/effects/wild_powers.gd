@@ -259,7 +259,6 @@ func dodged() -> void:
 	if dodged_now:
 		return
 	dodged_now = true
-	build.combos.dodged()
 	build.executor.fire("dodge",hero)
 
 # ---- Silberkette ----
@@ -344,7 +343,7 @@ func apply(rule: EffectRule, target: Fighter, amount: int, seconds: float) -> vo
 			build.executor.flare(hero.position,"Veles",190)
 			Sound.play("howl",hero.global_position)
 		"meteors":
-			for i: int in 7:
+			for i: int in build.executor.salvo:
 				stones.append({"node":null,"wait":i*0.18,"left":0.45,"at":Vector2.ZERO,"amount":amount,"radius":rule.radius,"index":i})
 
 func calm() -> void:
@@ -390,15 +389,16 @@ func lay_ice(speed: float, seconds: float) -> void:
 func on_lane(lane: Dictionary, at: Vector2) -> bool:
 	return Geometry2D.get_closest_point_to_segment(at,lane.from,lane.to).distance_to(at) <= LANE_WIDTH
 
-# Zurückgedreht: Ort und Leben von vor vier Sekunden, der erlittene Schaden trifft die Gegner.
+# Zurückgedreht: Ort und Leben von vor vier Sekunden (je Viertel der Anrufung eine), der erlittene Schaden trifft die Gegner.
 func rewind(share: int, radius: float) -> void:
 	var before := hero.position
 	var lost := 0
 	if not past.is_empty():
-		lost = maxi(0,past[0].life-hero.health.current)
-		hero.position = past[0].at
+		var then := past[maxi(0,past.size()-roundi(REWIND/0.4)*build.executor.quarters)]
+		lost = maxi(0,then.life-hero.health.current)
+		hero.position = then.at
 		hero.push = Vector2.ZERO
-		hero.health.current = mini(hero.health.maximum,maxi(hero.health.current,past[0].life))
+		hero.health.current = mini(hero.health.maximum,maxi(hero.health.current,then.life))
 	hero.health.immune = maxf(hero.health.immune,0.8)
 	past.clear()
 	Sound.play("stasis",hero.global_position)
@@ -411,7 +411,7 @@ func rewind(share: int, radius: float) -> void:
 func throw(kind: String, patron: String, at: Vector2, way: Vector2, traits: Dictionary) -> void:
 	var node := body(kind,patron,at)
 	node.heading = way
-	var missile := {"node":node,"patron":patron,"at":at,"way":way,"again":INF,"bounce":false,"single":false,"lightning":false,"force":0.0,"skip":0,"homing":0.0,"bites":0,"burst":0.0,"grow":0.0,"drag":0.0,"ghostly":false,"hits":{}}
+	var missile := {"node":node,"patron":patron,"at":at,"way":way,"again":INF,"bounce":false,"single":false,"lightning":false,"force":0.0,"skip":0,"homing":0.0,"bites":0,"burst":0.0,"grow":0.0,"drag":0.0,"ghostly":false,"returns":0.0,"split":0.0,"hop":0.0,"home":false,"bent":false,"hits":{}}
 	missile.merge(traits,true)
 	missiles.append(missile)
 
@@ -573,6 +573,10 @@ func tick_missiles(dt: float) -> void:
 		missile.left -= dt
 		if missile.homing > 0:
 			steer(missile,dt)
+		if missile.home:
+			missile.way = missile.at.direction_to(hero.position)
+			if missile.at.distance_to(hero.position) < 34:
+				missile.left = 0
 		if missile.grow > 0:
 			# Der Schneeball wird im Rollen größer und schwerer.
 			missile.node.size = minf(2.6,missile.node.size+dt*1.3*missile.grow)
@@ -606,6 +610,10 @@ func tick_missiles(dt: float) -> void:
 				build.executor.lightning(foe,roundi(missile.amount/hero.stats.force()))
 			else:
 				foe.receive(roundi(missile.amount*missile.node.size),missile.way*missile.force,false,missile.force == 0)
+			build.combos.mods.struck(missile,foe)
+			if missile.bent:
+				missile.bent = false
+				break
 			if missile.bites > 0:
 				missile.bites -= 1
 				if missile.bites == 0:
@@ -618,7 +626,7 @@ func tick_missiles(dt: float) -> void:
 			for foe: Revenant in foes():
 				if foe.data.second.is_empty() and foe.position.distance_to(next) < missile.radius*1.7:
 					foe.push = foe.position.direction_to(next)*missile.drag
-		if missile.left <= 0:
+		if missile.left <= 0 and not build.combos.mods.turned(missile):
 			if missile.burst > 0:
 				build.executor.flare(missile.at,missile.patron,missile.burst)
 				build.executor.pulse(missile.at,missile.burst,roundi(missile.amount/hero.stats.force()),260)

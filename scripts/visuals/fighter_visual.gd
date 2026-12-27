@@ -137,7 +137,7 @@ func gear(top: float) -> void:
 	retribution(top)
 	pressure(top)
 
-# Fortschritt einer Tastenfolge über der Kapuze.
+# Zählstand eines Augments über der Kapuze, etwa Rausch oder Nähmaschine.
 func combo_pips(top: float) -> void:
 	var state := actor.build.combos.pips()
 	if state.is_empty():

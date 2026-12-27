@@ -86,7 +86,7 @@ func _physics_process(delta: float) -> void:
 	dash.locked = attack.bound()
 	travel(accelerate(dash.update(self, movement * pace * Tuning.value("walk"), delta), delta), delta)
 	attack.update(self, dash, delta)
-	if build and call_buffer > 0 and build.charge >= 100:
+	if build and call_buffer > 0 and build.quarters() > 0:
 		call_buffer = 0
 		build.call_power()
 		ultimate_called.emit()

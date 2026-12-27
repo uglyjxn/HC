@@ -120,6 +120,7 @@ func visit(kind: String) -> void:
 			room.finish_room()
 
 func choose() -> void:
+	room.take_reward()
 	while not room.build.choices.is_empty():
 		take()
 	for i: int in 20:

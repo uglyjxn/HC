@@ -130,8 +130,20 @@ func fall() -> void:
 
 # Nach dem ersten Drittel des Ausholens zieht er seinen Schlag durch: Leichte Treffer schaden, halten ihn
 # aber nicht mehr auf. Eliten mit Namen ziehen ihn von Anfang an durch. Schwere Hiebe, Wandstöße und Betäubungen brechen den Angriff weiter ab.
+# Solange seine Rüstung hält, steckt ein Gepanzerter leichte Treffer immer weg.
 func committed(duration: float) -> bool:
-	return state == State.TELEGRAPH and (data.alias != "" or timer < data.warning*Tuning.value("commit")) and duration < 0.2 and blow.length() <= 400
+	if duration >= 0.2 or blow.length() > 400:
+		return false
+	return guarded() or state == State.TELEGRAPH and (data.alias != "" or timer < data.warning*Tuning.value("commit"))
+
+# Eliten stoppt mit Rüstung ohnehin nichts (Fighter.receive), Bosse nie.
+func guarded() -> bool:
+	return health.armor > 0 and not health.elite and data.second.is_empty()
+
+# Ein Spezial unterbricht auch einen Gepanzerten, egal wie weit es stößt.
+func rattle() -> void:
+	if guarded():
+		stagger(0.25)
 
 func stagger(duration: float) -> void:
 	if not data.second.is_empty():
@@ -153,7 +165,8 @@ func _physics_process(dt: float) -> void:
 	if hold > 0:
 		hold -= dt
 		# Warnung und Schlag laufen weiter, sonst stimmen die roten Flächen nicht mehr.
-		if state in [State.IDLE,State.CHASE,State.STUNNED]:
+		# Und ein Gepanzerter läuft weiter.
+		if state in [State.IDLE,State.CHASE,State.STUNNED] and not guarded():
 			return
 	var channel := water()
 	submerged = channel != null and channel.flooding() and channel.holds(position)

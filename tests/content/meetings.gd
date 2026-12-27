@@ -182,6 +182,7 @@ func _ready() -> void:
 		if RunManager.cleared:
 			break
 		fight()
+	room.take_reward()
 	var offers := 0
 	while not build.choices.is_empty() and offers < 6:
 		offers += 1
@@ -342,7 +343,7 @@ func _ready() -> void:
 		ask()
 		pick(choice[0])
 		check(RunManager.gold == 0 and RunManager.ferry == choice[1],"Fähre bezahlt")
-		check(room.doors.all(func(d: TownDoor) -> bool: return d.target.kind not in ["fight","elite","curse"] or d.target.bonus not in ["Segen","Augment","Stufe"] or d.target.bonus == choice[1]),"Fähre Türen")
+		check(room.doors.all(func(d: TownDoor) -> bool: return d.target.kind != "fight") or room.doors.any(func(d: TownDoor) -> bool: return d.target.bonus == choice[1]),"Fähre Türen")
 	# Tasse: Die behaltene Seele zählt mit.
 	meet("tasse")
 	pick("free")
