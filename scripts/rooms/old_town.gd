@@ -504,6 +504,23 @@ func strong(place: int, turn: int) -> bool:
 		return place == 0 and turn == stop.roster.size()-1
 	return stop.kind == "elite" and place == 0 and not (stop.ambush and turn == 0) and (stop.champion() == null or turn == stop.roster.size()-1)
 
+# Wer in dieser Welle eine Rüstung über seinem Leben trägt: die Vorderen, die nicht ohnehin stark oder gepanzert sind.
+# Höchstens die halbe Welle. Leben und Zahl der Gegner ändert das nicht.
+const PLATED_FROM := 5
+func plated(turn: int) -> Array[int]:
+	var stop := RunManager.current
+	var places: Array[int] = []
+	var wanted := int(Tuning.value("plated"))
+	if stop.kind not in ["fight","elite","curse"] or wanted == 0 or (stop.area == 0 and stop.depth < PLATED_FROM) or (stop.ambush and turn == 0):
+		return places
+	var types := stop.roster[turn]
+	for i: int in types.size():
+		if places.size() >= mini(wanted+stop.area,types.size()/2):
+			break
+		if not strong(i,turn) and catalog[types[i]].armor == 0 and types[i] not in MapGenerator.SHOOTERS and types[i] not in MapGenerator.SOLO:
+			places.append(i)
+	return places
+
 func clear_warnings() -> void:
 	for mark: SpawnMark in warnings:
 		mark.close()
@@ -515,10 +532,13 @@ func spawn_wave() -> void:
 	var slots := RunManager.current.waves[wave]
 	var types := RunManager.current.roster[wave]
 	var turn := wave
+	var shells := plated(turn)
 	wave += 1
 	for i: int in slots.size():
 		var at := spots[slots[i]]
 		var unit := spawn(types[i],at,strong(i,turn) and RunManager.current.champion() == null)
+		if i in shells:
+			unit.health.setup(unit.health.maximum,unit.health.max_armor+ceili(unit.health.maximum*Tuning.value("plate")),unit.health.elite)
 		unit.squad = turn*MapGenerator.CAMPS+slots[i] % MapGenerator.CAMPS
 		unit.dozing = unit.data.second.is_empty()
 	lull = 0

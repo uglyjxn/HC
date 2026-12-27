@@ -66,6 +66,7 @@ func setup(actor:Hunter)->void:
 	face.draw.connect(paint)
 	EventBus.impact.connect(floaters.hit)
 	EventBus.wall_slam.connect(floaters.slam)
+	EventBus.armor_broken.connect(floaters.shatter)
 	banner=Banner.new()
 	add_child(banner)
 	EventBus.notice.connect(func(heading:String,name:String)->void:banner.announce(heading,name))

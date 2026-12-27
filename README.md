@@ -221,6 +221,15 @@ Neue Form: Skript nach scripts/forms (erbt von `WeaponForm`), Werte nach data/we
 - **Kamera und Türen:** Die Kamera schaut in Laufrichtung voraus. Elias geht durch die Tür hinaus und im nächsten Raum herein, dazwischen wird es kurz dunkel.
 - Test: tests/combat/smooth.tscn.
 
+## Gegner mit Rüstung
+
+Ab Raum 5 der Altstadt trägt in jeder Welle ein Gegner eine Rüstung über seinem Leben, in den Katakomben zwei, in den Sielen drei, nie mehr als die halbe Welle. Zu erkennen am goldenen Rand und an der goldenen Leiste. Leben und Zahl der Gegner bleiben dabei gleich.
+
+- Solange die Rüstung hält, steckt er leichte Treffer weg, läuft weiter und greift an (`Revenant.guarded`). Schlusshieb, Spezial und Wandstoß unterbrechen ihn trotzdem.
+- Zerbricht sie, taumelt er 0,6 s (`Fighter.SHATTER`). Das gilt auch für Eliten.
+- Wer sie trägt, bestimmt `OldTown.plated`. Anzahl und Stärke stehen mit F2 unter „Gepanzerte je Welle“ und „Rüstung der Gepanzerten“.
+- Test: tests/combat/armor.tscn, Bilder: tools/capture_armor.tscn.
+
 ## Balance einstellen
 
 F2 öffnet in der Nacht das Balance-Fenster (nur im Entwicklungsbuild, auch über F1 erreichbar), das Spiel pausiert so lange. Unter „Menge“, „Gegner“ und „Elias & Nacht“ stehen Regler für alle, unter „Einzelne Gegner“ Leben, Rüstung, Schaden, Lauftempo und Warnzeit je Gegner und Boss. Zahlen lassen sich auch eintippen, geänderte sind golden. „Messung“ zeigt die letzten Kämpfe mit Zahl der Gegner, Dauer und verlorenen LP.

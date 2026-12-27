@@ -567,6 +567,8 @@ func strike(target: Fighter, amount: int, impulse: Vector2, kind: String, step :
 	scale *= powers.weigh(target,kind)
 	scale *= combos.weigh(target,kind,step)
 	target.receive(roundi(amount*scale), powers.shove(target,impulse,kind))
+	if kind == "special" and target is Revenant:
+		target.rattle()
 	powers.landed(target,kind)
 	combos.landed(target,kind,step)
 	trophies.landed(target,kind,step)

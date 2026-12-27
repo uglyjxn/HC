@@ -301,6 +301,7 @@ func _process(real: float) -> void:
 	modulate = Color(1,0.93,0.72,alpha) if actor.stranded > 0 else Color(1,1,1,alpha)
 	recoil(delta)
 	rise(delta)
+	(material as ShaderMaterial).set_shader_parameter("plate",1.0 if actor.health.armor > 0 and actor.data.second.is_empty() else 0.0)
 	# Erst weiß, dann in der Farbe des Gegners (Rüstung: Gold) ausglühen.
 	(material as ShaderMaterial).set_shader_parameter("flash_color", Color.WHITE if held < 0.05 else hot)
 	(material as ShaderMaterial).set_shader_parameter("flash", clampf(actor.flash/0.06,0.0,1.0) if held < 0.05 else clampf(actor.flash/0.09,0.0,1.0)*0.75)
