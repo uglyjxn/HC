@@ -9,22 +9,22 @@ outline = PackedVector2Array(2063.5, 641.5, 720, -702, -623.5, 641.5, 437.2, 170
 wall_edges = PackedInt32Array(0, 1)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(380.6, 1419.3)
+position = Vector2(352.3, 1362.8)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(819, 1235.5)
+position = Vector2(748.3, 1193)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(-185.1, 655.6)
+position = Vector2(-255.8, 754.6)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(1596.8, 740.5)
+position = Vector2(1568.5, 712.2)
 
 [node name="Spawn2" type="Marker2D" parent="."]
 position = Vector2(748.3, -164.6)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(1073.6, 1292)
+position = Vector2(1059.4, 1277.9)
 
 [node name="Spawn4" type="Marker2D" parent="."]
 position = Vector2(1031.1, 203.1)
@@ -42,4 +42,4 @@ position = Vector2(-241.7, 259.7)
 position = Vector2(1526.1, 104.1)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(-142.7, 754.6)
+position = Vector2(-72, 683.9)
