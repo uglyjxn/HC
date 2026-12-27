@@ -32,12 +32,15 @@ static func god(stop: MapGenerator.Stop) -> String:
 static func danger(stop: MapGenerator.Stop) -> String:
 	return "skull" if stop.dance else {"elite":"skull","curse":"curse"}.get(stop.kind,"")
 
-static func put(c: CanvasItem, id: String, at: Vector2, light: Color, size := 0.0) -> void:
+static func art(id: String) -> Texture2D:
 	if not cache.has(id):
 		cache[id] = load(ART % id)
-	var art := cache[id]
-	var area := art.get_size()*0.25 if size <= 0 else Vector2.ONE*size
-	c.draw_texture_rect(art,Rect2(at-area*0.5,area),false,light)
+	return cache[id]
+
+static func put(c: CanvasItem, id: String, at: Vector2, light: Color, size := 0.0) -> void:
+	var picture := art(id)
+	var area := picture.get_size()*0.25 if size <= 0 else Vector2.ONE*size
+	c.draw_texture_rect(picture,Rect2(at-area*0.5,area),false,light)
 
 # Zeichen in color, Breite wird bei langen Namen eingehalten.
 static func write(c: CanvasItem, value: String, font: Font, size: int, at: Vector2, width: float, color: Color, edge := 0) -> void:

@@ -138,6 +138,8 @@ func champion(id: String) -> void:
 	var level := build.owned(data.trophy).level if build.owned(data.trophy) else 0
 	foe.receive(9999,Vector2.ZERO)
 	await frames(3)
+	check(RunManager.waiting,"%s lässt etwas zurück" % data.alias)
+	room.take_reward()
 	check(RunManager.cleared and build.owned(data.trophy) and build.owned(data.trophy).level == level+1 and build.choices.is_empty(),"%s gibt die Trophäe" % data.alias)
 	check(BuildManager.shelf(data.trophy) == "Trophäe" and not RunManager.finds.has(BuildManager.key(data.trophy)),"Trophäe ist kein Segen")
 	await frames(60)

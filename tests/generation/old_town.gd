@@ -213,6 +213,15 @@ func _ready() -> void:
 			await frames(9)
 		assert(RunManager.cleared)
 		RunManager.claim(hero)
+		if not node.peaceful() and not room.doors.is_empty():
+			# Erst den Lohn holen, vorher bleibt jede Tür zu.
+			assert(RunManager.waiting)
+			assert(room.build.choices.is_empty() and room.doors.all(func(door: TownDoor) -> bool: return not door.unlocked and not RunManager.advance(door.target)))
+			hero.position = room.reward.position+Vector2(0,60)
+			Input.action_press("interact")
+			await frames(2)
+			Input.action_release("interact")
+			assert(not RunManager.waiting and room.reward == null)
 		gold += 0 if node.peaceful() else RunManager.WAGE*node.factor()
 		match node.lure():
 			"Gold": gold += RunManager.hoard()

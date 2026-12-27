@@ -323,13 +323,13 @@ func watch_gauge()->void:
 		measured=state
 		gauge.queue_redraw()
 
-# Ist kein Gegner im Bild, zeigt eine Klinge am Rand zum nächsten.
+# Ist kein Gegner im Bild, zeigt eine Klinge am Rand zum nächsten. Nach dem Kampf zeigt sie zum Lohn.
 func seek()->void:
 	var view:Object=get_parent().get("view")
 	if view==null:return
 	var best:=Vector2.INF
 	var mid:=Vector2(640,360)
-	for unit in town.enemies:
+	for unit in ([town.reward] if is_instance_valid(town.reward) else town.enemies):
 		var at:Vector2=view.to_screen(unit.position)-Vector2(0,40)
 		if Rect2(20,20,1240,680).has_point(at):return
 		if at.distance_to(mid)<best.distance_to(mid):best=at
@@ -339,7 +339,7 @@ func seek()->void:
 	var tip:=mid+way*(reach+5*sin(pulse*5))
 	var side:=way.orthogonal()
 	var blade:=PackedVector2Array([tip+way*16,tip-way*10+side*10,tip-way*4,tip-way*10-side*10])
-	face.draw_colored_polygon(blade,Color("ff6a5a"))
+	face.draw_colored_polygon(blade,town.reward.tone() if is_instance_valid(town.reward) else Color("ff6a5a"))
 	blade.append(blade[0])
 	face.draw_polyline(blade,DARK,2,true)
 
@@ -351,7 +351,7 @@ func paint()->void:
 	# Schlankes HUD: Werte ohne Tafeln an den Bildrändern, die Mitte bleibt frei.
 	var night:=Color(.02,.03,.06,.55)
 	face.draw_primitive(PackedVector2Array([Vector2(0,720),Vector2(1280,720),Vector2(1280,640),Vector2(0,640)]),PackedColorArray([night,night,Color(night,0),Color(night,0)]),PackedVector2Array())
-	var info:="Erkundung" if RunManager.cleared else (("Duell   ·   noch %d s"%ceili(town.duel) if town.duel>0 else (town.trial.status() if town.trial else "Station   ·   E")) if stop.peaceful() else "Welle %d / %d"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size()])
+	var info:="Hol dir deinen Lohn" if RunManager.waiting else "Erkundung" if RunManager.cleared else (("Duell   ·   noch %d s"%ceili(town.duel) if town.duel>0 else (town.trial.status() if town.trial else "Station   ·   E")) if stop.peaceful() else "Welle %d / %d"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size()])
 	note(28,36,info,16,GOLD)
 	note(952,36,"%d Gold"%RunManager.gold,16,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
 	var omens:=RunManager.omens()

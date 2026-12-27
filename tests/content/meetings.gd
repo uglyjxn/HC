@@ -182,6 +182,7 @@ func _ready() -> void:
 		if RunManager.cleared:
 			break
 		fight()
+	room.take_reward()
 	var offers := 0
 	while not build.choices.is_empty() and offers < 6:
 		offers += 1

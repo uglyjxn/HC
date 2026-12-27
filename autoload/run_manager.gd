@@ -12,6 +12,8 @@ var current: MapGenerator.Stop
 var gold := 0
 var receipt := ""
 var cleared := false
+# Der Raum ist geschafft, sein Lohn liegt aber noch da. So lange bleiben die Türen zu.
+var waiting := false
 var pending_seed := -1
 # Gesicherte Nacht, die der nächste Raum fortsetzt.
 var resumed: Dictionary = {}
@@ -98,6 +100,7 @@ func begin() -> void:
 	current = rows[0][0]
 	current.visited = true
 	cleared = false
+	waiting = false
 	gold = GameState.level("pocket")*15
 	receipt = ""
 	GameState.patron = ""
@@ -372,7 +375,7 @@ func routes() -> Array[MapGenerator.Stop]:
 # Was hinter einer der nächsten Türen liegen muss, als [Lohn, Gott]: Ware des Fährmanns, Münze im Brunnen, Brief.
 # Liegt es schon in diesem Raum, wartet keine weitere Tür damit.
 func wishes() -> Array[Array]:
-	var here := current.patron if not cleared and current.order().begins_with("Segen") else ""
+	var here := current.patron if (not cleared or waiting) and current.order().begins_with("Segen") else ""
 	var found: Array[Array] = []
 	if ferry:
 		found.append([ferry,""])
@@ -439,7 +442,7 @@ func toggle_mark(stop: MapGenerator.Stop) -> void:
 		marked.append(stop)
 
 func advance(destination: MapGenerator.Stop) -> bool:
-	if not cleared or destination not in routes():
+	if not cleared or waiting or destination not in routes():
 		return false
 	if ride and not blocked():
 		ride = false
@@ -459,6 +462,7 @@ func advance(destination: MapGenerator.Stop) -> bool:
 	current = destination
 	current.visited = true
 	cleared = false
+	waiting = false
 	Ledger.arrive(current)
 	return true
 
@@ -485,14 +489,16 @@ func claim(hero: Hunter) -> void:
 	if not current.peaceful():
 		twin = false
 	gold += wage()*factor if current.wage() > 0 else 0
+
+# Der Hauptlohn, soweit er nicht erst gewählt wird.
+func collect(hero: Hunter) -> void:
+	waiting = false
 	match current.lure():
 		"Gold":
 			gold += hoard()
-			receipt = current.prize()+" · "+receipt
 		"Herz":
 			hero.health.maximum += HEART
 			hero.health.current += HEART
-			receipt = current.prize()+" · "+receipt
 		"Segen":
 			if current.patron and current.patron == favor:
 				favor = ""
@@ -532,6 +538,7 @@ func leave() -> void:
 	gold = 0
 	base_memories = 0
 	cleared = false
+	waiting = false
 	expired = false
 	receipt = ""
 	clear_omens()

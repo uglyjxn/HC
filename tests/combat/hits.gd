@@ -65,11 +65,14 @@ func _ready() -> void:
 	query.position = corpse.global_position
 	query.collision_mask = 1
 	assert(room.get_world_2d().direct_space_state.intersect_point(query).is_empty())
-	# Letzter Gegner: erst Zeitlupe, dann die Auswahl.
+	# Letzter Gegner: erst Zeitlupe, dann liegt der Lohn da, und erst mit ihm kommt die Auswahl.
 	other.receive(500,Vector2(0,-570))
-	assert(RunManager.cleared and room.build.choices.size() == 3)
+	assert(RunManager.cleared and RunManager.waiting and room.build.choices.is_empty())
 	assert(not main.builds.visible and not get_tree().paused and main.slow > 0)
 	await frames(75)
+	assert(not main.builds.visible and is_equal_approx(Engine.time_scale,1.0))
+	room.take_reward()
+	assert(room.build.choices.size() == 3)
 	assert(main.builds.visible and get_tree().paused and is_equal_approx(Engine.time_scale,1.0))
 	print("PASS: hitstop kick bend corpse savor")
 	get_tree().quit()
