@@ -82,6 +82,47 @@ var entry := {}
 # Eine Sicherung steht für das Ende des Bilds an.
 var due := false
 
+# Gang durch die Tür: erst hinaus, während es dunkel wird, dann im neuen Raum herein.
+const LEAVE := 0.24
+const ARRIVE := 0.3
+const STROLL := 0.2
+var exit_door: TownDoor
+var leaving := 0.0
+var arriving := 0.0
+
+func dimness() -> float:
+	if exit_door:
+		return smoothstep(0.25,1.0,1.0-leaving/LEAVE)
+	return clampf(arriving/ARRIVE,0,1)
+
+func leave_through(door: TownDoor) -> void:
+	exit_door = door
+	leaving = LEAVE
+	hero.guiding = true
+	hero.guided = hero.position.direction_to(door.position)*0.8
+
+# Wahr, solange Elias noch durch die Tür geht.
+func passing(dt: float) -> bool:
+	if exit_door:
+		leaving -= dt
+		if hero.position.distance_to(exit_door.position) < 12:
+			hero.guided = Vector2.ZERO
+		if leaving <= 0:
+			var target := exit_door.target
+			exit_door = null
+			hero.guiding = false
+			if RunManager.advance(target):
+				enter()
+				arriving = ARRIVE
+				hero.guiding = true
+				hero.guided = hero.position.direction_to(world_bounds.get_center())*0.7
+		return true
+	if arriving > 0:
+		arriving = maxf(0,arriving-dt)
+		if arriving <= ARRIVE-STROLL:
+			hero.guiding = false
+	return false
+
 func _ready() -> void:
 	for file: String in ResourceLoader.list_directory("res://data/enemies/"):
 		if file.ends_with(".tres"):
@@ -179,6 +220,11 @@ func enter(saved := {}) -> void:
 	hero.ammo = Hunter.MAX_AMMO
 	hero.reeling = 0
 	hero.dash.remaining = 0
+	hero.dash.tail = 0
+	hero.drive = Vector2.ZERO
+	hero.hold = 0
+	hero.guiding = false
+	hero.settle()
 	hero.dash.window = 0
 	hero.attack.refresh()
 	place_doors()
@@ -753,6 +799,8 @@ func _physics_process(dt: float) -> void:
 			return
 	if not build.choices.is_empty():
 		return
+	if passing(dt):
+		return
 	flow(dt)
 	if is_instance_valid(stall) and Input.is_action_just_pressed("interact") and hero.position.distance_to(stall.position) <= 115:
 		stall_requested.emit()
@@ -761,8 +809,8 @@ func _physics_process(dt: float) -> void:
 		for door: TownDoor in doors:
 			door.near = hero.position.distance_to(door.position) < 88
 			door.queue_redraw()
-			if door.near and Input.is_action_just_pressed("interact") and RunManager.advance(door.target):
-				enter()
+			if door.near and door.unlocked and Input.is_action_just_pressed("interact"):
+				leave_through(door)
 				return
 	elif duel > 0:
 		duel -= dt
