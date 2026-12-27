@@ -4,6 +4,8 @@ const TONES:=["53efd8","ffdb68","ce92ff","98dfff","b1ed65","ff8244"]
 var patron:=""
 var icon:Texture2D
 var sweep:=0.0
+# Hält die Bilder fest, sonst sind sie vor dem Zeichnen schon wieder entladen.
+static var held:Dictionary={}
 func _init()->void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
@@ -21,7 +23,16 @@ static func for_slot(hero:Hunter,slot:String)->String:
 			if e.item.slot==slot:return e.item.patron
 	return ""
 
+# Gemaltes Zeichen eines Gottes aus tools/props/gods.py, von col zählt nur die Deckkraft.
 static func glyph(c:CanvasItem,id:String,p:Vector2,s:float,col:Color)->void:
+	if id not in NAMES:
+		rune(c,id,p,s,col)
+		return
+	if not held.has(id):held[id]=load("res://assets/gods/%s.png"%id.to_lower().replace("í","i"))
+	c.draw_texture_rect(held[id],Rect2(p-Vector2(16,16)*s,Vector2(32,32)*s),false,Color(1,1,1,col.a))
+
+# Dasselbe als Strichzeichen in einer Farbe, für Treffer und Ringe im Kampf.
+static func rune(c:CanvasItem,id:String,p:Vector2,s:float,col:Color)->void:
 	var paths:Array=[]
 	match id:
 		"Wodan":paths=[[-10,-6,5,-6,8,-9,5,-12,2,-11],[-13,-1,11,-1,5,4,-3,4],[-8,8,2,8,0,12]]

@@ -59,9 +59,9 @@ func _ready() -> void:
 	for id: String in STATIONS:
 		var button := Button.new()
 		button.size = Vector2(208,39)
-		style(button)
+		button.theme = UiStyle.theme()
+		button.draw.connect(func() -> void: UiStyle.prompt(button,STATIONS[id][0],button.size*0.5,17,MINT,button.is_hovered()))
 		button.focus_mode = Control.FOCUS_NONE
-		button.add_theme_font_size_override("font_size",18)
 		button.pressed.connect(open.bind(id))
 		$Interface.add_child(button)
 		buttons[id] = button
@@ -202,8 +202,6 @@ func refresh() -> void:
 	for id: String in buttons:
 		# Schild nur an der Station in Reichweite, die Zifferntasten gehen immer.
 		buttons[id].visible = not panel.visible and not showing and id == nearest
-		buttons[id].text = "E / A   ·   " + STATIONS[id][0]
-		buttons[id].modulate = MINT
 	overlay.visible = not panel.visible
 	overlay.queue_redraw()
 
@@ -283,20 +281,6 @@ func draw_backdrop() -> void:
 		backdrop.draw_colored_polygon(roof, Color("17192a") if j % 3 == 0 else Color("131423"))
 		for k: int in 4:
 			backdrop.draw_rect(Rect2(x-14+9*k,y+16,3,13),Color("efaa4b66"))
-
-func style(btn:Button)->void:
-	btn.add_theme_font_size_override("font_size",16)
-	btn.add_theme_color_override("font_color",Color("f1debb"))
-	btn.add_theme_color_override("font_disabled_color",Color("93919c"))
-	for key in ["normal","focus","pressed","hover","disabled"]:
-		var box:=StyleBoxFlat.new()
-		var lit:bool=key in ["focus","pressed","hover"]
-		box.bg_color=Color("4e3527") if lit else Color("101928f5")
-		box.border_color=Color("ffcc75") if lit else Color("484455" if key=="disabled" else "886644")
-		box.set_border_width_all(1)
-		box.border_width_left=5 if lit else 2
-		box.set_corner_radius_all(4)
-		btn.add_theme_stylebox_override(key,box)
 
 func draw_overlay()->void:
 	for i: int in 24:
