@@ -7,7 +7,14 @@ const DIRECTIONS := 16
 # Zwei Bildpunkte je Weltpunkt.
 const PIXEL := 0.5
 # Alles, was fliegt, ist kleiner als gerendert. Nur das Bild, die Treffer rechnet der Körper.
-const FLYING := 0.75
+const FLYING := 0.6
+# Feindgeschosse bleiben etwas größer, ihnen muss man ausweichen.
+const HOSTILE := 0.7
+# Die Explosion füllt nur die Mitte und wird nie größer als BLOOM_MOST, den wahren Umkreis zeigt ein dünner Ring.
+const BLOOM := 0.62
+const BLOOM_MOST := 84.0
+# So viele Explosionen blühen höchstens zugleich, jede weitere zeigt nur ihren Ring.
+const BLOOMS := 3
 const INK := Color("0e0a16")
 # Kopf des Schweifs im Bild.
 const TAIL_HEAD := Vector2(390,100)
@@ -43,8 +50,8 @@ const GLASS: Array[Color] = [Color("ff5a4d"),Color("ffc452"),Color("5fd0ff"),Col
 
 static var materials: Dictionary[Color,ShaderMaterial] = {}
 static var sheets: Dictionary[String,Texture2D] = {}
-static var struck := -1
-static var spot := Vector2.ZERO
+# Blühende Explosionen: Stelle, Radius und Bild, bis zu dem sie zählen.
+static var blooms: Array[Vector4] = []
 # Variant, weil Elias beim Wechsel der Szene freigegeben wird.
 static var hero: Variant
 
@@ -104,14 +111,21 @@ static func dress(host: Node2D, what: String, color := Color.WHITE) -> FxSkin:
 	host.add_child(skin)
 	return skin
 
-# Explosion am Boden, radius in Weltpunkten. Meldet dieselbe Stelle im selben Bild noch eine, bleibt es bei der ersten.
+# Explosion am Boden, radius in Weltpunkten. Wo gerade schon eine blüht, kommt nur der Ring dazu.
 static func blast(parent: Node, at: Vector2, radius: float, color: Color, time := 0.42) -> void:
 	var now := Engine.get_physics_frames()
-	if now == struck and at.distance_to(spot) < 12:
-		return
-	struck = now
-	spot = at
-	var made := flash("blast",parent,at,radius,color,time)
+	blooms = blooms.filter(func(other: Vector4) -> bool: return other.w > now and other.w < now+120)
+	var crowded := blooms.size() >= BLOOMS
+	for other: Vector4 in blooms:
+		var near := at.distance_to(Vector2(other.x,other.y))
+		if near < 12 and is_equal_approx(other.z,radius):
+			return
+		crowded = crowded or near < 70
+	var made := flash("blast",parent,at,radius,color,time*0.8)
+	if crowded:
+		made.body.hide()
+	else:
+		blooms.append(Vector4(at.x,at.y,radius,now+ceili(time*0.5*Engine.physics_ticks_per_second)))
 	if is_instance_valid(hero) and at.distance_to(hero.position) < 40:
 		# Um Elias herum schlägt es hinter ihm hoch, sonst verschwindet er darin.
 		made.z_index = -1
@@ -152,7 +166,7 @@ func _ready() -> void:
 	if kind in TAILS:
 		add_tail()
 	if kind in TAILS or kind == "snake":
-		size = FLYING
+		size = HOSTILE if kind in ["eshot","lid"] else FLYING
 	if kind == "guard":
 		for i: int in 4:
 			floes.append(picture(self,"floe",tone))
@@ -164,7 +178,9 @@ func _ready() -> void:
 			return
 		"blast":
 			body.offset = Vector2(0,-40)
-			glow(130,0.55)
+			var bloom := minf(BLOOM,BLOOM_MOST/(scale.x*100))
+			body.scale *= bloom
+			glow(150*bloom,0.3)
 			return
 		"arc":
 			return
@@ -188,7 +204,7 @@ func _ready() -> void:
 			tail.rotation = PI/2
 			tail.position = Vector2(17,-93) if kind == "keg" else Vector2(2,-128)
 			tail.scale = Vector2(0.13,0.16)
-	glow({"keg":85.0,"mine":85.0,"rod":85.0,"floe":70.0,"bread":60.0,"tornado":190.0,"serpent":170.0,"flame":160.0}.get(kind,120.0),1.0)
+	glow({"keg":85.0,"mine":85.0,"rod":85.0,"floe":70.0,"bread":60.0,"tornado":190.0,"serpent":170.0,"flame":160.0}.get(kind,110.0),0.55)
 
 # Farbiger Schein auf dem Boden.
 func glow(radius: float, strength: float) -> void:
@@ -332,8 +348,8 @@ func _process(dt: float) -> void:
 			at = Vector2(0,-52-host.height)
 			body.scale = Vector2.ONE*PIXEL*1.25
 		"snowball":
-			at = Vector2(0,-25*host.size)
-			body.scale = Vector2.ONE*PIXEL*0.52*host.size
+			at = Vector2(0,-18*host.size)
+			body.scale = Vector2.ONE*PIXEL*0.38*host.size
 			body.frame = posmod(int(age*17)*(1 if way.x >= 0 else -1),12)
 		"bread":
 			at = Vector2(0,-22-absf(sin(age*3))*5)
@@ -376,20 +392,33 @@ func _process(dt: float) -> void:
 			tail.visible = not (kind == "blade" and host is ForgeProp and not host.homing) and not (kind == "silver" and host.stuck)
 			tail.rotation = way.angle()
 			# Wächst beim Abwurf aus dem Körper heraus.
-			tail.scale = Vector2(form[0]*minf(1,age*7),form[1])*PIXEL*size
+			tail.scale = Vector2(form[0]*0.72*minf(1,age*7),form[1]*0.85)*PIXEL*size
+			tail.modulate.a = 0.85
 			tail.position = at-way*form[2]*size
 
-# Schlägt schnell auf und zerfällt langsam.
+# Schlägt schnell auf und verblasst, bevor nur noch Splitter übrig sind.
 func burst() -> void:
 	var t := age/seconds
 	if t >= 1:
 		queue_free()
 		return
-	var frames := 11 if kind == "blast" else 6
+	var frames := 7 if kind == "blast" else 5
 	body.frame = mini(frames-1,int(pow(t,0.8)*frames))
-	body.modulate.a = clampf((1-t)*4,0,1)
+	body.modulate.a = 0.92*clampf((1-t)*2.2,0,1)
 	if pool:
 		pool.modulate.a = pow(1-t,2)
+		queue_redraw()
+
+# Umkreis der Explosion, liegt flach auf dem Boden.
+func _draw() -> void:
+	if kind != "blast":
+		return
+	var t := minf(1,age/seconds)
+	var out := 1-pow(1-t,3)
+	draw_set_transform(Vector2.ZERO,0,Vector2(1,WorldView.PROJECTION))
+	var thin := 100.0/(scale.x*100)
+	draw_arc(Vector2.ZERO,100*(0.45+0.55*out),0,TAU,48,Color(INK,0.5*(1-t)),5*thin*(1-t)+0.5,true)
+	draw_arc(Vector2.ZERO,100*(0.45+0.55*out),0,TAU,48,Color(tone,0.8*(1-t)),2.2*thin*(1-t)+0.3,true)
 
 # Blitz zwischen zwei Punkten, springt alle paar Bilder um.
 func stretch(host: Node2D) -> void:

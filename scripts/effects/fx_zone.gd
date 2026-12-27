@@ -24,9 +24,9 @@ func _ready() -> void:
 	var what: String = {"frost":"shards","burn":"flame"}.get(kind,"")
 	if what == "":
 		return
-	for i: int in 7:
+	for i: int in 5:
 		var thing := FxSkin.picture(self,what,tone)
-		thing.position = Vector2.from_angle(i*TAU/6+0.3)*radius*(0.78 if i < 6 else 0.0)
+		thing.position = Vector2.from_angle(i*TAU/4+0.3)*radius*(0.7 if i < 4 else 0.0)
 		thing.offset = Vector2(0,-42 if kind == "frost" else -165)
 		thing.frame = i%3
 		things.append(thing)
@@ -39,7 +39,7 @@ func _process(dt: float) -> void:
 	var grown := minf(1,age*6)
 	modulate.a = clampf((seconds-age)*4,0,1)
 	for i: int in things.size():
-		var big := (0.9 if kind == "frost" else 0.42)*(1.25 if i == 6 else 0.85+0.12*(i%3))
+		var big := (0.75 if kind == "frost" else 0.36)*(1.25 if i == 4 else 0.85+0.12*(i%3))
 		things[i].scale = Vector2(big,big*grown/WorldView.PROJECTION)*FxSkin.PIXEL
 		if kind == "burn":
 			things[i].frame = int(age*16+i*3)%8
@@ -56,9 +56,9 @@ func rim(size: float) -> PackedVector2Array:
 func _draw() -> void:
 	var size := radius*minf(1,0.5+age*4)
 	var edge := rim(size)
-	draw_colored_polygon(edge.slice(0,40),Color(tone.darkened(0.2),0.42))
-	draw_polyline(edge,FxSkin.INK,11,true)
-	draw_polyline(edge,tone,5,true)
+	draw_colored_polygon(edge.slice(0,40),Color(tone.darkened(0.2),0.26))
+	draw_polyline(edge,FxSkin.INK,7,true)
+	draw_polyline(edge,tone,3,true)
 	match kind:
 		"mark":
 			# Der innere Ring läuft zu, bis es einschlägt.

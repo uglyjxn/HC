@@ -65,7 +65,7 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 		preload("res://district/ink.gd").spawn(get_parent(),position+Vector2(0,-46),"hit",tint,54,.26,impulse.angle())
 	else:
 		HitSpark.burst(self,impulse,grade,shielded,broken)
-	if slam:preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffae52"),92,.35)
+	if slam:preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffae52"),76,.3)
 	if secondary:
 		return
 	struck.emit(impulse,grade)
@@ -75,7 +75,7 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 		EventBus.wall_slam.emit(global_position)
 	if broken and not hero:
 		EventBus.armor_broken.emit(global_position)
-		preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffd873"),120,.45)
+		preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffd873"),80,.32)
 	if health.elite and health.armor > 0:
 		push = impulse * 0.2
 		return

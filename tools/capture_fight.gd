@@ -2,13 +2,14 @@ extends "res://tools/balance/night_bot.gd"
 
 # Filmt ganze Kampfräume, der Balancing-Bot spielt Elias. Für Vergleiche: gleicher Aufruf auf zwei Ständen.
 # Film: <godot> --path . --write-movie film.avi --fixed-fps 30 res://tools/capture_fight.tscn -- area=0 depth=5 kind=fight seed=3
+# finds=14 gibt Elias vorher so viele zufällige Funde, wie spät in der Nacht.
 # result=win oder result=loss zeigt stattdessen den Ergebnisbildschirm.
 # Das Wegwerf-Profil lässt den echten Spielstand unberührt.
 
 func _ready() -> void:
 	process_physics_priority = -100
 	SaveManager.path = "res://.godot/capture_%d.json" % OS.get_process_id()
-	options.merge({"area":"0","depth":"5","kind":"fight","result":""})
+	options.merge({"area":"0","depth":"5","kind":"fight","result":"","finds":"0"})
 	for argument: String in OS.get_cmdline_user_args():
 		var pair := argument.split("=")
 		if pair.size() == 2:
@@ -31,6 +32,9 @@ func _ready() -> void:
 			if stop.depth >= int(options.depth) and stop.kind == options.kind and RunManager.current.depth < int(options.depth):
 				RunManager.current = stop
 	RunManager.cleared = false
+	for i: int in int(options.finds):
+		room.build.offer("Augment" if i % 2 == 0 else "Segen")
+		take()
 	room.enter()
 	main.view.snap()
 	if options.result:

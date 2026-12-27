@@ -36,14 +36,14 @@ static func burst(target: Fighter, impulse: Vector2, power: int, armored: bool, 
 	if not hero and target.build:
 		var weapon := target.build.hero.attack.weapon
 		fx.pierce = weapon.family in ["spear","gun"]
-	fx.radius = [40.0,58.0,70.0][power]
-	fx.duration = [0.3,0.44,0.55][power]
+	fx.radius = [32.0,46.0,56.0][power]
+	fx.duration = [0.24,0.34,0.42][power]
 	fx.position = target.position
 	fx.z_index = 3
 	fx.tilt = dice.randf_range(0.25,0.6)*(1.0 if dice.randf() < 0.5 else -1.0)
 	for i: int in 5:
 		fx.spikes.append(dice.randf_range(0.55,1.0))
-	for i: int in [9,18,26][power]+(22 if broken else 0):
+	for i: int in [5,10,15][power]+(12 if broken else 0):
 		# Ohne Richtung und bei zerbrechender Rüstung fliegt es nach allen Seiten.
 		var around := fx.way == Vector2.ZERO or i % 5 == 0 or (broken and i % 2 == 0)
 		var angle := dice.randf()*TAU if around else fx.way.angle()+dice.randfn(0.0,0.34)
@@ -73,7 +73,7 @@ func _process(dt: float) -> void:
 	age += dt
 	var t := clampf(age/duration,0,1)
 	lamp.color = ink
-	lamp.energy = [0.7,1.25,1.5][grade]*pow(1-t,2)
+	lamp.energy = [0.35,0.65,0.85][grade]*pow(1-t,2)*share()
 	if age >= duration:
 		queue_free()
 	else:
@@ -90,7 +90,7 @@ func _draw() -> void:
 	# Weicher Schein hinter dem Einschlag, damit er leuchtet und nicht klebt.
 	var heat := pow(fade,3)
 	for i: int in 6:
-		draw_circle(core,radius*(0.95-0.14*i)*grow,Color(ink,0.075*heat))
+		draw_circle(core,radius*(0.95-0.14*i)*grow,Color(ink,0.05*heat))
 	var star := pow(maxf(0.0,1.0-t*3.4),1.3)
 	if star > 0.02:
 		for i: int in spikes.size():
@@ -144,7 +144,7 @@ class Stain extends Node2D:
 		var stain := Stain.new()
 		stain.position = target.position
 		stain.z_index = -1
-		for i: int in [2,5,9][power]:
+		for i: int in [1,3,5][power]:
 			var spread := Vector2.from_angle(way.angle()+dice.randfn(0.0,0.5)) if way != Vector2.ZERO else Vector2.from_angle(dice.randf()*TAU)
 			var far := dice.randf_range(14,[52,84,104][power])
 			stain.spots.append([spread*far,dice.randf_range(2.5,5.0)*(1.0+0.35*power),spread.angle(),dice.randf_range(1.2,2.2)])
