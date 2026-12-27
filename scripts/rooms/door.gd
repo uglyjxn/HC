@@ -27,4 +27,4 @@ func _draw() -> void:
 			draw_line(spot-arm*0.6,spot+arm*0.6,Color("ff5b4d"),4,true)
 	if near and unlocked:
 		# Unterhalb von Elias, der höchstens 57 Pixel vor der Schwelle steht.
-		DoorSign.write(self, "E / A   •   Betreten", UiStyle.font("fett"), 20, Vector2(0, 84), 260, DoorSign.CREAM, 6)
+		UiStyle.prompt(self, "Betreten", Vector2(0, 82), 22)

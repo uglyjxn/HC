@@ -5,13 +5,19 @@ extends Node2D
 # Den Körper zeichnet das Sprite (HunterSprite bzw. EnemySprite).
 @onready var actor := get_parent() as Fighter
 var overlay := Node2D.new()
-const MARKS := {"poison":"Gift","burn":"Glut","frost":"Frost","vulnerable":"Mal","weak":"Schwäche","rage":"Wut"}
+# Gift, Glut, Frost, Mal, Schwäche und Wut als Bilder aus tools/props/gods.py.
+const MARKS: Dictionary[StringName,Texture2D] = {
+	&"poison": preload("res://assets/states/poison.png"), &"burn": preload("res://assets/states/burn.png"), &"frost": preload("res://assets/states/frost.png"),
+	&"vulnerable": preload("res://assets/states/vulnerable.png"), &"weak": preload("res://assets/states/weak.png"), &"rage": preload("res://assets/states/rage.png"),
+}
+const MARK := 30.0
 # So lange steht der Name über einem neuen Gegner.
 const INTRO := 2.6
 var age := 0.0
 
 func _ready() -> void:
 	overlay.z_index = 1
+	overlay.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	overlay.draw.connect(draw_overlay)
 	add_child(overlay)
 
@@ -103,6 +109,7 @@ func draw_overlay() -> void:
 			pressure(top)
 			combo_pips(top)
 			return
+	var marked := marks()
 	if actor is Revenant:
 		var data: EnemyData = actor.data
 		# Eliten tragen ihren Namen dauerhaft, alle anderen stellen sich nur kurz vor.
@@ -111,12 +118,11 @@ func draw_overlay() -> void:
 			var title := data.alias if data.alias else data.title
 			if data.elite and data.second.is_empty():
 				title = "Elite · "+title
-			write(title,top-(32 if marks() == "" else 40),20 if data.elite else 17,Color("ffd77a") if data.elite else data.tint.lightened(0.45),shown)
+			write(title,top-(32 if marked.is_empty() else 50),20 if data.elite else 17,Color("ffd77a") if data.elite else data.tint.lightened(0.45),shown)
 	for i: int in actor.status.count(&"mark"):
 		overlay.draw_circle(Vector2(-10+i*10,top-15),4,Color("ffe7a2"))
-	var line := marks()
-	if line != "":
-		write(line,top-21,16,Color("ffe5a0"))
+	if not marked.is_empty():
+		show_marks(marked,top-24)
 	var hp := actor.health
 	var wide := 92.0 if actor is Revenant and actor.data.alias else 46.0
 	bar(top, float(hp.current)/hp.maximum, color, wide)
@@ -133,13 +139,27 @@ func combo_pips(top: float) -> void:
 		overlay.draw_circle(v,5.5,Color("0c0d13"))
 		overlay.draw_circle(v,4,Color("ffcf6b") if i < state[0] else Color("4a4650"))
 
-func marks() -> String:
-	var parts: PackedStringArray = []
-	for kind: String in MARKS:
+# Zustände der Figur mit ihrer Stärke.
+func marks() -> Array[Array]:
+	var list: Array[Array] = []
+	for kind: StringName in MARKS:
 		var n := actor.status.count(kind)
 		if n > 0:
-			parts.append("%s %d" % [MARKS[kind],n])
-	return "  ".join(parts)
+			list.append([MARKS[kind],str(n)])
+	return list
+
+func show_marks(list: Array[Array], y: float) -> void:
+	var font := UiStyle.font("zahl")
+	var wide := 0.0
+	for mark: Array in list:
+		mark.append(MARK+2+font.get_string_size(mark[1],HORIZONTAL_ALIGNMENT_LEFT,-1,19).x+7)
+		wide += mark[2]
+	var x := (7-wide)*0.5
+	for mark: Array in list:
+		overlay.draw_texture_rect(mark[0],Rect2(x,y-MARK*0.5,MARK,MARK),false)
+		overlay.draw_string_outline(font,Vector2(x+MARK+1,y+7),mark[1],HORIZONTAL_ALIGNMENT_LEFT,-1,19,6,Color("0b0814"))
+		overlay.draw_string(font,Vector2(x+MARK+1,y+7),mark[1],HORIZONTAL_ALIGNMENT_LEFT,-1,19,Color("fff1d2"))
+		x += mark[2]
 
 func write(value: String, y: float, size: int, color: Color, alpha := 1.0) -> void:
 	var font := UiStyle.font("menu_fett")
