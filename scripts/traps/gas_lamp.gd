@@ -21,6 +21,7 @@ var flash: CourtGlow
 # Zeit seit der letzten Stichflamme.
 var burnt := 9.0
 var lit := false
+var near := false
 # Zuletzt gezeichneter Zustand. Nach einer Stichflamme braucht es noch ein ruhiges Bild.
 var drawn := false
 var restless := true
@@ -53,6 +54,7 @@ func rest() -> void:
 
 func tick(dt: float, hero: Hunter, foes: Array[Revenant]) -> void:
 	timer -= dt
+	near = position.distance_to(hero.position) <= REACH+DangerGround.NEAR
 	if timer > 0:
 		return
 	burnt = 0.0
@@ -91,16 +93,16 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO,REACH*0.55,Color("0a071238"))
 	if not lit:
 		return
-	for i: int in 16:
-		draw_arc(Vector2.ZERO,REACH,i*TAU/16,(i+0.55)*TAU/16,5,Color(tone,0.34),2.5,true)
 	var heat := clampf(1.0-timer/WARN,0,1)
 	if heat <= 0:
+		for i: int in 16:
+			draw_arc(Vector2.ZERO,REACH,i*TAU/16,(i+0.35)*TAU/16,4,Color(tone,0.2),2,true)
 		return
-	# Dieselbe Sprache wie die Warnflächen der Gegner: Die helle Linie erreicht den Rand beim Schlag.
-	draw_circle(Vector2.ZERO,REACH,Color(1,0.2,0.05,0.13+0.2*heat))
-	draw_arc(Vector2.ZERO,REACH,0,TAU,64,Color("4a1410"),6,true)
-	draw_arc(Vector2.ZERO,REACH,0,TAU,64,Color("ff6a3c"),3,true)
-	draw_arc(Vector2.ZERO,REACH*(0.15+0.85*heat),0,TAU,64,Color("ffe2aa"),2,true)
+	# Dieselbe Sprache wie DangerGround: gedämpft, solange Elias weit weg ist, die Füllung erreicht den Rand beim Schlag.
+	draw_circle(Vector2.ZERO,REACH,Color(1,0.3,0.1,0.18 if near else 0.08))
+	if near:
+		draw_circle(Vector2.ZERO,REACH*heat,Color(1,0.3,0.1,0.1+0.14*heat))
+	draw_arc(Vector2.ZERO,REACH,0,TAU,64,Color("ff7a48") if near else Color(1,0.48,0.28,0.38),2.5 if near else 1.5,true)
 
 # Stichflammen, in Bildschirmpixeln gezeichnet, damit sie aufrecht stehen.
 func draw_fire() -> void:

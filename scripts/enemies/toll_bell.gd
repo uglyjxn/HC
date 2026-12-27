@@ -1,7 +1,7 @@
 class_name TollBell
 extends Node2D
 
-# Eine Domglocke fällt auf die markierte Stelle. Den Schaden macht AttackPattern.
+# Eine Domglocke fällt auf die markierte Stelle. Den Schaden macht AttackPattern, die Fläche zeichnet DangerGround.
 var radius := 84.0
 var fuse := 0.85
 var age := 0.0
@@ -20,10 +20,6 @@ func _process(_dt: float) -> void:
 
 func _draw() -> void:
 	var p := progress()
-	draw_circle(Vector2.ZERO,radius,Color(1,0.03,0.095,0.12+p*0.2))
-	draw_arc(Vector2.ZERO,radius,0,TAU,56,Color("510e25"),6,true)
-	draw_arc(Vector2.ZERO,radius,0,TAU,56,Color("ff4a56"),3,true)
-	draw_arc(Vector2.ZERO,radius*(0.15+0.85*p),0,TAU,56,Color("ffe2aa"),2,true)
 	# Der Schatten wächst, dann kommt die Glocke.
 	draw_circle(Vector2.ZERO,radius*0.6*p,Color(0,0,0,0.4*p))
 	var fall := (p-(1.0-DROP))/DROP

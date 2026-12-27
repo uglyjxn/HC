@@ -40,17 +40,20 @@ func tint() -> Color:
 func _draw() -> void:
 	var hero := actor as Hunter
 	draw_circle(Vector2.ZERO, 26, Color("00000070"))
+	# Bei Gegnern zählt die Blickrichtung nur, wenn ihr Rücken offen ist.
+	var pointed := true
 	if actor is Revenant:
 		var enemy := actor as Revenant
+		pointed = enemy.data.shell > 0
 		if enemy.data.elite:
 			draw_circle(Vector2.ZERO, 40, Color("f1ca76"), false, 3)
 		var sprite := enemy.get_node_or_null("Sprite") as EnemySprite
-		if sprite and enemy.state == Revenant.State.TELEGRAPH:
-			# Fortschrittsbogen wie in der Bewegungsstudie.
+		if DangerGround.style == 2 and sprite and enemy.state == Revenant.State.TELEGRAPH:
 			draw_arc(Vector2.ZERO, 47, -PI/2, -PI/2 + TAU*maxf(0.001,sprite.telegraph), 48, Color("ffd694"), 2)
 	var front := actor.facing
 	var side := front.orthogonal()
-	draw_colored_polygon(PackedVector2Array([front*38, front*24+side*6, front*24-side*6]), Color("fff3db99"))
+	if pointed:
+		draw_colored_polygon(PackedVector2Array([front*38, front*24+side*6, front*24-side*6]), Color("fff3db99"))
 	if hero:
 		var spear := hero.attack.weapon.returning
 		if hero.attack.windup > 0:
