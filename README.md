@@ -489,3 +489,14 @@ Die schräg projizierte Spielfläche entsteht über den Canvas-Transform in scri
 - Starte tests/combat/duel.tscn und tests/combat/feedback.tscn einzeln mit F6. Erwartet wird jeweils PASS im Ausgabefenster.
 
 Die Werte sind vorläufig. Das Balancing folgt nach Fertigstellung der Systeme. PHASE_2A.md und QUELLTEXT_2A.md dokumentieren den früheren Stand.
+
+## Effekte und Geschosse
+
+Alle Geschosse, Augment-Körper, Schweife, Blitze und Explosionen sind Blender-Modelle im Tusche-Stil. Die Modelle stehen in `tools/effects/models.py`, `python3 tools/effects/render.py [Name ...]` schreibt die Bilder nach `assets/effects/`.
+
+- `FxSkin` (`scripts/effects/fx_skin.gd`) hängt das Bild an den Körper, der Bewegung und Treffer rechnet. Eine neue Art braucht einen Eintrag in `SHEETS`, bei Bedarf in `TAILS` und `TINTS`, und einen Zweig in `_process`.
+- `FxSkin.blast` ist die Explosion am Boden, `FxSkin.hit` der zackige Aufschlag. `Ink.spawn` mit `ring` und `hit` ruft beide selbst auf.
+- `FxZone` zeichnet Flächen, die liegen bleiben (Frost, Gift, Glut), und die Marke vor einem Einschlag.
+- Reine Leuchteffekte sind Tonwerte in Grau. `fx_tone.gdshader` färbt sie in der Farbe des Gottes.
+- Die Bilder sind größer als die Trefferflächen, der Schaden richtet sich weiter nach den Radien in `WildPowers` und `WeaponCombos`.
+- Film mit allen Effekten: `tools/capture_effects.tscn -- shots|bodies|calls`.
