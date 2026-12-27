@@ -162,9 +162,7 @@ func apply(rule: EffectRule, target: Fighter, scale: float) -> void:
 			call_sisters(seconds,amount*0.01)
 		"undead":
 			for i: int in int(rule.amount):
-				var ghoul := Ghoul.new()
-				build.town.get_node("Entities").add_child(ghoul)
-				ghoul.rise(build.town,Vector2(52*(1 if i % 2 == 0 else -1),0),seconds)
+				Ghoul.summon.call_deferred(build.town,Vector2(52*(1 if i % 2 == 0 else -1),0),seconds)
 		_:
 			powers.apply(rule,target,amount,seconds)
 

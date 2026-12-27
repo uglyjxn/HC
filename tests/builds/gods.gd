@@ -126,6 +126,7 @@ func kills() -> void:
 	await give("gravedigger",[Vector2(60,0),Vector2(70,40),Vector2(70,-40),Vector2(90,0),Vector2(200,0)])
 	for i: int in 4:
 		fell(0)
+	await frames(1)
 	proof(hero.get_parent().get_children().any(func(child: Node) -> bool: return child is Ghoul),"gravedigger")
 	await give("bread",[Vector2(30,0),Vector2(30,10),Vector2(30,-10),Vector2(20,0),Vector2(20,10),Vector2(120,0)])
 	hero.health.current = 50

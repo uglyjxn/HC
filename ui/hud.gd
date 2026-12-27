@@ -10,6 +10,12 @@ const GEM_STEP:=54.0
 var town:OldTown
 var player:Hunter
 var face:=Node2D.new()
+# Ebene der Fund-Regale links, brush ist die Ebene, auf die gerade gezeichnet wird.
+var rack:=Node2D.new()
+var brush:=face
+var shown:Array=[]
+# Mitte jeder Raute und ihr Fund, für den Hinweis unter dem Mauszeiger.
+var spots:Array[Array]=[]
 var duration:=0.0
 var notice:=""
 var lag:=1.0
@@ -34,6 +40,11 @@ var hovered_y:=0.0
 func setup(actor:Hunter)->void:
 	player=actor
 	face.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	rack.texture_filter=face.texture_filter
+	rack.draw.connect(fill_rack)
+	# Nach einer neuen Fenstergröße braucht die Schrift neue Bilder.
+	get_viewport().size_changed.connect(rack.queue_redraw)
+	add_child(rack)
 	add_child(face)
 	face.draw.connect(paint)
 	EventBus.impact.connect(func(at:Vector2,amount:int,heavy:bool,friendly:bool)->void:
@@ -55,14 +66,16 @@ func _process(dt:float)->void:
 	subtitle_time-=dt
 	for f in floaters:f.t+=dt
 	floaters=floaters.filter(func(f:Dictionary)->bool:return f.t<.85)
-	if town:watch_room()
+	if town:
+		watch_room()
+		watch_rack()
 	lag=move_toward(lag,float(player.health.current)/player.health.maximum,dt*.57)
 	face.queue_redraw()
 
 func label(x:float,y:float,w:float,title:String,size:=15,col:=PAPER,kind:="fett")->void:
 	var font:=UiStyle.font(kind,2 if kind=="titel" else 0)
-	face.draw_string(font,Vector2(x,y+1),title,HORIZONTAL_ALIGNMENT_CENTER,w,size,Color(0,0,0,.8))
-	face.draw_string(font,Vector2(x,y),title,HORIZONTAL_ALIGNMENT_CENTER,w,size,col)
+	brush.draw_string(font,Vector2(x,y+1),title,HORIZONTAL_ALIGNMENT_CENTER,w,size,Color(0,0,0,.8))
+	brush.draw_string(font,Vector2(x,y),title,HORIZONTAL_ALIGNMENT_CENTER,w,size,col)
 
 # Text ohne Tafel, mit dunklem Umriss für hellen Boden. Rechtsbündig endet er bei x+300.
 func note(x:float,y:float,value:String,size:=15,col:=PAPER,align:=HORIZONTAL_ALIGNMENT_LEFT)->void:
@@ -90,8 +103,8 @@ func bar(x:float,y:float,w:float,h:float,value:float,col:Color,trail:=0.0)->void
 # Raute mit Mittelpunkt c, Rahmen in der Farbe des Fundes.
 func gem(c:Vector2,col:Color)->void:
 	var path:=PackedVector2Array([c+Vector2(0,-GEM),c+Vector2(GEM,0),c+Vector2(0,GEM),c+Vector2(-GEM,0),c+Vector2(0,-GEM)])
-	face.draw_colored_polygon(path.slice(0,4),DARK)
-	face.draw_polyline(path,Color(col,.9),1.6,true)
+	brush.draw_colored_polygon(path.slice(0,4),DARK)
+	brush.draw_polyline(path,Color(col,.9),1.6,true)
 
 # Eine Reihe Rauten ab Mittelpunkt c nach unten. Gibt zurück, wo die nächste Raute säße.
 func shelf(entries:Array,c:Vector2,limit:int)->Vector2:
@@ -105,25 +118,41 @@ func shelf(entries:Array,c:Vector2,limit:int)->Vector2:
 		var hue:=UiStyle.TROPHY if entry.item.slot=="Trophäe" else Seal.tone(ids[0])
 		gem(c,hue)
 		if entry.item.icon:
-			face.draw_texture_rect(entry.item.icon,Rect2(c-Vector2(15,15),Vector2(30,30)),false)
+			brush.draw_texture_rect(entry.item.icon,Rect2(c-Vector2(15,15),Vector2(30,30)),false)
 		elif ids.size()>1:
 			# Duo: beide Götterzeichen, je in ihrer Farbe.
-			Seal.glyph(face,ids[0],c+Vector2(-7,-1),.55,hue)
-			Seal.glyph(face,ids[1],c+Vector2(8,1),.55,Seal.tone(ids[1]))
+			Seal.glyph(brush,ids[0],c+Vector2(-7,-1),.55,hue)
+			Seal.glyph(brush,ids[1],c+Vector2(8,1),.55,Seal.tone(ids[1]))
 		else:
-			Seal.glyph(face,ids[0],c,.8,hue)
+			Seal.glyph(brush,ids[0],c,.8,hue)
 		if BuildManager.shelf(entry.item)=="Segen":
 			# Kleine Raute in der Farbe der Seltenheit.
 			var v:=c+Vector2(0,-GEM+3)
-			face.draw_colored_polygon(PackedVector2Array([v+Vector2(0,-6),v+Vector2(6,0),v+Vector2(0,6),v+Vector2(-6,0)]),FactCard.rank_tone(entry))
+			brush.draw_colored_polygon(PackedVector2Array([v+Vector2(0,-6),v+Vector2(6,0),v+Vector2(0,6),v+Vector2(-6,0)]),FactCard.rank_tone(entry))
 		if entry.level>1:
 			label(c.x-9,c.y+21,18,"×2" if entry.item.slot=="Augment" else str(entry.level),12,PAPER,"zahl")
-		var off:=(get_viewport().get_mouse_position()-c).abs()
-		if off.x+off.y<GEM:
-			hovered=entry
-			hovered_y=c.y
+		spots.append([c,entry])
 		c.y+=GEM_STEP
 	return c
+
+# Segen außen, Augments um eine halbe Raute versetzt in den Lücken, Trophäen auf der anderen Seite der Augments.
+func fill_rack()->void:
+	brush=rack
+	spots.clear()
+	var shelves:={"Segen":[],"Augment":[],"Trophäe":[]}
+	for entry in town.build.active if town and RunManager.current else []:shelves[BuildManager.shelf(entry.item)].append(entry)
+	shelf(shelves["Segen"],Vector2(50,108),9)
+	shelf(shelves["Augment"],Vector2(50+GEM_STEP*.5,108+GEM_STEP*.5),8)
+	shelf(shelves["Trophäe"],Vector2(50+GEM_STEP,108),9)
+	brush=face
+
+# Die Regale kosten viele Striche und ändern sich nur mit einem Fund. Darum nur dann neu zeichnen.
+func watch_rack()->void:
+	var state:Array=[]
+	for entry in town.build.active:state.append_array([entry.item,entry.level,entry.tier])
+	if state!=shown:
+		shown=state
+		rack.queue_redraw()
 
 # Ist kein Gegner im Bild, zeigt eine Klinge am Rand zum nächsten.
 func seek()->void:
@@ -151,8 +180,8 @@ func paint()->void:
 	var hp:=player.health
 	var build:=town.build
 	# Schlankes HUD: Werte ohne Tafeln an den Bildrändern, die Mitte bleibt frei.
-	for i in 40:
-		face.draw_rect(Rect2(0,720-i*2,1280,2),Color(.02,.03,.06,.55*(1.0-i/40.0)))
+	var night:=Color(.02,.03,.06,.55)
+	face.draw_primitive(PackedVector2Array([Vector2(0,720),Vector2(1280,720),Vector2(1280,640),Vector2(0,640)]),PackedColorArray([night,night,Color(night,0),Color(night,0)]),PackedVector2Array())
 	var info:="Erkundung" if RunManager.cleared else (("Duell   ·   noch %d s"%ceili(town.duel) if town.duel>0 else (town.trial.status() if town.trial else "Station   ·   E")) if stop.peaceful() else "Welle %d / %d"%[mini(town.wave+int(town.delay>0),stop.waves.size()),stop.waves.size()])
 	note(28,36,info,16,GOLD)
 	note(952,36,"%d Gold"%RunManager.gold,16,GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -200,13 +229,13 @@ func paint()->void:
 		mark+=16
 	note(952,678,"F   Anrufung   %d %%"%int(build.charge),14,PAPER,HORIZONTAL_ALIGNMENT_RIGHT)
 	bar(1112,688,140,7,build.charge/100,JADE)
-	# Segen außen, Augments um eine halbe Raute versetzt in den Lücken, Trophäen auf der anderen Seite der Augments.
-	var shelves:={"Segen":[],"Augment":[],"Trophäe":[]}
-	for entry in build.active:shelves[build.shelf(entry.item)].append(entry)
 	hovered=null
-	shelf(shelves["Segen"],Vector2(50,108),9)
-	shelf(shelves["Augment"],Vector2(50+GEM_STEP*.5,108+GEM_STEP*.5),8)
-	shelf(shelves["Trophäe"],Vector2(50+GEM_STEP,108),9)
+	var mouse:=get_viewport().get_mouse_position()
+	for spot in spots:
+		var off:Vector2=(mouse-spot[0]).abs()
+		if off.x+off.y<GEM:
+			hovered=spot[1]
+			hovered_y=spot[0].y
 	if hovered:
 		var hue:=Seal.tone(hovered.item.patron.split(" + ")[0])
 		var extra:=hovered.item.combo if hovered.item.slot=="Augment" else FactCard.rank(hovered)+"   ·   Stufe "+str(hovered.level)

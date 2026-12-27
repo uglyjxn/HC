@@ -113,7 +113,7 @@ func swim(channel: SluiceChannel) -> Vector2:
 			# Unter dem Steg hindurch.
 			return channel.along(position.x)*signf(target.position.x-position.x)*stats.speed
 		var heading := position.direction_to(berth)
-		return steer(self,berth,paths,heading)*stats.speed*1.35
+		return pursuit(berth,heading)*stats.speed*1.35
 	if not channel.flooding():
 		return Vector2.ZERO
 	var ahead := target.position.x-position.x
@@ -213,10 +213,27 @@ func aim() -> Vector2:
 
 # Die Wegsuche läuft je Gegner nur jedes sechste Bild, in großen Räumen kostet sie sonst zu viel.
 var way := Vector2.ZERO
-func pursuit() -> Vector2:
+func pursuit(goal := aim(), heading := facing) -> Vector2:
 	if way == Vector2.ZERO or (Engine.get_physics_frames()+get_instance_id()) % 6 == 0:
-		way = steer(self,aim(),paths,facing)
+		way = steer(self,goal,paths,heading)
 	return way
+
+# Freie Zelle neben einer gesperrten, möglichst auf der Seite von from. Zu einem gesperrten Ziel (Rinne, Bodenkante)
+# sucht Godot sonst jedes Mal den ganzen Raum ab, in den Sielen waren das 4 ms je Gegner und Bild.
+const NUDGE := 8
+static func open_cell(paths: AStarGrid2D, cell: Vector2i, from: Vector2i) -> Vector2i:
+	if not paths.is_point_solid(cell):
+		return cell
+	var best := cell
+	var score := INF
+	for x: int in range(-NUDGE,NUDGE+1):
+		for y: int in range(-NUDGE,NUDGE+1):
+			var spot := cell+Vector2i(x,y)
+			var cost := 2.0*Vector2(x,y).length()+spot.distance_to(from)
+			if cost < score and paths.is_in_boundsv(spot) and not paths.is_point_solid(spot):
+				best = spot
+				score = cost
+	return best
 
 # Weg zum Ziel, auch für verbündete Wiedergänger.
 static func steer(body: Node2D, to: Vector2, paths: AStarGrid2D, facing: Vector2) -> Vector2:
@@ -235,13 +252,10 @@ static func steer(body: Node2D, to: Vector2, paths: AStarGrid2D, facing: Vector2
 		return facing
 	var start := Vector2i((body.global_position / paths.cell_size).round())
 	var goal := Vector2i((to / paths.cell_size).round())
-	if paths.is_point_solid(start):
-		for neighbor: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
-			if not paths.is_point_solid(start + neighbor):
-				start += neighbor
-				break
 	if not paths.is_in_boundsv(start) or not paths.is_in_boundsv(goal):
 		return facing
+	start = open_cell(paths,start,start)
+	goal = open_cell(paths,goal,start)
 	var route := paths.get_point_path(start, goal, true)
 	for point: Vector2 in route:
 		if body.global_position.distance_to(point) > 12:

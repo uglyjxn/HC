@@ -15,6 +15,12 @@ var clock := 0.0
 var victim: Revenant
 var bitten := false
 
+# Mit call_deferred aufrufen: Er entsteht oft mitten in einem Treffer, und dort nimmt die Physik keine neuen Körper an.
+static func summon(room: OldTown, offset: Vector2, seconds: float) -> void:
+	var ghoul := Ghoul.new()
+	room.get_node("Entities").add_child(ghoul)
+	ghoul.rise(room,offset,seconds)
+
 func rise(room: OldTown, offset: Vector2, seconds: float) -> void:
 	town = room
 	remaining = seconds

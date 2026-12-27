@@ -151,8 +151,9 @@ func sweep(town: OldTown) -> void:
 
 func _process(dt: float) -> void:
 	var goal: float = [0.0,0.3,1.0][tide]
-	level = move_toward(level,goal,dt*(3.2 if tide == Tide.FLOOD else 0.9))
-	settle()
+	if level != goal:
+		level = move_toward(level,goal,dt*(3.2 if tide == Tide.FLOOD else 0.9))
+		settle()
 	paint.set_shader_parameter("level",level)
 	paint.set_shader_parameter("rage",move_toward(paint.get_shader_parameter("rage") if paint.get_shader_parameter("rage") != null else 0.0,float(tide != Tide.EBB),dt*2.0))
 	queue_redraw()

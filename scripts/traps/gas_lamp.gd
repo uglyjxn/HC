@@ -21,6 +21,9 @@ var flash: CourtGlow
 # Zeit seit der letzten Stichflamme.
 var burnt := 9.0
 var lit := false
+# Zuletzt gezeichneter Zustand. Nach einer Stichflamme braucht es noch ein ruhiges Bild.
+var drawn := false
+var restless := true
 
 # Vor der Wegsuche aufrufen, damit Gegner um den Fuß herumlaufen.
 func plant(layout: RoomLayout, viewer: Node2D, area: int) -> void:
@@ -73,8 +76,12 @@ func _process(dt: float) -> void:
 		prop.sprite.position.x = sin(timer*70)*2.5*heat
 		var glow := 1.0+0.45*heat+0.8*blaze
 		prop.sprite.modulate = Color(glow,glow,glow,prop.sprite.modulate.a)
-	queue_redraw()
-	fire.queue_redraw()
+	# Zwischen zwei Stichflammen steht das Bild still.
+	if heat > 0 or blaze > 0 or drawn != lit or restless:
+		restless = heat > 0 or blaze > 0
+		drawn = lit
+		queue_redraw()
+		fire.queue_redraw()
 
 func _draw() -> void:
 	if prop == null:

@@ -361,9 +361,7 @@ func apply(rule: EffectRule, target: Fighter, amount: int, seconds: float) -> bo
 				build.executor.lightning(foe,amount)
 		"graveyard":
 			if build.kills % GRAVE_KILLS == 0:
-				var ghoul := Ghoul.new()
-				build.town.get_node("Entities").add_child(ghoul)
-				ghoul.rise(build.town,at-hero.position,seconds)
+				Ghoul.summon.call_deferred(build.town,at-hero.position,seconds)
 		"spear_storm":
 			rain("spear","Wodan",12,0.09,amount,70,180)
 		"wrath":

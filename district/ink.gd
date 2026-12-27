@@ -47,18 +47,34 @@ func shard(p:Vector2,v:Vector2,width:float,col:Color)->void:
 	if v.length_squared()<.25 or width<.1:return
 	var side:=v.normalized().orthogonal()*width
 	var mid:=p+v*.34
-	draw_colored_polygon(PackedVector2Array([p,mid+side,p+v,mid-side]),col)
+	draw_primitive(PackedVector2Array([p,mid+side,p+v,mid-side]),PackedColorArray([col,col,col,col]),PackedVector2Array())
+
+# Ein Strich ist ein Band aus festen Vierecken. Was nur von der Stelle im Strich abhängt, steht in Tabellen,
+# und die Dreiecke sind vorgegeben: Godot müsste jedes Polygon sonst in jedem Bild neu zerlegen.
+const STEPS:=41
+static var swell:PackedFloat32Array
+static var wobble:PackedFloat32Array
+static var band:PackedInt32Array
+static func prepare()->void:
+	for i in STEPS:
+		var u:=i/float(STEPS-1)
+		swell.append(pow(maxf(.0001,sin(PI*u)),.68)*(.25+.75*u))
+		wobble.append(1+.007*sin(u*34)+.009*cos(u*17))
+		if i<STEPS-1:
+			var k:=i*2
+			band.append_array([k,k+1,k+2,k+1,k+3,k+2])
 
 func stroke(r:float,start:float,sweep:float,width:float,col:Color)->void:
+	if band.is_empty():prepare()
 	var pts:=PackedVector2Array()
-	for i in 41:
-		var u:=i*.025
-		var thick:=width*pow(maxf(.0001,sin(PI*u)),.68)*(.25+.75*u)
-		thick*=1+.105*sin(u*47+r)+.08*cos(u*63)
-		var d:=Vector2.from_angle(start+sweep*u)*(1+.007*sin(u*34)+.009*cos(u*17))
-		pts.append(d*(r+thick))
-		pts.insert(0,d*(r-thick))
-	draw_colored_polygon(pts,col)
+	pts.resize(STEPS*2)
+	for i in STEPS:
+		var u:=i/float(STEPS-1)
+		var thick:=width*swell[i]*(1+.105*sin(u*47+r)+.08*cos(u*63))
+		var d:=Vector2.from_angle(start+sweep*u)*wobble[i]
+		pts[i*2]=d*(r+thick)
+		pts[i*2+1]=d*(r-thick)
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(),band,pts,PackedColorArray([col]))
 
 func _draw()->void:
 	if age>=duration*.97:return

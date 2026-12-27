@@ -17,8 +17,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	age += delta
-	queue_redraw()
-	overlay.queue_redraw()
+	# Namen und Balken ragen bis zu 200 Pixel über die Figur hinaus.
+	if actor is Hunter or get_viewport_rect().grow(200).has_point(get_global_transform_with_canvas().origin):
+		queue_redraw()
+		overlay.queue_redraw()
 
 func head() -> float:
 	var sprite := actor.get_node_or_null("Sprite")

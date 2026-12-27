@@ -23,6 +23,10 @@ func _process(delta: float) -> void:
 	time += delta
 	queue_redraw()
 
+# Ausschnitt des Raums, den die Kamera gerade zeigt.
+func sight() -> Rect2:
+	return (get_global_transform_with_canvas().affine_inverse()*get_viewport_rect()).grow(20)
+
 func _draw() -> void:
 	var tone: Color = TONES.get(region,Color.WHITE)
 	if region == "old_town":
@@ -33,27 +37,34 @@ func _draw() -> void:
 
 # Drei Ebenen: ferne Körner, Flocken und wenige große ganz vorn.
 func snow(tone: Color) -> void:
-	var view := (get_global_transform_with_canvas().affine_inverse()*get_viewport_rect()).grow(20)
+	var view := sight()
 	var gust := 0.5+0.5*sin(time*0.23)+0.3*sin(time*0.71)
 	for i: int in roundi(420*plenty):
 		var near := 0 if i % 21 < 13 else (1 if i % 21 < 20 else 2)
 		var pace: float = [62.0,118.0,230.0][near]
-		var size: float = [1.9,3.4,6.0][near]*(0.7+0.6*fposmod(i*0.618,1.0))
-		var drift := pace*(0.35+0.4*gust)
-		var x := box.position.x+fposmod(313.71*i-drift*0.35*time+18*sin(time*1.1+i),box.size.x)
+		# Die Höhe zuerst: Sie ist billig und sortiert die meisten Flocken außerhalb des Bilds aus.
 		var y := box.position.y+fposmod(543.17*i+pace*time,box.size.y)
-		if not view.has_point(Vector2(x,y)):
+		if y < view.position.y or y > view.end.y:
 			continue
+		var x := box.position.x+fposmod(313.71*i-pace*(0.35+0.4*gust)*0.35*time+18*sin(time*1.1+i),box.size.x)
+		if x < view.position.x or x > view.end.x:
+			continue
+		var size: float = [1.9,3.4,6.0][near]*(0.7+0.6*fposmod(i*0.618,1.0))
 		var turn := time*(0.8+0.4*sin(i))+i
 		var way := Vector2(cos(turn),0.55*sin(turn)+0.7).normalized()*size
 		draw_line(Vector2(x,y)-way,Vector2(x,y)+way,Color(tone,[0.42,0.75,0.40][near]),size*0.95)
 
 # Staub steigt im Licht und blinkt auf, wenn er sich dreht.
 func motes(tone: Color, count: int) -> void:
+	var view := sight()
 	for i: int in count:
 		var size := 0.8+1.5*fposmod(i*0.618,1.0)
-		var x := box.position.x+fposmod(313.71*i+8*time*size+26*sin(time*0.5+i),box.size.x)
 		var y := box.position.y+fposmod(543.17*i-15*time*size,box.size.y)
+		if y < view.position.y or y > view.end.y:
+			continue
+		var x := box.position.x+fposmod(313.71*i+8*time*size+26*sin(time*0.5+i),box.size.x)
+		if x < view.position.x or x > view.end.x:
+			continue
 		var shine := pow(0.5+0.5*sin(time*1.4+i*2.1),3.0)
 		var way := Vector2.from_angle(time*0.7+i)*size
 		draw_line(Vector2(x,y)-way,Vector2(x,y)+way,Color(tone,0.10+0.5*shine),size)

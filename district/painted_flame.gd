@@ -6,6 +6,11 @@ var height := 0.0
 var colors: Array = [Color("1fd98a"),Color("e6fff0")]
 var time := randf()*20.0
 var size := randf_range(0.85,1.2)
+# Dreißigmal je Sekunde reicht fürs Flackern, jede Flamme in ihrem eigenen Takt.
+const BEAT := 1.0/30.0
+var wait := randf()*BEAT
+# Halbe Breite der Flamme je Stützpunkt, von unten nach oben.
+static var girth := PackedFloat32Array(range(10).map(func(i: int) -> float: return sin(PI*pow(i/9.0,0.55))*(1.0-i/9.0*0.35)*7.0))
 
 func _ready() -> void:
 	var halo := CourtGlow.new()
@@ -17,6 +22,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	time += delta
+	wait -= delta
+	if wait > 0:
+		return
+	wait = maxf(0.0,wait+BEAT)
 	# Ein Raum hat über hundert Flammen, die meisten liegen außerhalb des Bilds.
 	if get_viewport_rect().grow(150).has_point(get_global_transform_with_canvas().origin):
 		queue_redraw()
@@ -26,7 +35,7 @@ func tongue(k: float, h: float) -> PackedVector2Array:
 	var right := PackedVector2Array()
 	for i: int in 10:
 		var t := i/9.0
-		var wide := sin(PI*pow(t,0.55))*(1.0-t*0.35)*7.0*k
+		var wide := girth[i]*k
 		var sway := (sin(time*7.0-t*4.0)*2.4+sin(time*12.3-t*6.0)*1.2)*t*t
 		left.append(Vector2(sway-wide,-t*h))
 		right.append(Vector2(sway+wide,-t*h))
