@@ -1,6 +1,6 @@
 extends Node2D
 
-# Bodenanzeigen (Schatten, Reichweite, Telegraph) unter der Figur.
+# Bodenanzeigen (Schatten, Reichweite) unter der Figur. Warnungen zeichnet DangerGround.
 # Balken, Titel, Marken und Status liegen in einer eigenen Ebene über allen Figuren.
 # Den Körper zeichnet das Sprite (HunterSprite bzw. EnemySprite).
 @onready var actor := get_parent() as Fighter
@@ -47,9 +47,6 @@ func _draw() -> void:
 		pointed = enemy.data.shell > 0
 		if enemy.data.elite:
 			draw_circle(Vector2.ZERO, 40, Color("f1ca76"), false, 3)
-		var sprite := enemy.get_node_or_null("Sprite") as EnemySprite
-		if DangerGround.style == 2 and sprite and enemy.state == Revenant.State.TELEGRAPH:
-			draw_arc(Vector2.ZERO, 47, -PI/2, -PI/2 + TAU*maxf(0.001,sprite.telegraph), 48, Color("ffd694"), 2)
 	var front := actor.facing
 	var side := front.orthogonal()
 	if pointed:

@@ -13,8 +13,6 @@ const AWAY := 85.0
 # Schmale Linien sind nur Schussrichtungen: ein kurzer Strich, bis zu Elias nur, wenn sie ihn treffen.
 const THIN := 8.0
 const STUB := 120.0
-# Vorschau der drei Fassungen: 0 ruhig, 1 verschmolzen und gleich stark, 2 nur Ränder.
-static var style := 0
 
 class Mark:
 	var node: Node2D
@@ -114,7 +112,7 @@ func _process(_dt: float) -> void:
 		if mark.parts.is_empty() and not thin(mark.node):
 			mark.parts = shapes(mark.node)
 		var away := distance(mark.node,mark.actor.target.position) if is_instance_valid(mark.actor.target) else INF
-		mark.loud = style > 0 or away < (AWAY if mark.loud else NEAR)
+		mark.loud = away < (AWAY if mark.loud else NEAR)
 		now.append_array([mark.node.get_instance_id(),int(mark.loud)])
 	if now != key:
 		key = now
@@ -173,12 +171,11 @@ func blend() -> void:
 				edges.append([line,all[i][1]])
 
 func _draw() -> void:
-	if style < 2:
-		for fill: Array in fills:
-			draw_colored_polygon(fill[0],Color(FILL,0.14 if fill[1] else 0.09))
-		for mark: Mark in marks:
-			if mark.loud and not mark.parts.is_empty():
-				swell(mark)
+	for fill: Array in fills:
+		draw_colored_polygon(fill[0],Color(FILL,0.14 if fill[1] else 0.09))
+	for mark: Mark in marks:
+		if mark.loud and not mark.parts.is_empty():
+			swell(mark)
 	for edge: Array in edges:
 		if edge[1]:
 			draw_polyline(edge[0],Color(SHADE,0.55),6,true)
@@ -187,8 +184,6 @@ func _draw() -> void:
 	for mark: Mark in marks:
 		if thin(mark.node):
 			aim(mark)
-		elif style == 2:
-			swell(mark)
 
 # Die Füllung wächst vom Gegner oder von der Mitte aus bis zum Rand.
 func swell(mark: Mark) -> void:
@@ -196,7 +191,6 @@ func swell(mark: Mark) -> void:
 	if t < 0.04:
 		return
 	var tone := Color(FILL,0.16+0.2*t)
-	var grown: PackedVector2Array
 	if mark.node is Line2D:
 		var points := track(mark.node)
 		var total := 0.0
@@ -206,22 +200,10 @@ func swell(mark: Mark) -> void:
 		for i: int in points.size()-1:
 			var part := minf(left,points[i].distance_to(points[i+1]))
 			if part > 1:
-				grown = lane(points[i],points[i].move_toward(points[i+1],part),mark.node.width)
-				show_swell(grown,tone)
+				draw_colored_polygon(lane(points[i],points[i].move_toward(points[i+1],part),mark.node.width),tone)
 			left -= part
 		return
-	if mark.node is TollBell:
-		grown = ring(mark.node.position,mark.node.radius*t)
-	else:
-		grown = sector(mark.node,mark.node.size_fx*t)
-	show_swell(grown,tone)
-
-func show_swell(shape: PackedVector2Array, tone: Color) -> void:
-	if style < 2:
-		draw_colored_polygon(shape,tone)
-	else:
-		shape.append(shape[0])
-		draw_polyline(shape,Color("ffe2aa",0.7),1.5,true)
+	draw_colored_polygon(ring(mark.node.position,mark.node.radius*t) if mark.node is TollBell else sector(mark.node,mark.node.size_fx*t),tone)
 
 func aim(mark: Mark) -> void:
 	var points := track(mark.node)
@@ -229,7 +211,6 @@ func aim(mark: Mark) -> void:
 	var from := points[0].move_toward(points[1],34)
 	var to := from.move_toward(points[1],STUB)
 	if mark.loud:
-		var ahead: float = points[0].distance_to(mark.actor.target.position)+30 if style == 0 else INF
-		to = points[0].move_toward(points[1],maxf(STUB,ahead))
+		to = points[0].move_toward(points[1],maxf(STUB,points[0].distance_to(mark.actor.target.position)+30))
 	var tone := Color(EDGE,(0.35+0.5*t) if mark.loud else 0.5)
 	draw_polyline_colors(PackedVector2Array([from,to]),PackedColorArray([tone,Color(EDGE,tone.a*0.25)]),3.0 if mark.loud else 2.0,true)

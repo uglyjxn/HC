@@ -1,10 +1,10 @@
 extends Node
 
 # Dichter Kampf im Weinkeller als Bilderfolge, für Vergleiche der Warnungen. Gleicher Ablauf bei jedem Aufruf.
-# Aufruf (mit Fenster): <godot> --path . --resolution 1920x1080 --fixed-fps 30 res://tools/capture_warnings.tscn -- out=/tmp/bilder style=0 room=5
+# Aufruf (mit Fenster): <godot> --path . --resolution 1920x1080 --fixed-fps 30 res://tools/capture_warnings.tscn -- out=/tmp/bilder room=5
 # Nutzt ein Wegwerf-Profil, die echte Spielstand-Datei bleibt unberührt.
 const CROWD: Array[String] = ["aufhocker","nachzehrer","lehmgolem","basilisk","pestmaid","aufhocker","weisse_frau","nachzehrer","basilisk"]
-var options := {"out":"/tmp/warnungen","style":"0","room":"5","first":"40","last":"190","every":"5","crowd":""}
+var options := {"out":"/tmp/warnungen","room":"5","first":"40","last":"190","every":"5","crowd":""}
 var main: Node
 var room: OldTown
 
@@ -17,8 +17,6 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		var pair := argument.split("=")
 		options[pair[0]] = pair[1]
-	if "style" in DangerGround:
-		DangerGround.style = int(options.style)
 	DirAccess.make_dir_recursive_absolute(options.out)
 	SaveManager.path = "res://.godot/capture_%d.json" % OS.get_process_id()
 	RunManager.pending_seed = 18800217
