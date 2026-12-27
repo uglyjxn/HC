@@ -24,6 +24,8 @@ var sprite: AnimatedSprite2D
 var skin: FxSkin
 
 func _ready() -> void:
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
+	reset_physics_interpolation()
 	# Aufrecht trotz gestauchter Welt. Die Tür liegt mit ihrer Schwelle am Boden.
 	if kind != "door":
 		scale.y = UP

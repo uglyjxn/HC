@@ -53,6 +53,10 @@ func _ready() -> void:
 		# Der Shader für Schweife, Blitze und Explosionen.
 		FxSkin.prepare(get_parent())
 		FxSkin.picture(self,"tail",Color.WHITE).modulate.a = 0.004
+	else:
+		# Fliegt im Physiktakt, gezeigt wird die Bewegung in jedem Bild.
+		physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
+		reset_physics_interpolation()
 	if kind in ["warm","ice"]:
 		# Leuchtet von selbst, sonst verschluckt das Raumlicht das Eis.
 		material = unlit_material()

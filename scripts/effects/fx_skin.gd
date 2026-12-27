@@ -143,6 +143,8 @@ func add_tail() -> void:
 	tail.offset = -TAIL_HEAD
 
 func _ready() -> void:
+	# Bewegt sich in jedem Bild selbst, nur der Körper darüber braucht Zwischenbilder.
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF
 	if kind in TAILS:
 		add_tail()
 	if kind == "guard":
