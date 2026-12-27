@@ -1,4 +1,4 @@
-extends "res://tools/capture_combos.gd"
+extends "res://tools/capture_forms.gd"
 
 # Neue Segen in Aktion, je Gott mehrere mit Untertitel:
 # <godot> --path . --write-movie film.avi --fixed-fps 60 res://tools/capture_gods.tscn -- wodan|perun|morrigan|perchta|veles|brigid
@@ -9,6 +9,24 @@ func blessed(caption: String, ids: Array, places: Array = CROWD, life := 900, st
 	for id: String in ids:
 		room.build.equip(room.build.make_entry(load("res://data/blessings/%s.tres" % id),1),true)
 	hero.dash.charges = hero.dash.maximum
+
+func scene(caption: String, ids: Array, places: Array, life := 500, still := 20.0) -> void:
+	wear(hero.attack.weapon.family)
+	room.build.executor.reset_room()
+	for id: String in ids:
+		room.build.equip(room.build.make_entry(load("res://data/augments/%s.tres" % id)),true)
+	hero.dash.charges = hero.dash.maximum
+	hero.ammo = Hunter.MAX_AMMO
+	hoard(places,life,["revenant"],still)
+	get_tree().current_scene.view.snap()
+	get_tree().current_scene.hud.banner.offset.y = -500
+	get_tree().current_scene.hud.say(caption,5)
+	await wait(26)
+
+func dash(way := Vector2.RIGHT) -> void:
+	walk(way,8)
+	await wait(1)
+	await press("dash",12)
 
 # Alle Filme zeigen den Säbel.
 func wear(id: String, augment := "") -> void:

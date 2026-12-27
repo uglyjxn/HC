@@ -5,9 +5,9 @@ extends Node2D
 # der Katakomben, grüner Dunst und Tropfen in den Sielen. Schnee, Nebel und Staub rechnet air.gdshader.
 # Anders als Figuren und Räume absichtlich ohne Tusche: weich, mit Tiefe und vom Licht des Raums gefärbt.
 const LOOKS := {
-	"old_town": {"fog_tint": Color("5f7fa8"), "fog": 0.62, "beams": 0.30, "fleck_tint": Color("e6f0ff"), "flecks": 1.0, "falling": 1.0},
+	"old_town": {"fog_tint": Color("5f7fa8"), "fog": 0.54, "beams": 0.30, "fleck_tint": Color("e6f0ff"), "flecks": 1.0, "falling": 1.0},
 	"catacombs": {"fog_tint": Color("6a4a3a"), "fog": 0.42, "beams": 0.0, "fleck_tint": Color("ffc47a"), "flecks": 0.8, "falling": 0.0},
-	"sewers": {"fog_tint": Color("3f8a78"), "fog": 0.66, "beams": 0.0, "fleck_tint": Color("b8ffe0"), "flecks": 0.45, "falling": 0.0}
+	"sewers": {"fog_tint": Color("3f8a78"), "fog": 0.46, "beams": 0.0, "fleck_tint": Color("b8ffe0"), "flecks": 0.45, "falling": 0.0}
 }
 const DROPS := {"old_town": 0, "catacombs": 8, "sewers": 26}
 const WET := Color("a8e8e0")

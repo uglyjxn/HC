@@ -91,12 +91,14 @@ void fragment() {
 
 	vec2 c = corner;
 	float sum = 0.0;
-	sum += layer(at + c * 0.94, 34.0, 1.0, 0.7, 34.0, 0.55, 1.0) * 0.42;
-	sum += layer(at + c * 0.98, 52.0, 1.5, 0.7, 52.0, 0.55, 2.0) * 0.60;
-	sum += layer(at + c * 1.03, 88.0, 2.2, 0.75, 78.0, 0.50, 3.0) * 0.80;
-	sum += layer(at + c * 1.12, 170.0, 3.6, 0.85, 118.0, 0.45, 4.0) * 0.62;
+	sum += layer(at + c * 0.94, 32.0, 1.2, 0.7, 34.0, 0.62, 1.0) * 0.5;
+	sum += layer(at + c * 0.98, 50.0, 1.8, 0.7, 52.0, 0.62, 2.0) * 0.72;
+	sum += layer(at + c * 1.03, 82.0, 2.7, 0.75, 78.0, 0.58, 3.0) * 0.9;
+	sum += layer(at + c * 1.12, 150.0, 4.4, 0.85, 118.0, 0.5, 4.0) * 0.68;
 	// Ganz vorn wenige große, unscharfe.
 	sum += layer(at + c * 1.35, 420.0, 13.0, 1.0, 190.0, 0.38, 5.0) * 0.17;
+	// Staub zeigt sich nur im Licht, sonst sähe das Schwarz hinter den Mauern wie ein Sternenhimmel aus.
+	sum *= mix(smoothstep(0.04, 0.3, max(max(lamp.r, lamp.g), lamp.b)) * 1.25, 1.0, falling);
 	col = mix(col, fleck_tint * (0.72 + 0.28 * bright) + lamp * 0.35, clamp(sum * flecks, 0.0, 0.9));
 	COLOR = vec4(col, 1.0);
 }

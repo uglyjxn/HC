@@ -6,6 +6,8 @@ extends Node2D
 const DIRECTIONS := 16
 # Zwei Bildpunkte je Weltpunkt.
 const PIXEL := 0.5
+# Alles, was fliegt, ist kleiner als gerendert. Nur das Bild, die Treffer rechnet der Körper.
+const FLYING := 0.75
 const INK := Color("0e0a16")
 # Kopf des Schweifs im Bild.
 const TAIL_HEAD := Vector2(390,100)
@@ -55,6 +57,8 @@ var floes: Array[Sprite2D] = []
 var last := Vector2.INF
 var way := Vector2.RIGHT
 var age := 0.0
+# Größe des Bilds im Verhältnis zum gerenderten.
+var size := 1.0
 # Nur für Explosion und Aufschlag.
 var seconds := 0.4
 
@@ -147,11 +151,14 @@ func _ready() -> void:
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF
 	if kind in TAILS:
 		add_tail()
+	if kind in TAILS or kind == "snake":
+		size = FLYING
 	if kind == "guard":
 		for i: int in 4:
 			floes.append(picture(self,"floe",tone))
 	elif kind not in TAIL_ONLY:
 		body = picture(self,PICTURES.get(kind,kind),tone)
+		body.scale *= size
 	match kind:
 		"hit":
 			return
@@ -233,9 +240,9 @@ func _process(dt: float) -> void:
 			at = Vector2(0,-36-host.height)
 			point(way.angle())
 			if host.falling:
-				body.scale = Vector2.ONE*PIXEL*1.35
+				body.scale = Vector2.ONE*PIXEL*1.35*size
 				# Die Spitze steckt im Boden, nicht die Mitte.
-				at.y -= 34 if kind == "icicle" else 60
+				at.y += 36-(70 if kind == "icicle" else 96)*size
 		"snake":
 			at = Vector2(0,-36)
 			point(way.angle(),8,int(age*14)%4*8)
@@ -243,7 +250,7 @@ func _process(dt: float) -> void:
 			way = (host.direction*Vector2(1,WorldView.PROJECTION)).normalized()
 			at = Vector2(0,-30)
 			point(way.angle())
-			body.scale = Vector2.ONE*PIXEL*(0.74+0.04*sin(age*24))
+			body.scale = Vector2.ONE*PIXEL*size*(0.74+0.04*sin(age*24))
 		"silver":
 			# Die Lanze selbst dreht sich in Flugrichtung, das Bild bleibt aufrecht.
 			rotation = -host.rotation
@@ -336,14 +343,14 @@ func _process(dt: float) -> void:
 				point(way.angle())
 			else:
 				# Steckt schräg im Pflaster und wiegt sich.
-				at = Vector2(-7,-43)
+				at = Vector2(-7,-43)*size
 				point(1.42+0.04*sin(age*3))
 		"orbit":
 			way = Vector2(-host.aim.y,host.aim.x*WorldView.PROJECTION).normalized()
 			at = Vector2(0,-38)
 			point(way.angle())
 		"lance":
-			at = Vector2(0,-92-maxf(0,host.left/host.fall)*520)
+			at = Vector2(0,-92*size-maxf(0,host.left/host.fall)*520)
 			way = Vector2.DOWN
 			see = 1.0
 		"keg","rod":
@@ -369,8 +376,8 @@ func _process(dt: float) -> void:
 			tail.visible = not (kind == "blade" and host is ForgeProp and not host.homing) and not (kind == "silver" and host.stuck)
 			tail.rotation = way.angle()
 			# Wächst beim Abwurf aus dem Körper heraus.
-			tail.scale = Vector2(form[0]*minf(1,age*7),form[1])*PIXEL
-			tail.position = at-way*form[2]
+			tail.scale = Vector2(form[0]*minf(1,age*7),form[1])*PIXEL*size
+			tail.position = at-way*form[2]*size
 
 # Schlägt schnell auf und zerfällt langsam.
 func burst() -> void:

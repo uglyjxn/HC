@@ -105,6 +105,8 @@ func still(key: String) -> void:
 
 # Elias läuft durch den Raum und schlägt zu, sobald jemand nah genug ist.
 func film(key: String) -> void:
+	# Sonst läuft die Kamera nach der Uhr und bleibt beim langsamen Filmen zurück.
+	HitFeel.fixed = 1.0/30.0
 	enter(key)
 	room.hero.position = room.layout.get_node("PlayerStart").position
 	main.view.snap()
