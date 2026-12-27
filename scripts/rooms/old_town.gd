@@ -745,7 +745,10 @@ func finish_room(extra := "") -> void:
 		completed.emit()
 	elif RunManager.current.peaceful():
 		unlock()
-		build.offer_all([extra] as Array[String] if extra else [] as Array[String])
+		var offers: Array[String] = []
+		if extra:
+			offers.append(extra)
+		build.offer_all(offers)
 		checkpoint()
 	else:
 		RunManager.waiting = true

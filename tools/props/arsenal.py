@@ -138,41 +138,6 @@ def open_wounds():
 	return p
 
 
-def red_thread():
-	p = start(42, 'sabre')
-	at = frame(-36, -4.0, -4.6)
-	sabre(p, at, 14.5, 1.2)
-	for i in range(5):
-		y = 1.4 + i * 2.3
-		p.fuse('thread', [tube([at(-2.0, y - .7, -.2), at(-1.4, y, 1.2), at(1.5, y + .9, 1.2), at(2.2, y + 1.7, -.2)], .42)], 0, .09)
-	p.fuse('thread', [tube([at(2.2, 12.2, 0), at(4.6, 10.6, .3), at(4.4, 7.4, .3), at(6.6, 5.4, .3), at(5.4, 2.2, .3)], [.42, .42, .4, .4, .25])], 0, .09)
-	return p
-
-
-def riposte():
-	p = start(43, 'sabre')
-	for s in (1, -1):
-		T = euler(0, 0, 45 * s)
-		sabre(p, lambda a, b, z=0.0, T=T, s=s: tuple(T @ V(a * s, b - 5.0, z + s * .7) + V(0, -1.4, 0)), 12.6, .8)
-	spark(p, 0, .6, 2.2, 3.4, 'fire')
-	spark(p, 0, .6, 2.7, 1.9, 'lamp')
-	for x, y, r in ((-3.0, 6.0, 1.2), (3.2, 6.4, 1.0), (.2, 8.0, 1.1)):
-		spark(p, x, y, .8, r, 'fire')
-	return p
-
-
-def art_pause():
-	p = start(44, 'sabre')
-	p.fuse('brass', [box((0, 7.6, 0), (5.6, .8, 2.2), bevel=.3), box((0, -7.6, 0), (5.6, .8, 2.2), bevel=.3)], 0, .12)
-	p.each('brass', [cyl((s * 4.8, -7, 0), (s * 4.8, 7, 0), .5) for s in (-1, 1)], .1)
-	for s in (1, -1):
-		p.each('pane_b', [poly([(-3.7, s * 6.8), (3.7, s * 6.8), (3.4, s * 4.0), (.75, s * .4), (-.75, s * .4), (-3.4, s * 4.0)], -.8, -.2)], .1)
-	at = frame(180, .2, 6.0)
-	sabre(p, at, 12.4, .5, False)
-	p.each('brass', [box((0, 6.0, .5), (1.9, .55, .6), bevel=.15)], .09)
-	return p
-
-
 def air_cut():
 	p = start(45, 'sabre')
 	p.shrink = .84
@@ -200,29 +165,6 @@ def hood(p, x, y, s=1.0, z=0.0, scarf=1, rim=None):
 		p.each('lamp', [poly([at(q) for q in ((k * .35, 5.0), (k * 1.6, 5.9), (k * 1.35, 4.8))][::k], z + 1.0, z + 1.3)], .06)
 
 
-def cross_step():
-	p = start(46, 'sabre')
-	p.shrink = .92
-	hood(p, .4, 1.0, 1.0, -1.0, 1, 'spirit')
-	for x, y in ((-8.6, -9.4), (-4.4, -5.6), (1.6, -6.4), (5.8, -2.6)):
-		at = frame(-56, x, y)
-		p.each('spirit', [poly([at(a * 1.3, b * 1.3)[:2] for a, b in q], .6, 1.2) for q in (
-			((-1.0, -.3), (-1.4, 1.6), (-.6, 3.0), (.6, 3.0), (1.4, 1.6), (1.0, -.3)), ((-.9, -2.4), (-1.0, -1.0), (1.0, -1.0), (.9, -2.4)))], .09)
-	return p
-
-
-def hook_cut():
-	p = start(47, 'sabre')
-	T = euler(0, 0, 42)
-	sabre(p, lambda a, b, z=0.0: tuple(T @ V(a, b - 6.0, z + .8)), 13.4, 1.0)
-	at = frame(-42, 0, 0)
-	for i in range(5):
-		p.each('silver', [ring(at(0, -7.4 + i * 1.7, .1), (at(1, 0)[0] - at(0, 0)[0], at(1, 0)[1] - at(0, 0)[1], 0) if i % 2 else (0, 0, 1), .95, .34)], .08)
-	p.fuse('silver', [tube([at(0, .6, 0), at(0, 4.6, 0), at(1.6, 7.6, 0), at(4.4, 7.2, 0), at(5.0, 4.4, 0)], [.9, .95, .95, .8, .5])], 0, .1)
-	p.each('white', [poly([at(*q)[:2] for q in ((4.0, 5.2), (6.0, 5.2), (4.9, 1.8))], -.4, .5)], .09)
-	return p
-
-
 def flurry():
 	p = start(48, 'sabre')
 	for i in range(7):
@@ -230,22 +172,6 @@ def flurry():
 		sabre(p, lambda a, b, z=0.0, T=T, i=i: tuple(T @ V(a, b + 1.6, z + .25 * i) + V(0, -5.2, 0)), 11.6 - abs(i - 3) * .4, .7, False)
 	p.fuse('brass', [ball((0, -4.4, 2.2), (3.6, 3.3, 1.4))], 0, .1)
 	p.each('jewel', [ball((0, -4.2, 3.4), 1.3)], .08)
-	return p
-
-
-def coup():
-	p = start(49, 'sabre')
-	p.fuse('brass', [tube([polar(4.8, a, .2, (0, -6.2)) * V(1, .32, 1) + V(0, -4.2, 0) for a in range(0, 361, 24)], .8)], 0, .11)
-	for i, x in enumerate((-4.7, -2.5, 0, 2.5, 4.7)):
-		h = -1.6 + (.9 if i % 2 else 0) - (1.2 if i == 2 else 0)
-		p.each('brass', [poly([(x - 1.35, -6.2), (x + 1.35, -6.2), (x * 1.12, h)], .3, .9)], .1)
-		p.each('jewel', [ball((x * 1.12, h, .7), .62)], .07)
-	at = frame(180, 0, 6.0)
-	p.each('silver', [poly([at(*q)[:2] for q in ((0, 0), (0, 8.6), (-1.7, 6.0), (-1.5, 0))], .9, 1.7)], .1)
-	p.each('white', [poly([at(*q)[:2] for q in ((0, 0), (1.5, 0), (1.7, 6.0), (0, 8.6))], .9, 1.7)], .1)
-	p.fuse('brass', [tube([(-3.2, 6.4, 1.3), (0, 6.0, 1.3), (3.2, 6.4, 1.3)], [.6, .8, .6])], 0, .1)
-	p.each('leather', [cyl((0, 6.6, 1.2), (0, 9.4, 1.2), .75, .85)], .1)
-	p.each('brass', [ball((0, 10.0, 1.2), 1.05)], .09)
 	return p
 
 
@@ -267,52 +193,13 @@ def ghost_blades():
 	return p
 
 
-def encore():
-	p = start(51, 'sabre')
-	p.shrink = .84
-	p.each('spirit', [poly(arc((0, 0), 6.6, 62, 372, 2.6, .5, 34), -.6, -.1)], .1)
-	p.each('ghost', [poly(arc((0, 0), 7.4, 110, 360, .8, .1, 30), 0, .4)], .08)
-	at = frame(-52, -.6, -1.2)
-	sabre(p, at, 10.6, 1.0)
-	return p
-
-
 # ------------------------------------------------------------ Lanze
-def bullseye():
-	p = start(61, 'spear')
-	for r, m, z in ((8.2, 'red', -.6), (6.2, 'cream', -.3), (4.2, 'red', 0), (2.4, 'cream', .3)):
-		p.each(m, [disk(0, 0, r, z - .5, z + .1)], .11)
-	for x, y in ((-.9, -.6), (.9, -.5), (0, 1.0)):
-		p.each('ink', [disk(x, y, .72, .4, .7)], .07)
-	for a, r in ((70, 3.4), (190, 3.2), (310, 3.4)):
-		p.each('ink', [tube([polar(1.4, a, .6), polar(r, a + 9, .6)], [.24, .06])], .06)
-	return p
-
-
-def shish():
-	p = start(62, 'spear')
-	at = lance(p, -52, 0, 0, -9.6, 5.6, 1.0)
-	for k in (-5.4, -.9, 3.6):
-		q = at(0, k)
-		skull(p, q[0], q[1], 1.12, .9)
-	return p
-
-
 def triple():
 	p = start(63, 'spear')
 	for x, y, s in ((-5.0, -1.8, .95), (5.0, -1.8, .95), (0, .4, 1.15)):
 		at = lambda a, b, z=0.0, x=x, y=y: (x + a, y + b, z)
 		shaft(p, at, -7.4 + (0 if x else -1.4), -1.4, .62)
 		tip(p, at, s)
-	return p
-
-
-def backstep():
-	p = start(64, 'spear')
-	p.shrink = .84
-	boot(p, -1.4, -3.6, 1.05, .4)
-	lance(p, -90, 1.2, 6.2, -8.4, 2.6, .8)
-	arrow(p, 'lamp', [(-2.6, -8.6), (-7.2, -8.6)], .6, .4, 2.0)
 	return p
 
 
@@ -341,19 +228,6 @@ def windmill():
 	shaft(p, lambda a, b, z=0.0: at(a, b, z + 1.2), -7.4, 5.4, .6)
 	tip(p, lambda a, b, z=0.0: at(a, b + 5.8, z + 1.2), .72)
 	p.each('brass', [ball((0, 0, 1.8), 1.7)], .1)
-	return p
-
-
-def pitchfork():
-	p = start(67, 'spear')
-	p.shrink = .84
-	at = frame(-28, -2.0, -2.0)
-	shaft(p, at, -7.6, 2.2, .65)
-	p.fuse('silver', [tube([at(-2.6, 8.0), at(-2.5, 4.0), at(-1.2, 2.4), at(0, 2.0), at(1.2, 2.4), at(2.5, 4.0), at(2.6, 8.0)], [.12, .7, .75, .8, .75, .7, .12])], 0, .1)
-	p.each('brass', [cyl(at(0, .4), at(0, 2.0), .95)], .09)
-	g = frame(38, 5.0, 6.0)
-	p.fuse('claw', [ball(g(0, 1.7, .4), 1.15), tube([g(0, .8, .4), g(0, -1.6, .4)], [1.0, .8]), tube([g(0, .3, .4), g(2.8, 1.4, .4)], [.5, .3]), tube([g(0, .3, .4), g(-2.8, 1.0, .4)], [.5, .3]), tube([g(.2, -1.4, .4), g(1.8, -3.6, .4)], [.6, .3]), tube([g(-.2, -1.4, .4), g(-1.4, -4.0, .4)], [.6, .3])], .15, .09)
-	arrow(p, 'lamp', [(-5.6, 3.0), (-4.8, 5.8), (-2.2, 7.8)], .4, .2, 1.4)
 	return p
 
 
@@ -387,16 +261,6 @@ def phantom():
 	p.shrink = .92
 	hood(p, 0, 0, 1.0, -1.0, 1, 'spirit')
 	lance(p, -14, 5.0, -1.4, -8.0, 5.0, .85)
-	return p
-
-
-def counter():
-	p = start(71, 'spear')
-	p.shrink = .84
-	claw(p, 5.2, 3.6, 212, 1.0, .2)
-	lance(p, -52, -3.4, -3.6, -6.4, 2.0, .95)
-	spark(p, .6, .2, 2.0, 2.6, 'fire')
-	spark(p, .6, .2, 2.5, 1.4, 'lamp')
 	return p
 
 
@@ -482,31 +346,6 @@ def fast_hands():
 	return p
 
 
-def skeet():
-	p = start(87, 'gun')
-	for i in range(7):
-		a = i * 360 / 7 + 10
-		c = polar(1.5 + (i % 3) * .8, a)
-		pts = [tuple((c + polar(r, a + d))[:2]) for r, d in ((1.0, -20), (5.0, -22), (5.6, 0), (4.9, 21), (1.2, 18))]
-		p.each('orange' if i % 2 else 'red', [poly(pts, -.4, .4)], .1)
-		q = [tuple((c + polar(r, a + d))[:2]) for r, d in ((3.0, -20), (3.7, -20), (3.8, 18), (3.1, 18))]
-		p.each('ink', [poly(q, .4, .55)], .07)
-	boom(p, 0, 0, 2.6, .5, 7)
-	return p
-
-
-def last_shell():
-	p = start(88, 'gun')
-	p.shrink = .84
-	at = frame(-18, -.2, -.6)
-	p.each('silver', [cyl(at(0, -7.2), at(0, -6.0), 3.7, 3.7, .2, 24), cyl(at(0, -6.1), at(0, 3.0), 3.1, 3.1, .1, 24)], .12)
-	p.fuse('white', [cyl(at(0, 2.8), at(0, 4.2), 3.0, 2.8, .1, 24), ball(at(0, 4.2), (2.8, 4.2, 2.8), (0, 0, -18))], .1, .12)
-	p.each('brass', [cyl(at(0, 1.8), at(0, 2.8), 3.25, 3.25, .1, 24)], .1)
-	p.fuse('ink', [box(at(0, -2.0, 3.1), (.32, 2.6, .25), (0, 0, -18), .05), box(at(0, -1.0, 3.1), (1.6, .32, .25), (0, 0, -18), .05)], 0, .07)
-	spark(p, 5.6, 5.8, .8, 1.7, 'lamp')
-	return p
-
-
 def trip_mine():
 	p = start(89, 'gun')
 	p.fuse('iron', [cyl((0, 0, -1.2), (0, 0, .2), 6.0, 6.0, .3, 28), ball((0, 0, .2), (5.0, 5.0, 1.7))], .2, .13)
@@ -520,35 +359,6 @@ def trip_mine():
 	return p
 
 
-def quickdraw():
-	p = start(90, 'gun')
-	p.shrink = .84
-	p.each('leather', [box((-3.6, -1.6, -.8), (5.0, 1.3, .8), (0, 0, -8), .3)], .12)
-	p.each('brass', [box((-6.4, -1.2, .2), (1.3, 1.7, .4), (0, 0, -8), .2)], .1)
-	p.each('coin', [cyl((x, -3.0 - .14 * x, .2), (x, -.6 - .14 * x, .2), .55) for x in (-4.0, -2.6, -1.2)], .08)
-	at = frame(-76, -3.0, 2.0)
-	p.fuse('plank', [tube([at(-3.0, -4.8, .6), at(-.8, -1.6, .6), at(0, 1.4, .6)], [1.5, 1.3, 1.1])], .1, .11)
-	for x in (-.85, .85):
-		p.each('iron', [cyl(at(x, .8, 1.0), at(x, 7.4, 1.0), .9, .85, .1, 14)], .1)
-	p.each('brass', [cyl(at(0, .4, 1), at(0, 1.6, 1), 1.75)], .1)
-	e = at(0, 9.4)
-	boom(p, e[0], e[1], 3.4, .2, 8)
-	return p
-
-
-def high_noon():
-	p = start(91, 'gun')
-	p.each('brass', [disk(0, -1.4, 7.0, -.9, .2)], .13)
-	p.each('cream', [disk(0, -1.4, 5.7, 0, .5)], .11)
-	for i in range(12):
-		p.each('ink', [tube([polar(4.4, i * 30, .55, (0, -1.4)), polar(5.1, i * 30, .55, (0, -1.4))], .3 if i % 3 == 0 else .16)], .06)
-	p.each('jewel', [poly([(-.55, -1.8), (.55, -1.8), (.42, 1.6), (0, 3.4), (-.42, 1.6)], .8, 1.1)], .07)
-	p.each('ink', [poly([(-.24, -2.4), (.24, -2.4), (.12, 3.0), (0, 3.9), (-.12, 3.0)], 1.1, 1.35)], .06)
-	p.each('brass', [ball((0, -1.4, 1.2), .65), cyl((0, 5.4, -.3), (0, 7.0, -.3), 1.0)], .08)
-	p.each('brass', [ring((0, 8.2, -.3), (0, 0, 1), 1.5, .42)], .09)
-	return p
-
-
 # ------------------------------------------------------------ Domschild
 def squash():
 	p = start(101, 'door')
@@ -557,42 +367,6 @@ def squash():
 	skull(p, 1.4, 1.6, 1.0, 1.0)
 	p.each('lamp', [poly([(-1.0, -2.6), (3.4, -.9), (-1.0, -2.0)], .2, .5), poly([(3.6, 4.4), (-.6, 6.8), (3.4, 3.8)], .2, .5)], .08)
 	spark(p, 4.2, 1.8, 1.6, 1.8, 'fire')
-	return p
-
-
-def stand_firm():
-	p = start(102, 'door')
-	shield(p, -2.6, -1.0, 6.0, 0)
-	claw(p, 7.6, 5.8, 218, .9, .8)
-	for x, y, t in ((2.0, 5.6, 20), (4.8, .2, -50), (.4, 3.4, 80), (3.6, -3.2, 10)):
-		f = frame(t, x, y)
-		p.each('bone', [poly([f(*q)[:2] for q in ((-.7, -.8), (.8, -.5), (.1, 1.4))], 1.6, 2.1)], .08)
-	spark(p, 2.6, 2.6, 1.8, 2.4, 'fire')
-	return p
-
-
-def big_bell():
-	p = start(103, 'door')
-	p.shrink = .84
-	prof = [(5.6, -5.6), (5.0, -4.4), (3.9, -2.0), (3.4, 1.4), (2.8, 3.6), (1.2, 4.8)]
-	p.fuse('brass', [cyl((0, a[1], 0), (0, b[1], 0), a[0], b[0], .1, 24) for a, b in zip(prof, prof[1:])], .3, .13)
-	p.each('brass', [cyl((0, y, 0), (0, y + .7, 0), r, r, .1, 24) for y, r in ((-6.0, 6.0), (-2.2, 4.25), (2.6, 3.45))], .1)
-	p.each('iron', [ball((0, -6.8, .2), 1.5)], .1)
-	p.each('brass', [ring((0, 6.0, 0), (0, 0, 1), 1.5, .55)], .1)
-	for s in (0, 180):
-		for r, w in ((8.0, .9), (10.0, .7)):
-			p.each('lamp', [poly(arc((0, -1.4), r, s - 24, s + 24, w, .1, 12), -.2, .3)], .08)
-	return p
-
-
-def plow():
-	p = start(104, 'door')
-	shield(p, 0, -.2, 5.6, .4, 'pane_b')
-	p.each('silver', [poly([(-6.0, -3.0), (0, -7.6), (0, -4.2), (-5.6, -.6)], 1.2, 1.9)], .11)
-	p.each('white', [poly([(6.0, -3.0), (5.6, -.6), (0, -4.2), (0, -7.6)], 1.2, 1.9)], .11)
-	for s in (-1, 1):
-		p.fuse('snow', [ball((s * 6.4, -5.4, 1.0), (2.6, 2.0, 1.4)), ball((s * 8.2, -3.2, .8), (1.9, 1.9, 1.2)), ball((s * 8.8, -.4, .6), (1.3, 1.5, 1.0))], .5, .12)
-		p.each('snow', [ball((s * x, y, .8), r) for x, y, r in ((7.6, 2.8, .8), (9.0, 4.2, .55), (6.6, 5.2, .5))], .08)
 	return p
 
 
@@ -651,35 +425,6 @@ def foundation():
 		p.each('pale', [box((x, y, .4), (1.2 * s, .9 * s, .8), (0, 0, t), .2)], .1)
 	for a in (28, 62, 118, 152):
 		p.each('lamp', [tube([polar(6.6, a, 0, (0, -.6)), polar(9.2, a, 0, (0, -.6))], [.4, .06])], .08)
-	return p
-
-
-def liturgy():
-	p = start(109, 'door')
-	for s in (-1, 1):
-		p.each('red', [poly([(0, -7.0), (s * 7.6, -5.8), (s * 7.6, .8), (0, -.4)][::s], -.8, -.3)], .12)
-		p.each('cream', [poly([(0, -6.2), (s * 3.6, -5.2), (s * 7.0, -5.2), (s * 7.0, 1.4), (s * 3.6, 1.6), (0, .4)][::s], -.2, .5)], .11)
-		for i in range(4):
-			p.each('ink', [tube([(s * 1.4, -.8 - i * 1.25, .6), (s * 5.8, -.1 - i * 1.25, .6)], .15)], .06)
-	p.each('jewel', [poly([(-.5, .4), (.5, .4), (.5, -8.4), (0, -7.6), (-.5, -8.4)], .5, .8)], .08)
-	for i, x in enumerate((-5.6, -2.8, 0, 2.8, 5.6)):
-		h = 3.6 + (2 - abs(i - 2)) * .9
-		p.each('wax', [cyl((x, 2.2, -.8), (x, 2.2 + h - 1, -.8), .85, .8)], .1)
-		p.fuse('fire', [ball((x, 2.0 + h, -.7), (.6, .8, .6)), spike((x, 2.2 + h, -.7), (x + .1, 4.4 + h, -.7), .5)], .15, .08)
-	return p
-
-
-def bouncer():
-	p = start(110, 'door')
-	half = [(0, -8.6), (3.6, -6.0), (6.2, -1.6), (6.6, 6.0), (3.4, 6.6), (0, 8.0)]
-	full = half + [(-x, y) for x, y in half[::-1][1:-1]]
-	p.each('brass', [poly(full, -1.0, 0)], .13)
-	p.each('red', [poly([(x * .85, y * .86) for x, y in full], -.3, .3)], .11)
-	p.each('ink', [box((s * 1.7, 3.4, .5), (1.0, .34, .3), (0, 0, -s * 14), .1) for s in (-1, 1)], .07)
-	for s, z, y in ((1, .8, -.6), (-1, 1.7, -2.4)):
-		p.fuse('silver', [tube([(s * 5.0, 1.0, z), (s * 4.6, -2.0, z), (s * 1.0, y, z + .3), (-s * 2.6, y + .3, z + .3)], [1.4, 1.35, 1.15, 1.05])], .1, .11)
-		p.fuse('leather', [ball((-s * 3.8, y + .5, z + .4), (1.6, 1.35, 1.1))], 0, .1)
-		p.each('brass', [cyl((-s * 1.7, y + .2, z + .3), (-s * 2.5, y + .3, z + .3), 1.3)], .09)
 	return p
 
 
@@ -863,10 +608,7 @@ def open_house():
 	return p
 
 
-CATALOG = [open_wounds, red_thread, riposte, art_pause, air_cut, cross_step, hook_cut, flurry, coup, ghost_blades, encore,
-	bullseye, shish, triple, backstep, rod, windmill, pitchfork, rain, sewing, phantom, counter,
-	tracer, powder_keg, rocket_jump, ricochet, hot_shells, fast_hands, skeet, last_shell, trip_mine, quickdraw, high_noon,
-	squash, stand_firm, big_bell, plow, ghost_door, stained_glass, wrecking, foundation, liturgy, bouncer, tithe,
+CATALOG = [open_wounds, air_cut, flurry, ghost_blades, triple, rod, windmill, rain, sewing, phantom, tracer, powder_keg, rocket_jump, ricochet, hot_shells, fast_hands, trip_mine, squash, ghost_door, stained_glass, wrecking, foundation, tithe,
 	da_capo, notches, ovation, spare_lance, whetted_tip, second_wind,
 	double_load, bounty_list, lucky_round, second_wing, brick_by_brick, open_house]
 

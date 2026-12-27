@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/throwing_sabre.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_throwing_sabre"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Klingenkreuz"
+patron = ""
+slot = "Augment"
+description = "Dein Spezial wirft vier Klingen über Kreuz, jede für {70} % des Spezialschadens."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "sabre"
+form = ""
+part = "Spezial"
+rebuild = true
+partners = PackedStringArray("homecoming", "splinter", "da_capo", "ovation", "gyre", "last_waltz")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

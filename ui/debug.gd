@@ -123,6 +123,7 @@ func descend() -> void:
 			if node.kind == "boss":
 				RunManager.current = node
 	RunManager.cleared = true
+	RunManager.waiting = false
 	RunManager.advance(RunManager.below())
 
 func jump_to(main: Node, room: OldTown, kind: String) -> void:

@@ -29,6 +29,7 @@ const MODELS := {
 	"Der Hakenmann": "hakenmann",
 	"Der Wassermann": "wassermann",
 	"Meister Veit, der Glockengießer": "glockengiesser",
+	"Übungsskelett": "dummy",
 }
 const BY_PATTERN := {"bite": "dead", "shot": "wisp", "smash": "guard", "summon": "nightmare", "charge": "dog", "blink": "count"}
 # Angriffe ohne eigenes Blatt leihen sich die Bewegung eines anderen.

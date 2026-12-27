@@ -54,7 +54,10 @@ const CAMPS := 6
 const GROUP := 3
 const MIDDLE := 5
 # Was hinter einem normalen Kampf liegen kann und wie oft. In einer Reihe kommt nichts doppelt vor, Segen nur von verschiedenen Göttern.
-const LOOT := {"Segen":58.0,"Augment":38.0,"Stufe":6.0,"Herz":8.0,"Gold":6.0}
+const LOOT := {"Segen":58.0,"Augment":24.0,"Stufe":6.0,"Herz":8.0,"Gold":6.0}
+# Am Anfang der Altstadt stehen Ambosse öfter und mindestens einer, damit die Waffe bald umgebaut ist.
+const EARLY := 4
+const EARLY_ANVIL := 40.0
 # Was schon im Raum davor lag, kommt so viel seltener.
 const STALE := 0.25
 # Vor dieser Tiefe der Altstadt trägt Elias noch zu wenig, das eine Stufe verdient.
@@ -369,6 +372,8 @@ static func assign_loot(rows: Array[Array]) -> void:
 			if node.kind != "fight":
 				continue
 			var odds := LOOT.duplicate()
+			if area == 0 and node.depth <= EARLY:
+				odds.Augment = EARLY_ANVIL
 			for kind: String in LOOT:
 				if taken.has(kind) or kind == "Segen" and gods.is_empty() or kind == "Stufe" and area == 0 and node.depth < FIRST_STEP:
 					odds.erase(kind)
@@ -384,6 +389,18 @@ static func assign_loot(rows: Array[Array]) -> void:
 		before.clear()
 		for node: Stop in row:
 			before[node] = [node.bonus,node.exits]
+	if area > 0:
+		return
+	var start: Array[Stop] = []
+	for row: Array in rows.slice(1,EARLY+1):
+		# Neben einem Fluch mit Augment kein zweites.
+		if row.any(func(node: Stop) -> bool: return node.bonus == "Augment" and node.kind != "fight"):
+			continue
+		start.append_array(row.filter(func(node: Stop) -> bool: return node.kind == "fight"))
+	if not start.is_empty() and not start.any(func(node: Stop) -> bool: return node.bonus == "Augment"):
+		var node := start[RNG.rewards.randi_range(0,start.size()-1)]
+		node.bonus = "Augment"
+		node.patron = ""
 
 static func draw(odds: Dictionary) -> String:
 	var roll: float = RNG.rewards.randf()*odds.values().reduce(func(sum: float, part: float) -> float: return sum+part,0.0)

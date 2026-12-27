@@ -21,8 +21,8 @@ func _ready() -> void:
 		build.active.clear()
 		build.rebuild()
 		build.note_finds()
-		var fitting := all.filter(func(item: BuildItem) -> bool: return build.eligible(item))
-		assert(fitting.size() == 18 and fitting.all(func(item: BuildItem) -> bool: return item.weapon == data.family and item.form in ["",data.variant] and item.icon and item.combo and not item.partners.is_empty()))
+		var fitting := all.filter(func(item: BuildItem) -> bool: return item.fits(data))
+		assert(fitting.size() == 18 and fitting.filter(func(item: BuildItem) -> bool: return item.rebuild).size() >= 9 and fitting.all(func(item: BuildItem) -> bool: return item.weapon == data.family and item.form in ["",data.variant] and item.icon and item.part and not item.partners.is_empty()))
 		for turn: int in RunManager.FORGE_LIMIT:
 			build.offer("Augment")
 			assert(offered(room) == ["Augment","Augment","Augment"])
@@ -33,6 +33,9 @@ func _ready() -> void:
 			# Gibt es noch einen passenden Partner, liegt er mit aus.
 			if fitting.any(func(item: BuildItem) -> bool: return build.eligible(item) and not build.partners(item).is_empty()):
 				assert(build.choices.any(func(entry: BuildManager.Entry) -> bool: return not build.partners(entry.item).is_empty()))
+			# Mindestens eine Karte baut die Waffe um, solange es noch eine gibt.
+			if fitting.any(func(item: BuildItem) -> bool: return item.rebuild and build.eligible(item)):
+				assert(build.choices.any(func(entry: BuildManager.Entry) -> bool: return entry.item.rebuild))
 			assert(build.equip(build.choices[0]) and RunManager.forged == turn+1 and not build.eligible(build.active[turn].item))
 		# Sind keine drei mehr übrig, gibt es am Amboss einen Segen, und die Tür sagt das auch.
 		build.offer("Augment")
@@ -69,10 +72,10 @@ func maps() -> void:
 				for stop: MapGenerator.Stop in row:
 					if stop.bonus == "Augment":
 						assert(stop.kind in ["fight","elite","curse","mini","boss"] and stop.prize().contains("Augment") and DoorSign.LOOT.has(stop.lure()))
-						count += int(stop.kind == "fight")
+						count += int(stop.kind == "fight" and stop.area == 0 and stop.depth in range(1,MapGenerator.EARLY+1))
 			met += int(count > 0)
-	print("Pläne mit Amboss: ",met)
-	assert(met > 140)
+	# Früh in der Altstadt steht in jeder Nacht ein Amboss.
+	assert(met >= 60)
 
 # Schreibt und lädt einen Spielstand mit diesen Stücken.
 func stand(pieces: String, held: String) -> void:

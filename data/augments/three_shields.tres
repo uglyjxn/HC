@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildItem" format=3]
+[ext_resource type="Script" path="res://resources/definitions/build_item.gd" id="1"]
+[ext_resource type="Script" path="res://resources/definitions/effect_rule.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/augments/three_shields.png" id="3"]
+[sub_resource type="Resource" id="effect0"]
+script = ExtResource("2")
+trigger = "stat"
+operation = "forge_three_shields"
+amount = 1
+duration = 0
+radius = 0
+conditions = PackedStringArray()
+[resource]
+script = ExtResource("1")
+title = "Drei Schilde"
+patron = ""
+slot = "Augment"
+description = "Dein Spezial wirft zwei weitere Schilde. Sie springen genauso von Gegner zu Gegner, mit {70} % Schaden."
+requires = PackedStringArray()
+icon = ExtResource("3")
+weapon = "door"
+form = ""
+part = "Spezial"
+rebuild = true
+partners = PackedStringArray("second_wing", "stained_glass", "great_portal")
+effects = Array[ExtResource("2")]([SubResource("effect0")])

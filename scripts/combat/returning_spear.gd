@@ -11,8 +11,12 @@ var weapon: WeaponData
 var share := 1.0
 # Seilwurf: Die Lanze steckt in einem Gegner oder in der Wand und wartet auf Elias.
 const STAY := 3.0
+# Flughöhe in Bildschirmpixeln.
+const LIFT := 34.0
 var stuck := false
 var stay := STAY
+# Zeit seit dem Einschlag, so lange zittert der Schaft.
+var lodged := 0.0
 var host: Fighter
 var offset := Vector2.ZERO
 # Widerhaken: Diese Gegner kommen mit zurück. Ohne Typ, sonst lässt sich ein freigegebener Gegner nicht mehr löschen.
@@ -25,14 +29,16 @@ func launch(actor: Fighter, data: WeaponData) -> void:
 	position = hero.position
 	reset_physics_interpolation()
 	direction = hero.facing
-	remaining = data.reach[3]
+	remaining = data.reach[3]*(hero.build.powers.reach() if hero.build else 1.0)
 	z_index = 2
+	FxSkin.dress(self,"silver").scale.y = 1.0/WorldView.PROJECTION
 
 func forged(key: String) -> bool:
 	return share >= 1 and hero.attack.forge.has(key)
 
 func lodge(target: Fighter) -> void:
 	stuck = true
+	lodged = 0
 	host = target
 	if host:
 		offset = position-host.position
@@ -56,6 +62,7 @@ func _physics_process(dt: float) -> void:
 	queue_redraw()
 	if stuck:
 		stay -= dt
+		lodged += dt
 		if is_instance_valid(host):
 			position = host.position+offset
 			if host.health.current <= 0:
@@ -97,6 +104,10 @@ func _physics_process(dt: float) -> void:
 			hero.build.strike(child,amount,direction*weapon.push[3],"special",3)
 		else:
 			child.receive(amount,direction*weapon.push[3])
+		if hero.build and share >= 1 and not returning and forged("fork"):
+			# Gabelung: Auch die geworfene Lanze teilt sich an jedem Gegner.
+			for turn: float in [-0.6,0.6]:
+				hero.build.combos.mods.fly("spear",child.position,direction.rotated(turn),weapon.damage[3]*hero.attack.forge.n("fork",0.6),{"speed":1000.0,"left":0.35,"split":0.0,"skip":child.get_instance_id()})
 		if returning and forged("barb") and child.health.current > 0 and child.data.second.is_empty():
 			hooked.append(child)
 		if not returning and forged("rope") and child.health.current > 0:
@@ -112,15 +123,10 @@ func _draw() -> void:
 	if stuck:
 		# Das Seil zurück zu Elias, straff am Schaft.
 		var home := to_local(hero.position+Vector2(0,-40))
+		var root := Vector2(-80,0)+Vector2(0,-LIFT/WorldView.PROJECTION).rotated(-rotation)
 		var sag := PackedVector2Array()
 		for i: int in 13:
 			var u := i/12.0
-			sag.append(Vector2(-67,0).lerp(home,u)+Vector2(0,sin(u*PI)*26).rotated(-rotation))
-		draw_polyline(sag,Color("100e1a"),6,true)
-		draw_polyline(sag,Color("d8b27a"),3,true)
-	draw_line(Vector2(-67,0),Vector2(21,0),Color("100e1a"),7,true)
-	draw_line(Vector2(-67,0),Vector2(21,0),Color("915039"),4,true)
-	for x in [-65,-36,8,17]:
-		draw_line(Vector2(x,-4),Vector2(x,4),Color("ffda83"),4)
-	draw_colored_polygon(PackedVector2Array([Vector2(14,0),Vector2(26,-8),Vector2(51,0),Vector2(26,8)]),Color("83dfde"))
-	draw_colored_polygon(PackedVector2Array([Vector2(14,0),Vector2(26,-8),Vector2(51,0)]),Color.WHITE)
+			sag.append(root.lerp(home,u)+Vector2(0,sin(u*PI)*26).rotated(-rotation))
+		draw_polyline(sag,FxSkin.INK,9,true)
+		draw_polyline(sag,Color("d8b27a"),4,true)

@@ -259,7 +259,6 @@ func dodged() -> void:
 	if dodged_now:
 		return
 	dodged_now = true
-	build.combos.dodged()
 	build.executor.fire("dodge",hero)
 
 # ---- Silberkette ----
@@ -411,7 +410,7 @@ func rewind(share: int, radius: float) -> void:
 func throw(kind: String, patron: String, at: Vector2, way: Vector2, traits: Dictionary) -> void:
 	var node := body(kind,patron,at)
 	node.heading = way
-	var missile := {"node":node,"patron":patron,"at":at,"way":way,"again":INF,"bounce":false,"single":false,"lightning":false,"force":0.0,"skip":0,"homing":0.0,"bites":0,"burst":0.0,"grow":0.0,"drag":0.0,"ghostly":false,"hits":{}}
+	var missile := {"node":node,"patron":patron,"at":at,"way":way,"again":INF,"bounce":false,"single":false,"lightning":false,"force":0.0,"skip":0,"homing":0.0,"bites":0,"burst":0.0,"grow":0.0,"drag":0.0,"ghostly":false,"returns":0.0,"split":0.0,"hop":0.0,"home":false,"bent":false,"hits":{}}
 	missile.merge(traits,true)
 	missiles.append(missile)
 
@@ -573,6 +572,10 @@ func tick_missiles(dt: float) -> void:
 		missile.left -= dt
 		if missile.homing > 0:
 			steer(missile,dt)
+		if missile.home:
+			missile.way = missile.at.direction_to(hero.position)
+			if missile.at.distance_to(hero.position) < 34:
+				missile.left = 0
 		if missile.grow > 0:
 			# Der Schneeball wird im Rollen größer und schwerer.
 			missile.node.size = minf(2.6,missile.node.size+dt*1.3*missile.grow)
@@ -599,11 +602,17 @@ func tick_missiles(dt: float) -> void:
 			if id == missile.skip or missile.hits.get(id,0.0) > 0 or foe.position.distance_to(next) > missile.radius*missile.node.size:
 				continue
 			missile.hits[id] = missile.again
+			if missile.node.skin:
+				FxSkin.hit(build.town.layout,foe.position+Vector2(0,-50),58,missile.node.skin.tone,0.3)
 			if missile.lightning:
 				# lightning() rechnet die Stärke von Elias selbst ein.
 				build.executor.lightning(foe,roundi(missile.amount/hero.stats.force()))
 			else:
 				foe.receive(roundi(missile.amount*missile.node.size),missile.way*missile.force,false,missile.force == 0)
+			build.combos.mods.struck(missile,foe)
+			if missile.bent:
+				missile.bent = false
+				break
 			if missile.bites > 0:
 				missile.bites -= 1
 				if missile.bites == 0:
@@ -616,7 +625,7 @@ func tick_missiles(dt: float) -> void:
 			for foe: Revenant in foes():
 				if foe.data.second.is_empty() and foe.position.distance_to(next) < missile.radius*1.7:
 					foe.push = foe.position.direction_to(next)*missile.drag
-		if missile.left <= 0:
+		if missile.left <= 0 and not build.combos.mods.turned(missile):
 			if missile.burst > 0:
 				build.executor.flare(missile.at,missile.patron,missile.burst)
 				build.executor.pulse(missile.at,missile.burst,roundi(missile.amount/hero.stats.force()),260)

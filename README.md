@@ -121,94 +121,96 @@ Der Domschild (Code-Schlüssel weiter `door`, Logik in scripts/player/cathedral_
 
 Augments gibt es hinter Türen mit dem Amboss, bei Eliten in Katakomben und Sielen, bei Flüchen, bei Bossen, im Schatz und auf dem Nachtmarkt. Angeboten wird nur, was zur getragenen Waffe und Form passt, je Form achtzehn Stück. Am Ende der Nacht sind sie weg. Kein Augment hat einen Nachteil.
 
-Jedes Augment belohnt eine Tastenfolge. Die Karte zeigt sie als Plättchen (`combo`), nennt sie einfach oder schwer (`hard`) und sagt, welche anderen Augments dazu passen (`partners`, gilt in beide Richtungen). Trägt Elias schon ein Augment, passt immer mindestens eine der drei Karten dazu, solange es noch Partner gibt.
+Jedes Augment verändert die Waffe. Ein **Umbau** (`rebuild`) ändert, was eine Taste tut: Hiebe fliegen als Klingen davon, die Lanze sticht dreifach, die Büchse schießt auch nach hinten. Ein **Verstärker** legt drauf: mehr Ladungen, mehr Reichweite, Geschosse, die sich teilen oder zurückkommen. Combos entstehen, weil sich alles stapelt. Die Karte zeigt, was sich ändert (`part`), und womit es sich gut stapelt (`partners`, gilt in beide Richtungen). Trägt Elias schon ein Augment, passt mindestens eine der drei Karten dazu, solange es noch Partner gibt, und mindestens eine ist ein Umbau. Verstärker für Geschosse kommen erst, wenn etwas fliegt (`requires`, mehrere Möglichkeiten mit „|“ getrennt). Eine Nacht bringt rund neun Augments, die Ambosse verteilt `RunManager.place_anvils`.
 
-Augments haben dieselben Seltenheiten wie Segen. Zahlen in geschweiften Klammern im Text ({40}) wachsen mit, im Code liest sie `forge.n("<name>", Grundwert)`. Einige geben dem Spezial zusätzliche Ladungen (dritte Punktreihe im HUD, alle 4 s kommt eine zurück), andere setzen es bei Kill oder Schlusshieb zurück. Boni ohne Obergrenze sammeln Kills, Räume oder Treffer für den Rest der Nacht, `hoard` in build_manager.gd zählt sie, die Übersicht zeigt den Stand und die gespeicherte Nacht behält ihn.
+Zwei Regeln in scripts/player/weapon_mods.gd tragen das Stapeln: Jeder Hieb, Stoß und Schuss läuft durch `multiply()`, dort kommen Seiten, Rückseite und Wiederholung dazu. Alles, was fliegt, startet in `fly()`, dort lernt es Teilen, Abspringen und Zurückkehren. Zusätzliche Hiebe lösen Segen aus, Geschosse nicht. Mehr als 70 Geschosse fliegen nie zugleich.
 
-| Waffe | Form | Augment | Tastenfolge | |
+Augments haben dieselben Seltenheiten wie Segen. Zahlen in geschweiften Klammern im Text ({40}) wachsen mit, mit Plus ({+1}) in ganzen Stücken, im Code liest sie `forge.n("<name>", Grundwert)`. Einige geben dem Spezial zusätzliche Ladungen (dritte Punktreihe im HUD, alle 4 s kommt eine zurück), andere setzen es bei Kill oder Schlusshieb zurück. Boni ohne Obergrenze sammeln Kills, Räume oder Treffer für den Rest der Nacht, `hoard` in build_manager.gd zählt sie, die Übersicht zeigt den Stand und die gespeicherte Nacht behält ihn.
+
+| Waffe | Form | Augment | Verändert | |
 |---|---|---|---|---|
-| Säbel | alle | [Da capo](data/augments/da_capo.tres) | Spezial › Spezial | einfach |
-| Säbel | alle | [Haken und Hieb](data/augments/hook_cut.tres) | Kette › Angriff | einfach |
-| Säbel | alle | [Kerben im Griff](data/augments/notches.tres) | Schlusshieb zum Töten | einfach |
-| Säbel | alle | [Klingensturm](data/augments/flurry.tres) | Spezial › Angriff halten | einfach |
-| Säbel | alle | [Luftschnitt](data/augments/air_cut.tres) | Angriff › Angriff › Schlusshieb | einfach |
-| Säbel | alle | [Offene Wunden](data/augments/open_wounds.tres) | Angriff › Angriff › Schlusshieb | einfach |
-| Säbel | alle | [Roter Faden](data/augments/red_thread.tres) | Dash › Angriff › Spezial | einfach |
-| Säbel | alle | [Schleifstein](data/augments/whetstone.tres) | Dash › Angriff | einfach |
-| Säbel | alle | [Zugabe](data/augments/encore.tres) | Spezial › Dash | einfach |
-| Säbel | alle | [Geisterklingen](data/augments/ghost_blades.tres) | Schlusshieb sammeln › Spezial | schwer |
-| Säbel | alle | [Gnadenstoß](data/augments/coup.tres) | Dash › Angriff › Dash › Angriff | schwer |
-| Säbel | alle | [Kunstpause](data/augments/art_pause.tres) | Angriff › Angriff › Warten › Schlusshieb | schwer |
-| Säbel | alle | [Parierkorb](data/augments/basket.tres) | Geschoss abpassen › Angriff | schwer |
-| Säbel | alle | [Riposte](data/augments/riposte.tres) | Knapp ausweichen › Angriff | schwer |
-| Säbel | alle | [Schlussapplaus](data/augments/ovation.tres) | Spezial zum Töten › Spezial | schwer |
-| Säbel | alle | [Seitenwechsel](data/augments/cross_step.tres) | Durch den Gegner dashen › Angriff | schwer |
-| Säbel | Grundform | [Henkershieb](data/augments/headsman.tres) | Angriff › Schlusshieb | einfach |
-| Säbel | Grundform | [Kreiselschritt](data/augments/gyre.tres) | Spezial › dabei laufen | einfach |
-| Säbel | Säbelpaar | [Vorgetanzt](data/augments/upbeat.tres) | Spezial › Angriff › Spezial | einfach |
-| Säbel | Säbelpaar | [Letzter Walzer](data/augments/last_waltz.tres) | Neun Takte sammeln › Spezial | schwer |
-| Lanze | alle | [Blitzableiter](data/augments/rod.tres) | Spezial › Angriff | einfach |
-| Lanze | alle | [Dreifachstich](data/augments/triple.tres) | Dash › Angriff | einfach |
-| Lanze | alle | [Ersatzlanze](data/augments/spare_lance.tres) | Spezial › Spezial | einfach |
-| Lanze | alle | [Federstahl](data/augments/steel_spring.tres) | Abstand halten › Angriff | einfach |
-| Lanze | alle | [Heugabel](data/augments/pitchfork.tres) | Kette › Angriff | einfach |
-| Lanze | alle | [Nachgespitzt](data/augments/whetted_tip.tres) | Mit der Spitze treffen | einfach |
-| Lanze | alle | [Nähmaschine](data/augments/sewing.tres) | Angriff halten, immer derselbe Gegner | einfach |
-| Lanze | alle | [Schaschlik](data/augments/shish.tres) | Gegner aufreihen › Angriff | einfach |
-| Lanze | alle | [Schattenlanze](data/augments/phantom.tres) | Dash › Angriff › Angriff | einfach |
-| Lanze | alle | [Spießgeselle](data/augments/skewer.tres) | Gegner vor der Wand › Angriff | einfach |
-| Lanze | alle | [Windmühle](data/augments/windmill.tres) | Angriff › Angriff › Schlusshieb | einfach |
-| Lanze | alle | [Dreimal ins Schwarze](data/augments/bullseye.tres) | Mit der Spitze treffen, dreimal | schwer |
-| Lanze | alle | [Konterstoß](data/augments/counter.tres) | Warten, bis der Gegner ausholt › Angriff | schwer |
-| Lanze | alle | [Lanzenregen](data/augments/rain.tres) | Gegner sammeln › Spezial | schwer |
-| Lanze | alle | [Nochmal von vorn](data/augments/second_wind.tres) | Dash › Angriff auf zwei Gegner | schwer |
-| Lanze | alle | [Rückzug](data/augments/backstep.tres) | Vom Gegner weg dashen › Angriff | schwer |
-| Lanze | Grundform | [Widerhaken](data/augments/barb.tres) | Spezial › Angriff | einfach |
-| Lanze | Grundform | [Seilwurf](data/augments/rope.tres) | Spezial › Spezial › Angriff | schwer |
-| Lanze | Wetterhahn | [Dreisprung](data/augments/skip_jump.tres) | Spezial › Spezial › Spezial | schwer |
-| Lanze | Wetterhahn | [Sturzflug](data/augments/plunge.tres) | Spezial › Angriff im Sprung | schwer |
-| Büchse | alle | [Abschussliste](data/augments/bounty_list.tres) | Mit Schüssen töten | einfach |
-| Büchse | alle | [Aus der Hüfte](data/augments/quickdraw.tres) | Angriff › Spezial › Angriff | einfach |
-| Büchse | alle | [Bajonett](data/augments/bayonet.tres) | Dash › Angriff | einfach |
-| Büchse | alle | [Doppelt geladen](data/augments/double_load.tres) | Spezial › Spezial | einfach |
-| Büchse | alle | [Glückspatrone](data/augments/lucky_round.tres) | Töten › Schuss | einfach |
-| Büchse | alle | [Heiße Hülsen](data/augments/hot_shells.tres) | Nah ran › Nachladen | einfach |
-| Büchse | alle | [Letzte Kugel](data/augments/last_shell.tres) | Bis zum letzten Schuss › Dash | einfach |
-| Büchse | alle | [Pulverfass](data/augments/powder_keg.tres) | Kill › Angriff aufs Fass | einfach |
-| Büchse | alle | [Querschläger](data/augments/ricochet.tres) | Angriff in die Gruppe | einfach |
-| Büchse | alle | [Raketensprung](data/augments/rocket_jump.tres) | Dash › Angriff › Dash | einfach |
-| Büchse | alle | [Schneller Zug](data/augments/fast_hands.tres) | Schießen › Dash › Schießen | einfach |
-| Büchse | alle | [Zielwasser](data/augments/tracer.tres) | Spezial | einfach |
-| Büchse | alle | [Ruhiger Atem](data/augments/breath.tres) | 2 s warten › Angriff | schwer |
-| Büchse | alle | [Tontauben](data/augments/skeet.tres) | Kette › Angriff im Flug | schwer |
-| Büchse | alle | [Tretmine](data/augments/trip_mine.tres) | Dash › Gegner anlocken | schwer |
-| Büchse | alle | [Zwölf Uhr mittags](data/augments/high_noon.tres) | Knapp ausweichen › Angriff halten | schwer |
-| Büchse | Grundform | [Dritter Lauf](data/augments/third_barrel.tres) | Dreimal Angriff | einfach |
-| Büchse | Grundform | [Handgriff](data/augments/knack.tres) | Nachladen › Angriff im hellen Feld | schwer |
-| Büchse | Pechdrache | [Pechspur](data/augments/pitch_trail.tres) | Dash › Angriff | einfach |
-| Büchse | Pechdrache | [Überdruck](data/augments/overpressure.tres) | Angriff halten, bis es zischt | einfach |
-| Domschild | alle | [Abrissbirne](data/augments/wrecking.tres) | Schlusshieb in die Gruppe | einfach |
-| Domschild | alle | [Buntglas](data/augments/stained_glass.tres) | Spezial in die Gruppe | einfach |
-| Domschild | alle | [Geistertür](data/augments/ghost_door.tres) | Schlusshieb › Gegner hineinstoßen | einfach |
-| Domschild | alle | [Große Glocke](data/augments/big_bell.tres) | Angriff › Schlusshieb › Spezial | einfach |
-| Domschild | alle | [Grundstein](data/augments/foundation.tres) | Dash › Spezial | einfach |
-| Domschild | alle | [Kirchensteuer](data/augments/tithe.tres) | Gegner gegen die Wand | einfach |
-| Domschild | alle | [Mauerbrecher](data/augments/wallbreaker.tres) | Gegner gegen die Wand | einfach |
-| Domschild | alle | [Schneepflug](data/augments/plow.tres) | Dash › Angriff › Angriff › Schlusshieb | einfach |
-| Domschild | alle | [Stein auf Stein](data/augments/brick_by_brick.tres) | Gegner gegen die Wand | einfach |
-| Domschild | alle | [Tag der offenen Tür](data/augments/open_house.tres) | Gegner gegen die Wand › Dash | einfach |
-| Domschild | alle | [Türsteher](data/augments/bouncer.tres) | Kette › Angriff | einfach |
-| Domschild | alle | [Zweiter Flügel](data/augments/second_wing.tres) | Spezial › Spezial | einfach |
-| Domschild | alle | [Auflaufen lassen](data/augments/stand_firm.tres) | Warten, bis der Gegner ausholt › Angriff | schwer |
-| Domschild | alle | [Hausrecht](data/augments/house_right.tres) | Durch Geschosse dashen › Angriff | schwer |
-| Domschild | alle | [Liturgie](data/augments/liturgy.tres) | Angriff › Spezial › Dash-Angriff › Kette | schwer |
-| Domschild | alle | [Squash](data/augments/squash.tres) | Gegen die Wand › im Rückflug treffen | schwer |
-| Domschild | Grundform | [Kirchenglas](data/augments/church_glass.tres) | Halten › Loslassen | einfach |
-| Domschild | Grundform | [Sicherer Riegel](data/augments/latch.tres) | Blocken › Dash › Halten › Loslassen | schwer |
-| Domschild | Drehtür | [Freie Fahrt](data/augments/free_ride.tres) | Spezial halten › Laufen | einfach |
-| Domschild | Drehtür | [Karussell](data/augments/carousel.tres) | Spezial halten | einfach |
+| Säbel | alle | [Fliegende Klinge](data/augments/air_cut.tres) | Angriff | Umbau |
+| Säbel | alle | [Doppelschneide](data/augments/double_edge.tres) | Angriff | Umbau |
+| Säbel | alle | [Rückhand](data/augments/backhand.tres) | Angriff | Umbau |
+| Säbel | alle | [Klingenkreuz](data/augments/throwing_sabre.tres) | Spezial | Umbau |
+| Säbel | alle | [Klingendash](data/augments/dash_cut.tres) | Dash | Umbau |
+| Säbel | alle | [Geisterklingen](data/augments/ghost_blades.tres) | Schlusshieb | Umbau |
+| Säbel | alle | [Offene Wunden](data/augments/open_wounds.tres) | Schlusshieb | Umbau |
+| Säbel | alle | [Klingensturm](data/augments/flurry.tres) | Spezial | Umbau |
+| Säbel | alle | [Parierkorb](data/augments/basket.tres) | Angriff | Umbau |
+| Säbel | alle | [Überlange Klinge](data/augments/long_blade.tres) | Reichweite | Verstärker |
+| Säbel | alle | [Heimkehrer](data/augments/homecoming.tres) | Geschosse | Verstärker |
+| Säbel | alle | [Splitterstahl](data/augments/splinter.tres) | Geschosse | Verstärker |
+| Säbel | alle | [Rausch](data/augments/bloodrush.tres) | Tempo | Verstärker |
+| Säbel | alle | [Da capo](data/augments/da_capo.tres) | Ladung | Verstärker |
+| Säbel | alle | [Schlussapplaus](data/augments/ovation.tres) | Spezial | Verstärker |
+| Säbel | alle | [Kerben im Griff](data/augments/notches.tres) | Ohne Grenze | Verstärker |
+| Säbel | Grundform | [Henkershieb](data/augments/headsman.tres) | Angriff | Umbau |
+| Säbel | Grundform | [Kreiselschritt](data/augments/gyre.tres) | Spezial | Umbau |
+| Säbel | Säbelpaar | [Letzter Walzer](data/augments/last_waltz.tres) | Spezial | Umbau |
+| Säbel | Säbelpaar | [Vorgetanzt](data/augments/upbeat.tres) | Tempo | Verstärker |
+| Lanze | alle | [Dreizack](data/augments/trident.tres) | Angriff | Umbau |
+| Lanze | alle | [Wurfspieß](data/augments/javelin.tres) | Angriff | Umbau |
+| Lanze | alle | [Lanzenritt](data/augments/lance_ride.tres) | Dash | Umbau |
+| Lanze | alle | [Dreifachstich](data/augments/triple.tres) | Dash-Angriff | Umbau |
+| Lanze | alle | [Schattenlanze](data/augments/phantom.tres) | Dash | Umbau |
+| Lanze | alle | [Windmühle](data/augments/windmill.tres) | Schlusshieb | Umbau |
+| Lanze | alle | [Spießgeselle](data/augments/skewer.tres) | Angriff | Umbau |
+| Lanze | alle | [Blitzableiter](data/augments/rod.tres) | Spezial | Umbau |
+| Lanze | alle | [Lanzenregen](data/augments/rain.tres) | Spezial | Umbau |
+| Lanze | alle | [Langer Schaft](data/augments/long_shaft.tres) | Reichweite | Verstärker |
+| Lanze | alle | [Am Faden](data/augments/recalled.tres) | Geschosse | Verstärker |
+| Lanze | alle | [Gabelung](data/augments/fork.tres) | Geschosse | Verstärker |
+| Lanze | alle | [Ersatzlanze](data/augments/spare_lance.tres) | Ladung | Verstärker |
+| Lanze | alle | [Nochmal von vorn](data/augments/second_wind.tres) | Dash-Angriff | Verstärker |
+| Lanze | alle | [Nähmaschine](data/augments/sewing.tres) | Tempo | Verstärker |
+| Lanze | alle | [Nachgespitzt](data/augments/whetted_tip.tres) | Ohne Grenze | Verstärker |
+| Lanze | Grundform | [Widerhaken](data/augments/barb.tres) | Spezial | Umbau |
+| Lanze | Grundform | [Seilwurf](data/augments/rope.tres) | Spezial | Umbau |
+| Lanze | Wetterhahn | [Sturzflug](data/augments/plunge.tres) | Spezial | Umbau |
+| Lanze | Wetterhahn | [Dreisprung](data/augments/skip_jump.tres) | Spezial | Umbau |
+| Büchse | alle | [Drehlauf](data/augments/autofire.tres) | Angriff | Umbau |
+| Büchse | alle | [Hinterlader](data/augments/breech.tres) | Angriff | Umbau |
+| Büchse | alle | [Silberkugeln](data/augments/silver_slugs.tres) | Angriff | Umbau |
+| Büchse | alle | [Querschläger](data/augments/ricochet.tres) | Angriff | Umbau |
+| Büchse | alle | [Bajonett](data/augments/bayonet.tres) | Dash-Angriff | Umbau |
+| Büchse | alle | [Raketensprung](data/augments/rocket_jump.tres) | Dash-Angriff | Umbau |
+| Büchse | alle | [Tretmine](data/augments/trip_mine.tres) | Dash | Umbau |
+| Büchse | alle | [Zielwasser](data/augments/tracer.tres) | Spezial | Umbau |
+| Büchse | alle | [Heiße Hülsen](data/augments/hot_shells.tres) | Nachladen | Umbau |
+| Büchse | alle | [Pulverfass](data/augments/powder_keg.tres) | Kill | Umbau |
+| Büchse | alle | [Grobschrot](data/augments/buckshot.tres) | Angriff | Verstärker |
+| Büchse | alle | [Schrapnell](data/augments/shrapnel.tres) | Geschosse | Verstärker |
+| Büchse | alle | [Doppelt geladen](data/augments/double_load.tres) | Ladung | Verstärker |
+| Büchse | alle | [Schneller Zug](data/augments/fast_hands.tres) | Dash | Verstärker |
+| Büchse | alle | [Glückspatrone](data/augments/lucky_round.tres) | Kill | Verstärker |
+| Büchse | alle | [Abschussliste](data/augments/bounty_list.tres) | Ohne Grenze | Verstärker |
+| Büchse | Grundform | [Handgriff](data/augments/knack.tres) | Nachladen | Umbau |
+| Büchse | Grundform | [Dritter Lauf](data/augments/third_barrel.tres) | Nachladen | Verstärker |
+| Büchse | Pechdrache | [Pechspur](data/augments/pitch_trail.tres) | Dash | Umbau |
+| Büchse | Pechdrache | [Überdruck](data/augments/overpressure.tres) | Angriff | Umbau |
+| Domschild | alle | [Bebenstoß](data/augments/quake.tres) | Angriff | Umbau |
+| Domschild | alle | [Zweimal klopfen](data/augments/double_knock.tres) | Angriff | Umbau |
+| Domschild | alle | [Drei Schilde](data/augments/three_shields.tres) | Spezial | Umbau |
+| Domschild | alle | [Rammbock](data/augments/battering_ram.tres) | Dash | Umbau |
+| Domschild | alle | [Grundstein](data/augments/foundation.tres) | Dash | Umbau |
+| Domschild | alle | [Buntglas](data/augments/stained_glass.tres) | Spezial | Umbau |
+| Domschild | alle | [Geistertür](data/augments/ghost_door.tres) | Schlusshieb | Umbau |
+| Domschild | alle | [Abrissbirne](data/augments/wrecking.tres) | Wucht | Umbau |
+| Domschild | alle | [Squash](data/augments/squash.tres) | Wand | Umbau |
+| Domschild | alle | [Mauerbrecher](data/augments/wallbreaker.tres) | Wand | Umbau |
+| Domschild | alle | [Großes Portal](data/augments/great_portal.tres) | Reichweite | Verstärker |
+| Domschild | alle | [Hallraum](data/augments/echo_chamber.tres) | Geschosse | Verstärker |
+| Domschild | alle | [Zweiter Flügel](data/augments/second_wing.tres) | Ladung | Verstärker |
+| Domschild | alle | [Tag der offenen Tür](data/augments/open_house.tres) | Wand | Verstärker |
+| Domschild | alle | [Kirchensteuer](data/augments/tithe.tres) | Wand | Verstärker |
+| Domschild | alle | [Stein auf Stein](data/augments/brick_by_brick.tres) | Ohne Grenze | Verstärker |
+| Domschild | Grundform | [Kirchenglas](data/augments/church_glass.tres) | Ansturm | Umbau |
+| Domschild | Grundform | [Sicherer Riegel](data/augments/latch.tres) | Ansturm | Verstärker |
+| Domschild | Drehtür | [Freie Fahrt](data/augments/free_ride.tres) | Spezial | Umbau |
+| Domschild | Drehtür | [Karussell](data/augments/carousel.tres) | Spezial | Umbau |
 
-Neue Form: Skript nach scripts/forms (erbt von `WeaponForm`), Werte nach data/weapons/forms, Bilder nach assets/forms, Eintrag in `GameState.FORMS`. Neues Augment: Datei nach data/augments mit `forge_<name>`, Bild nach assets/augments. Tastenfolgen, die für alle Formen einer Waffe gelten, wertet scripts/player/weapon_combos.gd aus (Klingen, Fässer, Minen und Türen zeichnet forge_prop.gd), Eigenheiten einer Form stehen in der Form, abgefragt über `forge.has("<name>")`. Der Dateiname darf keinem Segen gleichen. tests/combat/combos.tscn prüft jede Combo, tests/combat/forms.tscn die Formen und tests/builds/augments.tscn die Angebote. tools/capture_combos.tscn filmt Combos, tools/capture_cards.tscn macht Bilder der Karten.
+Neue Form: Skript nach scripts/forms (erbt von `WeaponForm`), Werte nach data/weapons/forms, Bilder nach assets/forms, Eintrag in `GameState.FORMS`. Neues Augment: Datei nach data/augments mit `forge_<name>`, Bild nach assets/augments. Was jeden Schlag oder jedes Geschoss verändert, ist eine Zeile in den Tabellen von weapon_mods.gd. Alles andere, was für alle Formen einer Waffe gilt, steht in scripts/player/weapon_combos.gd (Klingen, Fässer, Minen und Türen zeichnet forge_prop.gd), Eigenheiten einer Form stehen in der Form, abgefragt über `forge.has("<name>")`. Der Dateiname darf keinem Segen gleichen. Die Bilder zeichnen tools/props/augments.py, arsenal.py und rebuilds.py. tests/combat/combos.tscn prüft Umbauten einzeln, gestapelt und alle zugleich, tests/combat/forms.tscn die Formen und tests/builds/augments.tscn die Angebote. tools/capture_combos.tscn macht Bilder gestapelter Umbauten, tools/capture_cards.tscn macht Bilder der Karten.
 
 ## Flüssiges Spielgefühl
 
@@ -298,6 +300,7 @@ Alle Stücke, Ereignisse, Preise und Aufträge stehen in scripts/hub/ledger.gd. 
 | Stück | Preis | Ereignis | Spätestens |
 |---|---|---|---|
 | Domuhr | frei | erste Rückkehr | |
+| Übungsskelett | frei | erste Rückkehr | |
 | Bücherschrank | frei | zweite Rückkehr | |
 | Silberlanze und Waffenständer | 20 | Kirchengrimm erreicht | 3 Nächte |
 | Brunnen | 20 | vier Nächte gespielt | |
@@ -309,6 +312,8 @@ Alle Stücke, Ereignisse, Preise und Aufträge stehen in scripts/hub/ledger.gd. 
 | Pechdrache, Drehtür | je 60 | mit der Waffe bis zu Severin | 3 Nächte mit der Waffe |
 
 Vier weitere Aufträge bringen nur Erinnerungen, einmalig und sofort. Das Buch (ui/order_book.gd) führt außerdem Segen, Augments und Wesen, denen Elias begegnet ist.
+
+Im Hof kämpft Elias mit denselben Tasten wie in der Nacht. Am Übungsskelett (scripts/hub/training_dummy.gd) lässt sich jede Waffe ausprobieren, die am Waffenständer hängt. Es steht fest, stirbt nicht, schlägt nicht zurück und zeigt über dem Kopf den Schaden der laufenden Trefferserie samt Schaden je Sekunde. Drei Sekunden ohne Treffer beenden die Serie. Offene Menüs nehmen Elias die Waffe aus der Hand. Das Modell steht in tools/bestiary/hades_court.py, `python tools/bestiary/build.py dummy` rendert es neu. tests/meta/dummy.tscn prüft alle acht Waffenformen, tools/capture_dummy.tscn filmt sie.
 
 Der Hof (scripts/hub/hof_room.gd) ist ein leerer Raum, über dem jede Station als eigenes Stück liegt. `python3 tools/atelier/hof_stufen.py <leerer Hof>` schneidet die Stücke aus zwei Renderings, `buch_bilder.py` erzeugt die kleinen Bilder für Buch und Kutsche. Neue Stücke zeigt der Hof bei der Rückkehr einzeln mit Licht und Glockenschlag. Zum Testen schaltet Esc, „Hof freischalten“ alles auf einmal frei (nur im Editor). tools/capture_ledger.tscn fotografiert alles.
 
@@ -506,3 +511,14 @@ Die schräg projizierte Spielfläche entsteht über den Canvas-Transform in scri
 - Starte tests/combat/duel.tscn und tests/combat/feedback.tscn einzeln mit F6. Erwartet wird jeweils PASS im Ausgabefenster.
 
 Die Werte sind vorläufig. Das Balancing folgt nach Fertigstellung der Systeme. PHASE_2A.md und QUELLTEXT_2A.md dokumentieren den früheren Stand.
+
+## Effekte und Geschosse
+
+Alle Geschosse, Augment-Körper, Schweife, Blitze und Explosionen sind Blender-Modelle im Tusche-Stil. Die Modelle stehen in `tools/effects/models.py`, `python3 tools/effects/render.py [Name ...]` schreibt die Bilder nach `assets/effects/`.
+
+- `FxSkin` (`scripts/effects/fx_skin.gd`) hängt das Bild an den Körper, der Bewegung und Treffer rechnet. Eine neue Art braucht einen Eintrag in `SHEETS`, bei Bedarf in `TAILS` und `TINTS`, und einen Zweig in `_process`.
+- `FxSkin.blast` ist die Explosion am Boden, `FxSkin.hit` der zackige Aufschlag. `Ink.spawn` mit `ring` und `hit` ruft beide selbst auf.
+- `FxZone` zeichnet Flächen, die liegen bleiben (Frost, Gift, Glut), und die Marke vor einem Einschlag.
+- Reine Leuchteffekte sind Tonwerte in Grau. `fx_tone.gdshader` färbt sie in der Farbe des Gottes.
+- Die Bilder sind größer als die Trefferflächen, der Schaden richtet sich weiter nach den Radien in `WildPowers` und `WeaponCombos`.
+- Film mit allen Effekten: `tools/capture_effects.tscn -- shots|bodies|calls`.

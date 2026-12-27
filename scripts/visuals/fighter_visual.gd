@@ -104,11 +104,13 @@ func draw_overlay() -> void:
 	if actor.build and actor.build.town:
 		if actor is Revenant and not actor.data.second.is_empty():return
 		if actor is Hunter:
-			shells(top)
-			retribution(top)
-			pressure(top)
+			gear(top)
 			combo_pips(top)
 			return
+	elif actor is Hunter and actor.health.current == actor.health.maximum:
+		# Im Hof, wo ihm nichts geschieht.
+		gear(top)
+		return
 	var marked := marks()
 	if actor is Revenant:
 		var data: EnemyData = actor.data
@@ -129,7 +131,13 @@ func draw_overlay() -> void:
 	if hp.max_armor > 0:
 		bar(top-7, float(hp.armor)/hp.max_armor, Color("ffce68"), wide)
 
-# Fortschritt einer Tastenfolge über der Kapuze.
+# Was die Waffe gerade bereithält.
+func gear(top: float) -> void:
+	shells(top)
+	retribution(top)
+	pressure(top)
+
+# Zählstand eines Augments über der Kapuze, etwa Rausch oder Nähmaschine.
 func combo_pips(top: float) -> void:
 	var state := actor.build.combos.pips()
 	if state.is_empty():
