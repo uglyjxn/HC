@@ -165,7 +165,8 @@ func _physics_process(dt: float) -> void:
 	if hold > 0:
 		hold -= dt
 		# Warnung und Schlag laufen weiter, sonst stimmen die roten Flächen nicht mehr.
-		if state in [State.IDLE,State.CHASE,State.STUNNED]:
+		# Und ein Gepanzerter läuft weiter.
+		if state in [State.IDLE,State.CHASE,State.STUNNED] and not guarded():
 			return
 	var channel := water()
 	submerged = channel != null and channel.flooding() and channel.holds(position)

@@ -27,7 +27,7 @@ const ROWS: Dictionary[String,Array] = {
 	"speed": ["Lauftempo",1.0,0.3,3.0,0.05,"%","Alle Gegner und Bosse"],
 	"warning": ["Warnzeit",1.0,0.3,2.0,0.05,"%","Zeit zum Ausweichen vor jedem Angriff. Niedriger ist schwerer"],
 	"commit": ["Schlag nicht zu stoppen",0.7,0.0,1.0,0.05,"%","Letzter Teil des Ausholens, in dem leichte Treffer den Angriff nicht mehr abbrechen"],
-	"plate": ["Rüstung der Gepanzerten",0.6,0.1,3.0,0.05,"%","Anteil am eigenen Leben. Solange sie hält, stoppen leichte Treffer den Gegner nicht"],
+	"plate": ["Rüstung der Gepanzerten",1.0,0.1,5.0,0.05,"%","Anteil am eigenen Leben, je Gebiet darunter die Hälfte mehr. Solange sie hält, stoppen leichte Treffer den Gegner nicht"],
 	"shots": ["Tempo der Geschosse",1.0,0.3,3.0,0.05,"%","Geschosse normaler Gegner und Bosse"],
 
 	"power": ["Schaden von Elias",1.0,0.1,5.0,0.05,"%","Alles, was Gegner an Schaden abbekommen"],

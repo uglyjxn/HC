@@ -538,7 +538,7 @@ func spawn_wave() -> void:
 		var at := spots[slots[i]]
 		var unit := spawn(types[i],at,strong(i,turn) and RunManager.current.champion() == null)
 		if i in shells:
-			unit.health.setup(unit.health.maximum,unit.health.max_armor+ceili(unit.health.maximum*Tuning.value("plate")),unit.health.elite)
+			unit.health.setup(unit.health.maximum,unit.health.max_armor+ceili(unit.health.maximum*Tuning.value("plate")*(1.0+0.5*RunManager.area())),unit.health.elite)
 		unit.squad = turn*MapGenerator.CAMPS+slots[i] % MapGenerator.CAMPS
 		unit.dozing = unit.data.second.is_empty()
 	lull = 0

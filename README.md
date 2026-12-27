@@ -223,7 +223,7 @@ Neue Form: Skript nach scripts/forms (erbt von `WeaponForm`), Werte nach data/we
 
 ## Gegner mit Rüstung
 
-Ab Raum 5 der Altstadt trägt in jeder Welle ein Gegner eine Rüstung über seinem Leben, in den Katakomben zwei, in den Sielen drei, nie mehr als die halbe Welle. Zu erkennen am goldenen Rand und an der goldenen Leiste. Leben und Zahl der Gegner bleiben dabei gleich.
+Ab Raum 5 der Altstadt trägt in jeder Welle ein Gegner eine Rüstung über seinem Leben, in den Katakomben zwei, in den Sielen drei, nie mehr als die halbe Welle. Zu erkennen am goldenen Rand und an der goldenen Leiste. Die Rüstung ist in der Altstadt so stark wie sein Leben, in den Katakomben anderthalbmal, in den Sielen doppelt so stark. Leben und Zahl der Gegner bleiben dabei gleich. In der Messung mit dem Bot greifen Gepanzerte rund doppelt so oft an wie andere Nahkämpfer.
 
 - Solange die Rüstung hält, steckt er leichte Treffer weg, läuft weiter und greift an (`Revenant.guarded`). Schlusshieb, Spezial und Wandstoß unterbrechen ihn trotzdem.
 - Zerbricht sie, taumelt er 0,6 s (`Fighter.SHATTER`). Das gilt auch für Eliten.

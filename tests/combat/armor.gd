@@ -99,5 +99,5 @@ func crowd() -> void:
 	room.spawn_wave()
 	for i: int in room.enemies.size():
 		var foe := room.enemies[i]
-		check(foe.health.maximum == foe.data.life and foe.health.armor == foe.data.armor+(ceili(foe.data.life*0.6) if i in picked else 0),"Rüstung an Platz %d" % i)
+		check(foe.health.maximum == foe.data.life and foe.health.armor == foe.data.armor+(foe.data.life if i in picked else 0),"Rüstung an Platz %d" % i)
 	RunManager.current = here
