@@ -49,6 +49,9 @@ var primed:=false
 # Fund unter dem Mauszeiger, beim Zeichnen der Spalten ermittelt.
 var hovered:BuildManager.Entry
 var hovered_y:=0.0
+# In dieser Zeit und Nähe gehört ein Treffer noch zur selben Schadenszahl.
+const COUNT_UP:=.4
+const COUNT_NEAR:=60.0
 
 func setup(actor:Hunter)->void:
 	player=actor
@@ -65,7 +68,16 @@ func setup(actor:Hunter)->void:
 	add_child(gauge)
 	face.draw.connect(paint)
 	EventBus.impact.connect(func(at:Vector2,amount:int,heavy:bool,friendly:bool)->void:
-		floaters.append({"at":at,"text":"−"+str(amount),"heavy":heavy,"friendly":friendly,"t":0.0,"dx":randf_range(-14,14)}))
+		# Schnelle Treffer auf dieselbe Figur zählen in einer Zahl hoch, statt sich zu stapeln.
+		for f in floaters:
+			if f.get("sum",0)>0 and f.friendly==friendly and f.t<COUNT_UP and f.at.distance_to(at)<COUNT_NEAR:
+				f.sum+=amount
+				f.text="−"+str(f.sum)
+				f.heavy=f.heavy or heavy
+				f.at=at
+				f.t=0.0
+				return
+		floaters.append({"at":at,"text":"−"+str(amount),"sum":amount,"heavy":heavy,"friendly":friendly,"t":0.0,"dx":randf_range(-14,14)}))
 	EventBus.wall_slam.connect(func(at:Vector2)->void:
 		floaters.append({"at":at,"text":"Wandaufprall","heavy":true,"friendly":false,"t":0.0,"dx":0.0}))
 	banner=Banner.new()

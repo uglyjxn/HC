@@ -7,7 +7,8 @@ const LIGHT := 0
 const HEAVY := 1
 const KILL := 2
 # Trefferpause in Sekunden.
-const STOP: Array[float] = [0.045,0.085,0.1]
+# Leichte Treffer halten nur Elias und den Getroffenen an, die anderen das ganze Bild.
+const STOP: Array[float] = [0.045,0.043,0.05]
 # Zittern und Stoß der Kamera in Bildpunkten.
 const SHAKE: Array[float] = [2.0,6.0,7.0]
 const KICK: Array[float] = [4.0,11.0,13.0]

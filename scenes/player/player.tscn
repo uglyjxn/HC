@@ -14,6 +14,7 @@
 [sub_resource type="CircleShape2D" id="body"]
 radius = 16.0
 [node name="Player" type="CharacterBody2D"]
+physics_interpolation_mode = 1
 motion_mode = 1
 collision_layer = 2
 collision_mask = 5
@@ -34,9 +35,11 @@ script = ExtResource("Status")
 collision_layer = 8
 script = ExtResource("Hurtbox")
 [node name="Visual" type="Node2D" parent="."]
+physics_interpolation_mode = 2
 
 script = ExtResource("Visual")
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
+physics_interpolation_mode = 2
 sprite_frames = ExtResource("Frames")
 animation = &"idle_S"
 offset = Vector2(0, -41)

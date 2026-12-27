@@ -57,6 +57,7 @@ func drop(actor: Revenant, at: Vector2) -> void:
 	bell.actor = actor
 	points.append(at)
 	actor.get_parent().add_child(bell)
+	DangerGround.add(actor,bell)
 	warnings.append(bell)
 
 static func solid(actor: Revenant, at: Vector2) -> bool:

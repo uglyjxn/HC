@@ -79,6 +79,7 @@ func area(actor: Revenant, at: Vector2, size: float, angle := 360.0) -> void:
 	points.append(at)
 	var warning := HitboxComponent.create(actor,actor.facing,size,angle,0,0,true)
 	warning.position = at
+	DangerGround.add(actor,warning)
 	warnings.append(warning)
 
 func ray(actor: Revenant, direction: Vector2, width := 5.0) -> void:
@@ -87,19 +88,9 @@ func ray(actor: Revenant, direction: Vector2, width := 5.0) -> void:
 	actor.get_parent().add_child(line)
 	line.points = PackedVector2Array([actor.position,actor.position+direction*(370 if kind == "charge" else 670)])
 	line.width = width
-	line.width_curve=Curve.new()
-	line.width_curve.add_point(Vector2(0,1))
-	line.width_curve.add_point(Vector2(.85,.85))
-	line.width_curve.add_point(Vector2(1,.02))
-	for i in 4:
-		var chevron:=Line2D.new()
-		line.add_child(chevron)
-		chevron.position=line.points[0].lerp(line.points[1],.18+i*.22)
-		chevron.rotation=direction.angle()
-		chevron.points=PackedVector2Array([Vector2(-9,-7),Vector2.ZERO,Vector2(-9,7)])
-		chevron.width=2.2
-		chevron.default_color=Color("ff907d")
-	line.default_color = Color("ff465a98")
+	# Das Bild kommt von DangerGround, der Knoten hält nur Bahn und Breite.
+	line.hide()
+	DangerGround.add(actor,line)
 	warnings.append(line)
 
 func prepare(actor: Revenant) -> void:
@@ -253,11 +244,14 @@ func toll(actor: Revenant, at: Vector2) -> void:
 		points.append(at)
 		bell.actor = actor
 	actor.get_parent().add_child(bell)
+	DangerGround.add(actor,bell)
 	warnings.append(bell)
 
 func area_repeat(actor: Revenant) -> void:
 	var warning := HitboxComponent.create(actor,actor.facing,radius,arc,0,0,true)
 	warning.position = points[0]
+	warning.fuse = 0.32
+	DangerGround.add(actor,warning)
 	warnings.append(warning)
 
 func advance(actor: Revenant, dt: float) -> Vector2:

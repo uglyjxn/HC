@@ -62,10 +62,12 @@ func setup(manager: BuildManager) -> void:
 	build = manager
 	hero = build.hero
 	aura.powers = self
+	aura.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	hero.add_child(aura)
 	hero.attack.struck.connect(swung)
 	var first := PowerBody.new()
 	first.kind = "warm"
+	first.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	hero.add_child(first)
 
 func reset_room() -> void:

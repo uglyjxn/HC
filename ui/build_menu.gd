@@ -6,6 +6,10 @@ const Seal := preload("res://district/seal.gd")
 signal visibility_updated
 var build: BuildManager
 var page := Control.new()
+# Wohin text() schreibt: auf die Seite oder auf die Karte, die gerade entsteht.
+var sheet: Control = page
+# Zeile unter den Karten, spricht nur über die gewählte.
+var hint: Label
 var viewing := false
 var pending: BuildManager.Entry
 var debug_choice := false
@@ -22,10 +26,7 @@ func clear(title: String) -> void:
 	for child: Node in page.get_children():
 		page.remove_child(child)
 		child.queue_free()
-	var bg := ColorRect.new()
-	bg.color = Color("090e19e6")
-	bg.size = Vector2(1280,720)
-	page.add_child(bg)
+	page.add_child(Backdrop.new(0.3))
 	text(title,Vector2(70,50),Vector2(1140,60),32,"f4d293")
 	show()
 	visibility_updated.emit()
@@ -40,7 +41,7 @@ func text(value: String, at: Vector2, dimensions: Vector2, size: int, tint: Stri
 	label.add_theme_font_size_override("font_size",size)
 	label.add_theme_font_override("font",UiStyle.font("titel" if size >= 23 else "fett"))
 	label.add_theme_color_override("font_color",Color(tint))
-	page.add_child(label)
+	sheet.add_child(label)
 	return label
 
 func button(title: String, at: Vector2, dimensions: Vector2, action: Callable) -> Button:
@@ -58,7 +59,7 @@ func skin(btn: Button, tone: Color) -> Button:
 	for state in ["normal","hover","focus","pressed"]:
 		var box := StyleBoxFlat.new()
 		box.bg_color = tone.darkened(.81 if state == "normal" else .52)
-		box.border_color = tone
+		box.border_color = Color(tone,.45 if state == "normal" else 1.0)
 		box.set_border_width_all(1 if state == "normal" else 3)
 		btn.add_theme_stylebox_override(state,box)
 	return btn
@@ -84,63 +85,84 @@ func offer() -> void:
 		clear("Ein Augment für dich" if kind == "Augment" else "Ein Segen für dich")
 	else:
 		clear("Der Amboss   /   Wähle ein Augment" if kind == "Augment" else "Wähle einen Segen")
+	hint = text("",Vector2(140,664),Vector2(1000,30),17,"bdb5a8")
+	var first: Button
 	for i: int in build.choices.size():
 		var entry := build.choices[i]
 		var anchor := Vector2(650-build.choices.size()*194 + i*388,122)
-		card(entry,anchor,build.owned(entry.item))
 		var old := build.conflict(entry.item)
-		if old:
-			text("Ersetzt " + old.item.title,anchor+Vector2(12,FactCard.SIZE.y-38),Vector2(344,30),16,"ffab91")
+		var sheet_of := card(entry,anchor,build.owned(entry.item),"Ersetzt "+old.item.title if old else "")
 		var btn := skin(button("Verbessern" if build.owned(entry.item) else ("Nehmen" if single else "Wählen"),anchor+Vector2(0,FactCard.SIZE.y+12),Vector2(368,56),choose.bind(entry)),FactCard.rank_tone(entry))
+		sheet_of.mouse_entered.connect(btn.grab_focus)
+		btn.mouse_entered.connect(btn.grab_focus)
+		btn.focus_entered.connect(light.bind(sheet_of,entry))
 		if i == 0:
-			btn.grab_focus()
-	legend()
+			first = btn
+	first.grab_focus()
 	if build.can_reroll():
 		skin(button("Neu würfeln   ·   noch %d" % RunManager.count("dice"),Vector2(972,46),Vector2(240,48),build.reroll),UiStyle.Brass.GOLD)
 
-# Karte mit Seltenheit oben, dann Gott, Name, Wirkung und Zusatz.
-func card(entry: BuildManager.Entry, anchor: Vector2, before: BuildManager.Entry = null) -> void:
+# Hebt eine Karte hervor, die anderen treten zurück.
+func light(chosen: Control, entry: BuildManager.Entry) -> void:
+	for other: Node in page.get_children():
+		if other.has_meta("card"):
+			other.get_meta("card").lit = other == chosen
+			other.modulate = Color.WHITE if other == chosen else Color(0.82,0.82,0.86)
+	hint.text = pairs(entry.item)
+
+# Augments, die zu diesem passen und noch fehlen.
+func pairs(item: BuildItem) -> String:
+	if item.slot != "Augment" or build.partners(item):
+		return ""
+	var names: Array = build.catalog.filter(func(other: BuildItem) -> bool: return BuildManager.key(other) in item.partners and other.fits(build.hero.attack.weapon)).map(func(other: BuildItem) -> String: return other.title)
+	return "Passt zu: "+", ".join(names) if names else ""
+
+# Karte von oben nach unten: Seltenheit, Bild, Name, eine Zeile zur Art, Wirkung. foot steht ganz unten.
+func card(entry: BuildManager.Entry, anchor: Vector2, before: BuildManager.Entry = null, foot := "", foot_tint := "ffab91") -> Control:
 	var item := entry.item
 	var panel := FactCard.new()
-	panel.position = anchor
 	panel.patron = item.patron
 	panel.icon = item.icon
 	panel.entry = entry
-	page.add_child(panel)
-	var tone := Seal.tone(item.patron.split(" + ")[0]).to_html(false)
-	text(FactCard.rank(entry),anchor+Vector2(12,9),Vector2(344,34),20,FactCard.rank_tone(entry).to_html(false))
-	if item.slot == "Augment":
-		text(GameState.form_name(item.weapon,item.form)+"   ·   "+FactCard.effort(entry),anchor+Vector2(12,163),Vector2(344,30),17,FactCard.effort_tone(entry).to_html(false))
-	else:
-		text(entry.origin(),anchor+Vector2(12,163),Vector2(344,30),17,tone)
-	text(item.title,anchor+Vector2(12,184),Vector2(344,40),25,"fff1d2")
-	if item.slot == "Augment":
+	sheet = Control.new()
+	sheet.position = anchor
+	sheet.size = FactCard.SIZE
+	sheet.set_meta("card",panel)
+	page.add_child(sheet)
+	sheet.add_child(panel)
+	var rank := FactCard.rank(entry)
+	if before and before.tier != entry.tier:
+		rank = BuildManager.TIERS[before.tier]+" → "+rank
+	text(rank,Vector2(12,6),Vector2(344,30),20,FactCard.rank_tone(entry).to_html(false))
+	text(item.title,Vector2(12,184),Vector2(344,40),29,"fff1d2")
+	var augment := item.slot == "Augment"
+	var kind: Array = [FactCard.effort(entry)] if augment else [entry.origin()]
+	if not augment and item.slot not in ["Duo","Trophäe"]:
+		kind.append(BuildManager.SLOT_NAMES.get(item.slot,item.slot))
+	if before and not augment:
+		kind.append("Stufe %d → %d" % [before.level,entry.level])
+	elif entry.level > 1 and not augment:
+		kind.append("Stufe %d" % entry.level)
+	var tone := FactCard.effort_tone(entry) if augment else Seal.tone(item.patron.split(" + ")[0])
+	text("   ·   ".join(kind),Vector2(12,226),Vector2(344,28),17,tone.lerp(UiStyle.SOFT,0.35).to_html(false))
+	if augment:
 		var row := KeyRow.new(item.combo)
-		row.position = anchor+Vector2(14,234)
-		page.add_child(row)
-		text(entry.info(),anchor+Vector2(26,302),Vector2(316,104),17,"e2e8ef")
-		var known := build.partners(item)
-		var names: Array = (known if known else build.catalog.filter(func(other: BuildItem) -> bool: return BuildManager.key(other) in item.partners and other.fits(build.hero.attack.weapon))).map(func(other: BuildItem) -> String: return other.title)
-		if known:
-			text("Combo mit deinem Augment: "+", ".join(names),anchor+Vector2(20,412),Vector2(328,44),16,"ffd86b")
-		elif names:
-			text("Passt zu: "+", ".join(names),anchor+Vector2(20,412),Vector2(328,44),15,"a9a294")
-		return
-	var step := "Stufe %d" % entry.level
-	if before:
-		step = "Stufe %d → %d" % [before.level,entry.level]
-		if before.tier != entry.tier:
-			step += "   ·   %s → %s" % [BuildManager.TIERS[before.tier],BuildManager.TIERS[entry.tier]]
-	text("%s   ·   %s" % [BuildManager.SLOT_NAMES.get(item.slot,item.slot),step],anchor+Vector2(12,229),Vector2(344,28),17,"b9f5c4" if before else "cfd5de")
-	text(entry.info(before),anchor+Vector2(28,274),Vector2(312,120),18,"e2e8ef")
-	if entry.gift():
-		text("Geschenk: "+entry.gift(),anchor+Vector2(20,380),Vector2(328,44),16,"ffc564")
-
-# Was die vier Seltenheiten bedeuten, immer unter der Auswahl.
-func legend() -> void:
-	for tier: int in BuildManager.TIERS.size():
-		var value := "%s   %d %%" % [BuildManager.TIERS[tier],roundi(BuildManager.SCALE[tier]*100)]
-		text(value+(" + Geschenk" if tier == 3 and build.choices.any(func(entry: BuildManager.Entry) -> bool: return entry.gift() != "" or entry.item.patron in BuildManager.GIFTS) else ""),Vector2(150+tier*230,672),Vector2(290 if tier == 3 else 220,28),16,UiStyle.RARITY[tier].to_html(false))
+		row.position = Vector2(14,258)
+		sheet.add_child(row)
+	var effect := entry.info(before)
+	var info := UiStyle.rich_label(sheet,effect,Vector2(28,318 if augment else 272),312,18 if effect.length() > 130 else 20,Color("d8d2c8"))
+	# Zahl und Einheit bleiben in einer Zeile.
+	info.text = "[center]"+UiStyle.rich(RegEx.create_from_string("(\\d) (%|s\\b)").sub(effect,"$1\u00a0$2",true)).replace("font_size=19","font_size=21")+"[/center]"
+	var known: Array = build.partners(item) if augment else []
+	if known:
+		text("Combo mit "+", ".join(known.map(func(other: BuildItem) -> String: return other.title)),Vector2(20,418),Vector2(328,40),16,"ffd86b")
+	elif entry.gift():
+		text("Geschenk: "+entry.gift(),Vector2(20,384),Vector2(328,40),16,"ffc564")
+	if foot:
+		text(foot,Vector2(12,FactCard.SIZE.y-36),Vector2(344,28),16,foot_tint)
+	var made := sheet
+	sheet = page
+	return made
 
 func choose(entry: BuildManager.Entry) -> void:
 	var old := build.conflict(entry.item)
@@ -151,8 +173,7 @@ func choose(entry: BuildManager.Entry) -> void:
 	clear("%s ersetzen?" % BuildManager.SLOT_NAMES.get(entry.item.slot,entry.item.slot))
 	for i: int in 2:
 		var anchor := Vector2(178 + 556*i,122)
-		card([old,entry][i],anchor)
-		text("Bisher" if i == 0 else "Neu",anchor+Vector2(12,FactCard.SIZE.y-38),Vector2(344,30),17,"ffab91" if i == 0 else "b9f5c4")
+		card([old,entry][i],anchor,null,"Bisher" if i == 0 else "Neu","ffab91" if i == 0 else "b9f5c4")
 	var arrow := text("»",Vector2(560,300),Vector2(160,80),54,"dfa963")
 	arrow.add_theme_font_override("font",UiStyle.font("titel"))
 	skin(button("Zurück",Vector2(260,606),Vector2(320,56),back),UiStyle.Brass.GOLD).grab_focus()
@@ -170,6 +191,9 @@ func confirm() -> void:
 func overview() -> void:
 	viewing = true
 	clear("Elias Dorn   /   Segen, Augments und Trophäen")
+	# Was die Seltenheiten bedeuten, steht nur hier und nicht unter jeder Auswahl.
+	var scale: Array = range(BuildManager.TIERS.size()).map(func(tier: int) -> String: return "%s %d %%" % [BuildManager.TIERS[tier],roundi(BuildManager.SCALE[tier]*100)])
+	text("Stärke:   "+"   ·   ".join(scale),Vector2(84,690),Vector2(1112,24),15,"8d877d")
 	UiStyle.panel(page,"inventar",Rect2(84,118,1112,480))
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(110,140)
