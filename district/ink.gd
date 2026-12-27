@@ -25,9 +25,11 @@ static func spawn(parent:Node,at:Vector2,kind:String,color:Color,size:float,seco
 	parent.add_child(fx)
 	# Ringe und Aufschläge zeigt FxSkin, hier bleibt davon nur das Licht.
 	if kind=="ring":FxSkin.blast(parent,at,size,color,seconds+.08)
-	elif kind=="hit":FxSkin.hit(parent,at,size*.95,color,seconds,angle)
+	elif kind=="hit":FxSkin.hit(parent,at,size*.7,color,seconds,angle)
 	if kind!="echo":
 		fx.kindle()
+	# Explosionen und Aufschläge haben ihren Schein schon, zwei übereinander überstrahlen den Boden.
+	if kind in ["cut","thrust"]:
 		var pool:=preload("res://district/reflection.gd").new()
 		pool.fx=fx
 		pool.position=at
@@ -41,7 +43,7 @@ func _process(dt:float)->void:
 	if lamp:
 		var t:=clampf(age/duration,0,1)
 		lamp.color=ink
-		lamp.energy=(.5 if mode=="hit" else 1.24)*pow(1-t,2)
+		lamp.energy=(.28 if mode=="hit" else .5)*pow(1-t,2)*share()
 		lamp.position=Vector2(0,-26) if mode in ["ring","hit"] else Vector2.from_angle(span*(t-.35))*radius*.58
 	if age>=duration:queue_free()
 	else:queue_redraw()
@@ -96,7 +98,7 @@ func _draw()->void:
 		var start:=signum*span*(-.5+.78*t*t)
 		var sweep:=signum*span*(minf(1,.38+3*t)-.78*t*t)
 		var r:=radius*(.86+.14*out)
-		var w:=weight*fade
+		var w:=weight*fade*.78
 		stroke(r*.89,start,sweep,24*w,Color(ink,.19))
 		# Dunkler Tuscherand, damit der Hieb auch auf hellem Boden steht.
 		stroke(r*.95,start,sweep,21*w,Color("0e0a16e6"))
@@ -107,10 +109,10 @@ func _draw()->void:
 		stroke(r,start,sweep,4*w,white)
 		stroke(r*1.06,start+.14*sweep,sweep*.68,1.3*w,Color(ink,.9))
 		stroke(r*.79,start+.27*sweep,sweep*.6,2*w,Color(white,.72))
+		for i in 2:
+			stroke(r*(.78+i*.071),start+sweep*(.12+i*.082),sweep*(.4+i*.038),1.25*w,Color(ink,.6))
 		for i in 5:
-			stroke(r*(.7+i*.071),start+sweep*(.04+i*.082),sweep*(.4+i*.038),1.25*w,Color(ink,.76))
-		for i in 13:
-			var d:=Vector2.from_angle(start+sweep*(i+.3)/14)
+			var d:=Vector2.from_angle(start+sweep*(i+.3)/6)
 			shard(d*r*(.84+.08*(i%4)+.17*t),-signum*d.orthogonal()*fade*(6+i%5*4),1.6*fade,white if i%3==0 else ink)
 	elif mode=="thrust":
 		var p:=Vector2.RIGHT*radius*minf(1,.52+out)
@@ -122,8 +124,8 @@ func _draw()->void:
 
 func detail(t:float)->void:
 	var f:=1-t
-	for i in 7:
-		var a:=span*(i/6.0-.5)
+	for i in 4:
+		var a:=span*(i/3.0-.5)
 		var d:=Vector2.from_angle(a)
 		var p:=d*radius*(.68+.46*t+.055*(i%3))
 		var v:=d.orthogonal()
@@ -154,6 +156,14 @@ func detail(t:float)->void:
 
 
 var lamp:PointLight2D
+# Alle brennenden Lichter. Viele Effekte zugleich teilen sich das Licht, sonst wird der Boden weiß.
+static var lit:=0
+func share()->float:
+	return 1.0/maxf(1,lit*.6)
+func _exit_tree()->void:
+	if lamp:
+		lit-=1
+		lamp=null
 static var light_map:GradientTexture2D
 func kindle()->void:
 	if not light_map:
@@ -168,10 +178,11 @@ func kindle()->void:
 		light_map.gradient.colors=PackedColorArray([Color.WHITE,Color("aaaaaa"),Color("292929"),Color.BLACK])
 	lamp=PointLight2D.new()
 	lamp.texture=light_map
-	lamp.texture_scale=clampf(radius/78.0,1.35,3.8)
+	lamp.texture_scale=clampf(radius/100.0,1.1,2.2)
 	lamp.range_z_max=2
 	lamp.energy=0
 	add_child(lamp)
+	lit+=1
 
 func signature(r:float,a:float,b:float,w:float,t:float)->void:
 	match patron:
@@ -205,9 +216,9 @@ func signature(r:float,a:float,b:float,w:float,t:float)->void:
 					pts.append(Vector2.from_angle(a+b*i/36)*r*(.87+.09*sin(i*.36+t*6+j*2)))
 				draw_polyline(pts,Color(ink,.85),w*4,true)
 		"Brigid":
-			for j in 12:
-				var p:=a+b*j/12.0
+			for j in 8:
+				var p:=a+b*j/8.0
 				var d:=Vector2.from_angle(p)
-				shard(d*r*.78,(Vector2.from_angle(p+b*.145)*(1.08+.08*cos(j*4))-d*.78)*r,11*w,Color("ff471c"))
+				shard(d*r*.78,(Vector2.from_angle(p+b*.145)*(1.02+.05*cos(j*4))-d*.78)*r,8*w,Color("ff471c"))
 			stroke(.9*r,a,b,13*w,ink)
 			stroke(.89*r,a,b,6*w,Color("ffe574"))

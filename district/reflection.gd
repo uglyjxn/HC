@@ -23,7 +23,7 @@ func _draw()->void:
 		pool.gradient=Gradient.new()
 		pool.gradient.offsets=PackedFloat32Array([.2,1])
 		pool.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,0)])
-	draw_texture_rect(pool,Rect2(p-Vector2.ONE*r*1.12,Vector2.ONE*r*2.24),false,Color(c,.336*f*f))
-	for i in 19:
+	draw_texture_rect(pool,Rect2(p-Vector2.ONE*r*1.12,Vector2.ONE*r*2.24),false,Color(c,.18*f*f))
+	for i in 9:
 		var q:=p+Vector2(sin(i*47.2)*.57,cos(i*13.8)*.49)*r
 		draw_line(q,q+Vector2(1,-.12)*r*(.035+.035*(i%4)),Color(c,.3*f*f),1.2,true)

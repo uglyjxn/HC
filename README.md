@@ -535,6 +535,7 @@ Alle Geschosse, Augment-Körper, Schweife, Blitze und Explosionen sind Blender-M
 - `FxSkin.blast` ist die Explosion am Boden, `FxSkin.hit` der zackige Aufschlag. `Ink.spawn` mit `ring` und `hit` ruft beide selbst auf.
 - `FxZone` zeichnet Flächen, die liegen bleiben (Frost, Gift, Glut), und die Marke vor einem Einschlag.
 - Reine Leuchteffekte sind Tonwerte in Grau. `fx_tone.gdshader` färbt sie in der Farbe des Gottes.
-- `FxSkin.FLYING` ist die Größe von allem, was fliegt.
+- `FxSkin.FLYING` ist die Größe von allem, was fliegt, `HOSTILE` die der Feindgeschosse.
+- Damit volle Kämpfe lesbar bleiben: Die Explosion füllt nur `BLOOM` ihres Radius und höchstens `BLOOM_MOST`, den wahren Umkreis zeigt ein dünner Ring. Blühen schon `BLOOMS` Stück oder eine direkt daneben, kommt nur der Ring. Alle Lichter aus `Ink.kindle` teilen sich die Helligkeit (`share`).
 - Die Bilder sind größer als die Trefferflächen, der Schaden richtet sich weiter nach den Radien in `WildPowers` und `WeaponCombos`.
 - Film mit allen Effekten: `tools/capture_effects.tscn -- shots|bodies|calls`.
