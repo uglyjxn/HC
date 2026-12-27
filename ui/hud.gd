@@ -303,7 +303,7 @@ func fill_gauge()->void:
 			brush.draw_texture_rect(art,box,false,Color.WHITE if j<amount else SPENT)
 			if i==1 and j==amount:
 				# Die nächste Kette füllt sich von unten.
-				var k:=clampf(player.chain_wait/Hunter.CHAIN_REFILL,0,1)
+				var k:=clampf(player.chain_wait/Tuning.value("chain"),0,1)
 				var full:=art.get_size()
 				brush.draw_texture_rect_region(art,Rect2(box.position+Vector2(0,30*(1-k)),Vector2(30,30*k)),Rect2(0,full.y*(1-k),full.x,full.y*k),Color(.8,.8,.9))
 			mark+=38

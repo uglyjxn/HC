@@ -29,6 +29,9 @@ func setup(main: Node, room: Node) -> void:
 				get_tree().reload_current_scene()
 			else:
 				field.clear())
+		button("Balance einstellen    F2", func() -> void:
+			hide()
+			main.balance.open())
 		button("Raum abschließen", room.skip)
 		var quick := HBoxContainer.new()
 		list.add_child(quick)
