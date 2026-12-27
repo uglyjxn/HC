@@ -45,7 +45,7 @@ func _draw() -> void:
 	# Lichtkreis am Boden, gestaucht wie die Spielfläche.
 	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 	for i: int in 9:
-		draw_circle(Vector2.ZERO,(104-i*10+pulse*6)*grown,Color(light,0.045))
+		draw_circle(Vector2.ZERO,(104-i*10+pulse*6)*grown,Color(light,0.07))
 	draw_arc(Vector2.ZERO,(78+pulse*5)*grown,0,TAU,64,INK,9,true)
 	draw_arc(Vector2.ZERO,(78+pulse*5)*grown,0,TAU,64,light,4,true)
 	draw_circle(Vector2.ZERO,30-6*pulse,Color(INK,0.5))
@@ -54,7 +54,7 @@ func _draw() -> void:
 	for i: int in 4:
 		var half := (52-i*11)*grown
 		var top := Color(light,0)
-		var foot := Color(light,0.10)
+		var foot := Color(light,0.2)
 		draw_polygon(PackedVector2Array([Vector2(-half,0),Vector2(half,0),Vector2(half*0.8,-250),Vector2(-half*0.8,-250)]),PackedColorArray([foot,foot,top,top]))
 	var at := Vector2(0,-88+sin(time*2.2)*6-40*(1.0-grown))
 	var box := SIZE*scale_now

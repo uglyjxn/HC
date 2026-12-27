@@ -792,15 +792,19 @@ func place_reward() -> void:
 	layout.add_child(reward)
 
 # Freier Platz, der Raummitte am nächsten: rundum Boden, zu Fuß erreichbar, weg von Türen, Laterne und Wasser.
+# Davor soll nichts Hohes stehen, das ihn verdeckt. Nur wenn es solchen Platz nicht gibt, geht es auch ohne freie Sicht.
 func reward_spot() -> Vector2:
 	var middle := world_bounds.get_center()
 	var cell := func(at: Vector2) -> Vector2i: return Vector2i((at/paths.cell_size).round())
 	var start: Vector2 = layout.get_node("PlayerStart").position
-	for radius: float in [75.0,50.0,30.0]:
+	for need: Array in [[75.0,true],[50.0,true],[75.0,false],[30.0,false]]:
+		var radius: float = need[0]
 		for ring: int in 30:
 			for turn: int in maxi(1,ring*4):
 				var point := middle+Vector2.from_angle(turn*TAU/maxi(1,ring*4))*ring*40
 				if not paths.is_in_boundsv(cell.call(point)) or paths.is_point_solid(cell.call(point)) or not roomy(point,radius):
+					continue
+				if need[1] and not (roomy(point+Vector2(0,90),radius) and roomy(point+Vector2(0,180),radius) and roomy(point+Vector2(0,270),30)):
 					continue
 				if point.distance_to(lamp.position) < 130 or doors.any(func(door: TownDoor) -> bool: return door.position.distance_to(point) < 170):
 					continue

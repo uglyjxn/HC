@@ -344,8 +344,10 @@ Jeder Kampfraum gibt genau einen Hauptlohn, und das Medaillon über der Tür zei
 - Jeder Kampf bringt dazu 15 Gold Sold, bei Elite, Fluch und Zwischenboss 30 (`RunManager.WAGE`).
 - In der Altstadt sprechen vier der sechs Götter, je Gebiet darunter kommt einer dazu (`RunManager.gods`).
 - Münze, Brief und Fährmann lenken die nächsten Türen (`RunManager.steer`). Gibt es dort keinen normalen Kampf, warten sie auf die übernächsten.
+- Der Lohn liegt nach dem letzten Gegner als leuchtendes Zeichen im Raum (`RoomReward`). Elias nimmt ihn mit E, erst dann gehen die Türen auf. `OldTown.reward_spot` sucht dafür den freien Platz nahe der Mitte, den er erreichen kann. Solange der Lohn liegt, steht `RunManager.waiting` auf wahr, auch im Spielstand. Sold gibt es sofort.
+- Gleich am Anfang der Altstadt (Stationen 1 bis `EARLY`) steht immer mindestens ein Amboss, damit die Waffe bald umgebaut ist. Zusammen mit Eliten, Flüchen und Bossen sind es rund neun Augments je Nacht.
 - Solange Angriff oder Spezial leer ist, gelten zwei der drei Karten einem aktiven Platz. Ein Segen, der einen anderen verdrängt, ist eine Seltenheit besser als dieser.
-- tools/capture_doors.tscn filmt den Ablauf, tools/capture_signs.tscn fotografiert die Schilder.
+- tools/capture_doors.tscn filmt den Ablauf, tools/capture_reward.tscn fotografiert den liegenden Lohn, tools/capture_signs.tscn fotografiert die Schilder.
 
 ## Phase 4 · Segen und Anrufung
 

@@ -67,6 +67,11 @@ func win() -> void:
 	foe.stagger(5)
 	await frames(20)
 	foe.receive(9999,Vector2(300,-60))
+	while not is_instance_valid(room.reward):
+		await get_tree().process_frame
+	await frames(40)
+	await walk(room.reward.position)
+	await press("interact")
 	while not main.builds.visible:
 		await get_tree().process_frame
 

@@ -125,6 +125,7 @@ func _ready() -> void:
 	RunManager.current = other
 	RunManager.cleared = false
 	RunManager.claim(hero)
+	RunManager.collect(hero)
 	check(RunManager.count("letters") == 2,"Ein Brief beantwortet")
 	RunManager.current = here
 	RunManager.cleared = false
