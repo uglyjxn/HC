@@ -31,7 +31,9 @@ var trail: Array[Vector2] = []
 func launch(actor: Fighter, data: WeaponData) -> void:
 	hero = actor as Hunter
 	weapon = data
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	position = hero.position+hero.facing*20
+	reset_physics_interpolation()
 	direction = hero.facing
 	remaining = data.reach[3]*(hero.build.powers.reach() if hero.build else 1.0)
 	z_index = 2

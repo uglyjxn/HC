@@ -15,6 +15,9 @@ func _ready() -> void:
 	overlay.draw.connect(draw_overlay)
 	add_child(overlay)
 
+func _physics_process(_delta: float) -> void:
+	actor.note()
+
 func _process(delta: float) -> void:
 	age += delta
 	# Namen und Balken ragen bis zu 200 Pixel über die Figur hinaus.

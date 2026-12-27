@@ -210,6 +210,15 @@ Augments haben dieselben Seltenheiten wie Segen. Zahlen in geschweiften Klammern
 
 Neue Form: Skript nach scripts/forms (erbt von `WeaponForm`), Werte nach data/weapons/forms, Bilder nach assets/forms, Eintrag in `GameState.FORMS`. Neues Augment: Datei nach data/augments mit `forge_<name>`, Bild nach assets/augments. Tastenfolgen, die für alle Formen einer Waffe gelten, wertet scripts/player/weapon_combos.gd aus (Klingen, Fässer, Minen und Türen zeichnet forge_prop.gd), Eigenheiten einer Form stehen in der Form, abgefragt über `forge.has("<name>")`. Der Dateiname darf keinem Segen gleichen. tests/combat/combos.tscn prüft jede Combo, tests/combat/forms.tscn die Formen und tests/builds/augments.tscn die Angebote. tools/capture_combos.tscn filmt Combos, tools/capture_cards.tscn macht Bilder der Karten.
 
+## Flüssiges Spielgefühl
+
+- **Bewegung in jedem Bild:** Die Physik rechnet weiter 60-mal je Sekunde. Elias, Gegner und Geschosse werden dazwischen interpoliert. Der Wurzelknoten hat das ausgeschaltet (autoload/frame_rate.gd), wer es braucht, schaltet es an sich selbst ein. Wer in `_process` die sichtbare Lage einer Figur braucht, nimmt `Fighter.seen()`. Nach einem Ortswechsel per `position` setzt `settle()` sie sofort um, Sprünge über 48 Punkte erkennt sie selbst.
+- **Trefferpause:** Leichte Treffer halten nur den Getroffenen und Elias an (`Fighter.hold`), schwere und tödliche kurz das ganze Bild. Warnung und Schlag eines Gegners laufen in seiner Trefferpause weiter, damit die roten Flächen stimmen.
+- **Elias:** Anlauf 0,07 s, Ausrollen 0,09 s, der Dash wird am Ende langsamer. Ein Dash bricht jede Animation und die Trefferpause ab. Angriff, Spezial, Dash, Kette und Anrufung gelten 0,2 s nach einem zu frühen Druck noch.
+- **Bilder:** Übergänge blenden 0,07 s (scripts/visuals/crossfade.gd), Schläge beginnen sofort. Figuren drehen über die Zwischenrichtungen, die Schritte folgen dem echten Tempo.
+- **Kamera und Türen:** Die Kamera schaut in Laufrichtung voraus. Elias geht durch die Tür hinaus und im nächsten Raum herein, dazwischen wird es kurz dunkel.
+- Test: tests/combat/smooth.tscn.
+
 ## Schnelltests
 
 F1 öffnet in der Altstadt die Entwicklungswerkzeuge. „+100 Gold“ und „Shop“ ermöglichen einen schnellen Handelstest. „Zwischenboss“ und „Boss“ springen direkt in die jeweilige Arena. Debug-Sprünge umgehen Zwischenräume. Siege und Erinnerungen zählen bei einem über den Hub gestarteten Lauf auch mit Debug-Hilfen. Zum Testen ohne dauerhafte Änderung am Profil starte scenes/main/old_town.tscn separat mit F6.

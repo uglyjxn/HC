@@ -11,7 +11,9 @@ var shooter := ""
 func launch(source: Revenant, heading: Vector2) -> void:
 	town = source.build.town if source.build else null
 	shooter = source.id
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	position = source.position
+	reset_physics_interpolation()
 	direction = heading
 	damage = roundi(source.data.damage*source.weakness())
 	collision_layer = 2048

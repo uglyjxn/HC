@@ -14,6 +14,13 @@ var fell := false
 # So lange klebt er im Pech und kommt kaum voran.
 var mired := 0.0
 const MIRE := 0.4
+# Trefferpause nur für diese Figur, in Sekunden.
+var hold := 0.0
+# Lage im letzten Physikschritt, für die Bilder dazwischen.
+const JUMP := 48.0
+var was := Vector2.ZERO
+var spot := Vector2.INF
+var stamp := -9
 
 # Nur für die Darstellung.
 signal struck(impulse: Vector2, grade: int)
@@ -67,6 +74,25 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 	push = impulse
 	if not hero and health.current > 0:
 		stagger(0.25 if slam else 0.14)
+
+# Ruft das Bild nach jedem Physikschritt auf. Wer springt statt zu laufen, soll nicht durch den Raum wischen.
+func note() -> void:
+	was = spot
+	spot = position
+	stamp = Engine.get_physics_frames()
+	if was.distance_squared_to(spot) > JUMP*JUMP:
+		settle()
+
+func settle() -> void:
+	was = position
+	spot = position
+	reset_physics_interpolation()
+
+# Wo die Figur in diesem Bild zu sehen ist, zwischen zwei Physikschritten.
+func seen() -> Vector2:
+	if not is_physics_interpolated_and_enabled() or spot != position or Engine.get_physics_frames()-stamp > 1:
+		return global_position
+	return global_position-spot+was.lerp(spot,Engine.get_physics_interpolation_fraction())
 
 func stagger(_duration: float) -> void:
 	pass

@@ -21,7 +21,9 @@ var hooked := []
 func launch(actor: Fighter, data: WeaponData) -> void:
 	hero = actor as Hunter
 	weapon = data
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	position = hero.position
+	reset_physics_interpolation()
 	direction = hero.facing
 	remaining = data.reach[3]
 	z_index = 2

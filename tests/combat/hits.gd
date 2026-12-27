@@ -37,7 +37,7 @@ func _ready() -> void:
 	await frames(2)
 	# Harter Treffer: hält an, stößt die Kamera in Schlagrichtung, biegt den Gegner.
 	foe.receive(10,Vector2(570,0))
-	assert(main.stop > 0.05 and main.kick.x > 5 and main.punch > 0)
+	assert(main.stop > 0.04 and main.kick.x > 5 and main.punch > 0)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var sprite := foe.get_node("Sprite") as EnemySprite

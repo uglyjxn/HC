@@ -22,9 +22,12 @@ var punch := 0.0
 # Zeitlupe nach dem letzten Gegner eines Raums.
 var slow := 0.0
 var rest := 1.0
+# Echtzeit seit dem letzten leichten Treffer.
+var lull := 1.0
 var hitstop_enabled := true
 var shake_enabled := true
 var view := WorldView.new()
+var curtain: ColorRect
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -32,6 +35,14 @@ func _ready() -> void:
 	hud = HUD.new()
 	add_child(hud)
 	hud.setup($Room.hero)
+	if $Room is OldTown:
+		# Unter den Anzeigen, über dem Raum.
+		curtain = ColorRect.new()
+		curtain.color = Color("05050c")
+		curtain.set_anchors_preset(Control.PRESET_FULL_RECT)
+		curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud.add_child(curtain)
+		hud.move_child(curtain,0)
 	menu = DEBUG.new()
 	add_child(menu)
 	if $Room is OldTown:
@@ -68,6 +79,8 @@ func _ready() -> void:
 		$Room.bark.connect(bark.say)
 	EventBus.hit.connect(land)
 	add_child(view)
+	view.stiffness = 9.0
+	view.lead = 0.42
 	view.setup($Room.hero, $Room.world_bounds)
 	if $Room is OldTown:
 		$Room.layout_changed.connect(reframe)
@@ -93,14 +106,26 @@ func land(target: Fighter, impulse: Vector2, grade: int) -> void:
 	var last := grade == HitFeel.KILL and not hurt and $Room is OldTown and RunManager.cleared
 	if hitstop_enabled:
 		var hold: float = 0.14 if last else (0.07 if hurt else HitFeel.STOP[grade])
+		# Leichte Treffer halten nur die Beteiligten an, der Rest des Raums läuft weiter.
+		var local := grade == HitFeel.LIGHT and not last
 		# Bei Trefferhagel bleibt das Spiel flüssig: Folgetreffer halten nur kurz an.
-		if rest < 0.1 and grade == HitFeel.LIGHT:
+		if minf(rest,lull) < 0.1 and grade == HitFeel.LIGHT:
 			hold *= 0.4
 		# Flammen treffen viermal je Sekunde und drücken kaum, sie halten nichts an.
 		if grade == HitFeel.LIGHT and impulse != Vector2.ZERO and impulse.length() < 40:
 			hold = 0
-		stop = maxf(stop, hold)
-		fresh = true
+		if local:
+			if hold > 0:
+				lull = 0.0
+				if hurt:
+					(target as Hunter).freeze(hold)
+				else:
+					target.hold = maxf(target.hold,hold)
+					if $Room.hero.struck_at < 0.12:
+						$Room.hero.freeze(hold*0.7)
+		else:
+			stop = maxf(stop, hold)
+			fresh = true
 		if last:
 			slow = HitFeel.SLOW
 		if stop > 0:
@@ -123,6 +148,7 @@ func _process(_delta: float) -> void:
 	if HitFeel.fixed > 0:
 		real = HitFeel.fixed
 	HitFeel.real = real
+	lull += real
 	if stop > 0:
 		stop = maxf(0, stop - (minf(real,1.0/60.0) if fresh else real))
 		fresh = false
@@ -140,6 +166,8 @@ func _process(_delta: float) -> void:
 	shake = maxf(0, shake - 45 * real)
 	view.shake = kick + (Vector2.from_angle(RNG.cosmetic.randf() * TAU) * shake if shake > 0 else Vector2.ZERO)
 	view.punch = punch
+	if curtain:
+		curtain.color.a = $Room.dimness()
 	view.step(real)
 
 func end_town() -> void:
