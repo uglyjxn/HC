@@ -156,6 +156,8 @@ func _ready() -> void:
 	boss.receive(9999,Vector2.ZERO)
 	await frames(3)
 	assert(not main.get_node("Result").visible)
+	assert(RunManager.waiting and room.build.choices.is_empty())
+	room.take_reward()
 	main.builds.choose(room.build.choices.front())
 	if main.builds.pending:
 		main.builds.confirm()
