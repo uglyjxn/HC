@@ -17,7 +17,7 @@ Ein 2D-Action-Roguelike in Godot 4.8 und GDScript. Im Februar 1880 steht die Uhr
 
 ## Phase 6 · Die Altstadt
 
-Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Gold. Nach der letzten Welle zeigen die Türen den nächsten Raum und seine Prämie an. In friedlichen Räumen gehst du zur goldenen oder grünen Markierung in der Mitte und drückst E oder A. Mit der Entscheidung oder dem Verlassen des Shops öffnen sich die Türen.
+Die Altstadt hat zwölf Stationen plus Graf Severin. Die Türen zeigen, was der nächste Raum hergibt (siehe „Türen und Lohn“). In friedlichen Räumen gehst du zur goldenen oder grünen Markierung in der Mitte und drückst E oder A. Mit der Entscheidung oder dem Verlassen des Shops öffnen sich die Türen.
 
 | Station | Ablauf |
 |---|---|
@@ -27,7 +27,7 @@ Die Altstadt hat zwölf Stationen plus Graf Severin. Die erste Begegnung gibt Go
 | Kirchengrimm | Zwischenboss der Altstadt. Jeder Weg führt zu ihm. Lohn ist ein Segen ab Selten. Ansturm, Biss und Sprung, ab halben LP Doppelansturm und Schockwelle |
 | Nachtmarkt | Sechs Waren: Nachtelixier und ein Segen, bei dem der Gott schon dransteht, drei wechselnde aus einem Topf von zwölf und eine teure Rarität. Die Rarität zeigt schon die Karte. Jede Ware höchstens einmal, nur Politur gibt es, solange das Gold reicht. Zum Abschließen „Weiterziehen“ wählen. |
 | Begegnung | Gespräch mit Wahl, sieben verschiedene, siehe unten |
-| Zuflucht | 50 % der maximalen LP heilen oder eine Auswahl mit bevorzugten Segensverbesserungen |
+| Zuflucht | 50 % der maximalen LP heilen oder einer von bis zu drei eigenen Segen steigt eine Stufe |
 | Schatz | Augment wählen oder 80 Gold nehmen |
 | Fluch | Zusätzliche Gegnerwelle, doppelte Grundprämie und Augmentauswahl |
 | Domtor | Graf Severin von Rabenau mit Teleport, dreifachen Klauenhieben und Projektilfächern. Ab 50 % LP kommen Schwarm, Beschwörungen, Projektilspiralen und Bodenexplosionen hinzu. |
@@ -267,8 +267,8 @@ Beim ersten Start steht nur das Stadttor offen, alles andere bringt das Auftrags
 
 - Die Domuhr verwaltet sieben Talente. Der Preis steigt je Stufe um die Grundkosten. Zweimaliges Bestätigen des Zurücksetzens erstattet die gesamten Kosten.
 - Am Waffenständer hängt der Jägersäbel und jede Waffe und Form, die du schon freigeschaltet hast. Die Lanze sticht in schmalen Winkeln. Rechtsklick oder RT wirft sie und trifft jedes Ziel einmal pro Flugrichtung.
-- Im Brunnen liegt höchstens eine Münze für einen Gott. Die erste Segensauswahl der nächsten Nacht kommt nur von ihm.
-- Die Kutsche beginnt die Nacht in einem Gebiet, das du schon erreicht hast, in die Katakomben immer. Unterwegs wählst du Segen und Augments der übersprungenen Räume, Gold, LP und Schaden kommen dazu, Erinnerungen nicht.
+- Im Brunnen liegt höchstens eine Münze für einen Gott. Der erste Segen der nächsten Nacht kommt von ihm, und er meldet sich in dieser Nacht doppelt so oft.
+- Die Kutsche beginnt die Nacht in einem Gebiet, das du schon erreicht hast, in die Katakomben immer. Unterwegs wählst du Segen und Augments der übersprungenen Räume, Gold und LP kommen dazu, Erinnerungen nicht.
 - An den Glockenseilen hängen acht Glocken mit je drei Schlägen, siehe „Das Geläut“.
 - Am Stadttor beginnt eine neue Nacht. Pro abgeschlossenem Raum gibt es fünf Erinnerungen, am Domtor zusätzlich 25. Jeder Schwierigkeitspunkt erhöht den Gesamtbetrag um zehn Prozent. Tod, Zeitablauf und Sieg rechnen einmalig ab. Enter oder A führt zurück in den Turm. Die Zahlen sind Testwerte.
 
@@ -322,19 +322,39 @@ Das Profil liegt unter user://meta_save.json. Im Godot-Editor öffnet „Projekt
 
 Der Integrationstest tests/meta/profile.tscn verwendet eine separate temporäre Datei im Godot-Cache. Mit F6 starten und auf PASS achten. QUELLTEXT_5.md enthält alle vollständigen Projektdateien für diesen Stand. Die früheren Abschnitte dokumentieren den jeweiligen Entwicklungsstand.
 
+## Türen und Lohn
+
+Jeder Kampfraum gibt genau einen Hauptlohn, und das Medaillon über der Tür zeigt ihn:
+
+| Zeichen | Lohn |
+|---|---|
+| Zeichen eines Gottes, Torlicht in seiner Farbe | Segen, alle drei Karten von diesem Gott |
+| Amboss | Augment für die getragene Waffe |
+| Stufe | Einer von bis zu drei eigenen Segen steigt eine Stufe. Ohne eigenen Segen wird daraus eine normale Segenswahl |
+| Herz | +25 maximale LP |
+| Gold | 80 Gold |
+
+- In einer Reihe der Karte gibt es keinen Lohn doppelt, also stehen nie zwei gleiche Kampftüren nebeneinander. Verteilt wird in `MapGenerator.assign_loot`, die Häufigkeit steht in `LOOT`.
+- Elite, Fluch und Zwischenboss behalten Trophäe, Augment oder Segen ab Selten. Läge ein Augment schon nebenan, wird daraus ein Segen ab Selten.
+- Jeder Kampf bringt dazu 15 Gold Sold, bei Elite, Fluch und Zwischenboss 30 (`RunManager.WAGE`).
+- In der Altstadt sprechen vier der sechs Götter, je Gebiet darunter kommt einer dazu (`RunManager.gods`).
+- Münze, Brief und Fährmann lenken die nächsten Türen (`RunManager.steer`). Gibt es dort keinen normalen Kampf, warten sie auf die übernächsten.
+- Solange Angriff oder Spezial leer ist, gelten zwei der drei Karten einem aktiven Platz. Ein Segen, der einen anderen verdrängt, ist eine Seltenheit besser als dieser.
+- tools/capture_doors.tscn filmt den Ablauf, tools/capture_signs.tscn fotografiert die Schilder.
+
 ## Phase 4 · Segen und Anrufung
 
-Die bisherigen Raumprämien bleiben bestehen. Gold verfällt am Run-Ende und wird ab Phase 6 im Shop einsetzbar.
+Gold verfällt am Run-Ende und wird ab Phase 6 im Shop einsetzbar.
 
 ## Builds testen
 
 1. Gewinne die erste Begegnung oder verwende F1 und „Raum abschließen“. Wähle eine von drei Karten. Bei einem bereits besetzten Aktionsslot kannst du den Tausch bestätigen oder zur Auswahl zurückkehren. Nach der Debug-Abkürzung schließt F1 die Entwicklungstools.
 2. B oder X öffnet die Übersicht. Angriffe, Special, Cast, Dash und Anrufung haben je einen Slot. Passive Segen, Duos und Augments lassen sich kombinieren.
-3. In der fünften Station werden vorhandene Segen bei der Auswahl bevorzugt. Eine erneute Wahl desselben Segens steigert seine Stufe. Ist die neue Karte seltener, steigt auch die Seltenheit. Der Abschluss am Domtor vergibt nur die Raumprämie.
+3. Räume mit „Stufe“ und die Zuflucht bieten nur eigene Segen an. Eine erneute Wahl desselben Segens steigert seine Stufe. Ist die neue Karte seltener, steigt auch die Seltenheit.
 4. Verursache oder erleide Schaden. Bei 100 Prozent löst F oder Y die Anrufung aus. F1 bietet „Anrufung aufladen“.
 5. Mit F1 kannst du über die Auswahlliste gezielt Inhalte geben. Teste Schlangenzahn und Glutkreis, danach Alchemistenbrand. Vergifte ein Ziel mit Linksklick und aktiviere im Nahbereich den Rundumschlag. Der Gegner muss den direkten Treffer überleben. Nutze dafür die Rüstungsoption. Als Alternative teste Frostklinge und Donnerstahl nacheinander für den Slotvergleich.
 
-Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel einen Gift- und einen Brandsegen für Alchemistenbrand. Die Bedingungen stehen im Feld requires der Ressource, „|“ trennt Alternativen. Nach dem Erwerb bleiben sie auch bei einem späteren Slotwechsel erhalten. Die zugehörigen Kampfbedingungen gelten weiterhin. Berechtigte neue Duos werden bei der Auswahl bevorzugt, aber höchstens eines je Angebot. Segen, die einen Status nur verstärken oder verbrauchen, erscheinen erst, wenn ein aktiver Segen diesen Status setzt (Liste NEEDS in build_manager.gd, für die Gespaltene Eiche gilt das mit Blitzen). Höchstens zwei der drei Karten drehen sich um Statuseffekte, nur Verbesserungen in der fünften Station und der Zuflucht sind davon ausgenommen. Weitere Angebote hängen von Seed und bisherigen Entscheidungen ab.
+Duos benötigen beim Erwerb bestimmte aktive Segen beider Seiten, zum Beispiel einen Gift- und einen Brandsegen für Alchemistenbrand. Die Bedingungen stehen im Feld requires der Ressource, „|“ trennt Alternativen. Nach dem Erwerb bleiben sie auch bei einem späteren Slotwechsel erhalten. Die zugehörigen Kampfbedingungen gelten weiterhin. Berechtigte neue Duos werden bei der Auswahl bevorzugt, aber höchstens eines je Angebot. Segen, die einen Status nur verstärken oder verbrauchen, erscheinen erst, wenn ein aktiver Segen diesen Status setzt (Liste NEEDS in build_manager.gd, für die Gespaltene Eiche gilt das mit Blitzen). Höchstens eine der drei Karten dreht sich um Statuseffekte, außer der Gott hat für einen freien Platz nichts anderes. Weitere Angebote hängen von Seed und bisherigen Entscheidungen ab.
 
 ## Inhalte
 
