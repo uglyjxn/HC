@@ -113,6 +113,8 @@ func land(target: Fighter, impulse: Vector2, grade: int) -> void:
 func sync_pause() -> void:
 	if not is_inside_tree():
 		return
+	# Gespräche und Karten zeigen selbst, was man dafür wissen muss.
+	hud.visible = not (station != null and station.visible and station.talk.visible) and not (builds != null and builds.visible) and not $Result.visible
 	get_tree().paused = (station != null and station.visible) or (builds != null and builds.visible) or (chart != null and chart.visible) or menu.visible or $Result.visible or (pause_menu != null and pause_menu.visible)
 
 func _process(_delta: float) -> void:
