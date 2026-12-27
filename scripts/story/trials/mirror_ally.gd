@@ -38,6 +38,7 @@ func join(room: OldTown) -> void:
 	sprite.material = glass
 	add_child(sprite)
 	pose("idle")
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_ON
 	town.get_node("Entities").add_child(self)
 	town.remark.emit("Der andere Elias: „Wir haben eine Verabredung. Links oder rechts?“")
 

@@ -72,6 +72,15 @@ func pace() -> float:
 func tempo(actor: Fighter) -> float:
 	return 1.0 + 0.1*actor.status.count(&"rage")*actor.potency(&"rage") + actor.build.powers.tempo() if actor.build else 1.0
 
+# Jeden Physikschritt, auch im Kettenflug und in der Trefferpause. Zu frühe Tasten gelten noch kurz.
+func listen(actor: Fighter) -> void:
+	if Input.is_action_just_pressed("attack"):
+		buffer = DashController.BUFFER
+	if Input.is_action_just_pressed("special"):
+		special_buffer = DashController.BUFFER
+		if actor.build:
+			actor.build.combos.called()
+
 func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	timeout -= dt
 	cooldown -= dt
@@ -80,13 +89,6 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	forge.update(dash,dt)
 	if timeout <= 0:
 		combo = 0
-	if Input.is_action_just_pressed("attack"):
-		buffer = 0.12
-	# Special wird gepuffert, damit es während der Erholung nicht verloren geht.
-	if Input.is_action_just_pressed("special"):
-		special_buffer = 0.15
-		if actor.build:
-			actor.build.combos.called()
 	if form:
 		form.hero = actor as Hunter
 		form.dash = dash
