@@ -163,7 +163,7 @@ func detail(t:float)->void:
 			"Perchta":
 				shard(p,d*31,6*f,ink)
 				shard(p,d*31+v*2,2*f,Color.WHITE)
-				if i%2==0:Seal.glyph(self,patron,p,.58*f,Color.WHITE)
+				if i%2==0:Seal.rune(self,patron,p,.58*f,Color.WHITE)
 			"Veles":
 				draw_circle(p,7*f,Color(ink,.27))
 				draw_arc(p,7*f,0,TAU,20,ink,1.4,true)

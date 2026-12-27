@@ -48,9 +48,9 @@ func _draw() -> void:
 		# In der Zuflucht zeigen die beiden Schilder voneinander weg.
 		var room := get_parent().get_parent() as OldTown
 		var left: bool = is_instance_valid(room.stall) and (room.stall.position.x < room.layout.get_node("Station").position.x) == stall
-		var edge := -305.0 if left else 131.0
-		draw_rect(Rect2(edge,-63,174,31),Color("0d0c19dc"))
-		draw_string(UiStyle.font("menu_fett"),Vector2(edge,-42),"E / A   ·   "+("Marta" if stall else "Ansprechen" if kind == "event" else "Benutzen"),HORIZONTAL_ALIGNMENT_CENTER,174,16,tint)
+		var verb := "Marta" if stall else "Ansprechen" if kind == "event" else "Benutzen"
+		var away := 131+UiStyle.prompt_width(verb,22)*0.5
+		UiStyle.prompt(self,verb,Vector2(-away if left else away,-47),22,tint)
 		return
 	draw_circle(Vector2.ZERO,110,Color("d4b67016"))
 	draw_circle(Vector2.ZERO,110,tint,false,2)
@@ -83,4 +83,7 @@ func draw_gift() -> void:
 	var room := get_parent().get_parent() as OldTown
 	var near := is_instance_valid(room.hero) and room.hero.position.distance_to(position) <= 130
 	DoorSign.write(self,gift,UiStyle.font("menu_fett"),28,Vector2(0,at.y-60),260,Color.WHITE,9)
-	DoorSign.write(self,"E / A   •   Nehmen" if near else "Geschenk",UiStyle.font("fett"),20,Vector2(0,92),260,DoorSign.CREAM,6)
+	if near:
+		UiStyle.prompt(self,"Nehmen",Vector2(0,86),22)
+	else:
+		DoorSign.write(self,"Geschenk",UiStyle.font("fett"),20,Vector2(0,92),260,DoorSign.CREAM,6)

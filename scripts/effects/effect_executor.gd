@@ -292,7 +292,7 @@ func sigil(patron: String, radius: float) -> Node2D:
 		for i: int in 6:
 			node.draw_circle(Vector2.ZERO,radius*(1.0-i*0.14),Color(tone,0.1))
 		node.draw_arc(Vector2.ZERO,radius,0,TAU,40,tone,2,true)
-		Seal.glyph(node,patron,Vector2.ZERO,1.5,Color.WHITE))
+		Seal.rune(node,patron,Vector2.ZERO,1.5,Color.WHITE))
 	return node
 
 func nearest(origin: Fighter, limit: int, radius: float) -> Array[Revenant]:

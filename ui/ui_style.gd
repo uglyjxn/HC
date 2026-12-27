@@ -139,6 +139,39 @@ static func footer(parent: Node, rect: Rect2, value := "") -> Label:
 	item.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return item
 
+# Taste als kleines Messingplättchen, round für die Knöpfe am Gamepad.
+static func keycap(c: CanvasItem, key: String, middle: Vector2, size: float, tint := Brass.GOLD, round := false) -> void:
+	if round:
+		c.draw_circle(middle + Vector2(0, size * 0.07), size * 0.6, Color("05060d"), true, -1, true)
+		c.draw_circle(middle, size * 0.58, Color("26303f"), true, -1, true)
+		c.draw_arc(middle, size * 0.58, 0, TAU, 32, tint, maxf(1.0, size * 0.075), true)
+	else:
+		var box := Rect2(middle - Vector2(size, size) * 0.58, Vector2(size, size) * 1.16)
+		c.draw_rect(box.grow_side(SIDE_BOTTOM, size * 0.16), Color("05060d"))
+		c.draw_rect(box, Color("26303f"))
+		c.draw_rect(box, tint, false, maxf(1.0, size * 0.075))
+	c.draw_string(font("zahl"), middle + Vector2(-size, size * 0.33), key, HORIZONTAL_ALIGNMENT_CENTER, size * 2, roundi(size * 0.92), Color("fff1d2"))
+
+static func prompt_width(verb: String, size: int) -> float:
+	return font("menu_fett").get_string_size(verb, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + size * 4.6
+
+# Hinweis an allem, was sich benutzen lässt: Tasten und Tat auf einem Schild. Ein Aussehen für Tore, Gaben, Stationen und Hof.
+static func prompt(c: CanvasItem, verb: String, middle: Vector2, size: int, tint := Brass.GOLD, lit := false) -> void:
+	var half := Vector2(prompt_width(verb, size) * 0.5, size * 0.98)
+	var tip := half.y * 0.75
+	var edge := PackedVector2Array([Vector2(-half.x, 0), Vector2(tip - half.x, -half.y), Vector2(half.x - tip, -half.y), Vector2(half.x, 0), Vector2(half.x - tip, half.y), Vector2(tip - half.x, half.y)])
+	for i: int in edge.size():
+		edge[i] += middle
+	c.draw_colored_polygon(edge, Color("3a2430f2") if lit else Color("0d101de6"))
+	edge.append(edge[0])
+	c.draw_polyline(edge, Color(tint, 1.0 if lit else 0.8), size * 0.08, true)
+	for side: int in [-1, 1]:
+		Brass.point(c, middle + Vector2(half.x * side, 0), size * 0.19, tint)
+	var x := middle.x - half.x + size * 1.45
+	keycap(c, "E", Vector2(x, middle.y), size * 0.92, tint)
+	keycap(c, "A", Vector2(x + size * 1.3, middle.y), size * 0.92, tint, true)
+	c.draw_string(font("menu_fett"), Vector2(x + size * 2.25, middle.y + size * 0.32), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, size, TEXT)
+
 # ---------- Segen und Götter ----------
 
 static func god_of(patron: String) -> String:
