@@ -103,8 +103,6 @@ func catch(foe: Revenant) -> void:
 	else:
 		foe.receive(amount,direction*40)
 	foe.status.add(&"mark",get_instance_id(),MARK)
-	if hero.build:
-		hero.build.combos.caught(foe)
 	if foe.health.current <= 0 or heavy(foe):
 		return
 	foe.stagger(DAZE)
@@ -193,7 +191,6 @@ func arrive() -> void:
 		for foe: Variant in held:
 			if is_instance_valid(foe) and foe.health.current > 0 and not heavy(foe):
 				hero.build.executor.fire("hauled",foe)
-				hero.build.combos.hauled(foe)
 		if anchor and stat("sky_ride") > 0:
 			hero.build.executor.flare(hero.position,"Perun",140)
 			hero.build.executor.lightning_area(hero.position,140,roundi(stat("sky_ride")))

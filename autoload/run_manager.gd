@@ -362,25 +362,23 @@ func place_echo(plan: Array[Array]) -> void:
 			spots[run_seed % spots.size()].echo = true
 			return
 
-# In einigen Kampfräumen steht statt des Segens ein Amboss: oben in zwei Abschnitten des Wegs, unten in einem.
+# In einigen Kampfräumen steht statt des Segens ein Amboss: nur in der Altstadt und früh, damit die Waffe bald
+# umgebaut ist. Mit Schatz, Elite, Fluch, Boss und Markt sind es rund drei Augments je Gebiet.
 # Rührt wie das Echo keinen Run-Zufall an.
 func place_anvils(plan: Array[Array]) -> void:
-	var final := plan.size()-1
-	var bands: Array[Vector2i] = [Vector2i(2,final-2)]
-	if plan[0][0].area == 0:
-		bands = [Vector2i(1,4),Vector2i(6,final-2)]
-	for i: int in bands.size():
-		var spots: Array[MapGenerator.Stop] = []
-		for depth: int in range(bands[i].x,bands[i].y+1):
-			for stop: MapGenerator.Stop in plan[depth]:
-				if stop.kind == "fight" and stop.bonus == "Segen":
-					spots.append(stop)
-		var dice := RandomNumberGenerator.new()
-		dice.seed = hash([run_seed,plan[0][0].area,i])
-		for count: int in mini(3,spots.size()):
-			var pick := dice.randi_range(0,spots.size()-1)
-			spots[pick].bonus = "Augment"
-			spots.remove_at(pick)
+	if plan[0][0].area > 0:
+		return
+	var spots: Array[MapGenerator.Stop] = []
+	for depth: int in range(1,5):
+		for stop: MapGenerator.Stop in plan[depth]:
+			if stop.kind == "fight" and stop.bonus == "Segen":
+				spots.append(stop)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([run_seed,0])
+	for count: int in mini(2,spots.size()):
+		var pick := dice.randi_range(0,spots.size()-1)
+		spots[pick].bonus = "Augment"
+		spots.remove_at(pick)
 
 func toggle_mark(stop: MapGenerator.Stop) -> void:
 	if stop in marked:

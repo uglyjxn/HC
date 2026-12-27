@@ -86,7 +86,7 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 	cooldown -= dt
 	buffer -= dt
 	special_buffer -= dt
-	forge.update(dash,dt)
+	forge.update(dt)
 	if timeout <= 0:
 		combo = 0
 	if form:
@@ -129,7 +129,7 @@ func update(actor: Fighter, dash: DashController, dt: float) -> void:
 			strike(actor, combo)
 			# Henkershieb: Auf den ersten Hieb folgt gleich der schwere Schlusshieb.
 			combo = 2 if combo == 0 and forge.has("headsman") else (combo + 1) % 3
-			timeout = 0.65+(actor.build.combos.patience() if actor.build else 0.0)
+			timeout = 0.65
 
 func strike(actor: Fighter, index: int) -> void:
 	buffer = 0
@@ -155,7 +155,7 @@ func strike(actor: Fighter, index: int) -> void:
 	cut(actor,index,weapon.damage[index])
 
 func cut(actor: Fighter, index: int, base: int) -> void:
-	var power := actor.stats.roll(forge.edge(roundi(base*(1.0+forge.n("headsman",0.4) if index == 2 else 1.0))))
+	var power := actor.stats.roll(roundi(base*(1.0+forge.n("headsman",0.4) if index == 2 else 1.0)))
 	var box := HitboxComponent.create(actor, actor.facing, weapon.reach[index], weapon.arc[index], power, weapon.push[index], false, weapon.lane(index))
 	box.kind = "special" if index == 3 else "attack"
 	box.step = index
@@ -164,6 +164,8 @@ func cut(actor: Fighter, index: int, base: int) -> void:
 		forge.parry(weapon.reach[index],weapon.arc[index])
 	if actor.build:
 		actor.build.executor.echo(weapon,index,power)
+		if index != 3:
+			actor.build.combos.mods.multiply(index,actor.build.combos.mods.slash.bind(index))
 
 # Kreiselschritt: Jede Drehung sitzt dort, wo Elias gerade ist.
 func whirl(actor: Fighter) -> void:

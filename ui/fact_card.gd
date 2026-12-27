@@ -2,11 +2,11 @@ class_name FactCard
 extends "res://district/seal.gd"
 
 # Karte eines Funds. Rand, Band und Rauten zeigen die Seltenheit, der Ring den Gott.
-# Nur Duos haben keine Seltenheit. Augments nennen zusätzlich, ob die Combo leicht oder schwer ist.
+# Nur Duos haben keine Seltenheit. Augments nennen zusätzlich, ob sie die Waffe umbauen oder einen Umbau verstärken.
 const SIZE := Vector2(368,462)
 const BAND := 44.0
-const EASY := Color("8fe3a0")
-const HARD := Color("ff9a5a")
+const BOOST := Color("8fe3a0")
+const REBUILD := Color("ff9a5a")
 
 var entry: BuildManager.Entry
 # Nur die gewählte Karte leuchtet.
@@ -15,11 +15,11 @@ var lit := true
 static func rank(of: BuildManager.Entry) -> String:
 	return of.item.slot if of.item.slot in ["Duo","Trophäe"] else BuildManager.TIERS[of.tier]
 
-static func effort(of: BuildManager.Entry) -> String:
-	return "Schwere Combo" if of.item.hard else "Einfache Combo"
+static func nature(of: BuildManager.Entry) -> String:
+	return "Umbau" if of.item.rebuild else "Verstärker"
 
-static func effort_tone(of: BuildManager.Entry) -> Color:
-	return HARD if of.item.hard else EASY
+static func nature_tone(of: BuildManager.Entry) -> Color:
+	return REBUILD if of.item.rebuild else BOOST
 
 static func rank_tone(of: BuildManager.Entry) -> Color:
 	if of.item.slot == "Trophäe":

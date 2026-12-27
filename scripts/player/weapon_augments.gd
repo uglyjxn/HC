@@ -2,22 +2,17 @@ class_name WeaponAugments
 extends RefCounted
 
 # Augments, die in den Ablauf eines Schlags eingreifen. Was nur eine Form betrifft, steht dort:
-# DoubleGun, CathedralDoor, ReturningSpear und scripts/forms. Belohnungen für Tastenfolgen stehen in WeaponCombos.
+# DoubleGun, CathedralDoor, ReturningSpear und scripts/forms. Antworten auf Ereignisse stehen in WeaponCombos,
+# Richtungen und Geschosse in WeaponMods.
 # Abgefragt wird überall mit has().
 const TIP := 0.72
 const PIN := 1.5
 # Erst danach lässt sich derselbe Gegner wieder festnageln.
 const PIN_REST := 4.0
 const PIN_REACH := 115.0
-const CALM := 2.0
 const RETURNED := 30.0
 
 var owner: AttackController
-# Schleifstein: Der nächste Hieb zählt doppelt.
-var honed := false
-var last_dash := 0.0
-# Ruhiger Atem: Sekunden seit dem letzten Schuss.
-var calm := 0.0
 # Geschosse kehren um, solange der Hieb durch die Luft geht.
 var parrying := 0.0
 var parry_reach := 0.0
@@ -43,21 +38,11 @@ func n(key: String, base: float) -> float:
 	return base*who.build.stat("forge_"+key) if who and who.build else 0.0
 
 func reset() -> void:
-	honed = false
-	last_dash = 0
-	calm = 0
 	parrying = 0
 	pinned.clear()
 	toppled.clear()
 
-func update(dash: DashController, dt: float) -> void:
-	if dash.remaining > last_dash and has("whetstone"):
-		honed = true
-	last_dash = dash.remaining
-	var before := calm
-	calm += dt
-	if before < CALM and calm >= CALM and has("breath"):
-		glint()
+func update(dt: float) -> void:
 	for list: Dictionary in [pinned,toppled]:
 		for id: int in list.keys():
 			list[id] -= dt
@@ -74,23 +59,10 @@ func glint() -> void:
 	fx.follow = hero()
 	Sound.play("tick",hero().global_position,6)
 
-func edge(damage: int) -> int:
-	if not honed:
-		return damage
-	honed = false
-	glint()
-	return roundi(damage*(1.0+n("whetstone",1.3)))
-
-# Faktor für den Schuss, der jetzt fällt.
-func breath() -> float:
-	var ready := calm >= CALM and has("breath")
-	calm = 0
-	return 1.0+n("breath",1.8) if ready else 1.0
-
-func parry(reach: float, degrees: float, seconds := 0.13, key := "basket") -> void:
+func parry(reach: float, degrees: float, seconds := 0.13) -> void:
 	parrying = seconds
 	parry_reach = reach+20
-	parry_power = n(key,55)
+	parry_power = n("basket",55)
 	parry_cone = deg_to_rad(degrees)*0.5
 
 # Bajonett: Stich statt Schuss, viel mehr Schaden, keine Munition.

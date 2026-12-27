@@ -140,19 +140,6 @@ func clips() -> void:
 		assert(data.damage.size() == 5 and data.reach.size() == 5 and data.arc.size() == 5 and data.push.size() == 5 and data.recovery.size() == 5)
 
 func sabres() -> void:
-	# Schleifstein: ein Dash, ein doppelter Hieb.
-	await stage("sabre",[Vector2(90,0)],"whetstone")
-	Input.action_press("dash")
-	await frames(2)
-	Input.action_release("dash")
-	await frames(14)
-	assert(hero.attack.forge.honed)
-	hero.position = spot
-	hero.dash.window = 0
-	foe().position = spot+Vector2(90,0)
-	await tap("attack")
-	await frames(2)
-	assert(lost() == roundi(hero.attack.weapon.damage[0]*2.3) and not hero.attack.forge.honed)
 	# Parierkorb: Das Geschoss kehrt um.
 	for id: String in ["sabre","pair"]:
 		await stage(id,[Vector2(260,0)],"basket")
@@ -213,15 +200,6 @@ func sabres() -> void:
 	assert(hero.attack.form.takt == 5)
 
 func spears() -> void:
-	# Federstahl: Spitze kritisch, nah ganz normal.
-	await stage("spear",[Vector2(150,0)],"steel_spring")
-	await tap("attack")
-	await frames(2)
-	assert(lost() == roundi(hero.attack.weapon.damage[0]*1.6))
-	await stage("spear",[Vector2(50,0)],"steel_spring")
-	await tap("attack")
-	await frames(2)
-	assert(lost() == hero.attack.weapon.damage[0])
 	# Spießgeselle: Wand dicht hinter dem Gegner.
 	await stage("spear",[Vector2(100,0)],"skewer")
 	var wall := StaticBody2D.new()
@@ -339,11 +317,6 @@ func guns() -> void:
 	await rush()
 	await frames(3)
 	assert(lost() == 84)
-	# Ruhiger Atem.
-	await stage("gun",[Vector2(100,0)],"breath")
-	await frames(125)
-	await tap("attack")
-	assert(lost() == 126)
 	# Dritter Lauf: drei Schuss am Stück.
 	await stage("gun",[Vector2(100,0)],"third_barrel")
 	foe().set_physics_process(false)
@@ -420,13 +393,6 @@ func doors() -> void:
 	await stage("door",[Vector2(100,0),Vector2(100,90)],"wallbreaker")
 	hero.attack.forge.slammed(foe(0))
 	assert(lost(1) == 45 and lost(0) == 0 and foe(1).push.length() > 300)
-	# Hausrecht: Der Sturmlauf wirft Geschosse zurück.
-	for id: String in ["door","turnstile"]:
-		await stage(id,[Vector2(420,0)],"house_right")
-		var shot := shoot(Vector2(130,0),Vector2.LEFT)
-		await rush()
-		await frames(14)
-		assert(not is_instance_valid(shot) and hero.health.current == hero.health.maximum,id)
 	# Sicherer Riegel: Der Speicher übersteht den Dash.
 	for id: String in ["","latch"]:
 		await stage("door",[Vector2(500,0)],id)

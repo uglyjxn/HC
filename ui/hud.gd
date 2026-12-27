@@ -375,7 +375,7 @@ func paint()->void:
 			hovered_y=spot[0].y
 	if hovered:
 		var hue:=Seal.tone(hovered.item.patron.split(" + ")[0])
-		var extra:=hovered.item.combo if hovered.item.slot=="Augment" else FactCard.rank(hovered)+"   ·   Stufe "+str(hovered.level)
+		var extra:=hovered.item.part if hovered.item.slot=="Augment" else FactCard.rank(hovered)+"   ·   Stufe "+str(hovered.level)
 		plate(112,hovered_y-21,430,43,hue)
 		label(127,hovered_y+6,400,hovered.item.title+"   ·   "+extra,15)
 	var view:=get_parent().get("view") as WorldView

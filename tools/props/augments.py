@@ -1,6 +1,6 @@
 """Symbole der Waffen-Augments in assets/augments, gebaut wie die Relikte.
 
-python tools/props/augments.py [name ...]     z. B. whetstone barb, ohne Namen alle
+python tools/props/augments.py [name ...]     z. B. basket barb, ohne Namen alle
 
 Bildraum wie in relics.py: x = rechts, y = oben, z = zum Betrachter.
 Säbel leuchten türkis, Lanzen golden, Büchsen rot, Türen violett am Rand.
@@ -62,18 +62,6 @@ def spark(p, x, y, z, r, mat='fire'):
 
 
 # ------------------------------------------------------------ Säbel
-def whetstone():
-	p = start(1, 'sabre')
-	p.shrink = .82
-	at = frame(-64, -5.6, .4)
-	p.each('stone', [box((.6, -4.2, -.4), (6.4, 2.1, 1.6), (0, 0, 7), .35)], .13)
-	p.each('pale', [box((.4, -2.3, .1), (6.0, .35, 1.3), (0, 0, 7), .15)], .1)
-	sabre(p, at, 13.0, 1.2)
-	for x, y, r in ((3.6, 3.4, 1.7), (6.6, 5.4, 1.1), (1.4, 5.8, 1.0), (6.4, 1.6, .9)):
-		spark(p, x, y, 1.0, r)
-	return p
-
-
 def basket():
 	p = start(2, 'sabre')
 	p.shrink = .82
@@ -141,18 +129,6 @@ def upbeat():
 
 
 # ------------------------------------------------------------ Lanze
-def steel_spring():
-	p = start(7, 'spear')
-	p.shrink = .82
-	at = frame(-35, -1.2, -1.6)
-	shaft(p, at, -7.6, 1.4, .55)
-	coil = [at(1.9 * math.cos(t), -5.6 + t * .38, 1.9 * math.sin(t)) for t in np.linspace(0, TAU * 3, 46)]
-	p.fuse('brass', [tube(coil, .5)], 0, .09)
-	tip(p, frame(-35, 1.2, 1.8), 1.05)
-	spark(p, 7.2, 7.4, .8, 1.6, 'lamp')
-	return p
-
-
 def skewer():
 	p = start(8, 'spear')
 	for i, (x, y) in enumerate(((3.6, 5.6), (6.6, 2.0), (3.4, 2.0), (4.8, -1.6), (6.6, -5.2), (3.2, -5.2))):
@@ -234,16 +210,6 @@ def bayonet():
 	return p
 
 
-def breath():
-	p = start(14, 'gun')
-	p.fuse('brass', [ring((0, 0, 0), (0, 0, 1), 6.6, .65)], 0, .12)
-	p.each('brass', [spike(polar(8.4, a), polar(3.4, a), .8) for a in (0, 90, 180, 270)], .1)
-	p.fuse('pane_b', [cyl((0, 0, -.8), (0, 0, -.4), 6.2, 6.2, .1, 26)], 0, .13)
-	p.fuse('white', [tube([(-4.6, -.8, .4), (-2.6, .6, .4), (-1.0, -.2, .4), (.8, -1.0, .4), (2.6, 0, .4), (4.6, .9, .4)], [.1, .55, .7, .7, .55, .1])], 0, .09)
-	p.each('jewel', [ball((0, 0, 1.1), 1.35)], .09)
-	return p
-
-
 def third_barrel():
 	p = start(15, 'gun')
 	p.shrink = .82
@@ -307,18 +273,6 @@ def wallbreaker():
 	return p
 
 
-def house_right():
-	p = start(20, 'door')
-	p.fuse('plank', [plate([(-5.6, -7.6), (5.6, -7.6), (5.6, 3.0), (0, 8.4), (-5.6, 3.0)], -1.4, -.2)], 0, .14)
-	p.each('ink', [box((x, -1.4, -.1), (.16, 6.2, .12), bevel=.02) for x in (-2.8, 0, 2.8)], .08)
-	p.fuse('gold', [spike(polar(1.8, a, .1, (0, 2.4)), polar(4.4 if i % 2 else 3.8, a + 9, .1, (0, 2.4)), 1.0) for i, a in enumerate(range(0, 360, 30))], .15, .1)
-	p.fuse('brass', [ball((0, 2.3, .6), (2.2, 2.2, 1.6)), ball((0, 1.2, 1.9), (1.25, 1.0, .8))], .3, .1)
-	p.each('ink', [ball((s * .95, 2.7, 1.75), .38) for s in (-1, 1)], .07)
-	p.fuse('brass', [ring((0, -2.2, .8), (0, 0, 1), 3.2, .62)], 0, .1)
-	p.each('jewel', [ball((0, -5.4, 1.1), 1.0)], .09)
-	return p
-
-
 def latch():
 	p = start(21, 'door')
 	p.fuse('iron', [box((0, 0, -.8), (7.6, 4.6, .5), bevel=.3)], 0, .13)
@@ -371,10 +325,10 @@ def free_ride():
 	return p
 
 
-CATALOG = [whetstone, basket, headsman, gyre, last_waltz, upbeat,
-	steel_spring, skewer, rope, barb, plunge, skip_jump,
-	bayonet, breath, third_barrel, knack, overpressure, pitch_trail,
-	wallbreaker, house_right, latch, church_glass, carousel, free_ride]
+CATALOG = [basket, headsman, gyre, last_waltz, upbeat,
+	skewer, rope, barb, plunge, skip_jump,
+	bayonet, third_barrel, knack, overpressure, pitch_trail,
+	wallbreaker, latch, church_glass, carousel, free_ride]
 
 
 def build(make):

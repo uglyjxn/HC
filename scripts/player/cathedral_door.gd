@@ -152,6 +152,7 @@ func hit(actor: Fighter, index: int, base: int, reach: float, force: float) -> v
 	box.critical = actor.stats.critical
 	if actor.build:
 		actor.build.executor.echo(weapon,index,power)
+		actor.build.combos.mods.multiply(index,actor.build.combos.mods.slash.bind(index))
 
 func bash(actor: Fighter) -> void:
 	var weapon := owner.weapon
@@ -179,9 +180,10 @@ func release(actor: Fighter) -> void:
 		# Die Rose im Schild splittert in alle Richtungen.
 		for i: int in 8:
 			var way := actor.facing.rotated((i+0.5)*TAU/8)
-			actor.build.powers.hurl(actor.position+way*30,way,owner.forge.n("church_glass",32),"glass",0.5)
+			actor.build.combos.mods.fly("glass",actor.position+way*30,way,owner.forge.n("church_glass",32),{"single":true,"left":0.5})
 	if actor.build:
 		actor.build.executor.echo(owner.weapon,2,bull_power)
+		actor.build.combos.mods.shoot(2,actor.facing)
 	swung.emit("release",bull+0.16)
 
 # Ansturm: Elias bricht durch die Reihe, jeder Gegner auf dem Weg fliegt einmal zur Seite.
@@ -233,13 +235,13 @@ func start_rush(actor: Fighter, direction: Vector2) -> void:
 	rush_direction = actor.facing if direction == Vector2.ZERO else direction
 	rammed.clear()
 	spend(actor,4)
+	if actor.build:
+		actor.build.combos.mods.shoot(4,rush_direction)
 	swung.emit("charge",0.0)
 
 # Der Schild schiebt erfasste Gegner vor sich her und stößt sie am Ende weg.
 func charge(actor: Fighter, dt: float) -> void:
 	rush -= dt
-	if owner.forge.has("house_right"):
-		owner.forge.parry(110,360,0.1,"house_right")
 	actor.push = rush_direction*RUSH_SPEED
 	var tip := actor.position+rush_direction*RUSH_AHEAD
 	for child: Node in actor.get_parent().get_children():

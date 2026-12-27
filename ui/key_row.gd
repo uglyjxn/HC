@@ -1,15 +1,15 @@
 class_name KeyRow
 extends Control
 
-# Tastenfolge eines Augments als Plättchen mit Pfeilen dazwischen, bei Bedarf in zwei Zeilen.
+# Was ein Augment verändert, als Plättchen. Mehrere trennt „ › “, bei Bedarf in zwei Zeilen.
 const WIDTH := 340.0
 const HEIGHT := 26.0
 const GAP := 18.0
 
 var keys: PackedStringArray
 
-func _init(combo: String) -> void:
-	keys = combo.split(" › ")
+func _init(part: String) -> void:
+	keys = part.split(" › ")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _draw() -> void:

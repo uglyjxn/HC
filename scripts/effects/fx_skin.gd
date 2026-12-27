@@ -331,7 +331,7 @@ func _process(dt: float) -> void:
 		"bread":
 			at = Vector2(0,-22-absf(sin(age*3))*5)
 		"blade":
-			if host.homing:
+			if not host is ForgeProp or host.homing:
 				at = Vector2(0,-42)
 				point(way.angle())
 			else:
@@ -366,7 +366,7 @@ func _process(dt: float) -> void:
 		tail.frame = int(age*20)%8
 		if kind in TAILS:
 			var form: Array = TAILS[kind]
-			tail.visible = not (kind == "blade" and not host.homing) and not (kind == "silver" and host.stuck)
+			tail.visible = not (kind == "blade" and host is ForgeProp and not host.homing) and not (kind == "silver" and host.stuck)
 			tail.rotation = way.angle()
 			# Wächst beim Abwurf aus dem Körper heraus.
 			tail.scale = Vector2(form[0]*minf(1,age*7),form[1])*PIXEL
