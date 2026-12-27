@@ -223,6 +223,9 @@ func arc() -> void:
 
 func ice() -> void:
 	# Friert in einer Fünftelsekunde vom Start bis zum Ziel zu.
+	# Im ersten Bild hat die Bahn noch keine Fläche.
+	if age <= 0 or reach.is_zero_approx():
+		return
 	var way := reach.normalized()
 	var side := way.orthogonal()
 	var width := WildPowers.LANE_WIDTH
