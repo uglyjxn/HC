@@ -7,50 +7,50 @@
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
 folder = "res://art/raeume/sewers/hookyard"
-outline = PackedVector2Array(2806.2, 995.2, 2099.1, 288.1, 1674.8, 712.3, 1462.7, 500.2, 1674.8, 288.1, 189.9, -1196.9, -1224.3, 217.3, -446.5, 995.2, -658.7, 1207.3, -870.8, 995.2, -1365.8, 1490.1, -658.7, 2197.2, -163.7, 1702.3, -474.8, 1391.1, -262.7, 1179, 260.6, 1702.3, 1278.8, 684, 1490.9, 896.2, 1321.2, 1065.9, 2028.3, 1773)
-wall_edges = PackedInt32Array(0, 1, 4, 5)
+outline = PackedVector2Array(2594, 924, 1886.9, 216.9, 1674.8, 429.1, 189.9, -1055.9, -1153.6, 287.6, -658.7, 782.6, -1153.6, 1277.6, -375.8, 2055.4, 119.2, 1560.4, 331.3, 1772.6, 1137.4, 966.5, 1844.5, 1673.6)
+wall_edges = PackedInt32Array(0, 1, 2, 3)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
-position = Vector2(-828.4, 1744.7)
+position = Vector2(-616.2, 1532.1)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(331.3, 1263.9)
+position = Vector2(373.7, 1362.4)
 
 [node name="Spawn0" type="Marker2D" parent="."]
-position = Vector2(600, -136.2)
+position = Vector2(600, 4.8)
 
 [node name="Spawn1" type="Marker2D" parent="."]
-position = Vector2(2240.5, 1136.6)
+position = Vector2(2028.3, 1065.5)
 
 [node name="Spawn2" type="Marker2D" parent="."]
-position = Vector2(175.7, -673.6)
+position = Vector2(161.6, -490.2)
 
 [node name="Spawn3" type="Marker2D" parent="."]
-position = Vector2(967.7, 429.5)
+position = Vector2(996, 542.2)
 
 [node name="Spawn4" type="Marker2D" parent="."]
-position = Vector2(-517.2, 132.5)
+position = Vector2(-517.2, 273.5)
 
 [node name="Spawn5" type="Marker2D" parent="."]
-position = Vector2(359.6, 952.7)
+position = Vector2(359.6, 1037.2)
 
 [node name="Door0" type="Marker2D" parent="."]
-position = Vector2(-913.2, -93.8)
+position = Vector2(-913.2, 47.2)
 
 [node name="Door1" type="Marker2D" parent="."]
-position = Vector2(727.3, -659.5)
+position = Vector2(727.3, -518.5)
 
 [node name="Door2" type="Marker2D" parent="."]
-position = Vector2(2480.9, 669.9)
+position = Vector2(2311.2, 641.2)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(-78.8, 570.9)
+position = Vector2(-78.8, 711.9)
 
 [node name="Channel" type="Node2D" parent="."]
 script = ExtResource("3")
-path = PackedVector2Array(-517.2, -489.8, 967.7, 995.2)
+path = PackedVector2Array(-517.2, -348.8, 967.7, 1136.2)
 width = 311.1
 bridges = PackedFloat32Array(-305.1, 48.4, 402.0, 755.6)
 
 [node name="Sluice1" parent="." instance=ExtResource("sluice")]
-position = Vector2(-1.1, -228.1)
+position = Vector2(-1.1, -87.1)
