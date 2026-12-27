@@ -65,18 +65,17 @@ func maps() -> void:
 		var plans: Array = [RunManager.rows]
 		for area: int in [1,2]:
 			var plan := MapGenerator.generate(area)
-			RunManager.place_anvils(plan)
 			plans.append(plan)
 		for plan: Array in plans:
 			var count := 0
 			for row: Array in plan:
 				for stop: MapGenerator.Stop in row:
 					if stop.bonus == "Augment":
-						assert(stop.kind in ["fight","elite","curse","mini","boss"] and stop.prize().contains("Augment") and DoorSign.BONUS.has(stop.lure()))
-						count += int(stop.kind == "fight")
+						assert(stop.kind in ["fight","elite","curse","mini","boss"] and stop.prize().contains("Augment") and DoorSign.LOOT.has(stop.lure()))
+						count += int(stop.kind == "fight" and stop.area == 0 and stop.depth in range(1,MapGenerator.EARLY+1))
 			met += int(count > 0)
-	# Ambosse stehen nur in der Altstadt, dort aber in fast jeder Nacht.
-	assert(met > 55 and met <= 60)
+	# Früh in der Altstadt steht in jeder Nacht ein Amboss.
+	assert(met >= 60)
 
 # Schreibt und lädt einen Spielstand mit diesen Stücken.
 func stand(pieces: String, held: String) -> void:

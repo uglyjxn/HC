@@ -14,7 +14,7 @@ const WARES: Dictionary[String,Dictionary] = {
 	"hook": {"title":"Kettenglied","price":50,"text":"+1 Ladung für die Silberkette, die ganze Nacht.","say":"Echtes Silber. Frag nicht, wessen."},
 	"heel": {"title":"Federabsatz","price":65,"text":"+1 Dash, die ganze Nacht.","say":"Rechts drücken heißt springen. Links weiß ich auch nicht."},
 	"dice": {"title":"Würfelbecher","price":40,"text":"Dreimal kannst du alle Karten einer Auswahl neu ziehen.","say":"Gezinkt. Aber zu deinen Gunsten, glaube ich."},
-	"letter": {"title":"Brief an einen Gott","price":50,"text":"Du wählst den Gott. Die nächsten drei Segenswahlen enthalten sicher eine Karte von ihm.","say":"Porto ist drin. Antwort kommt meistens als Wetter."},
+	"letter": {"title":"Brief an einen Gott","price":50,"text":"Du wählst den Gott. Dreimal liegt hinter einer der nächsten Türen ein Segen von ihm.","say":"Porto ist drin. Antwort kommt meistens als Wetter."},
 	"polish": {"title":"Politur","price":70,"text":"Hebt einen Fund um eine Seltenheit. Jede weitere Dose kostet 30 Gold mehr.","say":"Na bitte. Glänzt wie neu gestohlen."},
 	"crackers": {"title":"Knallfrösche","price":45,"text":"Drei Kämpfe lang explodiert jeder zehnte Gegner, den du tötest, mit 90 Schaden.","say":"Nicht in der Tasche schütteln. Zu spät? Gut, dann geh schnell."},
 	"tooth": {"title":"Goldzahn","price":55,"text":"Je 100 Gold in der Tasche +5 % Schaden, ohne Obergrenze.","say":"Der Vorbesitzer beißt nicht mehr."},

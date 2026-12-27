@@ -28,6 +28,8 @@ var goods: Array[String] = []
 var stall: Node2D
 # Die beiden Gaben im Kreuzgang, eine davon darf Elias nehmen.
 var gifts: Array[Node2D] = []
+# Der Lohn dieses Kampfraums, solange er noch daliegt.
+var reward: RoomReward
 var service_result := ""
 const SPECIAL := {
 	"porch": preload("res://scenes/rooms/old_town/gang.tscn"),
@@ -156,16 +158,15 @@ func _ready() -> void:
 	if saved.is_empty() and not build.choices.is_empty():
 		build.offer_ready.emit.call_deferred()
 
-# Was die Kutsche unterwegs eingesammelt hat: LP und Schaden sofort, Segen und Augments nacheinander zur Wahl.
+# Was die Kutsche unterwegs eingesammelt hat: LP sofort, Segen und Augments nacheinander zur Wahl.
 func unload() -> void:
 	# Erst die Geschenke des Geläuts, dann der Fund der Fahrt.
 	var offers := RunManager.unwrap()
 	if offers.is_empty() and RunManager.haul.is_empty():
 		return
 	RunManager.aboard = true
-	hero.health.maximum += roundi(RunManager.spoils.x)
+	hero.health.maximum += RunManager.spoils
 	hero.health.current = hero.health.maximum
-	hero.stats.power += RunManager.spoils.y
 	for what: String in RunManager.haul:
 		if what in MapGenerator.CHAMPIONS.values():
 			build.trophies.triumph()
@@ -192,12 +193,14 @@ func enter(saved := {}) -> void:
 	goods = Market.lay_out(RunManager.current,build)
 	stall = null
 	gifts.clear()
+	reward = null
 	service_result = ""
 	duel = 0
 	if RunManager.sorrow > 0 and saved.is_empty():
 		RunManager.sorrow -= 1
 	hero.stats.burden = Encounters.DRINK_FACTOR if RunManager.sorrow > 0 else 1.0
 	if saved.is_empty():
+		RunManager.waiting = false
 		RunManager.settle_omens()
 	Tuning.muster(RunManager.current)
 	EnemySprite.prepare(enemy_models())
@@ -263,7 +266,9 @@ func enter(saved := {}) -> void:
 		entry = {} if RunManager.cleared else saved
 		stock.assign(saved.stock)
 		goods.assign(saved.goods)
-		if RunManager.cleared:
+		if RunManager.waiting:
+			place_reward()
+		elif RunManager.cleared:
 			unlock()
 		if not build.choices.is_empty():
 			# Die Auswahl hört erst zu, wenn auch die Oberfläche steht.
@@ -331,6 +336,7 @@ func keep() -> bool:
 	return GameState.loaded and not SaveManager.load_night().is_empty()
 
 func unlock() -> void:
+	RunManager.steer(RunManager.routes())
 	for door: TownDoor in doors:
 		door.unlocked = true
 		door.queue_redraw()
@@ -348,11 +354,8 @@ func place_doors() -> void:
 		door.free()
 	doors.clear()
 	var exits := RunManager.routes()
-	if RunManager.ferry:
-		# Der Fährmann hat die Ware hinter den Türen ausgetauscht.
-		for stop: MapGenerator.Stop in exits:
-			if stop.bonus in ["Segen","Augment","Stufe"] and stop.kind in ["fight","elite","curse"]:
-				stop.bonus = RunManager.ferry
+	if RunManager.current.kind != "porch":
+		RunManager.steer(exits)
 	for i: int in exits.size():
 		var door := TownDoor.new()
 		door.target = exits[i]
@@ -501,6 +504,23 @@ func strong(place: int, turn: int) -> bool:
 		return place == 0 and turn == stop.roster.size()-1
 	return stop.kind == "elite" and place == 0 and not (stop.ambush and turn == 0) and (stop.champion() == null or turn == stop.roster.size()-1)
 
+# Wer in dieser Welle eine Rüstung über seinem Leben trägt: die Vorderen, die nicht ohnehin stark oder gepanzert sind.
+# Höchstens die halbe Welle. Leben und Zahl der Gegner ändert das nicht.
+const PLATED_FROM := 5
+func plated(turn: int) -> Array[int]:
+	var stop := RunManager.current
+	var places: Array[int] = []
+	var wanted := int(Tuning.value("plated"))
+	if stop.kind not in ["fight","elite","curse"] or wanted == 0 or (stop.area == 0 and stop.depth < PLATED_FROM) or (stop.ambush and turn == 0):
+		return places
+	var types := stop.roster[turn]
+	for i: int in types.size():
+		if places.size() >= mini(wanted+stop.area,types.size()/2):
+			break
+		if not strong(i,turn) and catalog[types[i]].armor == 0 and types[i] not in MapGenerator.SHOOTERS and types[i] not in MapGenerator.SOLO:
+			places.append(i)
+	return places
+
 func clear_warnings() -> void:
 	for mark: SpawnMark in warnings:
 		mark.close()
@@ -512,10 +532,13 @@ func spawn_wave() -> void:
 	var slots := RunManager.current.waves[wave]
 	var types := RunManager.current.roster[wave]
 	var turn := wave
+	var shells := plated(turn)
 	wave += 1
 	for i: int in slots.size():
 		var at := spots[slots[i]]
 		var unit := spawn(types[i],at,strong(i,turn) and RunManager.current.champion() == null)
+		if i in shells:
+			unit.health.setup(unit.health.maximum,unit.health.max_armor+ceili(unit.health.maximum*Tuning.value("plate")*(1.0+0.5*RunManager.area())),unit.health.elite)
 		unit.squad = turn*MapGenerator.CAMPS+slots[i] % MapGenerator.CAMPS
 		unit.dozing = unit.data.second.is_empty()
 	lull = 0
@@ -711,7 +734,8 @@ func on_kill(enemy: Revenant) -> void:
 	if wave < RunManager.current.waves.size():
 		announce(Tuning.value("gap"))
 	else:
-		build.savor = true
+		# Am Ende der Nacht wartet das Ergebnis, bis der letzte Schlag gewirkt hat.
+		build.savor = doors.is_empty()
 		finish_room()
 		build.savor = false
 
@@ -737,27 +761,76 @@ func finish_room(extra := "") -> void:
 	delay = 0
 	duel = 0
 	lamp.rest()
-	unlock()
-	if not doors.is_empty():
-		var offer := extra if extra else RunManager.current.lure()
+	if doors.is_empty():
+		completed.emit()
+	elif RunManager.current.peaceful():
+		unlock()
 		var offers: Array[String] = []
-		if offer == "Trophäe":
-			build.claim_trophy(RunManager.current.champion().trophy)
-		elif offer:
-			offers.append(offer)
-			if RunManager.current.kind == "mini" and RunManager.hound == "tail":
-				offers.append(offer)
-		if RunManager.current.kind == "mini":
-			RunManager.hound = ""
-		if RunManager.current.dance:
-			if RunManager.current.champion():
-				build.claim_trophy(RunManager.current.champion().trophy)
-			else:
-				offers.append("Augment")
+		if extra:
+			offers.append(extra)
 		build.offer_all(offers)
 		checkpoint()
 	else:
-		completed.emit()
+		RunManager.waiting = true
+		place_reward()
+		checkpoint()
+
+# Elias nimmt den Lohn: Gold, Herz und Trophäe sofort, alles andere kommt zur Wahl. Dann gehen die Türen auf.
+func take_reward() -> void:
+	if not RunManager.waiting:
+		return
+	var stop := RunManager.current
+	var offers: Array[String] = []
+	if stop.lure() == "Trophäe":
+		build.claim_trophy(stop.champion().trophy)
+	elif stop.order():
+		offers.append(stop.order())
+		if stop.kind == "mini" and RunManager.hound == "tail":
+			offers.append(stop.order())
+	if stop.kind == "mini":
+		RunManager.hound = ""
+	if stop.dance:
+		if stop.champion():
+			build.claim_trophy(stop.champion().trophy)
+		else:
+			offers.append("Augment")
+	if stop.order() == "":
+		build.combos.word(stop.prize(),hero.position)
+	RunManager.collect(hero)
+	if is_instance_valid(reward):
+		reward.queue_free()
+	reward = null
+	unlock()
+	build.offer_all(offers)
+	checkpoint()
+
+func place_reward() -> void:
+	reward = RoomReward.new()
+	reward.stop = RunManager.current
+	reward.hero = hero
+	reward.position = reward_spot()
+	layout.add_child(reward)
+
+# Freier Platz, der Raummitte am nächsten: rundum Boden, zu Fuß erreichbar, weg von Türen, Laterne und Wasser.
+# Davor soll nichts Hohes stehen, das ihn verdeckt. Nur wenn es solchen Platz nicht gibt, geht es auch ohne freie Sicht.
+func reward_spot() -> Vector2:
+	var middle := world_bounds.get_center()
+	var cell := func(at: Vector2) -> Vector2i: return Vector2i((at/paths.cell_size).round())
+	var start: Vector2 = layout.get_node("PlayerStart").position
+	for need: Array in [[75.0,true],[50.0,true],[75.0,false],[30.0,false]]:
+		var radius: float = need[0]
+		for ring: int in 30:
+			for turn: int in maxi(1,ring*4):
+				var point := middle+Vector2.from_angle(turn*TAU/maxi(1,ring*4))*ring*40
+				if not paths.is_in_boundsv(cell.call(point)) or paths.is_point_solid(cell.call(point)) or not roomy(point,radius):
+					continue
+				if need[1] and not (roomy(point+Vector2(0,90),radius) and roomy(point+Vector2(0,180),radius) and roomy(point+Vector2(0,270),30)):
+					continue
+				if point.distance_to(lamp.position) < 130 or doors.any(func(door: TownDoor) -> bool: return door.position.distance_to(point) < 170):
+					continue
+				if not paths.get_id_path(cell.call(start),cell.call(point)).is_empty():
+					return point
+	return start
 
 func record(ending: String) -> void:
 	if met > 0:
@@ -783,6 +856,7 @@ func skip() -> void:
 	foe = null
 	boss = null
 	finish_room()
+	take_reward()
 
 func _physics_process(dt: float) -> void:
 	if hero.health.current <= 0:
@@ -805,7 +879,10 @@ func _physics_process(dt: float) -> void:
 	if is_instance_valid(stall) and Input.is_action_just_pressed("interact") and hero.position.distance_to(stall.position) <= 115:
 		stall_requested.emit()
 		return
-	if RunManager.cleared:
+	if RunManager.waiting:
+		if is_instance_valid(reward) and reward.near() and Input.is_action_just_pressed("interact"):
+			take_reward()
+	elif RunManager.cleared:
 		for door: TownDoor in doors:
 			door.near = hero.position.distance_to(door.position) < 88
 			door.queue_redraw()

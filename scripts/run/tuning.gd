@@ -13,6 +13,7 @@ const ROWS: Dictionary[String,Array] = {
 	"shooters": ["Schützen je Welle",4,0,12,1,"","Irrlichter, Basilisken und Nixen. Die Karte selbst ändert sich ab der nächsten Nacht"],
 	"notice": ["Gruppen wachen auf ab",640,200,2400,20,"px","Höher heißt: Mehr Gruppen greifen gleichzeitig an. Ein Bild ist rund 1700 breit"],
 	"patience": ["Ruhe bis zum Angriff",4.0,0.5,15.0,0.5,"s","Kämpft gerade niemand, kommt nach dieser Zeit die nächste Gruppe"],
+	"plated": ["Gepanzerte je Welle",1,0,8,1,"","Ab Raum 5 der Altstadt, je Gebiet darunter einer mehr. 0 schaltet sie ab"],
 	"rest": ["Nächste Welle bei",2,1,12,1,"übrig","So viele Gegner dürfen noch stehen, wenn die nächste Welle kommt. Nach Wellen unter fünf Gegnern ist es immer einer"],
 	"gap": ["Vorlauf der Welle",1.15,0.4,4.0,0.05,"s","Zeit zwischen den Rissen im Boden und den Gegnern"],
 
@@ -26,6 +27,7 @@ const ROWS: Dictionary[String,Array] = {
 	"speed": ["Lauftempo",1.0,0.3,3.0,0.05,"%","Alle Gegner und Bosse"],
 	"warning": ["Warnzeit",1.0,0.3,2.0,0.05,"%","Zeit zum Ausweichen vor jedem Angriff. Niedriger ist schwerer"],
 	"commit": ["Schlag nicht zu stoppen",0.7,0.0,1.0,0.05,"%","Letzter Teil des Ausholens, in dem leichte Treffer den Angriff nicht mehr abbrechen"],
+	"plate": ["Rüstung der Gepanzerten",1.0,0.1,5.0,0.05,"%","Anteil am eigenen Leben, je Gebiet darunter die Hälfte mehr. Solange sie hält, stoppen leichte Treffer den Gegner nicht"],
 	"shots": ["Tempo der Geschosse",1.0,0.3,3.0,0.05,"%","Geschosse normaler Gegner und Bosse"],
 
 	"power": ["Schaden von Elias",1.0,0.1,5.0,0.05,"%","Alles, was Gegner an Schaden abbekommen"],
@@ -40,8 +42,8 @@ const ROWS: Dictionary[String,Array] = {
 	"luck": ["Glück bei Seltenheiten",0,-50,100,1,"","Höher bringt öfter seltene, epische und legendäre Funde"],
 }
 const TABS: Array[Array] = [
-	["Menge",["foes","waves","crowd","shooters","notice","patience","rest","gap"]],
-	["Gegner",["life0","life1","life2","life_elite","life_boss","damage","damage_boss","speed","warning","commit","shots"]],
+	["Menge",["foes","waves","crowd","shooters","plated","notice","patience","rest","gap"]],
+	["Gegner",["life0","life1","life2","life_elite","life_boss","damage","damage_boss","speed","warning","commit","plate","shots"]],
 	["Elias & Nacht",["power","walk","grace","dash","chain","start","gold","prices","luck"]],
 ]
 # Werte eines einzelnen Gegners aus data/enemies.

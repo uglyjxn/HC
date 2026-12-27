@@ -14,6 +14,8 @@ var fell := false
 # So lange klebt er im Pech und kommt kaum voran.
 var mired := 0.0
 const MIRE := 0.4
+# So lange taumelt ein Gegner, dessen Rüstung gerade zerbricht.
+const SHATTER := 0.6
 # Trefferpause nur für diese Figur, in Sekunden.
 var hold := 0.0
 # Lage im letzten Physikschritt, für die Bilder dazwischen.
@@ -47,7 +49,8 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 	if not health.hurt(amount, Tuning.value("grace") if hero else 0.0, armor_scale):
 		return
 	if build:
-		build.gain(dealt * (1.0 if hero else 0.2))
+		if hero or build.executor.muted <= 0:
+			build.gain(dealt * (1.0 if hero else 0.2))
 		if hero:
 			build.executor.wounded()
 			build.town.unscathed = false
@@ -70,12 +73,15 @@ func receive(base: int, impulse: Vector2, slam := false, secondary := false, arm
 	EventBus.impact.emit(global_position, amount, slam or impulse.length() > 400, hero)
 	if slam:
 		EventBus.wall_slam.emit(global_position)
+	if broken and not hero:
+		EventBus.armor_broken.emit(global_position)
+		preload("res://district/ink.gd").spawn(get_parent(),position,"ring",Color("ffd873"),120,.45)
 	if health.elite and health.armor > 0:
 		push = impulse * 0.2
 		return
 	push = impulse
 	if not hero and health.current > 0:
-		stagger(0.25 if slam else 0.14)
+		stagger(SHATTER if broken else (0.25 if slam else 0.14))
 
 # Ruft das Bild nach jedem Physikschritt auf. Wer springt statt zu laufen, soll nicht durch den Raum wischen.
 func note() -> void:

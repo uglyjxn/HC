@@ -34,7 +34,7 @@ func signature(value: int, area := 0) -> String:
 					crowd += wave.size()
 				assert(crowd >= 23)
 			assert(node.peaceful() == node.waves.is_empty())
-			result += str(node.kind,node.event_id,node.layout,node.reward,node.waves,node.roster)
+			result += str(node.kind,node.event_id,node.layout,node.bonus,node.patron,node.waves,node.roster)
 			for next: MapGenerator.Stop in node.exits:
 				assert(next.depth == node.depth+1)
 				result += str(next.lane)
@@ -52,6 +52,64 @@ func signature(value: int, area := 0) -> String:
 				talks.append(node.event_id)
 	assert(kinds.size() == 9 and kinds.mini == rows[region.last-MapGenerator.LAIR].size() and kinds.shop >= region.minimum.shop and kinds.event >= region.minimum.event)
 	return result
+
+# Der Lohn hinter den Türen: Jeder Kampf hat genau einen, in einer Reihe kommt keiner doppelt vor,
+# und oben sprechen vier Götter, je Gebiet einer mehr.
+func check_loot() -> void:
+	var count := {}
+	for value: int in 200:
+		RunManager.run_seed = value
+		RunManager.favor = ["","Veles"][value % 2]
+		RunManager.gather()
+		assert(RunManager.pantheon.size() == 6 and (value % 2 == 0 or RunManager.gods(0)[0] == "Veles"))
+		RNG.reset(value)
+		for area: int in 3:
+			var gods := RunManager.gods(area)
+			assert(gods.size() == 4+area)
+			for row: Array in MapGenerator.generate(area):
+				var seen := {}
+				for node: MapGenerator.Stop in row:
+					assert(node.peaceful() == (node.bonus == "") or node.kind == "boss" and area == 2)
+					assert(node.patron in gods+[""] and (node.patron == "" or node.bonus in ["Segen","Selten"]))
+					# Nur wenn alle Götter der Nacht schon nebenan warten, bleibt ein Segen ohne Absender.
+					assert(node.patron != "" or node.bonus not in ["Segen","Selten"] or row.filter(func(n: MapGenerator.Stop) -> bool: return n.patron != "").size() == gods.size())
+					if node.kind == "fight":
+						assert(node.bonus in MapGenerator.LOOT)
+						count[node.bonus] = count.get(node.bonus,0)+1
+					if not node.peaceful():
+						var sign := node.bonus+node.patron+(node.champion().trophy.title if node.champion() else "")
+						assert(not seen.has(sign))
+						seen[sign] = true
+	assert(count.size() == 5 and count.Segen > count.Augment and count.Augment > count.Herz)
+	RunManager.favor = ""
+	print("Lohn: ",count)
+
+# Brunnen, Brief und Fährmann lenken die Türen, ohne dass zwei gleich werden.
+func check_wishes() -> void:
+	for value: int in 400:
+		RunManager.pending_seed = value
+		RunManager.begin()
+		RunManager.finds["fang"] = 0
+		RunManager.cleared = true
+		var node := RunManager.current
+		while not node.exits.is_empty():
+			RunManager.ferry = ["","Augment","Segen","Stufe"][value % 4]
+			RunManager.favor = ["","Veles"][value % 2]
+			RunManager.pen = "Brigid"
+			RunManager.bag.letters = 3
+			var fights := node.exits.filter(func(n: MapGenerator.Stop) -> bool: return n.kind == "fight").size()
+			RunManager.steer(node.exits)
+			var signs := node.exits.filter(func(n: MapGenerator.Stop) -> bool: return not n.peaceful() and n.kind != "elite").map(func(n: MapGenerator.Stop) -> String: return n.bonus+n.patron)
+			for sign: String in signs:
+				assert(signs.count(sign) == 1)
+			var wishes := RunManager.wishes()
+			for i: int in mini(fights,wishes.size()):
+				assert(node.exits.any(func(n: MapGenerator.Stop) -> bool: return n.bonus == wishes[i][0] and wishes[i][1] in ["",n.patron]))
+			var before := node.exits.map(func(n: MapGenerator.Stop) -> String: return n.bonus+n.patron)
+			RunManager.steer(node.exits)
+			assert(before == node.exits.map(func(n: MapGenerator.Stop) -> String: return n.bonus+n.patron))
+			node = node.exits[value % node.exits.size()]
+	RunManager.clear_omens()
 
 # Auf zufälligen Wegen durch viele Nächte: Jeder Raum kommt vor, Wiederholungen bleiben selten,
 # und nie liegt derselbe Grundriss hinter zwei Türen nebeneinander.
@@ -96,6 +154,8 @@ func _ready() -> void:
 			assert(signature(i,depth) == signature(i,depth))
 	assert(signature(5) != signature(6))
 	check_layouts()
+	check_loot()
+	check_wishes()
 	RunManager.pending_seed = 18800217
 	var main := preload("res://scenes/main/old_town.tscn").instantiate()
 	add_child(main)
@@ -153,10 +213,19 @@ func _ready() -> void:
 			await frames(9)
 		assert(RunManager.cleared)
 		RunManager.claim(hero)
-		match node.reward:
-			0: gold += RunManager.GOLD*node.factor()
-			1: hp += 15*node.factor()
-			2: power += 0.1*node.factor()
+		if not node.peaceful() and not room.doors.is_empty():
+			# Erst den Lohn holen, vorher bleibt jede Tür zu.
+			assert(RunManager.waiting)
+			assert(room.build.choices.is_empty() and room.doors.all(func(door: TownDoor) -> bool: return not door.unlocked and not RunManager.advance(door.target)))
+			hero.position = room.reward.position+Vector2(0,60)
+			Input.action_press("interact")
+			await frames(2)
+			Input.action_release("interact")
+			assert(not RunManager.waiting and room.reward == null)
+		gold += 0 if node.peaceful() else RunManager.WAGE*node.factor()
+		match node.lure():
+			"Gold": gold += RunManager.hoard()
+			"Herz": hp += RunManager.HEART
 		assert(RunManager.gold == gold and hero.health.maximum == hp and is_equal_approx(hero.stats.power,power))
 		if room.doors.is_empty():
 			# Das Ergebnis wartet, bis der letzte Schlag gewirkt hat.
@@ -165,8 +234,10 @@ func _ready() -> void:
 			break
 		if node.champion():
 			assert(room.build.choices.is_empty() and room.build.owned(node.champion().trophy))
-		elif not node.peaceful() or node.kind == "rest":
-			assert(room.build.choices.size() == 3)
+		elif node.order() or node.kind == "rest":
+			assert(room.build.choices.size() == 3 or room.build.asked[0] == "Stufe" and room.build.choices.size() > 0)
+			if node.patron and node.order().contains(":"):
+				assert(room.build.choices.all(func(e: BuildManager.Entry) -> bool: return node.patron in e.item.patron))
 			main.builds.choose(room.build.choices[0])
 			if main.builds.pending:
 				main.builds.confirm()

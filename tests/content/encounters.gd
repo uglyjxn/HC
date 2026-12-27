@@ -151,6 +151,7 @@ func _ready() -> void:
 			await frames(3)
 			# Hinter dem Domtor geht es weiter: Augment nehmen, die Treppe steht offen.
 			assert(not main.get_node("Result").visible)
+			room.take_reward()
 			accept()
 			assert(room.doors.size() == 1 and room.doors[0].unlocked and room.doors[0].target.area == 1)
 	print("PASS: shop stock, event prices, rest, treasure, curse, elite, all boss phases, summons and the stairs down")

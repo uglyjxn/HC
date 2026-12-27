@@ -24,6 +24,9 @@ func hit(at: Vector2, amount: int, heavy: bool, friendly: bool) -> void:
 func slam(at: Vector2) -> void:
 	list.append({"at":at,"text":"Wandaufprall","heavy":true,"friendly":false,"t":0.0,"dx":0.0})
 
+func shatter(at: Vector2) -> void:
+	list.append({"at":at+Vector2(0,-60),"text":"Rüstung bricht","heavy":false,"friendly":false,"t":0.0,"dx":0.0})
+
 func step(dt: float) -> void:
 	for f: Dictionary in list:
 		f.t += dt

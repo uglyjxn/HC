@@ -28,8 +28,11 @@ static func glyph(c:CanvasItem,id:String,p:Vector2,s:float,col:Color)->void:
 	if id not in NAMES:
 		rune(c,id,p,s,col)
 		return
+	c.draw_texture_rect(art(id),Rect2(p-Vector2(16,16)*s,Vector2(32,32)*s),false,Color(1,1,1,col.a))
+
+static func art(id:String)->Texture2D:
 	if not held.has(id):held[id]=load("res://assets/gods/%s.png"%id.to_lower().replace("í","i"))
-	c.draw_texture_rect(held[id],Rect2(p-Vector2(16,16)*s,Vector2(32,32)*s),false,Color(1,1,1,col.a))
+	return held[id]
 
 # Dasselbe als Strichzeichen in einer Farbe, für Treffer und Ringe im Kampf.
 static func rune(c:CanvasItem,id:String,p:Vector2,s:float,col:Color)->void:
