@@ -1029,6 +1029,22 @@
      "foot": 61.5
     }
    }
+  },
+  "dummy": {
+   "head": 116,
+   "density": 2,
+   "clips": {
+    "idle": {
+     "frames": 24,
+     "strike": 0,
+     "foot": 95.0
+    },
+    "hit": {
+     "frames": 14,
+     "strike": 0,
+     "foot": 104.0
+    }
+   }
   }
  }
 }

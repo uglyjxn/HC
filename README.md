@@ -298,6 +298,7 @@ Alle Stücke, Ereignisse, Preise und Aufträge stehen in scripts/hub/ledger.gd. 
 | Stück | Preis | Ereignis | Spätestens |
 |---|---|---|---|
 | Domuhr | frei | erste Rückkehr | |
+| Übungsskelett | frei | erste Rückkehr | |
 | Bücherschrank | frei | zweite Rückkehr | |
 | Silberlanze und Waffenständer | 20 | Kirchengrimm erreicht | 3 Nächte |
 | Brunnen | 20 | vier Nächte gespielt | |
@@ -309,6 +310,8 @@ Alle Stücke, Ereignisse, Preise und Aufträge stehen in scripts/hub/ledger.gd. 
 | Pechdrache, Drehtür | je 60 | mit der Waffe bis zu Severin | 3 Nächte mit der Waffe |
 
 Vier weitere Aufträge bringen nur Erinnerungen, einmalig und sofort. Das Buch (ui/order_book.gd) führt außerdem Segen, Augments und Wesen, denen Elias begegnet ist.
+
+Im Hof kämpft Elias mit denselben Tasten wie in der Nacht. Am Übungsskelett (scripts/hub/training_dummy.gd) lässt sich jede Waffe ausprobieren, die am Waffenständer hängt. Es steht fest, stirbt nicht, schlägt nicht zurück und zeigt über dem Kopf den Schaden der laufenden Trefferserie samt Schaden je Sekunde. Drei Sekunden ohne Treffer beenden die Serie. Offene Menüs nehmen Elias die Waffe aus der Hand. Das Modell steht in tools/bestiary/hades_court.py, `python tools/bestiary/build.py dummy` rendert es neu. tests/meta/dummy.tscn prüft alle acht Waffenformen, tools/capture_dummy.tscn filmt sie.
 
 Der Hof (scripts/hub/hof_room.gd) ist ein leerer Raum, über dem jede Station als eigenes Stück liegt. `python3 tools/atelier/hof_stufen.py <leerer Hof>` schneidet die Stücke aus zwei Renderings, `buch_bilder.py` erzeugt die kleinen Bilder für Buch und Kutsche. Neue Stücke zeigt der Hof bei der Rückkehr einzeln mit Licht und Glockenschlag. Zum Testen schaltet Esc, „Hof freischalten“ alles auf einmal frei (nur im Editor). tools/capture_ledger.tscn fotografiert alles.
 

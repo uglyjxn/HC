@@ -63,9 +63,9 @@ func progress() -> void:
 	Ledger.work("echo")
 	assert(offered().is_empty() and Ledger.progress("echo") == 0)
 	GameState.settle(50,false)
-	assert(GameState.pieces == ["clock"] and GameState.fresh == ["clock"])
+	assert(GameState.pieces == ["clock","dummy"] and GameState.fresh == ["clock","dummy"])
 	GameState.settle(0,false)
-	assert(GameState.pieces == ["clock","book"] and offered().is_empty())
+	assert(GameState.pieces == ["clock","dummy","book"] and offered().is_empty())
 	var heard: Array[String] = []
 	var ear := func(heading: String, name: String) -> void: heard.append(heading+": "+name)
 	EventBus.notice.connect(ear)
