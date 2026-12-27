@@ -1,19 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://district/painted_room.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/rooms/abyss_pit.gd" id="2"]
 
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
 folder = "res://art/raeume/catacombs/cellar"
-outline = PackedVector2Array(1815.7, 1065.9, 2522.8, 358.8, 1815.7, -348.3, 1391.4, 75.9, 1250, -65.5, 1320.7, -136.2, 755, -701.9, 118.6, -65.5, 146.9, -37.2, 5.5, 104.2, -376.4, -277.6, -1083.5, 429.5, -447.1, 1065.9, -93.5, 712.3, 118.6, 924.5, -93.5, 1136.6, 472.2, 1702.3, 1037.8, 1136.6, 938.8, 1037.6, 1363.1, 613.3)
-wall_edges = PackedInt32Array(1, 2, 5, 6, 8, 9, 10)
+outline = PackedVector2Array(1815.7, -348.3, 1462.1, 5.2, 755, -701.9, 47.9, 5.2, -305.7, -348.3, -1083.5, 429.5, -376.4, 1136.6, -234.9, 995.2, 472.2, 1702.3, 1462.1, 712.3, 1815.7, 1065.9, 2522.8, 358.8)
+wall_edges = PackedInt32Array(0, 1, 2, 3, 4, 11)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
 position = Vector2(429.7, 1405.3)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(656, -37.2)
+position = Vector2(613.6, 61.8)
 
 [node name="Spawn0" type="Marker2D" parent="."]
 position = Vector2(-673.4, 500.2)
@@ -43,9 +42,4 @@ position = Vector2(1037.8, -419.1)
 position = Vector2(2197.5, 33.5)
 
 [node name="Station" type="Marker2D" parent="."]
-position = Vector2(401.4, -65.5)
-
-[node name="Pit0" type="StaticBody2D" parent="."]
-visible = false
-script = ExtResource("2")
-outline = PackedVector2Array(472.2, 570.9, 330.7, 712.3, 118.6, 500.2, 260, 358.8, 217.6, 316.3, 359, 174.9, 684.3, 500.2, 1037.8, 146.6, 1179.3, 288.1, 1108.6, 358.8, 1179.3, 429.5, 755, 853.7)
+position = Vector2(330.7, 61.8)

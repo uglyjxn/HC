@@ -30,7 +30,7 @@ WALL_H = 5.4
 DOOR = (.72, 1.72)	# halbe Breite und Kämpferhöhe der Tore
 STEP = 16
 INSET = .14
-SOFT = {'candles', 'urns', 'bonepile', 'bookpile', 'cups', 'kegs'}
+SOFT = {'candles', 'urns', 'bonepile', 'bookpile', 'cups'}
 
 
 def world(r, a, b):

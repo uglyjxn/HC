@@ -5,14 +5,14 @@
 [node name="Layout" type="Node2D"]
 script = ExtResource("1")
 folder = "res://art/raeume/old_town/market"
-outline = PackedVector2Array(1992.5, 570.5, 649, -773, -553.1, 429.1, -128.8, 853.3, -369.2, 1093.8, 125.7, 1588.7, 366.2, 1348.3, 790.4, 1772.6)
+outline = PackedVector2Array(1992.5, 570.5, 649, -773, -553.1, 429.1, -227.8, 754.4, -482.4, 1008.9, 210.6, 1701.9, 465.2, 1447.3, 790.4, 1772.6)
 wall_edges = PackedInt32Array(0, 1)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
 position = Vector2(-1.5, 1235.2)
 
 [node name="Lamp" type="Marker2D" parent="."]
-position = Vector2(649, 1122)
+position = Vector2(606.6, 1192.8)
 
 [node name="Spawn0" type="Marker2D" parent="."]
 position = Vector2(-171.2, 471.5)
