@@ -234,7 +234,7 @@ Ab Raum 5 der Altstadt trägt in jeder Welle ein Gegner eine Rüstung über sein
 
 ## Balance einstellen
 
-F2 öffnet in der Nacht das Balance-Fenster (nur im Entwicklungsbuild, auch über F1 erreichbar), das Spiel pausiert so lange. Unter „Menge“, „Gegner“ und „Elias & Nacht“ stehen Regler für alle, unter „Einzelne Gegner“ Leben, Rüstung, Schaden, Lauftempo und Warnzeit je Gegner und Boss. Zahlen lassen sich auch eintippen, geänderte sind golden. „Messung“ zeigt die letzten Kämpfe mit Zahl der Gegner, Dauer und verlorenen LP.
+F2 öffnet in der Nacht und im Hof das Balance-Fenster (nur im Entwicklungsbuild, nachts auch über F1 erreichbar), das Spiel pausiert so lange. Am Übungsskelett im Hof lassen sich Schaden, Lauftempo, Dash und Silberkette von Elias gleich ausprobieren. Unter „Menge“, „Gegner“ und „Elias & Nacht“ stehen Regler für alle, unter „Einzelne Gegner“ Leben, Rüstung, Schaden, Lauftempo und Warnzeit je Gegner und Boss. Zahlen lassen sich auch eintippen, geänderte sind golden. „Messung“ zeigt die letzten Kämpfe mit Zahl der Gegner, Dauer und verlorenen LP.
 
 - Mengen gelten ab dem nächsten Raum, Werte der Gegner für jeden, der danach erscheint. „Raum neu starten“ spielt denselben Raum mit den neuen Werten, Leben, Funde und Gold kommen vom Eingang zurück.
 - Die Werte bleiben in user://meta_save_balance.json erhalten. „Kopieren“ und „Einfügen“ geben sie als Text weiter.

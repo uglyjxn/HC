@@ -49,6 +49,7 @@ var hitstop := true
 var overlay := Control.new()
 var backdrop := Control.new()
 var pause_menu := PauseMenu.new()
+var balance := BalanceMenu.new()
 
 func _ready() -> void:
 	if not GameState.loaded:
@@ -122,6 +123,13 @@ func _ready() -> void:
 		if not pause_menu.visible:
 			present())
 	add_child(pause_menu)
+	balance.setup()
+	balance.changed.connect(func() -> void:
+		if not balance.visible:
+			GameState.apply_to(hero)
+		waiting = true
+		refresh())
+	add_child(balance)
 	UiStyle.label(overlay,"Esc  ·  Menü","menu",17,GOLD,Vector2(1166,684))
 	place_buttons()
 	refresh()
@@ -235,7 +243,7 @@ func place_buttons() -> void:
 func refresh() -> void:
 	for id: String in buttons:
 		# Schild nur an der Station in Reichweite, die Zifferntasten gehen immer.
-		buttons[id].visible = not panel.visible and not showing and id == nearest
+		buttons[id].visible = not panel.visible and not balance.visible and not showing and id == nearest
 	overlay.visible = not panel.visible
 	overlay.queue_redraw()
 
@@ -246,7 +254,7 @@ func _process(dt: float) -> void:
 	kick *= exp(-15.0*dt)
 	shake = maxf(0,shake-45*dt)
 	overlay.queue_redraw()
-	if panel.visible or pause_menu.visible or leaving:
+	if panel.visible or pause_menu.visible or balance.visible or leaving:
 		return
 	view.shake = kick+(Vector2.from_angle(RNG.cosmetic.randf()*TAU)*shake if shake > 0 else Vector2.ZERO)
 	view.step(dt)
@@ -276,7 +284,7 @@ func steer() -> void:
 		waiting = MOVES.any(func(move: StringName) -> bool: return Input.is_action_pressed(move) or Input.is_action_just_pressed(move))
 	elif Input.is_action_just_pressed("attack") and buttons.values().any(func(button: Button) -> bool: return button.visible and button.is_hovered()):
 		waiting = true
-	var free := not (panel.visible or pause_menu.visible or leaving or showing or waiting)
+	var free := not (panel.visible or pause_menu.visible or balance.visible or leaving or showing or waiting)
 	if hero.is_physics_processing() and not free:
 		halt()
 	hero.set_physics_process(free)
@@ -294,7 +302,7 @@ func _physics_process(_dt: float) -> void:
 	if not is_inside_tree():
 		return
 	steer()
-	if panel.visible or pause_menu.visible or leaving or showing:
+	if panel.visible or pause_menu.visible or balance.visible or leaving or showing:
 		return
 	var next := ""
 	var closest := 155.0
@@ -310,7 +318,11 @@ func _physics_process(_dt: float) -> void:
 		open(nearest)
 
 func _input(event: InputEvent) -> void:
-	if pause_menu.visible or showing:
+	if pause_menu.visible or balance.visible or showing:
+		return
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2 and not panel.visible and not leaving:
+		balance.open()
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("pause") and not panel.visible and not leaving:
 		pause_menu.open()

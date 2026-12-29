@@ -1,7 +1,7 @@
 class_name BalanceMenu
 extends CanvasLayer
 
-# Balance-Werkzeug (F2, nur im Entwicklungsbuild): Regler für die Werte aus Tuning, einzelne Gegner und eine Messung der letzten Kämpfe.
+# Balance-Werkzeug (F2 in der Nacht und im Hof, nur im Entwicklungsbuild): Regler für die Werte aus Tuning, einzelne Gegner und eine Messung der letzten Kämpfe.
 
 signal changed
 const RECT := Rect2(110,34,1060,652)
@@ -9,6 +9,7 @@ const LEFT := 150.0
 const LINE := 40.0
 const EXTRA: Array[String] = ["Einzelne Gegner","Messung"]
 
+# Leer im Glockenhof.
 var town: OldTown
 var page: Control
 var info: Label
@@ -17,7 +18,7 @@ var again: Button
 var tab := 0
 var chosen := "revenant"
 
-func setup(room: OldTown) -> void:
+func setup(room: OldTown = null) -> void:
 	town = room
 	layer = 7
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -49,7 +50,7 @@ func build_page() -> void:
 		head.focus_mode = Control.FOCUS_NONE
 		if i == tab:
 			head.add_theme_color_override("font_color",UiStyle.GOLD)
-	info = UiStyle.footer(page,RECT,"Zahlen lassen sich eintippen   ·   Mengen gelten ab dem nächsten Raum, alles andere sofort für neue Gegner")
+	info = UiStyle.footer(page,RECT,"Zahlen lassen sich eintippen   ·   "+("Mengen gelten ab dem nächsten Raum, alles andere sofort für neue Gegner" if town else "Schaden und Tempo von Elias wirken sofort, der Rest in der Nacht"))
 	tally = UiStyle.label(page,"","text",16,UiStyle.SOFT,Vector2(LEFT,612))
 	if tab < Tuning.TABS.size():
 		var keys: Array = Tuning.TABS[tab][1]
@@ -67,7 +68,8 @@ func build_page() -> void:
 		x += entry[2]+12
 		if entry[0] == "Raum neu starten":
 			again = item
-	again.disabled = town.entry.is_empty()
+	again.visible = town != null
+	again.disabled = town == null or town.entry.is_empty()
 	hint(again,"Derselbe Raum von vorn, mit Leben, Funden und Gold vom Eingang")
 	refresh()
 
@@ -147,6 +149,9 @@ static func foe_groups() -> Array[Array]:
 		groups.append([region.name,ids+[region.mini,region.boss]])
 	return groups
 
+static func data_of(id: String) -> EnemyData:
+	return load("res://data/enemies/%s.tres" % id)
+
 static func name_of(data: EnemyData) -> String:
 	return (data.alias if data.alias else data.title).get_slice(",",0).replace(" von Rabenau","")
 
@@ -156,7 +161,7 @@ func show_foes() -> void:
 		UiStyle.label(page,group[0],"menu_fett",18,UiStyle.SOFT,Vector2(x,142))
 		for i: int in group[1].size():
 			var id: String = group[1][i]
-			var data := town.catalog[id]
+			var data := data_of(id)
 			var item := UiStyle.button(page,("• " if Tuning.foes.has(id) else "")+name_of(data),Vector2(x+(i/5)*165,168+(i%5)*30),165,choose.bind(id),18,HORIZONTAL_ALIGNMENT_LEFT)
 			item.focus_mode = Control.FOCUS_NONE
 			item.clip_text = true
@@ -164,7 +169,7 @@ func show_foes() -> void:
 			if id == chosen:
 				item.add_theme_color_override("font_color",UiStyle.GOLD)
 		x += 340
-	var data := town.catalog[chosen]
+	var data := data_of(chosen)
 	UiStyle.label(page,name_of(data),"titel",28,UiStyle.TEXT,Vector2(LEFT,336))
 	var row := 0
 	for what: String in Tuning.TRAITS:

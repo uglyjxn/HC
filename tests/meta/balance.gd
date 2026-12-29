@@ -3,6 +3,8 @@ extends Node
 # Balance-Werkzeug (F2): Werte wirken, bleiben gespeichert, lassen sich weitergeben, und ein Raum lässt sich neu starten.
 var room: OldTown
 var main: Node
+# Ein Fehler bricht nur courtyard ab, nicht den ganzen Test.
+var courtyard_done := false
 
 func frames(count: int) -> void:
 	for i: int in count:
@@ -23,6 +25,47 @@ func visit(kind: String) -> void:
 				RunManager.cleared = false
 				room.enter()
 				return
+
+# Im Hof öffnet F2 dasselbe Fenster. Ziffern im Zahlenfeld öffnen keine Station, der neue Schaden gilt sofort am Skelett.
+func courtyard() -> void:
+	main.free()
+	get_tree().paused = false
+	var tower: Node = load("res://scenes/hub/clock_tower.tscn").instantiate()
+	GameState.load_profile()
+	Ledger.open_all()
+	GameState.fresh.clear()
+	add_child(tower)
+	await frames(5)
+	while tower.showing:
+		await frames(5)
+	await press(KEY_F2)
+	var balance: BalanceMenu = tower.balance
+	assert(balance.visible and not balance.again.visible and not tower.hero.is_physics_processing())
+	for index: int in Tuning.TABS.size()+BalanceMenu.EXTRA.size():
+		balance.turn_to(index)
+	await press(KEY_1)
+	assert(balance.visible and not tower.panel.visible)
+	Tuning.put("power",2.0)
+	Tuning.put("start",200)
+	await press(KEY_F2)
+	assert(not balance.visible and tower.hero.is_physics_processing() and tower.hero.health.maximum >= 200)
+	var dummy := tower.built.dummy as TrainingDummy
+	dummy.receive(10,Vector2.ZERO)
+	assert(dummy.total == 20)
+	assert(FileAccess.file_exists(Tuning.path()))
+	DirAccess.remove_absolute(Tuning.path())
+	Tuning.reset()
+	courtyard_done = true
+
+func press(code: Key) -> void:
+	var key := InputEventKey.new()
+	key.physical_keycode = code
+	key.keycode = code
+	key.pressed = true
+	Input.parse_input_event(key)
+	for i: int in 3:
+		await get_tree().process_frame
+	await frames(5)
 
 func _ready() -> void:
 	SaveManager.path = "res://.godot/balance_%d.json" % OS.get_process_id()
@@ -151,5 +194,7 @@ func _ready() -> void:
 	room.skip()
 	assert(Tuning.fights.size() == 1 and Tuning.fights[0].toll >= 9 and Tuning.fights[0].foes == plain[0]*2 and Tuning.fights[0].time > 0)
 	Tuning.reset()
-	print("PASS: tuning scales waves and foes, saves originals, round trips, menu works, room restarts")
+	await courtyard()
+	assert(courtyard_done)
+	print("PASS: tuning scales waves and foes, saves originals, round trips, menu works in night and courtyard, room restarts")
 	get_tree().quit()
