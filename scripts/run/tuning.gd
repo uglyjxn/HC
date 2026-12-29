@@ -11,7 +11,7 @@ const ROWS: Dictionary[String,Array] = {
 	"waves": ["Zusätzliche Wellen",0,0,4,1,"","So viele Wellen mehr hat jeder Kampf"],
 	"crowd": ["Höchstens je Welle",24,4,40,1,"","Obergrenze, egal was der Regler darüber sagt"],
 	"shooters": ["Schützen je Welle",4,0,12,1,"","Irrlichter, Basilisken und Nixen. Die Karte selbst ändert sich ab der nächsten Nacht"],
-	"notice": ["Gruppen wachen auf ab",640,200,2400,20,"px","Höher heißt: Mehr Gruppen greifen gleichzeitig an. Ein Bild ist rund 1700 breit"],
+	"notice": ["Gruppen wachen auf ab",1000,200,2400,20,"px","Höher heißt: Mehr Gruppen greifen gleichzeitig an. Ein Bild ist rund 1700 breit"],
 	"patience": ["Ruhe bis zum Angriff",4.0,0.5,15.0,0.5,"s","Kämpft gerade niemand, kommt nach dieser Zeit die nächste Gruppe"],
 	"plated": ["Gepanzerte je Welle",1,0,8,1,"","Ab Raum 5 der Altstadt, je Gebiet darunter einer mehr. 0 schaltet sie ab"],
 	"rest": ["Nächste Welle bei",2,1,12,1,"übrig","So viele Gegner dürfen noch stehen, wenn die nächste Welle kommt. Nach Wellen unter fünf Gegnern ist es immer einer"],

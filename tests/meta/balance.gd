@@ -58,6 +58,7 @@ func _ready() -> void:
 	var saved := NightSave.write_plan(RunManager.rows)
 	assert(saved[stop.depth].any(func(place: Dictionary) -> bool: return place.lane == stop.lane and place.waves.size() == plain.size()))
 	# Ganz große Wellen finden auch Platz.
+	Tuning.put("waves",0)
 	Tuning.put("foes",4.0)
 	Tuning.put("crowd",40)
 	room.enter()

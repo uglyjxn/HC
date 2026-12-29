@@ -43,6 +43,13 @@ func _ready() -> void:
 				assert(room.free_way(room.spots[slot % MapGenerator.CAMPS],at) and start.distance_to(at) >= 300,file+" Platz %d" % slot)
 				for other: int in slot:
 					assert(at.distance_to(room.spots[other]) >= 60,file+" Platz %d zu dicht an %d" % [slot,other])
+			# Eine Gruppe steigt nahe bei Elias auf, eine andere weiter weg. Die zweite Welle richtet sich danach, wo er gerade steht.
+			for turn: int in mini(2,stop.waves.size()):
+				if turn > 0:
+					room.hero.position = room.spots[5]
+					room.scatter(Array(stop.waves[turn]),turn)
+				var gaps := Array(stop.waves[turn]).map(func(slot: int) -> float: return room.spots[slot].distance_to(room.hero.position))
+				assert(gaps.min() >= 300 and gaps.min() <= OldTown.NEXT.y and gaps.max() > gaps.min()+150,file+" Welle %d %s" % [turn,gaps])
 			for frame: int in 3:
 				await get_tree().physics_frame
 	print("PASS: rooms, layouts=",OldTown.LAYOUTS.size()+OldTown.BELOW.size()+OldTown.SEWERS.size())

@@ -66,7 +66,7 @@ var enemies: Array[Revenant] = []
 var warnings: Array[SpawnMark] = []
 var build := BuildManager.new()
 var wave := 0
-# Plätze, an denen Gegner aufsteigen: ein Lager je Marker des Raums, je Lager drei Plätze (MapGenerator.places).
+# Plätze, an denen Gegner aufsteigen: sechs Lager, je Lager drei Plätze (MapGenerator.places, scatter).
 var spots: Array[Vector2] = []
 # Gruppen warten in ihrem Lager, bis Elias nah genug ist (Tuning „notice“) oder einen von ihnen trifft.
 # Kämpft gerade niemand, bricht nach einer Weile (Tuning „patience“) die nächste Gruppe von selbst auf.
@@ -397,39 +397,106 @@ func enemy_models() -> Array[String]:
 func _exit_tree() -> void:
 	EnemySprite.prepare([] as Array[String])
 
-# Neben jedem Marker zwei weitere Plätze: begehbar, vom Marker aus erreichbar, weg vom Eingang und von den anderen.
-# Kleine Räume haben vier Marker, dort teilen sich die letzten Lager die ersten.
+# Feste Lager an den Markern haben nur Bosse und ruhige Räume. In Kämpfen sucht jede Welle ihre Lager selbst:
+# eine Gruppe steigt nahe bei Elias auf, die übrigen verteilen sich über den Raum.
+const NEAR := Vector2(380,600)
+const NEXT := Vector2(550,950)
+const FAR := Vector2(500,1600)
+# Weiter als so müssen zwei Lager nicht auseinanderliegen, dann entscheidet der Zufall.
+const APART := 700.0
+# Raster der Stellen, an denen ein Lager Platz hat und Elias hinkommt. Leer heißt: Marker benutzen.
+const STEP := 6
+var ground: Array[Vector2] = []
+
 func settle_spots() -> void:
-	spots.clear()
-	var camps: Array[Vector2] = []
-	for slot: int in MapGenerator.CAMPS:
-		var marker := layout.get_node_or_null("Spawn%d" % slot) as Node2D
-		if marker:
-			camps.append(marker.position)
-	var start: Vector2 = layout.get_node("PlayerStart").position
 	var rings := MapGenerator.GROUP
 	for slots: PackedInt32Array in RunManager.current.waves:
 		for slot: int in slots:
 			rings = maxi(rings,slot/MapGenerator.CAMPS+1)
-	for slot: int in MapGenerator.CAMPS*rings:
-		if slot < camps.size():
-			spots.append(camps[slot])
+	spots.clear()
+	spots.resize(MapGenerator.CAMPS*rings)
+	ground.clear()
+	if RunManager.current.kind in ["fight","elite","curse"]:
+		ground = campsites()
+	scatter(range(spots.size()),0)
+
+# Alle Stellen mit Platz ringsum, die vom Eingang aus zu Fuß erreichbar sind.
+func campsites() -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	var start := Vector2i((layout.get_node("PlayerStart").position/paths.cell_size).round())
+	var seen := {start:true}
+	var open: Array[Vector2i] = [start]
+	while not open.is_empty():
+		var cell: Vector2i = open.pop_back()
+		if cell.x % STEP == 0 and cell.y % STEP == 0 and roomy(Vector2(cell)*paths.cell_size,110):
+			found.append(Vector2(cell)*paths.cell_size)
+		for way: Vector2i in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+			var next := cell+way
+			if not seen.has(next) and paths.is_in_boundsv(next) and not paths.is_point_solid(next):
+				seen[next] = true
+				open.append(next)
+	return found
+
+# Legt die Plätze dieser Nummern fest: erst die Lager, dann daneben die übrigen Plätze der Gruppen,
+# begehbar, vom Lager aus erreichbar, weg von Elias und von den anderen.
+func scatter(slots: Array, turn: int) -> void:
+	var from: Vector2 = layout.get_node("PlayerStart").position if turn == 0 else hero.position
+	var dice := RandomNumberGenerator.new()
+	var stop := RunManager.current
+	dice.seed = hash([RunManager.run_seed,stop.area,stop.depth,stop.lane,turn,"Lager"])
+	# Die Lager der Welle zuerst, das vorderste liegt am nächsten.
+	var order: Array[int] = []
+	for slot: int in (Array(stop.waves[turn]) if turn < stop.waves.size() else [])+slots:
+		if slot % MapGenerator.CAMPS not in order:
+			order.append(slot % MapGenerator.CAMPS)
+	var taken: Array[Vector2] = []
+	for camp: int in order:
+		spots[camp] = pitch(taken,from,dice) if not ground.is_empty() else marker(camp)
+		taken.append(spots[camp])
+	for slot: int in slots:
+		if slot < MapGenerator.CAMPS:
 			continue
-		var base := camps[slot % MapGenerator.CAMPS % camps.size()]
+		var base := spots[slot % MapGenerator.CAMPS]
 		var best := base
 		var score := 0.0
 		for reach: float in [90.0,130.0,170.0,210.0] if slot < MapGenerator.CAMPS*MapGenerator.GROUP else [130.0,190.0,250.0,310.0]:
-			for turn: int in 16:
-				var point := base+Vector2.from_angle(turn*TAU/16)*reach
-				if not free_way(base,point) or point.distance_to(start) < 300:
+			for step: int in 16:
+				var point := base+Vector2.from_angle(step*TAU/16)*reach
+				if not free_way(base,point) or point.distance_to(from) < 300:
 					continue
 				var room_left := 160.0
-				for other: Vector2 in spots:
+				for other: Vector2 in taken:
 					room_left = minf(room_left,point.distance_to(other))
 				if room_left > score:
 					score = room_left
 					best = point
-		spots.append(best)
+		spots[slot] = best
+		taken.append(best)
+
+# Kleine Räume haben vier Marker, dort teilen sich die letzten Lager die ersten.
+func marker(camp: int) -> Vector2:
+	return (layout.get_node("Spawn%d" % camp if layout.has_node("Spawn%d" % camp) else "Spawn%d" % (camp % 4)) as Node2D).position
+
+func pitch(taken: Array[Vector2], from: Vector2, dice: RandomNumberGenerator) -> Vector2:
+	var band: Vector2 = [NEAR,NEXT,FAR][mini(taken.size(),2)]
+	for limit: Vector2 in [band,FAR,Vector2(NEAR.x,INF)]:
+		var best := Vector2.INF
+		var score := 0.0
+		for point: Vector2 in ground:
+			var gap := point.distance_to(from)
+			if gap < limit.x or gap > limit.y:
+				continue
+			var free := APART
+			for other: Vector2 in taken:
+				free = minf(free,point.distance_to(other))
+			free *= dice.randf_range(0.8,1.0)
+			# Unter zwei Gruppenbreiten wäre es kein eigenes Lager mehr.
+			if free > maxf(score,180):
+				score = free
+				best = point
+		if best != Vector2.INF:
+			return best
+	return marker(taken.size() % MapGenerator.CAMPS)
 
 # Marta stellt sich neben die Kerze: ein freier Platz in Reichweite, weg von Türen und Eingang.
 func place_stall(station: Vector2) -> void:
@@ -490,6 +557,9 @@ func announce(seconds: float) -> void:
 	delay = seconds
 	var stop := RunManager.current
 	var slots := stop.waves[wave]
+	# Spätere Wellen steigen dort auf, wo Elias gerade ist.
+	if wave > 0 and not ground.is_empty():
+		scatter(Array(slots),wave)
 	for i: int in slots.size():
 		var mark := SpawnMark.create(stop.area,seconds,strong(i,wave),slots[i])
 		mark.position = spots[slots[i]]

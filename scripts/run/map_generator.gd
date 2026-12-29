@@ -46,13 +46,17 @@ const CHAMPIONS: Dictionary[String,String] = {"revenant":"sargtraeger","will_o_w
 const SHOOTERS := ["will_o_wisp","basilisk","nixe"]
 # Größe einer Welle: Grundstock, dazu die Nummer der Welle und je GROWTH Stufen einer mehr. Die Zwischenwelle bleibt kleiner.
 const BASE := 4
-const GROWTH := 4.0
-const CROWD := 12
-# Die Räume sind groß, darum kommt ein Drittel mehr. Eine Welle verteilt sich in Gruppen auf so viele Lager (Marker des Raums).
+const GROWTH := 2.0
+const CROWD := 18
+# Die Räume sind groß, darum kommt ein Drittel mehr. Eine Welle verteilt sich in Gruppen auf so viele Lager (OldTown.scatter).
 const MASS := 4.0/3.0
 const CAMPS := 6
 const GROUP := 3
+# So viele Gegner stehen in einem Lager, bevor ein weiteres aufgemacht wird.
+const SQUAD := 2
 const MIDDLE := 5
+# Ab Stufe 4 wächst auch die Zwischenwelle, je MIDDLE_GROWTH Stufen um einen.
+const MIDDLE_GROWTH := 3.0
 # Was hinter einem normalen Kampf liegen kann und wie oft. In einer Reihe kommt nichts doppelt vor, Segen nur von verschiedenen Göttern.
 const LOOT := {"Segen":58.0,"Augment":24.0,"Stufe":6.0,"Herz":8.0,"Gold":6.0}
 # Am Anfang der Altstadt stehen Ambosse öfter und mindestens einer, damit die Waffe bald umgebaut ist.
@@ -467,7 +471,7 @@ static func fill(node: Stop) -> void:
 		node.waves.append(places(BASE + 1 + floori(level / GROWTH)))
 	elif node.kind == "fight" and level >= 4:
 		# Spätere Kampfräume bekommen eine Zwischenwelle aus normalen Gegnern.
-		node.waves.insert(1,places(MIDDLE + int(level >= 10)))
+		node.waves.insert(1,places(middle(level)))
 		if level >= 8:
 			vary(node,level)
 	for wave: PackedInt32Array in node.waves:
@@ -488,25 +492,28 @@ static func fill(node: Stop) -> void:
 			types.append(pool[pick])
 		node.roster.append(types)
 
+static func middle(level: int) -> int:
+	return MIDDLE + floori((level-4) / MIDDLE_GROWTH)
+
 # Damit späte Kämpfe nicht alle gleich ablaufen: drei Wellen wie bisher, zwei große oder vier kleine mit gleich vielen Gegnern.
 # Tief unten passen die Gegner nicht mehr in zwei Wellen (CROWD), dort bleiben drei oder vier.
 static func vary(node: Stop, level: int) -> void:
 	var parts: int = ([2,3,4] if level < 12 else [3,4])[RNG.encounters.randi_range(0,2 if level < 12 else 1)]
 	if parts == 3:
 		return
-	var total := 2*(BASE + floori(level / GROWTH)) + 1 + MIDDLE + int(level >= 10)
+	var total := 2*(BASE + floori(level / GROWTH)) + 1 + middle(level)
 	node.waves.clear()
 	for i: int in parts:
 		node.waves.append(places((total + i) / parts))
 
-# Zufällige Plätze für eine Welle: mindestens zwei Lager mit je zwei bis drei Gegnern. Platz = Lager + Ring*CAMPS (OldTown.settle_spots).
+# Zufällige Plätze für eine Welle: mindestens zwei Lager, je Lager etwa zwei Gegner. Platz = Lager + Ring*CAMPS (OldTown.scatter).
 static func places(count: int) -> PackedInt32Array:
 	return spread(mini(CROWD,ceili(count*MASS)),RNG.encounters)
 
 static func spread(count: int, dice: RandomNumberGenerator) -> PackedInt32Array:
 	var camps := range(CAMPS)
 	var open := []
-	for i: int in clampi(ceili(count/float(GROUP)),2,CAMPS):
+	for i: int in clampi(ceili(count/float(SQUAD)),2,CAMPS):
 		open.append(camps.pop_at(dice.randi_range(0,camps.size()-1)))
 	var group := PackedInt32Array()
 	for i: int in count:
