@@ -57,12 +57,12 @@ func _ready() -> void:
 	await click("attack",5)
 	assert(foe.health.current == 400 and door.windup > 0)
 	await frames(8)
-	assert(foe.health.current == 400-28)
+	assert(foe.health.current == 400-36)
 	foe.push = Vector2.ZERO
 	foe.position = hero.position + Vector2(70,0)
 	await frames(14)
 	await click("attack",16)
-	assert(foe.health.current == 400-28-38)
+	assert(foe.health.current == 400-36-50)
 	# Halten: erst ein Stoß, dann die Deckung. Von vorn kommt nichts an, 70 % werden gesammelt.
 	await reset(300)
 	Input.action_press("attack")
@@ -81,7 +81,7 @@ func _ready() -> void:
 	hero.health.immune = 0
 	hero.receive(10,Vector2.ZERO)
 	assert(hero.health.current == 80 and door.stored == 42)
-	# Voll geladen: 55 + 42 = 97, Elias stürmt durch, der Gegner fliegt.
+	# Voll geladen: 72 + 42 = 114, Elias stürmt durch, der Gegner fliegt.
 	await frames(66)
 	foe.position = hero.position + Vector2(170,0)
 	var from := hero.position.x
@@ -92,7 +92,7 @@ func _ready() -> void:
 	hero.receive(40,Vector2(-190,0))
 	assert(hero.health.current == 80)
 	await frames(24)
-	assert(door.bull <= 0 and foe.health.current == 400-97 and hero.position.x > from+220)
+	assert(door.bull <= 0 and foe.health.current == 400-114 and hero.position.x > from+220)
 	# Speicher ist gedeckelt, ein Dash löscht ihn.
 	await reset(300)
 	Input.action_press("attack")
@@ -125,7 +125,7 @@ func _ready() -> void:
 		other.stagger(20)
 		others.append(other)
 	await click("special",18)
-	assert(door.away() and foe.health.current == 400-18)
+	assert(door.away() and foe.health.current == 400-24)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	Input.action_press("attack")
@@ -133,8 +133,8 @@ func _ready() -> void:
 	Input.action_release("attack")
 	assert(door.away() and door.windup <= 0 and door.bracing < 0)
 	await frames(100)
-	var struck := others.filter(func(other: Revenant) -> bool: return other.health.current == 400-18).size()
-	assert(not door.away() and struck == ThrownShield.TARGETS-1 and foe.health.current == 400-18)
+	var struck := others.filter(func(other: Revenant) -> bool: return other.health.current == 400-24).size()
+	assert(not door.away() and struck == ThrownShield.TARGETS-1 and foe.health.current == 400-24)
 	for other: Revenant in others:
 		other.queue_free()
 	# Ins Leere geworfen: kommt trotzdem zurück. Ein Raumwechsel holt ihn sofort.
@@ -158,6 +158,6 @@ func _ready() -> void:
 	await frames(8)
 	assert(foe.health.current == 400 and foe.position.x > before+30)
 	await frames(10)
-	assert(foe.health.current == 400-26 and door.rush <= 0)
+	assert(foe.health.current == 400-34 and door.rush <= 0)
 	print("PASS: shield bash cover store bull rush throw ricochet dash clips")
 	get_tree().quit()

@@ -40,7 +40,7 @@ func _ready() -> void:
 	await frames(2)
 	Input.action_release("special")
 	await frames(48)
-	assert(foe.health.current == 45)
+	assert(foe.health.current == 33)
 	var event := InputEventKey.new()
 	event.physical_keycode = KEY_F1
 	event.pressed = true

@@ -251,7 +251,7 @@ func spears() -> void:
 	assert(hero.attack.bound() and hero.attack.form.lift > 20 and hero.health.immune > 0)
 	await frames(40)
 	assert(not hero.attack.bound() and hero.attack.form.lift == 0 and Footing.open(hero,hero.position))
-	assert(hero.position.distance_to(spot) > 120 and lost() == 64)
+	assert(hero.position.distance_to(spot) > 120 and lost() == 96)
 	# Dash bricht das Zielen ab.
 	await stage("vane",[Vector2(500,0)])
 	Input.action_press("special")
@@ -268,7 +268,7 @@ func spears() -> void:
 		await frames(1)
 	await tap("attack")
 	await frames(10)
-	assert(not hero.attack.bound() and lost() == 147)
+	assert(not hero.attack.bound() and lost() == 221)
 	# Dreisprung: nach dem Treffer sofort weiter, der dritte ist der letzte.
 	await stage("vane",[Vector2(170,0)],"skip_jump",5000)
 	foe().set_physics_process(false)
@@ -312,17 +312,17 @@ func guns() -> void:
 	await stage("gun",[Vector2(100,0)],"bayonet")
 	await rush()
 	await frames(3)
-	assert(lost() == 84 and hero.attack.gun.shells == 2)
+	assert(lost() == 137 and hero.attack.gun.shells == 2)
 	await stage("dragon",[Vector2(100,0)],"bayonet")
 	await rush()
 	await frames(3)
-	assert(lost() == 84)
+	assert(lost() == 133)
 	# Dritter Lauf: drei Schuss am Stück.
 	await stage("gun",[Vector2(100,0)],"third_barrel")
 	foe().set_physics_process(false)
 	hero.attack.gun.shells = hero.attack.gun.capacity()
 	await tap("attack",55)
-	assert(hero.attack.gun.shells == 0 and lost() == 3*54)
+	assert(hero.attack.gun.shells == 0 and lost() == 3*90)
 	# Handgriff: im Feld klicken, einmal je Nachladen.
 	await stage("gun",[Vector2(100,0)],"knack")
 	var gun := hero.attack.gun
@@ -332,7 +332,7 @@ func guns() -> void:
 	while gun.ready() < 0.5:
 		await frames(1)
 	await tap("attack")
-	assert(gun.reload <= 0 and lost() in [85,86])
+	assert(gun.reload <= 0 and lost() in [142,143])
 	await stage("gun",[Vector2(100,0)],"knack")
 	gun.shells = 0
 	await frames(3)
@@ -345,7 +345,7 @@ func guns() -> void:
 	await stage("dragon",[Vector2(150,0)])
 	var form := hero.attack.form
 	await tap("attack",60)
-	assert(lost() >= 3*16 and form.heat > 0.9 and not form.hot)
+	assert(lost() >= 3*26 and form.heat > 0.9 and not form.hot)
 	# Die Flammen dürfen die Zeitlupe nicht hängen lassen.
 	assert(Engine.time_scale == 1.0)
 	await tap("attack",120)
@@ -359,7 +359,7 @@ func guns() -> void:
 	await frames(40)
 	assert(form.pools.size() == 1 and foe().mired > 0 and lost() == 0)
 	await tap("attack",24)
-	assert(form.pools[0].lit and lost() >= 45)
+	assert(form.pools[0].lit and lost() >= 72)
 	# Eine abgelaufene Lache verschwindet, auch wenn das Feuer gerade auf sie überspringt.
 	var watch := ErrorCount.new()
 	OS.add_logger(watch)

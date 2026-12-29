@@ -102,7 +102,7 @@ func _ready() -> void:
 	await frames(2)
 	Input.action_release("special")
 	await frames(85)
-	assert(town.foe.health.current == 160)
+	assert(town.foe.health.current == 124)
 	town.skip()
 	main.builds.choose(town.build.choices[0])
 	town.hero.receive(9999,Vector2.ZERO)

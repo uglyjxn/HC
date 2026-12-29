@@ -12,7 +12,7 @@ const IDLE := 1.6
 const AIM_MIN := 0.3
 const AIM_FULL := 1.0
 const AIM_PACE := 0.4
-const SLUG_MIN := 40
+const SLUG_MIN := 64
 const SLUG_TARGETS := 3
 # Bis zu diesem Abstand macht Schrot anderthalbfachen Schaden.
 const CLOSE := 120.0

@@ -46,11 +46,11 @@ func _ready() -> void:
 	# Nah treffen alle fünf Kugeln mit anderthalbfachem Schaden.
 	await reset(100)
 	await tap("attack")
-	assert(foe.health.current == 400-45 and gun.shells == 1)
+	assert(foe.health.current == 400-75 and gun.shells == 1)
 	# Fern nur noch die mittleren.
 	await reset(280)
 	await tap("attack")
-	assert(foe.health.current == 400-18)
+	assert(foe.health.current == 400-30)
 	# Zwei Schuss, dann lädt Elias von selbst nach.
 	await reset(280)
 	Input.action_press("attack")
@@ -61,16 +61,16 @@ func _ready() -> void:
 	assert(gun.reload > 0 and String(sprite.animation).begins_with("reload"))
 	await frames(52)
 	assert(gun.shells == 2 and gun.reload <= 0)
-	# Kurz getippt: 40. Voll gezielt: 90. Zielen bremst.
+	# Kurz getippt: 64. Voll gezielt: 145. Zielen bremst.
 	await reset(400)
 	await tap("special")
 	assert(gun.aiming >= 0 and is_equal_approx(hero.attack.pace(),DoubleGun.AIM_PACE))
 	await frames(24)
-	assert(gun.aiming < 0 and foe.health.current >= 400-46 and foe.health.current <= 400-40)
+	assert(gun.aiming < 0 and foe.health.current >= 400-74 and foe.health.current <= 400-64)
 	await reset(400)
 	await tap("special",68)
 	await frames(3)
-	assert(foe.health.current == 400-90 and gun.shells == 1)
+	assert(foe.health.current == 400-145 and gun.shells == 1)
 	# Hinter Elias trifft nichts.
 	await reset(-90)
 	await tap("attack")
@@ -81,7 +81,7 @@ func _ready() -> void:
 	var before := hero.position.x
 	hero.attack.buffer = 0.12
 	await frames(2)
-	assert(foe.health.current == 400-36)
+	assert(foe.health.current == 400-59)
 	await frames(30)
 	assert(before-hero.position.x > 45 and before-hero.position.x < 75)
 	print("PASS: gun scatter reload slug dash recoil clips")

@@ -17,7 +17,7 @@ const PACE := 0.35
 const CHARGE_MIN := 0.12
 const CHARGE_FULL := 1.0
 # Ansturm, jeweils ohne und mit voller Ladung.
-const BULL_DAMAGE: Array[int] = [24,55]
+const BULL_DAMAGE: Array[int] = [32,72]
 const BULL_TIME: Array[float] = [0.16,0.34]
 const BULL_PUSH: Array[float] = [520.0,950.0]
 const BULL_REST := 0.4

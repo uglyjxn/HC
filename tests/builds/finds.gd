@@ -123,8 +123,8 @@ func blessings() -> void:
 	check(fx.sisters.size() == 2,"Dreigestalt ruft zwei")
 	hero.attack.strike(hero,0)
 	await frames(6)
-	# 21 vom Säbel, dazu zweimal 35 Prozent. Nur Elias vergiftet.
-	check(foe.health.current == 1000-21-7-7,"Dreigestalt Schaden "+str(foe.health.current))
+	# 27 vom Säbel, dazu zweimal 35 Prozent. Nur Elias vergiftet.
+	check(foe.health.current == 1000-27-9-9,"Dreigestalt Schaden "+str(foe.health.current))
 	check(foe.status.count(&"poison") == 1,"Dreigestalt ohne weitere Segen")
 	hero.attack.weapon = preload("res://data/weapons/silver_spear.tres")
 	foe.status.stacks.clear()
@@ -132,7 +132,7 @@ func blessings() -> void:
 	foe.position = fx.sisters[0].position+Vector2(60,0)
 	hero.attack.strike(hero,3)
 	await frames(8)
-	check(foe.health.current == 1000-16,"Dreigestalt wirft Lanzen "+str(foe.health.current))
+	check(foe.health.current == 1000-22,"Dreigestalt wirft Lanzen "+str(foe.health.current))
 	await frames(52)
 	hero.attack.weapon = preload("res://data/weapons/hunter_sabre.tres")
 	await frames(320)
