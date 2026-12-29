@@ -85,8 +85,7 @@ func _ready() -> void:
 		$Room.bark.connect(bark.say)
 	EventBus.hit.connect(land)
 	add_child(view)
-	view.stiffness = 9.0
-	view.lead = 0.42
+	view.lead = 0.3
 	view.setup($Room.hero, $Room.world_bounds)
 	if $Room is OldTown:
 		$Room.layout_changed.connect(reframe)

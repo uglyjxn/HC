@@ -8,7 +8,7 @@ const PROJECTION := 0.65
 # Bildausschnitt: kleiner als 1 zeigt mehr vom Raum. HUD und Menüs skalieren nicht mit.
 const ZOOM := 0.75
 # Kritisch gedämpfte Annäherung: je größer, desto straffer folgt die Kamera.
-const STIFFNESS := 6.0
+const STIFFNESS := 4.5
 var stiffness := STIFFNESS
 # Vorausblick in Laufrichtung, in Sekunden Weg.
 var lead := 0.0
@@ -16,6 +16,8 @@ var drift := Vector2.ZERO
 
 # Schneller zählt für den Vorausblick nicht, sonst reißt jeder Dash die Kamera mit.
 const LEAD_SPEED := 260.0
+# So schnell schwenkt der Vorausblick in eine neue Richtung.
+const SWAY := 2.5
 
 var target: Node2D
 var bounds := Rect2(0,0,1280,720)
@@ -57,7 +59,7 @@ func step(dt: float) -> void:
 		snap()
 	if is_instance_valid(target) and dt > 0:
 		if lead > 0 and target is Hunter:
-			drift = drift.lerp(target.velocity.limit_length(LEAD_SPEED)*lead,1.0-exp(-5.0*dt))
+			drift = drift.lerp(target.velocity.limit_length(LEAD_SPEED)*lead,1.0-exp(-SWAY*dt))
 		var error := focus - goal()
 		var accel := -stiffness*stiffness*error - 2.0*stiffness*speed
 		speed += accel*dt

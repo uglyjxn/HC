@@ -220,7 +220,7 @@ Neue Form: Skript nach scripts/forms (erbt von `WeaponForm`), Werte nach data/we
 - **Trefferpause:** Leichte Treffer halten nur den Getroffenen und Elias an (`Fighter.hold`), schwere und tödliche kurz das ganze Bild. Warnung und Schlag eines Gegners laufen in seiner Trefferpause weiter, damit die roten Flächen stimmen.
 - **Elias:** Anlauf 0,07 s, Ausrollen 0,09 s, der Dash wird am Ende langsamer. Ein Dash bricht jede Animation und die Trefferpause ab. Angriff, Spezial, Dash, Kette und Anrufung gelten 0,2 s nach einem zu frühen Druck noch.
 - **Bilder:** Übergänge blenden 0,07 s (scripts/visuals/crossfade.gd), Schläge beginnen sofort. Figuren drehen über die Zwischenrichtungen, die Schritte folgen dem echten Tempo.
-- **Kamera und Türen:** Die Kamera schaut in Laufrichtung voraus. Elias geht durch die Tür hinaus und im nächsten Raum herein, dazwischen wird es kurz dunkel.
+- **Kamera und Türen:** Die Kamera hängt Elias beim Loslaufen etwas nach und schwingt weich hinterher (`STIFFNESS` und `SWAY` in world_view.gd, `lead` in main.gd). Elias geht durch die Tür hinaus und im nächsten Raum herein, dazwischen wird es kurz dunkel.
 - Test: tests/combat/smooth.tscn.
 
 ## Gegner mit Rüstung
